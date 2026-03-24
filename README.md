@@ -2,4 +2,7 @@
 
 ## Minimum R Version
 
-Depends on R >= 4.1. This is for the `|>`, and even the vegan package depends on 4.1, so I think it is a reasonable lower bound.
+Requires R >= 4.1 (released May 2021). This is for the pipe (`|>`) operator, and many common packages target this as well:
+
+- ggplot2
+- vegan
