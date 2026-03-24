@@ -26,3 +26,35 @@ mvd <- function(counts, metadata, state = list(), provenance = list()) {
   tmp <- new_mvd(counts, metadata, state, provenance)
   validate_mvd(tmp)
 }
+
+
+add_step <- function(x, step, args = list()) {
+  x$provenance <- append(
+    x$provenance,
+    list(list(step = step, args = args))
+  )
+  x
+}
+
+replace_zeros <- function(x, method, value) {
+  # TODO: Check validaty of operation
+
+  # TODO: Do the calculation
+
+  x <- add_step(
+    x,
+    step = "replace_zeros",
+    args = list(
+      method = method,
+      value = value
+    )
+  )
+
+  # Return updated mvd object
+  x
+}
+
+clr <- function(x) {
+  x <- add_step(x, step = "clr")
+  x
+}
