@@ -23,8 +23,8 @@ validate_mvd <- function(x) {
 #' @export
 #'
 mvd <- function(counts, metadata, state = list(), provenance = list()) {
-  tmp <- new_mvd(counts, metadata, state, provenance)
-  validate_mvd(tmp)
+  new_mvd(counts, metadata, state, provenance) |>
+    validate_mvd()
 }
 
 
