@@ -1,9 +1,9 @@
 #' Create count data for tests (3 features, 2 samples)
 #'
 test_counts <- function() {
-  # TODO: need to decide about matrix vs dataframe internally
   matrix(
-    c(10L, 0L, 5L, 3L, 8L, 1L),
+    # Force double storage, as that's what we use internally.
+    c(10.0, 0.0, 5.0, 3.0, 8.0, 1.0),
     nrow = 2,
     dimnames = list(
       c("sample_1", "sample_2"),
