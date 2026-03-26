@@ -9,7 +9,7 @@ test_that("provenance accumultes", {
     args = list(value = 0.5)
   )
 
-  x <- clr(x)
+  x <- clr(x, base = 2)
   expect_length(x$provenance, 2)
-  expect_provenance_step(x, step = "clr")
+  expect_provenance_step(x, step = "clr", args = list(base = 2))
 })
