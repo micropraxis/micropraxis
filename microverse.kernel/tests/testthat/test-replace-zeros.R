@@ -1,10 +1,46 @@
-test_that("replace_zeros records provenance step with args", {
+test_that("replace_zeros_pseudocount records provenance step with args", {
   x <- mvd(counts = test_counts(), metadata = test_metadata()) |>
-    replace_zeros(method = "pseudocount", value = 0.5)
+    replace_zeros_pseudocount(value = 0.5)
 
   expect_provenance_step(
     x,
-    step = "replace_zeros",
-    args = list(method = "pseudocount", value = 0.5)
+    step = "replace_zeros_pseudocount",
+    args = list(value = 0.5)
   )
+})
+
+test_that("replace_zeros_pseudocount replaces zeros with the given value", {
+  x <- mvd(
+    counts = matrix(
+      # Force double storage, as that's what we use internally.
+      c(10.0, 0.0, 5.0, 3.0, 8.0, 1.0),
+      nrow = 2,
+      dimnames = list(
+        c("sample_1", "sample_2"),
+        c("asv_1", "asv_2", "asv_3")
+      )
+    )
+  ) |>
+    replace_zeros_pseudocount(value = 0.5)
+
+  expect_equal(object = x$counts["sample_2", "asv_1"], expected = 0.5)
+})
+
+test_that("replace_zeros_pseudocount does not modify non-zero values", {
+  original <- test_counts()
+  x <- mvd(counts = original) |>
+    replace_zeros_pseudocount(value = 0.5)
+
+  was_nonzero <- original != 0
+  expect_equal(object = x$counts[was_nonzero], expected = original[was_nonzero])
+})
+
+test_that("replace_zeros_pseudocount preserves NA values", {
+  counts <- test_counts()
+  counts["sample_1", "asv_2"] <- NA
+
+  x <- mvd(counts = counts) |>
+    replace_zeros_pseudocount(value = 0.5)
+
+  expect_true(is.na(x$counts["sample_1", "asv_2"]))
 })

@@ -2,4 +2,4 @@
 
 export(clr)
 export(mvd)
-export(replace_zeros)
+export(replace_zeros_pseudocount)

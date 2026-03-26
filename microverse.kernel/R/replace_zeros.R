@@ -1,22 +1,22 @@
-#' Replace zeros
+#' Replace zeros with the pseudocount specified by `value`.
 #'
 #' @export
 #'
-replace_zeros <- function(x, method, value) {
+replace_zeros_pseudocount <- function(x, value) {
   # TODO: Check validaty of operation
+  # TODO: ensure value is numeric ... any numeric will keep storage mode as double.
 
-  # TODO: Do the calculation
+  x$counts[x$counts == 0] <- value
 
   # Update provenance
   x <- add_step(
     x,
-    step = "replace_zeros",
+    step = "replace_zeros_pseudocount",
     args = list(
-      method = method,
       value = value
     )
   )
 
   # Return updated mvd object
-  x
+  validate_mvd(x)
 }
