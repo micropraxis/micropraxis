@@ -4,8 +4,28 @@
 \alias{mvd}
 \title{Constructor for \code{mvd} objects.}
 \usage{
-mvd(counts, metadata, state = list(), provenance = list())
+mvd(counts, metadata = NULL, state = list(), provenance = list())
+}
+\arguments{
+\item{counts}{A numeric matrix (features × samples) or a data frame
+that can be coerced to one. Row names are treated as sample IDs;
+column names as feature IDs.}
+
+\item{metadata}{A data frame with one row per sample, or \code{NULL}. When
+\code{NULL} a minimal data frame containing only a \code{sample_id} column is
+created automatically.}
+
+\item{state}{A list of semantic status flags for the data.}
+
+\item{provenance}{A list recording transformations already applied.}
+}
+\value{
+An object of class \code{c("mvd", "microverse")}.
 }
 \description{
-Constructor for \code{mvd} objects.
+Coerces and normalises inputs into a validated \code{mvd} object. \code{counts}
+must have row names (sample IDs) and column names (feature IDs).
+\code{metadata}, if supplied, must have row names that match the row names
+of \code{counts} exactly; rows are reordered silently with a warning when
+necessary.
 }
