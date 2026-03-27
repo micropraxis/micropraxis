@@ -7,7 +7,7 @@
 mvd(counts, metadata = NULL)
 }
 \arguments{
-\item{counts}{A numeric matrix (features × samples) or a data frame
+\item{counts}{A numeric matrix (samples x features) or a data frame
 that can be coerced to one. Row names are treated as sample IDs;
 column names as feature IDs.}
 

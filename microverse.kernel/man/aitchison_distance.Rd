@@ -7,7 +7,7 @@
 aitchison_distance(x)
 }
 \arguments{
-\item{x}{An \code{mvd} object with CLR-transformed counts.}
+\item{x}{An \code{mvd} object with \code{data_type} \code{"clr"}.}
 }
 \value{
 A \code{symmetric_dissimilarity} object whose \code{distances} matrix
@@ -21,6 +21,6 @@ CLR-transformed space:
 \details{
 \code{d(x, y) = sqrt(sum((clr(x) - clr(y))^2))}
 
-The \code{mvd} object should have CLR-transformed counts applied via
+The \code{mvd} object must have CLR-transformed counts applied via
 \code{\link[=clr]{clr()}} before calling this function.
 }

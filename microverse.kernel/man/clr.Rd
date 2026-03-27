@@ -7,7 +7,8 @@
 clr(x, base)
 }
 \arguments{
-\item{x}{An \code{mvd} object.}
+\item{x}{An \code{mvd} object with \code{data_type} \code{"counts"} or
+\code{"relative_abundance"} and no zeros in the counts matrix.}
 
 \item{base}{The base of the logarithm.}
 }
@@ -23,4 +24,8 @@ values from each individual log-transformed value:
 \code{clr(x) = log(x, base) - mean(log(x, base))}
 
 See \url{https://en.wikipedia.org/wiki/Compositional_data#Center_log_ratio_transform}.
+
+The \code{mvd} object must contain no zeros before calling this function.
+If zeros are present, use \code{\link[=replace_zeros_pseudocount]{replace_zeros_pseudocount()}} or an equivalent
+before calling \code{clr()}.
 }
