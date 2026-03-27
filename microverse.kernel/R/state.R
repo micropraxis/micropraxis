@@ -35,16 +35,16 @@ assert_data_type <- function(x, allowed, call) {
   invisible(NULL)
 }
 
-# Throws state_error if x$state$zeros_replaced is FALSE, i.e. zeros have not
-# been explicitly handled before an operation that requires it (e.g. clr).
-# Throws internal_error if x$state$zeros_replaced is NULL.
-assert_zeros_replaced <- function(x, call) {
-  value <- x$state$zeros_replaced
+# Throws state_error if x$state$zeros_absent is FALSE, i.e. zeros are present
+# and have not been handled before an operation that requires it (e.g. clr).
+# Throws internal_error if x$state$zeros_absent is NULL.
+assert_zeros_absent <- function(x, call) {
+  value <- x$state$zeros_absent
 
   if (is.null(value)) {
     stop_internal(
       sprintf(
-        "state$zeros_replaced is NULL in '%s'; this is a bug in the package",
+        "state$zeros_absent is NULL in '%s'; this is a bug in the package",
         call
       )
     )
@@ -54,14 +54,14 @@ assert_zeros_replaced <- function(x, call) {
     stop_state(
       message = sprintf(
         paste0(
-          "cannot apply '%s': zeros have not been replaced; ",
+          "cannot apply '%s': zeros are present in the counts matrix; ",
           "call a zero replacing function before %s()"
         ),
         call,
         call
       ),
-      current = "zeros_replaced = FALSE",
-      expected = "zeros_replaced = TRUE",
+      current = "zeros_absent = FALSE",
+      expected = "zeros_absent = TRUE",
       call = call
     )
   }
@@ -69,16 +69,16 @@ assert_zeros_replaced <- function(x, call) {
   invisible(NULL)
 }
 
-# Throws state_error if x$state$zeros_replaced is TRUE, i.e. a zero-
-# replacement step has already been applied and cannot be applied again.
-# Throws internal_error if x$state$zeros_replaced is NULL.
-assert_zeros_not_replaced <- function(x, call) {
-  value <- x$state$zeros_replaced
+# Throws state_error if x$state$zeros_absent is TRUE, i.e. no zeros remain
+# in the counts matrix and zero replacement is unnecessary.
+# Throws internal_error if x$state$zeros_absent is NULL.
+assert_zeros_present <- function(x, call) {
+  value <- x$state$zeros_absent
 
   if (is.null(value)) {
     stop_internal(
       sprintf(
-        "state$zeros_replaced is NULL in '%s'; this is a bug in the package",
+        "state$zeros_absent is NULL in '%s'; this is a bug in the package",
         call
       )
     )
@@ -88,13 +88,13 @@ assert_zeros_not_replaced <- function(x, call) {
     stop_state(
       message = sprintf(
         paste0(
-          "cannot apply '%s': zeros have already been replaced; ",
-          "zero replacement cannot be applied more than once"
+          "cannot apply '%s': no zeros remain in the counts matrix, ",
+          "this call is unnecessary"
         ),
         call
       ),
-      current = "zeros_replaced = TRUE",
-      expected = "zeros_replaced = FALSE",
+      current = "zeros_absent = TRUE",
+      expected = "zeros_absent = FALSE",
       call = call
     )
   }

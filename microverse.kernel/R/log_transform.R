@@ -11,11 +11,12 @@
 #'
 #' See <https://en.wikipedia.org/wiki/Compositional_data#Center_log_ratio_transform>.
 #'
-#' The `mvd` object must have zeros replaced before calling this function;
-#' use [replace_zeros_pseudocount()] or an equivalent.
+#' The `mvd` object must contain no zeros before calling this function.
+#' If zeros are present, use [replace_zeros_pseudocount()] or an equivalent
+#' before calling `clr()`.
 #'
 #' @param x An `mvd` object with `data_type` `"counts"` or
-#'   `"relative_abundance"` and `zeros_replaced` `TRUE`.
+#'   `"relative_abundance"` and no zeros in the counts matrix.
 #' @param base The base of the logarithm.
 #'
 #' @return An `mvd` object with CLR-transformed counts.
@@ -28,9 +29,7 @@ clr <- function(x, base) {
     allowed = c("counts", "relative_abundance"),
     call = "clr"
   )
-  # TODO: this function really needs to be checking if zeros have been replaced,
-  # or there were no zeros to start with.
-  assert_zeros_replaced(x, call = "clr")
+  assert_zeros_absent(x, call = "clr")
 
   # apply over rows returns a features x samples matrix; transpose restores
   # the expected samples x features layout.

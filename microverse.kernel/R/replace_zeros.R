@@ -11,10 +11,10 @@
 #'
 replace_zeros_pseudocount <- function(x, value) {
   assert_data_type(x, allowed = "counts", call = "replace_zeros_pseudocount")
-  assert_zeros_not_replaced(x, call = "replace_zeros_pseudocount")
+  assert_zeros_present(x, call = "replace_zeros_pseudocount")
 
   x$counts[x$counts == 0] <- value
-  x$state$zeros_replaced <- TRUE
+  x$state$zeros_absent <- TRUE
 
   x <- add_step(
     x,

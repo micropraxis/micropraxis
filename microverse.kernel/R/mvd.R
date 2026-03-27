@@ -224,7 +224,7 @@ mvd <- function(counts, metadata = NULL) {
     # relative abundances, proportions, etc.
     state = list(
       data_type = "counts",
-      zeros_replaced = FALSE
+      zeros_absent = !any(counts == 0, na.rm = TRUE)
     ),
     provenance = list()
   ) |>
