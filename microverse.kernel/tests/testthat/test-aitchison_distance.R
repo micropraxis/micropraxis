@@ -11,7 +11,7 @@ test_that("aitchison_distance throws state_error when data is not CLR-transforme
 
 # That is, zero replacement has happened but transformation has not yet happened.
 test_that("aitchison_distance throws state_error on counts with zeros replaced", {
-  x <- test_mvd_zeros_replaced()
+  x <- test_mvd_zeros_absent()
 
   expect_error(aitchison_distance(x), class = "state_error")
 })
@@ -85,7 +85,6 @@ test_that("aitchison_distance computes Euclidean distance in CLR space", {
   )
 
   result <- mvd(counts = counts) |>
-    replace_zeros_pseudocount(value = 0.5) |>
     clr(base = 2) |>
     aitchison_distance()
 
@@ -102,6 +101,8 @@ test_that("aitchison_distance computes Euclidean distance in CLR space", {
 # NA. But if not...then not. I'm not sure what we should do about NA here at the
 # moment.
 
+# TODO: I'm not sure if this is the behavior we want? Or maybe NA shouldn't even
+# be allowed in a mvd object?
 test_that("aitchison_distance produces NA distance when a sample has NA counts", {
   # A single NA in counts propagates through clr() to make the entire
   # sample row NA in CLR space. dist() then returns NA for all pairs
@@ -117,13 +118,10 @@ test_that("aitchison_distance produces NA distance when a sample has NA counts",
   )
 
   result <- mvd(counts = counts) |>
-    replace_zeros_pseudocount(value = 0.5) |>
     clr(base = 2) |>
     aitchison_distance()
 
-  # NOTE: this is different than we might expect...the pair with an NA is left
-  # off the calculation, so we do get a value.
-  expect_false(is.na(result$distances["sample_1", "sample_2"]))
+  expect_true(is.na(result$distances["sample_1", "sample_2"]))
 })
 
 # Integration ----------------------------------------------------------------
