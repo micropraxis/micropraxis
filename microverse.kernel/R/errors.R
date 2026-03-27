@@ -1,0 +1,48 @@
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 microverse kernel authors
+
+# Error constructors ---------------------------------------------------------
+
+new_assertion_error <- function(message, call = NULL) {
+  structure(
+    class = c("assertion_error", "microverse_error", "error", "condition"),
+    list(message = message, call = call)
+  )
+}
+
+new_state_error <- function(message, current, expected, call = NULL) {
+  structure(
+    class = c("state_error", "microverse_error", "error", "condition"),
+    list(message = message, current = current, expected = expected, call = call)
+  )
+}
+
+new_internal_error <- function(message, context = NULL, call = NULL) {
+  structure(
+    class = c("internal_error", "microverse_error", "error", "condition"),
+    list(message = message, context = context, call = call)
+  )
+}
+
+# stop_* wrappers ------------------------------------------------------------
+
+stop_assertion <- function(message, call = NULL) {
+  stop(new_assertion_error(message, call = call))
+}
+
+# current and expected are character vectors describing the state field(s)
+# that failed. Each assert_* function builds the human-readable message
+# itself; current/expected are carried as structured fields for programmatic
+# inspection.
+stop_state <- function(message, current, expected, call = NULL) {
+  stop(new_state_error(
+    message,
+    current = current,
+    expected = expected,
+    call = call
+  ))
+}
+
+stop_internal <- function(message, context = NULL, call = NULL) {
+  stop(new_internal_error(message, context = context, call = call))
+}
