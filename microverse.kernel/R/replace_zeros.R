@@ -1,4 +1,11 @@
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 microverse kernel authors
+
 #' Replace zeros with the pseudocount specified by `value`.
+#'
+#' @param x An `mvd` object.
+#' @param value A numeric value with which any zeros in `counts` will be
+#'   replaced.
 #'
 #' @export
 #'

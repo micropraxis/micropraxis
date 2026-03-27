@@ -1,3 +1,6 @@
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 microverse kernel authors
+
 test_that("mvd has correct class hierarchy", {
   x <- mvd(counts = test_counts(), metadata = test_metadata())
   expect_s3_class(x, "mvd")

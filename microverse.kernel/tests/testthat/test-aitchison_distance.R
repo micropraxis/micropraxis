@@ -1,3 +1,6 @@
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 microverse kernel authors
+
 # Output structure -----------------------------------------------------------
 
 test_that("aitchison_distance returns an object with correct class hierarchy", {

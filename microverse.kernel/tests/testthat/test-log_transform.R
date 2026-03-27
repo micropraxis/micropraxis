@@ -1,3 +1,6 @@
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 microverse kernel authors
+
 test_that("clr records provenance step with args", {
   counts <- matrix(
     c(1.0, 2.0, 4.0, 4.0, 2.0, 1.0),

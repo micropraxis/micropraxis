@@ -1,3 +1,6 @@
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 microverse kernel authors
+
 # Internal `symmetric_dissimilarity` constructor. Does no validation.
 new_symmetric_dissimilarity <- function(distances, method, mvd, provenance) {
   structure(

@@ -1,3 +1,6 @@
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 microverse kernel authors
+
 #' Checks that the most recent provenance step matches expectations.
 #'
 expect_provenance_step <- function(x, step, args = list()) {

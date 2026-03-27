@@ -1,3 +1,6 @@
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 microverse kernel authors
+
 #' Shannon diversity index
 #'
 #' Computes the Shannon diversity index for each sample in an `mvd` object.

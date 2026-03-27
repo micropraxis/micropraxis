@@ -4,8 +4,23 @@
 \alias{clr}
 \title{CLR transform}
 \usage{
-clr(x)
+clr(x, base)
+}
+\arguments{
+\item{x}{An \code{mvd} object.}
+
+\item{base}{The base of the logarithm.}
+}
+\value{
+An \code{mvd} object with CLR-transformed counts.
 }
 \description{
-CLR transform
+Applies the centered log-ratio (CLR) transform to the counts matrix.
+Each sample is transformed by subtracting the mean of the log-transformed
+values from each individual log-transformed value:
+}
+\details{
+\code{clr(x) = log(x, base) - mean(log(x, base))}
+
+See \url{https://en.wikipedia.org/wiki/Compositional_data#Center_log_ratio_transform}.
 }

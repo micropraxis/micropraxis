@@ -1,3 +1,6 @@
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 microverse kernel authors
+
 # This file is part of the standard setup for testthat.
 # It is recommended that you do not modify it.
 #

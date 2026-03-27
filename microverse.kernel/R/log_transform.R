@@ -1,3 +1,6 @@
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 microverse kernel authors
+
 #' CLR transform
 #'
 #' Applies the centered log-ratio (CLR) transform to the counts matrix.

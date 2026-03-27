@@ -6,6 +6,12 @@
 \usage{
 replace_zeros_pseudocount(x, value)
 }
+\arguments{
+\item{x}{An \code{mvd} object.}
+
+\item{value}{A numeric value with which any zeros in \code{counts} will be
+replaced.}
+}
 \description{
 Replace zeros with the pseudocount specified by \code{value}.
 }

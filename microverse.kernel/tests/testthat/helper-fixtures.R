@@ -1,3 +1,6 @@
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 microverse kernel authors
+
 #' Create count data for tests (3 features, 2 samples)
 #'
 test_counts <- function() {

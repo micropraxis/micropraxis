@@ -1,4 +1,7 @@
-#' Internal `mvd` object constructor. Does no validation.
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 microverse kernel authors
+
+# Internal `mvd` object constructor. Does no validation.
 new_mvd <- function(
   counts,
   metadata,
@@ -22,8 +25,8 @@ new_mvd <- function(
   )
 }
 
-#' Validates that the data in the given list or structure conforms to the
-#' expectations of a valid `mvd` object.
+# Validates that the data in the given list or structure conforms to the
+# expectations of a valid `mvd` object.
 validate_mvd <- function(x) {
   counts <- x$counts
   metadata <- x$metadata

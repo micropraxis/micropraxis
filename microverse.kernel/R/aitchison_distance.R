@@ -1,3 +1,6 @@
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 microverse kernel authors
+
 #' Aitchison distance
 #'
 #' Computes the Aitchison distance between all pairs of samples in an
@@ -20,7 +23,7 @@ aitchison_distance <- function(x) {
   # TODO: validade input (state machine)
 
   # TODO: for now, this is assuming that user has already CLR transformed the data
-  distances <- as.matrix(dist(x$counts, method = "euclidean"))
+  distances <- as.matrix(stats::dist(x$counts, method = "euclidean"))
 
   # dist() should preserve the row names in Labels attr, and as.matrix, should
   # preserve those too. Given that, this should be redundant, but let's be

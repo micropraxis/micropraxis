@@ -1,4 +1,7 @@
-#' Internal `alpha` object constructor. Does no validation.
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 microverse kernel authors
+
+# Internal `alpha` object constructor. Does no validation.
 new_alpha <- function(values, method, mvd, provenance) {
   structure(
     list(
@@ -11,7 +14,7 @@ new_alpha <- function(values, method, mvd, provenance) {
   )
 }
 
-#' Validates that the data conforms to expectations of a valid `alpha` object.
+# Validates that the data conforms to expectations of a valid `alpha` object.
 validate_alpha <- function(x) {
   values <- x$values
   method <- x$method

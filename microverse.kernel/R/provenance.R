@@ -1,3 +1,6 @@
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 microverse kernel authors
+
 add_step <- function(x, step, args = list()) {
   x$provenance <- append_step(x$provenance, step = step, args = args)
 

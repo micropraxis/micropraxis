@@ -1,3 +1,6 @@
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 microverse kernel authors
+
 test_that("replace_zeros_pseudocount records provenance step with args", {
   x <- mvd(counts = test_counts(), metadata = test_metadata()) |>
     replace_zeros_pseudocount(value = 0.5)
