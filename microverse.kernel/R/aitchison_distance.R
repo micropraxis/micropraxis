@@ -9,10 +9,10 @@
 #'
 #' `d(x, y) = sqrt(sum((clr(x) - clr(y))^2))`
 #'
-#' The `mvd` object should have CLR-transformed counts applied via
+#' The `mvd` object must have CLR-transformed counts applied via
 #' [clr()] before calling this function.
 #'
-#' @param x An `mvd` object with CLR-transformed counts.
+#' @param x An `mvd` object with `data_type` `"clr"`.
 #'
 #' @return A `symmetric_dissimilarity` object whose `distances` matrix
 #'   has rows and columns corresponding to the samples in `x`.
@@ -20,9 +20,8 @@
 #' @export
 #'
 aitchison_distance <- function(x) {
-  # TODO: validade input (state machine)
+  assert_data_type(x, allowed = "clr", call = "aitchison_distance")
 
-  # TODO: for now, this is assuming that user has already CLR transformed the data
   distances <- as.matrix(stats::dist(x$counts, method = "euclidean"))
 
   # dist() should preserve the row names in Labels attr, and as.matrix, should
@@ -40,5 +39,5 @@ aitchison_distance <- function(x) {
     mvd = x,
     provenance = provenance
   ) |>
-    validate_symmetric_dissimilarity()
+    audit_symmetric_dissimilarity()
 }

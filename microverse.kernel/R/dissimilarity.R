@@ -16,10 +16,9 @@ new_symmetric_dissimilarity <- function(distances, method, mvd, provenance) {
 
 # TODO: in the error messages, switch distance to dissimilarity
 
-# Shared invariants for all dissimilarity objects. Called by
-# validate_symmetric_dissimilarity and, once implemented,
-# validate_asymmetric_dissimilarity.
-validate_dissimilarity <- function(x) {
+# Shared invariant checks for all dissimilarity objects. stop_fn controls
+# which error class is thrown.
+check_dissimilarity_fields <- function(x, stop_fn) {
   distances <- x$distances
   method <- x$method
   mvd <- x$mvd
@@ -28,59 +27,76 @@ validate_dissimilarity <- function(x) {
   # Type checks --------------------------------------------------------------
 
   if (!is.matrix(distances) || !is.numeric(distances)) {
-    stop("distances must be a numeric matrix")
+    stop_fn("distances must be a numeric matrix")
   }
 
   if (!is.character(method) || length(method) != 1 || is.na(method)) {
-    stop("method must be a single non-NA character string")
+    stop_fn("method must be a single non-NA character string")
   }
 
   if (!inherits(mvd, "mvd")) {
-    stop("mvd must be an mvd object")
+    stop_fn("mvd must be an mvd object")
   }
 
   if (!is.list(provenance)) {
-    stop("provenance must be a list")
+    stop_fn("provenance must be a list")
   }
 
   # Structure checks ---------------------------------------------------------
 
   if (nrow(distances) == 0) {
-    stop("distances must be non-empty")
+    stop_fn("distances must be non-empty")
   }
 
   if (nrow(distances) != ncol(distances)) {
-    stop("distances must be a square matrix")
+    stop_fn("distances must be a square matrix")
   }
 
   if (!all(diag(distances) == 0)) {
-    stop("diagonal of distances must be zero")
+    stop_fn("diagonal of distances must be zero")
   }
 
   # Cross-field consistency checks -------------------------------------------
 
   if (!identical(rownames(distances), mvd$sample_ids)) {
-    stop("rownames(distances) must be identical to mvd$sample_ids")
+    stop_fn("rownames(distances) must be identical to mvd$sample_ids")
   }
 
   if (!identical(colnames(distances), mvd$sample_ids)) {
-    stop("colnames(distances) must be identical to mvd$sample_ids")
+    stop_fn("colnames(distances) must be identical to mvd$sample_ids")
   }
 
   x
 }
 
-# Validates a `symmetric_dissimilarity` object. Calls validate_dissimilarity
-# for shared invariants, then enforces symmetry.
-validate_symmetric_dissimilarity <- function(x) {
-  x <- validate_dissimilarity(x)
+# Shared invariant checks for symmetric_dissimilarity objects. Calls
+# check_dissimilarity_fields and then additionally enforces symmetry.
+check_symmetric_dissimilarity_fields <- function(x, stop_fn) {
+  x <- check_dissimilarity_fields(x, stop_fn)
 
-  # Symmetry check -----------------------------------------------------------
-
-  # all.equal handles a bit of wiggle in the floating point comparisons
   if (!isTRUE(all.equal(x$distances, t(x$distances)))) {
-    stop("distances must be symmetric")
+    stop_fn("distances must be symmetric")
   }
 
   x
+}
+
+# validate_* variants throw assertion_error; used when constructing from
+# user-supplied inputs. audit_* variants throw internal_error; used after
+# package functions produce these objects.
+
+validate_dissimilarity <- function(x) {
+  check_dissimilarity_fields(x, stop_fn = stop_assertion)
+}
+
+audit_dissimilarity <- function(x) {
+  check_dissimilarity_fields(x, stop_fn = stop_internal)
+}
+
+validate_symmetric_dissimilarity <- function(x) {
+  check_symmetric_dissimilarity_fields(x, stop_fn = stop_assertion)
+}
+
+audit_symmetric_dissimilarity <- function(x) {
+  check_symmetric_dissimilarity_fields(x, stop_fn = stop_internal)
 }

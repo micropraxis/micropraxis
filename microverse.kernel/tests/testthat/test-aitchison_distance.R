@@ -1,10 +1,25 @@
 # SPDX-License-Identifier: MIT
 # Copyright (c) 2026 microverse kernel authors
 
+# State guards ---------------------------------------------------------------
+
+test_that("aitchison_distance throws state_error when data is not CLR-transformed", {
+  x <- mvd(counts = test_counts())
+
+  expect_error(aitchison_distance(x), class = "state_error")
+})
+
+# That is, zero replacement has happened but transformation has not yet happened.
+test_that("aitchison_distance throws state_error on counts with zeros replaced", {
+  x <- test_mvd_zeros_replaced()
+
+  expect_error(aitchison_distance(x), class = "state_error")
+})
+
 # Output structure -----------------------------------------------------------
 
 test_that("aitchison_distance returns an object with correct class hierarchy", {
-  result <- mvd(counts = test_counts()) |> aitchison_distance()
+  result <- test_mvd_clr() |> aitchison_distance()
 
   expect_s3_class(result, "symmetric_dissimilarity")
   expect_s3_class(result, "dissimilarity")
@@ -12,20 +27,20 @@ test_that("aitchison_distance returns an object with correct class hierarchy", {
 })
 
 test_that("aitchison_distance sets method to 'aitchison'", {
-  result <- mvd(counts = test_counts()) |> aitchison_distance()
+  result <- test_mvd_clr() |> aitchison_distance()
 
   expect_identical(result$method, "aitchison")
 })
 
 test_that("aitchison_distance stores the input mvd object faithfully", {
-  x <- mvd(counts = test_counts())
+  x <- test_mvd_clr()
   result <- aitchison_distance(x)
 
   expect_identical(result$mvd, x)
 })
 
 test_that("aitchison_distance distances matrix rows and columns are named by sample IDs", {
-  x <- mvd(counts = test_counts())
+  x <- test_mvd_clr()
   result <- aitchison_distance(x)
 
   expect_identical(rownames(result$distances), x$sample_ids)
@@ -55,17 +70,12 @@ test_that("aitchison_distance extends the source mvd provenance chain", {
 
 # Correctness ----------------------------------------------------------------
 
-# TODO: this test will break as soon as we implement the state machine checks
 test_that("aitchison_distance computes Euclidean distance in CLR space", {
-  # Counts are pre-computed CLR values, bypassing clr() to control inputs
-  # exactly.
-  #
-  # sample_1: c(-1,  0,  1)
-  # sample_2: c( 1,  0, -1)
-  #
-  # d(s1, s2) = sqrt((-1-1)^2 + (0-0)^2 + (1-(-1))^2) = sqrt(8)
+  # counts [1, 2, 4]: log2 = [0, 1, 2], mean = 1, CLR = [-1,  0,  1]
+  # counts [4, 2, 1]: log2 = [2, 1, 0], mean = 1, CLR = [ 1,  0, -1]
+  # d = sqrt((-1-1)^2 + (0-0)^2 + (1-(-1))^2) = sqrt(8)
   counts <- matrix(
-    c(-1.0, 0.0, 1.0, 1.0, 0.0, -1.0),
+    c(1.0, 2.0, 4.0, 4.0, 2.0, 1.0),
     nrow = 2,
     byrow = TRUE,
     dimnames = list(
@@ -74,7 +84,10 @@ test_that("aitchison_distance computes Euclidean distance in CLR space", {
     )
   )
 
-  result <- mvd(counts = counts) |> aitchison_distance()
+  result <- mvd(counts = counts) |>
+    replace_zeros_pseudocount(value = 0.5) |>
+    clr(base = 2) |>
+    aitchison_distance()
 
   expect_equal(
     object = result$distances["sample_1", "sample_2"],
@@ -89,9 +102,12 @@ test_that("aitchison_distance computes Euclidean distance in CLR space", {
 # NA. But if not...then not. I'm not sure what we should do about NA here at the
 # moment.
 
-test_that("aitchison_distance propagates NA when a sample contains NA counts", {
+test_that("aitchison_distance produces NA distance when a sample has NA counts", {
+  # A single NA in counts propagates through clr() to make the entire
+  # sample row NA in CLR space. dist() then returns NA for all pairs
+  # involving that sample.
   counts <- matrix(
-    c(-1.0, NA, 1.0, 1.0, 0.0, -1.0),
+    c(1.0, NA, 4.0, 4.0, 2.0, 1.0),
     nrow = 2,
     byrow = TRUE,
     dimnames = list(
@@ -100,7 +116,10 @@ test_that("aitchison_distance propagates NA when a sample contains NA counts", {
     )
   )
 
-  result <- mvd(counts = counts) |> aitchison_distance()
+  result <- mvd(counts = counts) |>
+    replace_zeros_pseudocount(value = 0.5) |>
+    clr(base = 2) |>
+    aitchison_distance()
 
   # NOTE: this is different than we might expect...the pair with an NA is left
   # off the calculation, so we do get a value.
