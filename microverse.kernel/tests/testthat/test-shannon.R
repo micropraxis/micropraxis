@@ -1,19 +1,25 @@
 # SPDX-License-Identifier: MIT
 # Copyright (c) 2026 microverse kernel authors
 
+# State guards ---------------------------------------------------------------
+
+test_that("shannon throws state_error when data is CLR-transformed", {
+  x <- test_mvd_clr()
+
+  expect_error(shannon(x, base = 2), class = "state_error")
+})
+
 # Output structure -----------------------------------------------------------
 
 test_that("shannon returns an object with correct class hierarchy", {
-  x <- mvd(counts = test_counts())
-  result <- shannon(x, base = 2)
+  result <- mvd(counts = test_counts()) |> shannon(base = 2)
 
   expect_s3_class(result, "alpha")
   expect_s3_class(result, "microverse")
 })
 
 test_that("shannon sets method to 'shannon'", {
-  x <- mvd(counts = test_counts())
-  result <- shannon(x, base = 2)
+  result <- mvd(counts = test_counts()) |> shannon(base = 2)
 
   expect_identical(result$method, "shannon")
 })
@@ -91,7 +97,31 @@ test_that("shannon excludes zeros from entropy calculation", {
   expect_equal(object = result$values[["sample_1"]], expected = 0)
 })
 
+test_that("shannon works on relative_abundance data_type", {
+  # Verify the state guard permits relative_abundance input.
+  # Proportions that sum to 1: [0.5, 0.25, 0.25] -> H = 1.5 bits
+  counts <- matrix(
+    c(0.5, 0.25, 0.25),
+    nrow = 1,
+    dimnames = list("sample_1", c("asv_1", "asv_2", "asv_3"))
+  )
+
+  x <- mvd(counts = counts)
+  # TODO: this is sort of a dirty hack, because we don't actually have a
+  # relative abundance function at the moment. But we also don't really let the
+  # user provide relative abundance data. This will need to be changed
+  # eventually.
+  x$state$data_type <- "relative_abundance"
+
+  result <- shannon(x, base = 2)
+
+  expect_equal(object = result$values[["sample_1"]], expected = 1.5)
+})
+
+# NA handling ----------------------------------------------------------------
+
 # TODO: need to decide what to really do about NA here
+
 test_that("shannon propagates NA when a sample contains NA counts", {
   counts <- matrix(
     c(2.0, NA, 2.0),

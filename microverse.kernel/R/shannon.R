@@ -12,7 +12,8 @@
 #' excluded before calculation, consistent with the convention that
 #' `0 * log(0) = 0`.
 #'
-#' @param x An `mvd` object.
+#' @param x An `mvd` object with `data_type` `"counts"` or
+#'   `"relative_abundance"`.
 #' @param base The base of the logarithm. Common options are `2` for bits,
 #'   `10` for decimal digits, or `exp(1)` for nats.
 #'
@@ -21,13 +22,12 @@
 #' @export
 #'
 shannon <- function(x, base) {
-  # TODO: arg checks and state validation
+  assert_data_type(
+    x,
+    allowed = c("counts", "relative_abundance"),
+    call = "shannon"
+  )
 
-  # TODO: should we make users calculate proportions on their own?
-  #
-  # TODO: should we check that these things are not already proportions? The
-  # proportion calculation will yield the same result, but could their be slight
-  # issue due to inprecision?
   values <- apply(x$counts, 1, function(row) {
     proportions <- row / sum(row)
     proportions <- proportions[proportions > 0]
@@ -43,5 +43,5 @@ shannon <- function(x, base) {
     mvd = x,
     provenance = provenance
   ) |>
-    validate_alpha()
+    audit_alpha()
 }

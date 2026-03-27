@@ -32,3 +32,12 @@ test_mvd_zeros_replaced <- function() {
   mvd(counts = test_counts()) |>
     replace_zeros_pseudocount(value = 0.5)
 }
+
+# Create an mvd in CLR state.
+# Used as a starting point for tests that require CLR-transformed data.
+#
+test_mvd_clr <- function() {
+  mvd(counts = test_counts()) |>
+    replace_zeros_pseudocount(value = 0.5) |>
+    clr(base = 2)
+}
