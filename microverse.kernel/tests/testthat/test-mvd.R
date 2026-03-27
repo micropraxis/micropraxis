@@ -17,19 +17,32 @@ test_that("mvd stores fields correctly", {
   expect_identical(x$metadata, metadata)
 })
 
-test_that("mvd state and provenance default to empty lists", {
+test_that("mvd provenance defaults to empty list", {
   x <- mvd(counts = test_counts(), metadata = test_metadata())
-
-  expect_identical(x$state, list())
   expect_identical(x$provenance, list())
+})
+
+# State initialisation -------------------------------------------------------
+
+# TODO: probably need to ensure the user doesn't accidentally provide something
+# else though....
+
+test_that("mvd initialises state$data_type to 'counts'", {
+  x <- mvd(counts = test_counts())
+  expect_identical(x$state$data_type, "counts")
+})
+
+test_that("mvd initialises state$zeros_replaced to FALSE", {
+  x <- mvd(counts = test_counts())
+  expect_identical(x$state$zeros_replaced, FALSE)
 })
 
 # Coercing the counts --------------------------------------------------------
 
 test_that("data frame counts are coerced to matrix", {
   m <- matrix(1:4, nrow = 2, dimnames = list(c("s1", "s2"), c("f1", "f2")))
-  df_counts <- as.data.frame(m)
-  obj <- mvd(df_counts)
+  df <- as.data.frame(m)
+  obj <- mvd(df)
   expect_true(is.matrix(obj$counts))
   expect_equal(object = obj$counts, expected = m)
 })
@@ -57,6 +70,15 @@ test_that("missing row names on counts raises an error", {
 test_that("missing column names on counts raises an error", {
   m <- matrix(1:4, nrow = 2, dimnames = list(c("s1", "s2"), NULL))
   expect_error(mvd(m), "counts must have column names")
+})
+
+# Invalid input throws assertion_error ---------------------------------------
+
+# TODO: might want a few more tests for this behavior?
+
+test_that("invalid counts input throws assertion_error", {
+  m <- matrix(1:4, nrow = 2, dimnames = list(NULL, c("f1", "f2")))
+  expect_error(mvd(m), class = "assertion_error")
 })
 
 # Counts content rules -------------------------------------------------------
@@ -198,6 +220,16 @@ test_that("rownames(metadata) identical to sample_ids after construction", {
 test_that("colnames(counts) identical to feature_ids after construction", {
   obj <- mvd(counts = test_counts(), metadata = test_metadata())
   expect_identical(colnames(obj$counts), obj$feature_ids)
+})
+
+# audit_mvd ------------------------------------------------------------------
+
+test_that("audit_mvd throws internal_error for a malformed object", {
+  # Directly corrupt an mvd object to simulate a package bug.
+  x <- mvd(counts = test_counts())
+  x$counts <- "not a matrix"
+
+  expect_error(audit_mvd(x), class = "internal_error")
 })
 
 # add_step -------------------------------------------------------------------

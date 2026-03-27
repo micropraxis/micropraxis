@@ -25,9 +25,14 @@ new_mvd <- function(
   )
 }
 
-# Validates that the data in the given list or structure conforms to the
-# expectations of a valid `mvd` object.
-validate_mvd <- function(x) {
+# Shared invariant checks for mvd objects. stop_fn is called with a single
+# message string; callers pass stop_assertion (user context) or stop_internal
+# (post-transform audit context) to control which error class is thrown.
+#
+# The whole point of this indirection is to ensure that the user is presented
+# with clear and actionable error messages. That is, we don't want the user to
+# think they did something wrong if it is an internal error.
+check_mvd_fields <- function(x, stop_fn) {
   counts <- x$counts
   metadata <- x$metadata
   sample_ids <- x$sample_ids
@@ -36,74 +41,92 @@ validate_mvd <- function(x) {
   # Type checks --------------------------------------------------------------
 
   if (!is.matrix(counts)) {
-    stop("counts must be a matrix")
+    stop_fn("counts must be a matrix")
   }
 
   if (!is.data.frame(metadata)) {
-    stop("metadata must be a data frame")
+    stop_fn("metadata must be a data frame")
   }
 
   if (!is.character(sample_ids) || anyNA(sample_ids)) {
-    stop("sample_ids must be a non-NA character vector")
+    stop_fn("sample_ids must be a non-NA character vector")
   }
 
   if (!is.character(feature_ids) || anyNA(feature_ids)) {
-    stop("feature_ids must be a non-NA character vector")
+    stop_fn("feature_ids must be a non-NA character vector")
   }
 
   # Structure checks ---------------------------------------------------------
 
   if (nrow(counts) == 0 || ncol(counts) == 0) {
-    stop("counts must be non-empty")
+    stop_fn("counts must be non-empty")
   }
 
   if (storage.mode(counts) != "double") {
-    stop("counts must have storage mode double")
+    stop_fn("counts must have storage mode double")
   }
 
   if (!all(is.finite(counts) | is.na(counts))) {
-    stop("counts must contain only finite values or NA")
+    stop_fn("counts must contain only finite values or NA")
   }
 
   if (anyDuplicated(sample_ids) > 0) {
-    stop("sample_ids must be unique")
+    stop_fn("sample_ids must be unique")
   }
 
   if (anyDuplicated(feature_ids) > 0) {
-    stop("feature_ids must be unique")
+    stop_fn("feature_ids must be unique")
   }
 
   if (ncol(metadata) < 1) {
-    stop("metadata must have at least one column")
+    stop_fn("metadata must have at least one column")
   }
 
   # Cross-field consistency checks -------------------------------------------
 
   if (length(sample_ids) != nrow(counts)) {
-    stop("length of sample_ids must equal nrow(counts)")
+    stop_fn("length of sample_ids must equal nrow(counts)")
   }
 
   if (length(sample_ids) != nrow(metadata)) {
-    stop("length of sample_ids must equal nrow(metadata)")
+    stop_fn("length of sample_ids must equal nrow(metadata)")
   }
 
   if (length(feature_ids) != ncol(counts)) {
-    stop("length of feature_ids must equal ncol(counts)")
+    stop_fn("length of feature_ids must equal ncol(counts)")
   }
 
   if (!identical(rownames(counts), sample_ids)) {
-    stop("rownames(counts) must be identical to sample_ids")
+    stop_fn("rownames(counts) must be identical to sample_ids")
   }
 
   if (!identical(rownames(metadata), sample_ids)) {
-    stop("rownames(metadata) must be identical to sample_ids")
+    stop_fn("rownames(metadata) must be identical to sample_ids")
   }
 
   if (!identical(colnames(counts), feature_ids)) {
-    stop("colnames(counts) must be identical to feature_ids")
+    stop_fn("colnames(counts) must be identical to feature_ids")
   }
 
   x
+}
+
+# Called from mvd() to validate user-supplied inputs.
+# Throws assertion_error on failure.
+#
+# That is, the user has provided data that triggers one of these errors, so show
+# them an assertion error.
+validate_mvd <- function(x) {
+  check_mvd_fields(x, stop_fn = stop_assertion)
+}
+
+# Called at the end of transform functions to verify the package produced a
+# well-formed object. Throws internal_error on failure, indicating a bug.
+#
+# That is, we the package developers have made some mistake, or something else
+# unexpected has happened, so show the users an internal error.
+audit_mvd <- function(x) {
+  check_mvd_fields(x, stop_fn = stop_internal)
 }
 
 
@@ -115,7 +138,7 @@ validate_mvd <- function(x) {
 #' of `counts` exactly; rows are reordered silently with a warning when
 #' necessary.
 #'
-#' @param counts A numeric matrix (features × samples) or a data frame
+#' @param counts A numeric matrix (samples x features) or a data frame
 #'   that can be coerced to one. Row names are treated as sample IDs;
 #'   column names as feature IDs.
 #' @param metadata A data frame with one row per sample, or `NULL`. When
@@ -140,11 +163,11 @@ mvd <- function(counts, metadata = NULL) {
   # Require names on counts --------------------------------------------------
 
   if (is.null(rownames(counts))) {
-    stop("counts must have row names (sample IDs)")
+    stop_assertion("counts must have row names (sample IDs)")
   }
 
   if (is.null(colnames(counts))) {
-    stop("counts must have column names (feature IDs)")
+    stop_assertion("counts must have column names (feature IDs)")
   }
 
   # Setup canonical IDs ------------------------------------------------------
@@ -170,21 +193,13 @@ mvd <- function(counts, metadata = NULL) {
       metadata <- as.data.frame(metadata)
     }
 
-    if (is.null(rownames(metadata))) {
-      stop("metadata must have row names (sample IDs)")
-    }
-
-    metadata_rownames <- rownames(metadata)
-
-    if (!setequal(metadata_rownames, sample_ids)) {
-      stop(
+    if (!setequal(rownames(metadata), sample_ids)) {
+      stop_assertion(
         "sample IDs specified in rownames of metadata and counts must match"
       )
     }
 
-    # We want to keep things as clear as possible, so we ensure that the
-    # ordering of sample IDs match between tables.
-    if (!identical(metadata_rownames, sample_ids)) {
+    if (!identical(rownames(metadata), sample_ids)) {
       warning("metadata rows have been reordered to match counts")
       metadata <- metadata[sample_ids, , drop = FALSE]
     }
@@ -204,10 +219,14 @@ mvd <- function(counts, metadata = NULL) {
     metadata = metadata,
     sample_ids = sample_ids,
     feature_ids = feature_ids,
-    state = list(),
+    # TODO: we should probably check that the user has actually provided counts.
+    # In theory, a user might try and provide log ratio transformed values, or
+    # relative abundances, proportions, etc.
+    state = list(
+      data_type = "counts",
+      zeros_replaced = FALSE
+    ),
     provenance = list()
   ) |>
-    # This should be valid at this point, but we run the validator just to be
-    # sure.
     validate_mvd()
 }
