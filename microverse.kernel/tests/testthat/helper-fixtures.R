@@ -25,10 +25,10 @@ test_metadata <- function() {
   )
 }
 
-# Create an mvd in counts state with zeros replaced.
+# Create an mvd in counts state with zeros absent.
 # Used as a starting point for tests that require this precondition.
 #
-test_mvd_zeros_replaced <- function() {
+test_mvd_zeros_absent <- function() {
   mvd(counts = test_counts()) |>
     replace_zeros_pseudocount(value = 0.5)
 }

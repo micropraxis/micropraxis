@@ -3,6 +3,23 @@
 
 # State guards ---------------------------------------------------------------
 
+test_that("replace_zeros_pseudocount throws state_error when data has no zeros", {
+  counts <- matrix(
+    c(1.0, 2.0, 3.0, 4.0, 5.0, 6.0),
+    nrow = 2,
+    dimnames = list(
+      c("sample_1", "sample_2"),
+      c("asv_1", "asv_2", "asv_3")
+    )
+  )
+  x <- mvd(counts = counts)
+
+  expect_error(
+    replace_zeros_pseudocount(x, value = 0.5),
+    class = "state_error"
+  )
+})
+
 test_that("replace_zeros_pseudocount throws state_error when called twice", {
   x <- mvd(counts = test_counts()) |>
     replace_zeros_pseudocount(value = 0.5)
@@ -24,11 +41,11 @@ test_that("replace_zeros_pseudocount throws state_error on CLR-transformed data"
 
 # State mutations ------------------------------------------------------------
 
-test_that("replace_zeros_pseudocount sets zeros_replaced to TRUE", {
+test_that("replace_zeros_pseudocount sets zeros_absent to TRUE", {
   x <- mvd(counts = test_counts()) |>
     replace_zeros_pseudocount(value = 0.5)
 
-  expect_true(x$state$zeros_replaced)
+  expect_true(x$state$zeros_absent)
 })
 
 test_that("replace_zeros_pseudocount does not change data_type", {

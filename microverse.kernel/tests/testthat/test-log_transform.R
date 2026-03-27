@@ -3,10 +3,9 @@
 
 # State guards ---------------------------------------------------------------
 
-test_that("clr throws state_error when zeros have not been replaced and zeros actually exist in the test data", {
+test_that("clr throws state_error when zeros exist and have not been replaced", {
   x <- mvd(
     counts = matrix(
-      # Force double storage, as that's what we use internally.
       c(10.0, 0.0, 5.0, 3.0, 8.0, 1.0),
       nrow = 2,
       dimnames = list(
@@ -19,10 +18,9 @@ test_that("clr throws state_error when zeros have not been replaced and zeros ac
   expect_error(clr(x, base = 2), class = "state_error")
 })
 
-test_that("clr does not throw if there are no zeros, and user hasn't called a zero replacement function", {
+test_that("clr does not throw when data has no zeros and replace_zeros has not been called", {
   x <- mvd(
     counts = matrix(
-      # Force double storage, as that's what we use internally.
       c(10.0, 1.0, 5.0, 3.0, 8.0, 1.0),
       nrow = 2,
       dimnames = list(
@@ -32,9 +30,8 @@ test_that("clr does not throw if there are no zeros, and user hasn't called a ze
     )
   )
 
-  expect_no_error(clr(x, base = 2), class = "state_error")
+  expect_no_error(clr(x, base = 2))
 })
-
 
 test_that("clr throws state_error when data is already CLR-transformed", {
   x <- test_mvd_clr()
@@ -50,12 +47,21 @@ test_that("clr sets data_type to 'clr'", {
   expect_identical(x$state$data_type, "clr")
 })
 
-# TODO: this test should not use the fixture. Go through and assert that it
-# hasn't changed.
-test_that("clr does not change zeros_replaced", {
-  x <- test_mvd_clr()
+test_that("clr does not change zeros_absent", {
+  counts <- matrix(
+    c(1.0, 2.0, 4.0, 4.0, 2.0, 1.0),
+    nrow = 2,
+    byrow = TRUE,
+    dimnames = list(
+      c("sample_1", "sample_2"),
+      c("asv_1", "asv_2", "asv_3")
+    )
+  )
+  x <- mvd(counts = counts)
+  zeros_absent_before <- x$state$zeros_absent
+  x <- clr(x, base = 2)
 
-  expect_true(x$state$zeros_replaced)
+  expect_identical(x$state$zeros_absent, zeros_absent_before)
 })
 
 # Provenance -----------------------------------------------------------------
@@ -78,9 +84,6 @@ test_that("clr records provenance step with args", {
 })
 
 # Correctness ----------------------------------------------------------------
-
-# TODO: this will probably break now as we require zero replacement, but what we
-# really need to do is either require zero replacement or no zeros.
 
 test_that("clr applies the CLR formula row-wise (sample-wise)", {
   counts <- matrix(
