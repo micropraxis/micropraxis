@@ -31,7 +31,7 @@ shannon <- function(x, base) {
     -sum(proportions * log(proportions, base = base))
   })
 
-  provenance <- new_provenance() |>
+  provenance <- x$provenance |>
     append_step(step = "shannon", args = list(base = base))
 
   new_alpha(

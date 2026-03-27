@@ -31,10 +31,17 @@ test_that("shannon values are named with sample IDs", {
 
 # Provenance -----------------------------------------------------------------
 
-test_that("shannon records provenance step with args", {
-  x <- mvd(counts = test_counts())
-  result <- shannon(x, base = 2)
+test_that("shannon extends the source mvd provenance chain", {
+  # One prior step is recorded in the mvd before calling shannon,
+  # so the result's provenance must have length 2 and end with the
+  # shannon step. This catches the bug where a fresh provenance is
+  # created instead of extending the existing chain.
 
+  result <- mvd(counts = test_counts()) |>
+    replace_zeros_pseudocount(value = 0.5) |>
+    shannon(base = 2)
+
+  expect_length(result$provenance, 2)
   expect_provenance_step(result, step = "shannon", args = list(base = 2))
 })
 
