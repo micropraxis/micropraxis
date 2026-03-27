@@ -21,21 +21,6 @@ test_that("mvd state and provenance default to empty lists", {
   expect_identical(x$provenance, list())
 })
 
-test_that("mvd accepts explicit state and provenance", {
-  state <- list(normalized = TRUE)
-  provenance <- list(created_by = "test")
-
-  x <- mvd(
-    counts = test_counts(),
-    metadata = test_metadata(),
-    state = state,
-    provenance = provenance
-  )
-
-  expect_identical(x$state, state)
-  expect_identical(x$provenance, provenance)
-})
-
 # Coercing the counts --------------------------------------------------------
 
 test_that("data frame counts are coerced to matrix", {

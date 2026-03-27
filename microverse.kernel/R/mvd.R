@@ -118,14 +118,12 @@ validate_mvd <- function(x) {
 #' @param metadata A data frame with one row per sample, or `NULL`. When
 #'   `NULL` a minimal data frame containing only a `sample_id` column is
 #'   created automatically.
-#' @param state A list of semantic status flags for the data.
-#' @param provenance A list recording transformations already applied.
 #'
 #' @return An object of class `c("mvd", "microverse")`.
 #'
 #' @export
 #'
-mvd <- function(counts, metadata = NULL, state = list(), provenance = list()) {
+mvd <- function(counts, metadata = NULL) {
   # Coerce counts ------------------------------------------------------------
 
   if (is.data.frame(counts)) {
@@ -203,8 +201,8 @@ mvd <- function(counts, metadata = NULL, state = list(), provenance = list()) {
     metadata = metadata,
     sample_ids = sample_ids,
     feature_ids = feature_ids,
-    state = state,
-    provenance = provenance
+    state = list(),
+    provenance = list()
   ) |>
     # This should be valid at this point, but we run the validator just to be
     # sure.
