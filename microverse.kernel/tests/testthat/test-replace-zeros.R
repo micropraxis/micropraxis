@@ -1,6 +1,45 @@
 # SPDX-License-Identifier: MIT
 # Copyright (c) 2026 microverse kernel authors
 
+# State guards ---------------------------------------------------------------
+
+test_that("replace_zeros_pseudocount throws state_error when called twice", {
+  x <- mvd(counts = test_counts()) |>
+    replace_zeros_pseudocount(value = 0.5)
+
+  expect_error(
+    replace_zeros_pseudocount(x, value = 0.5),
+    class = "state_error"
+  )
+})
+
+test_that("replace_zeros_pseudocount throws state_error on CLR-transformed data", {
+  x <- test_mvd_clr()
+
+  expect_error(
+    replace_zeros_pseudocount(x, value = 0.5),
+    class = "state_error"
+  )
+})
+
+# State mutations ------------------------------------------------------------
+
+test_that("replace_zeros_pseudocount sets zeros_replaced to TRUE", {
+  x <- mvd(counts = test_counts()) |>
+    replace_zeros_pseudocount(value = 0.5)
+
+  expect_true(x$state$zeros_replaced)
+})
+
+test_that("replace_zeros_pseudocount does not change data_type", {
+  x <- mvd(counts = test_counts()) |>
+    replace_zeros_pseudocount(value = 0.5)
+
+  expect_identical(x$state$data_type, "counts")
+})
+
+# Provenance -----------------------------------------------------------------
+
 test_that("replace_zeros_pseudocount records provenance step with args", {
   x <- mvd(counts = test_counts(), metadata = test_metadata()) |>
     replace_zeros_pseudocount(value = 0.5)
@@ -12,10 +51,11 @@ test_that("replace_zeros_pseudocount records provenance step with args", {
   )
 })
 
+# Correctness ----------------------------------------------------------------
+
 test_that("replace_zeros_pseudocount replaces zeros with the given value", {
   x <- mvd(
     counts = matrix(
-      # Force double storage, as that's what we use internally.
       c(10.0, 0.0, 5.0, 3.0, 8.0, 1.0),
       nrow = 2,
       dimnames = list(
@@ -35,8 +75,13 @@ test_that("replace_zeros_pseudocount does not modify non-zero values", {
     replace_zeros_pseudocount(value = 0.5)
 
   was_nonzero <- original != 0
-  expect_equal(object = x$counts[was_nonzero], expected = original[was_nonzero])
+  expect_equal(
+    object = x$counts[was_nonzero],
+    expected = original[was_nonzero]
+  )
 })
+
+# NA handling ----------------------------------------------------------------
 
 test_that("replace_zeros_pseudocount preserves NA values", {
   counts <- test_counts()

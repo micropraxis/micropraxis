@@ -10,20 +10,17 @@
 #' @export
 #'
 replace_zeros_pseudocount <- function(x, value) {
-  # TODO: Check validaty of operation
-  # TODO: ensure value is numeric ... any numeric will keep storage mode as double.
+  assert_data_type(x, allowed = "counts", call = "replace_zeros_pseudocount")
+  assert_zeros_not_replaced(x, call = "replace_zeros_pseudocount")
 
   x$counts[x$counts == 0] <- value
+  x$state$zeros_replaced <- TRUE
 
-  # Update provenance
   x <- add_step(
     x,
     step = "replace_zeros_pseudocount",
-    args = list(
-      value = value
-    )
+    args = list(value = value)
   )
 
-  # Return updated mvd object
-  validate_mvd(x)
+  audit_mvd(x)
 }
