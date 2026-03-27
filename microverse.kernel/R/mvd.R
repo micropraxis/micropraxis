@@ -224,6 +224,12 @@ mvd <- function(counts, metadata = NULL) {
     # relative abundances, proportions, etc.
     state = list(
       data_type = "counts",
+      # TODO: before, this was used to track if a zero replacement operation was
+      # done. But that kind of messed up our state checking (as in calling CLR
+      # on data with no zeros that had not been zero replaced was flagged as an
+      # error when it shouldn't have been. Now, since this is purely a property
+      # of the data, we could drop this field entirely from the state, and
+      # provide a function to calculate it on demand.)
       zeros_absent = !any(counts == 0, na.rm = TRUE)
     ),
     provenance = list()
