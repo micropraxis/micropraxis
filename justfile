@@ -15,7 +15,7 @@ kernel_document:
 kernel_lint:
     #!/usr/bin/env -S Rscript --vanilla
     pkgload::load_all()
-    devtools::test()
+    lintr::lint_package(path = ".")
 
 [working-directory('microverse.kernel')]
 kernel_load_all:
