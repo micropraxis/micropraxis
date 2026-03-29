@@ -2,6 +2,7 @@
 
 export(aitchison_distance)
 export(clr)
+export(linda)
 export(mvd)
 export(replace_zeros_pseudocount)
 export(shannon)

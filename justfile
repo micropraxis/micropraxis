@@ -23,6 +23,15 @@ kernel_load_all:
     devtools::load_all()
 
 [working-directory('microverse.kernel')]
-kernel_test:
+kernel_test: kernel_document
     #!/usr/bin/env -S Rscript --vanilla
     devtools::test()
+
+[working-directory('microverse.kernel')]
+kernel_coverage: kernel_document
+    #!/usr/bin/env -S Rscript --vanilla
+    covr::report(
+      x = covr::package_coverage(),
+      file = "../_coverage/microverse_kernel_cov.html",
+      browse = FALSE
+    )
