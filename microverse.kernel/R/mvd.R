@@ -156,8 +156,10 @@ mvd <- function(counts, metadata = NULL) {
     counts <- as.matrix(counts)
   }
 
-  # TODO: ensure that the counts are actually numeric. This will create NAs if
-  # the data type is not really coercable to double.
+  if (!is.numeric(counts)) {
+    stop_assertion("counts must be numeric")
+  }
+
   storage.mode(counts) <- "double"
 
   # Require names on counts --------------------------------------------------

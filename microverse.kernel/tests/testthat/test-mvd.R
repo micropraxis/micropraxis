@@ -24,9 +24,6 @@ test_that("mvd provenance defaults to empty list", {
 
 # State initialisation -------------------------------------------------------
 
-# TODO: probably need to ensure the user doesn't accidentally provide something
-# else though....
-
 test_that("mvd initialises state$data_type to 'counts'", {
   x <- mvd(counts = test_counts())
   expect_identical(x$state$data_type, "counts")
@@ -91,10 +88,67 @@ test_that("missing column names on counts raises an error", {
 
 # TODO: might want a few more tests for this behavior?
 
+# TODO: probably need to ensure the user doesn't accidentally provide something
+# else though....
+
 test_that("invalid counts input throws assertion_error", {
   m <- matrix(1:4, nrow = 2, dimnames = list(NULL, c("f1", "f2")))
   expect_error(mvd(m), class = "assertion_error")
 })
+
+# Valid and Invalid counts data ----------------------------------------------
+
+test_that("integer counts are fine", {
+  m <- matrix(
+    1:4,
+    nrow = 2,
+    dimnames = list(
+      c("sample_1", "sample_2"),
+      c("asv_1", "asv_2")
+    )
+  )
+  expect_no_error(mvd(m))
+})
+
+test_that("counts represented as doubles are fine", {
+  m <- matrix(
+    c(1.0, 2.0, 3.0, 4.0),
+    nrow = 2,
+    dimnames = list(
+      c("sample_1", "sample_2"),
+      c("asv_1", "asv_2")
+    )
+  )
+  expect_no_error(mvd(m))
+})
+
+
+# TODO: this actually should probably be an error since these aren't counts, but
+# the user thinks they are.
+test_that("double 'counts' are fine", {
+  m <- matrix(
+    c(1.1, 2.2, 3.3, 4.4),
+    nrow = 2,
+    dimnames = list(
+      c("sample_1", "sample_2"),
+      c("asv_1", "asv_2")
+    )
+  )
+  expect_no_error(mvd(m))
+})
+
+test_that("non-numeric counts raise an error", {
+  m <- matrix(
+    c("1", "2", "3", "4"),
+    nrow = 2,
+    dimnames = list(
+      c("sample_1", "sample_2"),
+      c("asv_1", "asv_2")
+    )
+  )
+  expect_error(mvd(m), class = "assertion_error")
+})
+
 
 # Counts content rules -------------------------------------------------------
 
