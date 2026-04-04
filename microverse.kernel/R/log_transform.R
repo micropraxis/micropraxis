@@ -11,9 +11,9 @@
 #'
 #' See <https://en.wikipedia.org/wiki/Compositional_data#Center_log_ratio_transform>.
 #'
-#' The `mvd` object must contain no zeros before calling this function.
-#' If zeros are present, use [replace_zeros_pseudocount()] or an equivalent
-#' before calling `clr()`.
+#' The `mvd` object must contain no zeros before calling this function. If zeros
+#' are present, use [microverse.kernel::replace_zeros_pseudocount()] or an
+#' equivalent before calling `clr()`.
 #'
 #' @param x An `mvd` object with `data_type` `"counts"` or
 #'   `"relative_abundance"` and no zeros in the counts matrix.

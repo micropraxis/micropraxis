@@ -10,7 +10,7 @@
 #' `d(x, y) = sqrt(sum((clr(x) - clr(y))^2))`
 #'
 #' The `mvd` object must have CLR-transformed counts applied via
-#' [clr()] before calling this function.
+#' [microverse.kernel::clr()] before calling this function.
 #'
 #' @param x An `mvd` object with `data_type` `"clr"`.
 #'

@@ -14,6 +14,14 @@ linda(
 )
 }
 \arguments{
+\item{x}{An \code{mvd} object}
+
+\item{fixed_effects}{A formula specifying fixed effects of the model}
+
+\item{random_effects}{A formula specifying any random effects of the model.
+Pass \code{NULL} if you don't have any random effects in your model. (Default
+\code{NULL})}
+
 \item{winsorization_cutoff}{A numeric value between 0 and 1; Winsorization
 cutoff (percentile) for the feature table, e.g., 0.03. If NULL, the
 Winsorization process will not be conducted. (TODO move this out of the function.)}

@@ -8,6 +8,8 @@ Description: What the package does (one paragraph).
 License: GPL (>= 3) + file LICENSE
 Depends:
     R (>= 4.1.0)
+Imports:
+    nlme
 Suggests:
     testthat (>= 3.0.0)
 Config/testthat/edition: 3

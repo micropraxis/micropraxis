@@ -23,7 +23,7 @@ winsor.fun <- function(Y, quan, feature.dat.type) {
       # For count data: normalize, winsorize, then scale back
       N <- colSums(Y)
       P <- t(t(Y) / N)
-      cut <- apply(P, 1, quantile, quan)
+      cut <- apply(P, 1, stats::quantile, quan)
       Cut <- matrix(rep(cut, ncol(Y)), nrow(Y))
       ind <- P > Cut
       P[ind] <- Cut[ind]
@@ -31,7 +31,7 @@ winsor.fun <- function(Y, quan, feature.dat.type) {
     },
     proportion = {
       # For proportion data: winsorize directly
-      cut <- apply(Y, 1, quantile, quan)
+      cut <- apply(Y, 1, stats::quantile, quan)
       Cut <- matrix(rep(cut, ncol(Y)), nrow(Y))
       ind <- Y > Cut
       Y[ind] <- Cut[ind]
@@ -75,16 +75,24 @@ lme_coef_to_lmerTest_coef <- function(lme_coef) {
 #
 all_variables <- function(fixed_effects, random_effects) {
   if (is.null(random_effects)) {
-    all.vars(as.formula(fixed_effects))
+    all.vars(stats::as.formula(fixed_effects))
   } else {
     c(
-      all.vars(as.formula(fixed_effects)),
-      all.vars(as.formula(random_effects))
+      all.vars(stats::as.formula(fixed_effects)),
+      all.vars(stats::as.formula(random_effects))
     )
   }
 }
 
 #' Linear (Lin) model for differential abundance (DA) analysis
+#'
+#' @param x An `mvd` object
+#'
+#' @param fixed_effects A formula specifying fixed effects of the model
+#'
+#' @param random_effects A formula specifying any random effects of the model.
+#' Pass \code{NULL} if you don't have any random effects in your model. (Default
+#' \code{NULL})
 #'
 #' @param winsorization_cutoff A numeric value between 0 and 1; Winsorization
 #'   cutoff (percentile) for the feature table, e.g., 0.03. If NULL, the
@@ -206,11 +214,11 @@ linda <- function(
   # Fit linear models or linear mixed effects models
   if (!random.effect) {
     fit <- withCallingHandlers(
-      lm(as.formula(paste0("W", formula)), Z),
+      stats::lm(stats::as.formula(paste0("W", fixed_effects)), Z),
       message = function(cond) invokeRestart("muffleMessage")
     )
-    res <- do.call(rbind, coef(summary(fit)))
-    df <- rep(n - ncol(model.matrix(fit)), m)
+    res <- do.call(rbind, stats::coef(summary(fit)))
+    df <- rep(n - ncol(stats::model.matrix(fit)), m)
   } else {
     fun <- function(i) {
       # lme is a bit more fiddly than lmerTest::lmer. We need to be more
@@ -221,11 +229,17 @@ linda <- function(
       warns <- character(0)
       fit <- withCallingHandlers(
         nlme::lme(
-          fixed = as.formula(paste0("w", fixed_effects), env = parent.frame()),
+          fixed = stats::as.formula(
+            paste0("w", fixed_effects),
+            env = parent.frame()
+          ),
           data = Z_local,
           # TODO: put an assertion that random_effects isn't null. It
           # _shouldn't_ be since we are here, but best to be explicit about it.
-          random = as.formula(paste0("w", random_effects), env = parent.frame())
+          random = stats::as.formula(
+            paste0("w", random_effects),
+            env = parent.frame()
+          )
         ),
         warning = function(cond) {
           warns <<- c(warns, conditionMessage(cond))
@@ -236,7 +250,7 @@ linda <- function(
       list(
         coefs = fit |>
           summary() |>
-          coef() |>
+          stats::coef() |>
           lme_coef_to_lmerTest_coef(),
         warnings = warns
       )
@@ -312,8 +326,8 @@ linda <- function(
     stat <- log2FoldChange / lfcSE
 
     # Calculate p-values and adjust for multiple testing
-    pvalue <- 2 * pt(-abs(stat), df)
-    padj <- p.adjust(pvalue, method = p.adj.method)
+    pvalue <- 2 * stats::pt(-abs(stat), df)
+    padj <- stats::p.adjust(pvalue, method = p.adj.method)
     reject <- padj <= alpha
     output <- cbind.data.frame(
       baseMean,
@@ -347,7 +361,10 @@ linda <- function(
   rownames(Z) <- samp.name
 
   # Build diagnostics
-  fit_diag <- list(model.type = if (random.effect) "lmer" else "lm", n.taxa = m)
+  fit_diag <- list(
+    model.type = if (random.effect) "lmer" else "stats::lm",
+    n.taxa = m
+  )
   if (random.effect) {
     fit_diag$n.singular <- n_singular
     fit_diag$n.convergence <- n_convergence
