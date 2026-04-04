@@ -14,7 +14,7 @@ test_that("this linda impl matches original", {
     fixed_effects = "~ Smoke + Sex",
     random_effects = "~ 1 | SubjectID",
     winsorization_cutoff = NULL,
-    p.adj.method = "BH",
+    p_adjustment_method = "BH",
     alpha = 0.1
   )
 
@@ -141,7 +141,7 @@ test_that("this linda impl matches original", {
 #     fixed_effects = "~ Smoke + Sex",
 #     random_effects = "~ 1 | SubjectID",
 #     winsorization_cutoff = NULL,
-#     p.adj.method = "BH",
+#     p_adjustment_method = "BH",
 #     alpha = 0.1
 #   )
 

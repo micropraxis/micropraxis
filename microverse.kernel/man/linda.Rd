@@ -9,7 +9,7 @@ linda(
   fixed_effects,
   random_effects = NULL,
   winsorization_cutoff = 0.03,
-  p.adj.method = "BH",
+  p_adjustment_method = "BH",
   alpha = 0.05
 )
 }
@@ -26,7 +26,7 @@ Pass \code{NULL} if you don't have any random effects in your model. (Default
 cutoff (percentile) for the feature table, e.g., 0.03. If NULL, the
 Winsorization process will not be conducted. (TODO move this out of the function.)}
 
-\item{p.adj.method}{Character; p-value adjusting approach. See R function
+\item{p_adjustment_method}{Character; p-value adjusting approach. See R function
 p.adjust. Default is 'BH'.}
 
 \item{alpha}{A real value between 0 and 1; significance level of differential

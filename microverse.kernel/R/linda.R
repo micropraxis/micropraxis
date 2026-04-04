@@ -98,7 +98,7 @@ all_variables <- function(fixed_effects, random_effects) {
 #'   cutoff (percentile) for the feature table, e.g., 0.03. If NULL, the
 #'   Winsorization process will not be conducted. (TODO move this out of the function.)
 #'
-#' @param p.adj.method Character; p-value adjusting approach. See R function
+#' @param p_adjustment_method Character; p-value adjusting approach. See R function
 #'   p.adjust. Default is 'BH'.
 #'
 #' @param alpha A real value between 0 and 1; significance level of differential
@@ -110,9 +110,9 @@ linda <- function(
   x,
   fixed_effects,
   random_effects = NULL,
+  # TODO: move this process out and do it as a preprocessing step.
   winsorization_cutoff = 0.03,
-  # TODO: rename
-  p.adj.method = "BH",
+  p_adjustment_method = "BH",
   # TODO: rename
   alpha = 0.05
 ) {
@@ -327,7 +327,7 @@ linda <- function(
 
     # Calculate p-values and adjust for multiple testing
     pvalue <- 2 * stats::pt(-abs(stat), df)
-    padj <- stats::p.adjust(pvalue, method = p.adj.method)
+    padj <- stats::p.adjust(pvalue, method = p_adjustment_method)
     reject <- padj <= alpha
     output <- cbind.data.frame(
       baseMean,
