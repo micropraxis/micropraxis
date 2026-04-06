@@ -94,35 +94,6 @@ test_that("aitchison_distance computes Euclidean distance in CLR space", {
   )
 })
 
-# NA handling ----------------------------------------------------------------
-
-# TODO: this section will need some work...distances are a bit fiddly with NAs.
-# If all pairs are excluded when calculating a particular distance, the value is
-# NA. But if not...then not. I'm not sure what we should do about NA here at the
-# moment.
-
-# TODO: I'm not sure if this is the behavior we want? Or maybe NA shouldn't even
-# be allowed in a mvd object?
-test_that("aitchison_distance produces NA distance when a sample has NA counts", {
-  # A single NA in counts propagates through clr() to make the entire
-  # sample row NA in CLR space. dist() then returns NA for all pairs
-  # involving that sample.
-  counts <- matrix(
-    c(1.0, NA, 4.0, 4.0, 2.0, 1.0),
-    nrow = 2,
-    byrow = TRUE,
-    dimnames = list(
-      c("sample_1", "sample_2"),
-      c("asv_1", "asv_2", "asv_3")
-    )
-  )
-
-  result <- mvd(counts = counts) |>
-    clr(base = 2) |>
-    aitchison_distance()
-
-  expect_true(is.na(result$distances["sample_1", "sample_2"]))
-})
 
 # Integration ----------------------------------------------------------------
 
@@ -134,4 +105,18 @@ test_that("aitchison_distance works end to end from a raw count matrix", {
 
   expect_s3_class(result, "symmetric_dissimilarity")
   expect_length(result$provenance, 3)
+})
+
+# Error on bad input ---------------------------------------------------------
+
+test_that("aitchison_distance throws if the input is bad", {
+  x <- mvd(counts = test_counts()) |>
+    replace_zeros_pseudocount(value = 1) |>
+    clr(base = 2)
+
+  # User messes with the internal table data
+  x$counts[1, 1] <- NA
+
+  # And we get an error!
+  expect_error(aitchison_distance(x), class = "assertion_error")
 })

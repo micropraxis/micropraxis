@@ -20,6 +20,8 @@
 #' @export
 #'
 aitchison_distance <- function(x) {
+  validate_mvd(x)
+
   assert_data_type(x, allowed = "clr", call = "aitchison_distance")
 
   distances <- as.matrix(stats::dist(x$counts, method = "euclidean"))
