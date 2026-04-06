@@ -120,16 +120,17 @@ test_that("shannon works on relative_abundance data_type", {
 
 # NA handling ----------------------------------------------------------------
 
-# TODO: need to decide what to really do about NA here
-
-test_that("shannon propagates NA when a sample contains NA counts", {
+test_that("shannon fails if user has messed up the mvd object", {
   counts <- matrix(
-    c(2.0, NA, 2.0),
+    c(2.0, 2.0, 2.0),
     nrow = 1,
     dimnames = list("sample_1", c("asv_1", "asv_2", "asv_3"))
   )
 
-  result <- mvd(counts = counts) |> shannon(base = 2)
+  x <- mvd(counts)
+  # User does something naughty
+  x$counts[1, 2] <- NA
 
-  expect_true(is.na(result$values[["sample_1"]]))
+  # Shannon errors out because we have invalidated the mvd object
+  expect_error(shannon(x, base = 2), class = "assertion_error")
 })
