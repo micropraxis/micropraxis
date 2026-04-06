@@ -10,6 +10,8 @@
 #' @export
 #'
 replace_zeros_pseudocount <- function(x, value) {
+  validate_mvd(x)
+
   assert_data_type(x, allowed = "counts", call = "replace_zeros_pseudocount")
   assert_zeros_present(x, call = "replace_zeros_pseudocount")
 

@@ -100,12 +100,12 @@ test_that("replace_zeros_pseudocount does not modify non-zero values", {
 
 # NA handling ----------------------------------------------------------------
 
-test_that("replace_zeros_pseudocount preserves NA values", {
-  counts <- test_counts()
-  counts["sample_1", "asv_2"] <- NA
+test_that("replace_zeros_pseudocount throws with bad mvd object", {
+  x <- mvd(counts = test_counts())
+  x$counts[1, 1] <- NA
 
-  x <- mvd(counts = counts) |>
-    replace_zeros_pseudocount(value = 0.5)
-
-  expect_true(is.na(x$counts["sample_1", "asv_2"]))
+  expect_error(
+    replace_zeros_pseudocount(x, value = 0.5),
+    class = "assertion_error"
+  )
 })
