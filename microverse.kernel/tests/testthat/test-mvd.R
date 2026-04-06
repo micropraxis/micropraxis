@@ -174,17 +174,22 @@ test_that("counts with Inf values raises an error", {
     nrow = 2,
     dimnames = list(c("s1", "s2"), c("f1", "f2"))
   )
-  expect_error(mvd(m), "counts must contain only finite values or NA")
+
+  # TODO: switch all error assertions to asserting a class
+  expect_error(
+    mvd(m),
+    regexp = "counts must contain only finite values",
+    class = "assertion_error"
+  )
 })
 
-# TODO: probably need to at least warn the user of NA values here, if not error.
-test_that("counts with NA values is valid", {
+test_that("counts with NA values raise error", {
   m <- matrix(
     c(1, NA, 3, 4),
     nrow = 2,
     dimnames = list(c("s1", "s2"), c("f1", "f2"))
   )
-  expect_no_error(mvd(m))
+  expect_error(mvd(m), class = "assertion_error")
 })
 
 # Canonical IDs are set up correctly -----------------------------------------

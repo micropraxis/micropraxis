@@ -66,8 +66,9 @@ check_mvd_fields <- function(x, stop_fn) {
     stop_fn("counts must have storage mode double")
   }
 
-  if (!all(is.finite(counts) | is.na(counts))) {
-    stop_fn("counts must contain only finite values or NA")
+  # Pretty sure I can use is.finite to check for all the naughty things including NA.
+  if (!all(is.finite(counts))) {
+    stop_fn("counts must contain only finite values")
   }
 
   if (anyDuplicated(sample_ids) > 0) {
