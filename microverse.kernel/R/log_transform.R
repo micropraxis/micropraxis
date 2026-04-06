@@ -24,6 +24,8 @@
 #' @export
 #'
 clr <- function(x, base) {
+  validate_mvd(x)
+
   assert_data_type(
     x,
     allowed = c("counts", "relative_abundance"),

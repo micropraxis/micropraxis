@@ -112,23 +112,15 @@ test_that("clr applies the CLR formula row-wise (sample-wise)", {
   )
 })
 
-# NA handling ----------------------------------------------------------------
+# Error on bad input ---------------------------------------------------------
 
-test_that("clr propagates NA across the full sample row", {
-  # When any count is NA, log() produces NA for that element, which
-  # propagates through mean(), making the entire CLR row NA.
-  counts <- matrix(
-    c(1.0, 2.0, 4.0, 4.0, NA, 1.0),
-    nrow = 2,
-    byrow = TRUE,
-    dimnames = list(
-      c("sample_1", "sample_2"),
-      c("asv_1", "asv_2", "asv_3")
-    )
-  )
+test_that("clr throws if the input is bad", {
+  x <- mvd(counts = test_counts()) |>
+    replace_zeros_pseudocount(value = 0.5)
 
-  x <- mvd(counts = counts) |>
-    clr(base = 2)
+  # User messes with the internal table data
+  x$counts[1, 1] <- NA
 
-  expect_true(is.na(x$counts["sample_2", "asv_2"]))
+  # And we get an error!
+  expect_error(clr(x, base = 2), class = "assertion_error")
 })
