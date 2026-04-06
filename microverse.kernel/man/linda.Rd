@@ -9,8 +9,7 @@ linda(
   fixed_effects,
   random_effects = NULL,
   winsorization_cutoff = 0.03,
-  p_adjustment_method = "BH",
-  alpha = 0.05
+  p_adjustment_method = "BH"
 )
 }
 \arguments{
@@ -28,9 +27,6 @@ Winsorization process will not be conducted. (TODO move this out of the function
 
 \item{p_adjustment_method}{Character; p-value adjusting approach. See R function
 p.adjust. Default is 'BH'.}
-
-\item{alpha}{A real value between 0 and 1; significance level of differential
-abundance. Default is 0.05. (TODO: move this out of the function.)}
 }
 \description{
 Linear (Lin) model for differential abundance (DA) analysis

@@ -14,9 +14,11 @@ test_that("this linda impl matches original", {
     fixed_effects = "~ Smoke + Sex",
     random_effects = "~ 1 | SubjectID",
     winsorization_cutoff = NULL,
-    p_adjustment_method = "BH",
-    alpha = 0.1
+    p_adjustment_method = "BH"
   )
+
+  # To check p value cutoff. This is the same value as in the test oracle.
+  alpha_cutoff <- 0.1
 
   # We manually check the results since they won't all be the same, and
   # different things are allowed to be different amounts of "the same".
@@ -34,14 +36,15 @@ test_that("this linda impl matches original", {
 
   # Smokey output
 
-  # TODO: we probably shouldn't even put this column in the output at all
-  # Whether to reject or not sure be the same
+  # Whether to reject or not should be the same
+  smokey_reject <- result$output$Smokey$padj <= alpha_cutoff
   expect_equal(
-    result$output$Smokey$reject,
+    smokey_reject,
     linda_00_output$output$Smokey$reject
   )
 
-  # Some aspects of the results should be very similar regardless of the difference in df estimation.
+  # Some aspects of the results should be very similar regardless of the
+  # difference in df estimation.
   expect_equal(
     result$output$Smokey$baseMean,
     linda_00_output$output$Smokey$baseMean,
@@ -80,14 +83,15 @@ test_that("this linda impl matches original", {
 
   # Sexmale output (same tests as for Smokey)
 
-  # TODO: we probably shouldn't even put this column in the output at all
   # Whether to reject or not sure be the same
+  sexmale_reject <- result$output$Sexmale$padj <= alpha_cutoff
   expect_equal(
-    result$output$Sexmale$reject,
+    sexmale_reject,
     linda_00_output$output$Sexmale$reject
   )
 
-  # Some aspects of the results should be very similar regardless of the difference in df estimation.
+  # Some aspects of the results should be very similar regardless of the
+  # difference in df estimation.
   expect_equal(
     result$output$Sexmale$baseMean,
     linda_00_output$output$Sexmale$baseMean,
