@@ -129,25 +129,118 @@ test_that("this linda impl matches original", {
   )
 })
 
-# test_that("this linda impl matches original", {
-#   # See _create_test_data folder for creating this data.
-#   linda_00_input <- readRDS(test_path("test_data", "linda_00_input.rds"))
-#   linda_00_output <- readRDS(test_path("test_data", "linda_00_output.rds"))
+# Test data (linda needs a real-ish amount of data because it is fitting models)
 
-#   x <- microverse.kernel::mvd(
-#     t(linda_00_input$otus),
-#     linda_00_input$metadata
-#   ) |>
-#     microverse.kernel::clr(base = 2)
+test_linda__sample_metadata <- data.frame(
+  SampleID = paste0("S", 1:10),
+  Group = c(
+    rep("Control", times = 5),
+    rep("Treatment", times = 5)
+  ),
+  Individual = c(1, 1, 2, 2, 3, 3, 4, 4, 5, 5),
+  Days = rep(c(0, 10), times = 5),
+  stringsAsFactors = FALSE,
+  row.names = paste0("S", 1:10)
+)
 
-#   result <- microverse.kernel::linda(
-#     x,
-#     fixed_effects = "~ Smoke + Sex",
-#     random_effects = "~ 1 | SubjectID",
-#     winsorization_cutoff = NULL,
-#     p_adjustment_method = "BH",
-#     alpha = 0.1
-#   )
+test_linda__counts <- matrix(
+  rnbinom(n = 10 * 50, mu = 10, size = 10),
+  nrow = 10,
+  ncol = 50,
+  dimnames = list(
+    sample_names = test_linda__sample_metadata$SampleID,
+    asv_names = paste0("ASV", 1:50)
+  )
+)
+test_linda__counts[test_linda__counts == 0] <- 1
 
-#   expect_true(TRUE)
-# })
+test_linda__make_mvd <- function() {
+  mvd(
+    counts = test_linda__counts,
+    metadata = test_linda__sample_metadata
+  )
+}
+
+test_linda__basic_fixed_effects <- "~ Group"
+
+# Validation -----------------------------------------------------------------
+
+# LinDA has some rules about the data. Let's check that these are enforced.
+
+test_that("linda throws if any counts are NA", {
+  x <- test_linda__make_mvd()
+  x |> clr(base = 2)
+
+  # User messes with the internal table data
+  x$counts[1, 1] <- NA
+
+  # And we get an error!
+  expect_error(
+    linda(
+      x,
+      fixed_effects = "~ Group",
+      random_effects = NULL,
+      winsorization_cutoff = 0.03,
+      p_adjustment_method = "BH"
+    ),
+    class = "assertion_error"
+  )
+})
+
+test_that("linda throws if fixed_effects has good & bad variables", {
+  x <- test_linda__make_mvd() |> clr(base = 2)
+
+  expect_error(
+    # Group is in there BadVar is not
+    linda(x, fixed_effects = "~ Group + BadVar"),
+    class = "assertion_error"
+  )
+})
+
+test_that("linda throws if fixed_effects has only bad variables", {
+  x <- test_linda__make_mvd() |> clr(base = 2)
+
+  expect_error(
+    # Group is in there BadVar is not
+    linda(x, fixed_effects = "~ BadVar"),
+    class = "assertion_error"
+  )
+})
+
+test_that("linda throws if random_effects has good & bad variables", {
+  x <- test_linda__make_mvd() |> clr(base = 2)
+
+  expect_error(
+    # Group is in there BadVar is not
+    linda(
+      x,
+      fixed_effects = "~ Group",
+      random_effects = "~ Individual + BadVar"
+    ),
+    class = "assertion_error"
+  )
+})
+
+test_that("linda throws if random_effects has only bad variables", {
+  x <- test_linda__make_mvd() |> clr(base = 2)
+
+  expect_error(
+    # Group is in there BadVar is not
+    linda(
+      x,
+      fixed_effects = "~ Group",
+      random_effects = "~ BadVar"
+    ),
+    class = "assertion_error"
+  )
+})
+
+
+test_that("linda throws state_error when data is not CLR-transformed", {
+  x <- test_linda__make_mvd()
+
+  expect_error(
+    linda(x, fixed_effects = test_linda__basic_fixed_effects),
+    class = "state_error"
+  )
+})

@@ -3,6 +3,8 @@
 
 # Error constructors ---------------------------------------------------------
 
+# Assertion errors are more like when user provides a formula with variables
+# that aren't in the data.
 new_assertion_error <- function(message, call = NULL) {
   structure(
     class = c("assertion_error", "microverse_error", "error", "condition"),
@@ -10,6 +12,8 @@ new_assertion_error <- function(message, call = NULL) {
   )
 }
 
+# State errors are more like when user tries to run Aitchison distance on
+# non-CLR transformed data, that sort of thing.
 new_state_error <- function(message, current, expected, call = NULL) {
   structure(
     class = c("state_error", "microverse_error", "error", "condition"),

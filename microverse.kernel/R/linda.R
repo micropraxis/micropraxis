@@ -84,6 +84,16 @@ all_variables <- function(fixed_effects, random_effects) {
   }
 }
 
+check_all_variables <- function(allvars, sample_metadata_names) {
+  missing_vars <- setdiff(allvars, sample_metadata_names)
+  if (length(missing_vars) > 0) {
+    stop_assertion(
+      "The following variables are not present in the sample metadata: ",
+      paste(missing_vars, collapse = ", ")
+    )
+  }
+}
+
 #' Linear (Lin) model for differential abundance (DA) analysis
 #'
 #' @param x An `mvd` object
@@ -111,8 +121,11 @@ linda <- function(
   winsorization_cutoff = 0.03,
   p_adjustment_method = "BH"
 ) {
-  # TODO: check the x arg
-  # TODO: check the formula arg
+  validate_mvd(x)
+
+  assert_data_type(x, allowed = "clr", call = "aitchison_distance")
+
+  # TODO: check the x arg is in proper state (counts are checked but what about sample meta?)
   # TODO: check the winsorization_cutoff arg
 
   # Here are a bunch of to dos that the original code does. Many of these will
@@ -120,9 +133,6 @@ linda <- function(
   # here so that we can ensure we have something implemented to take care of
   # them all.
   #
-  # TODO: stop if not valid mvd object
-  # TODO: stop if any of the counts are NA
-  # TODO: stop if the data isn't CLR transformed
   # TODO: remove samples with NA values in any of the variables of the formula
   # TODO: remove samples with zero total
   # TODO: Filter features based on prevalence, mean abundance, and maximum abundance
@@ -137,6 +147,10 @@ linda <- function(
   allvars <- all_variables(
     fixed_effects = fixed_effects,
     random_effects = random_effects
+  )
+  check_all_variables(
+    allvars = allvars,
+    sample_metadata_names = colnames(meta.dat)
   )
   Z <- as.data.frame(meta.dat[, allvars])
 

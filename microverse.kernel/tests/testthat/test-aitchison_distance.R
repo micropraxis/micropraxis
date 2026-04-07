@@ -9,6 +9,7 @@ test_that("aitchison_distance throws state_error when data is not CLR-transforme
   expect_error(aitchison_distance(x), class = "state_error")
 })
 
+# TODO: I don't think we actually need this test
 # That is, zero replacement has happened but transformation has not yet happened.
 test_that("aitchison_distance throws state_error on counts with zeros replaced", {
   x <- test_mvd_zeros_absent()
