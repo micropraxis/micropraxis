@@ -125,7 +125,6 @@ linda <- function(
 
   assert_data_type(x, allowed = "clr", call = "aitchison_distance")
 
-  # TODO: check the x arg is in proper state (counts are checked but what about sample meta?)
   # TODO: check the winsorization_cutoff arg
 
   # Here are a bunch of to dos that the original code does. Many of these will
@@ -133,11 +132,11 @@ linda <- function(
   # here so that we can ensure we have something implemented to take care of
   # them all.
   #
-  # TODO: remove samples with NA values in any of the variables of the formula
-  # TODO: remove samples with zero total
-  # TODO: Filter features based on prevalence, mean abundance, and maximum abundance
-  # TODO: early return if all features were filtered out
-  # TODO: Warn about features with less than 3 nonzero values
+  # TODO: remove samples with NA values in any of the variables of the formula (we throw in this function)
+  # TODO: remove samples with zero total (handle this in filtering functions)
+  # TODO: Filter features based on prevalence, mean abundance, and maximum abundance (handle in filtering functions)
+  # TODO: early return if all features were filtered out (handle in filtering functions)
+  # TODO: Warn about features with less than 3 nonzero values (handle in filtering functions and on mvd creation)
 
   # Set up the original variable names as the original linda function for now.
   feature.dat <- t(x$counts)
