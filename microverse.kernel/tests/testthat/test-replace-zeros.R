@@ -48,6 +48,15 @@ test_that("replace_zeros_pseudocount does not change data_type", {
   expect_identical(x$state$data_type, "counts")
 })
 
+test_that("replace_zeros_pseudocount sets user_replaced_zeros", {
+  x <- mvd(counts = test_counts())
+  expect_false(x$state$user_replaced_zeros)
+
+  x <- x |> replace_zeros_pseudocount(value = 0.5)
+  expect_true(x$state$user_replaced_zeros)
+})
+
+
 # Provenance -----------------------------------------------------------------
 
 test_that("replace_zeros_pseudocount records provenance step with args", {

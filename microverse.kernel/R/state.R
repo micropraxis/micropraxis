@@ -5,16 +5,19 @@
 # not. I'm leaning towards not exposing it to the user.
 
 # Internal state object constructor. Does no validation.
-new_state <- function(data_type, winsorized) {
+new_state <- function(data_type, winsorized, user_replaced_zeros) {
   structure(
     list(
       data_type = data_type,
-      winsorized = winsorized
+      winsorized = winsorized,
+      user_replaced_zeros = user_replaced_zeros
     ),
     class = c("state", "microverse")
   )
 }
 
+
+# TODO: this is really checking the state object as a whole too, not just fields.
 check_state_fields <- function(x, stop_fn) {
   errors <- character(0)
 
@@ -37,6 +40,12 @@ check_state_fields <- function(x, stop_fn) {
   winsorized_good <- is.logical(x$winsorized) && length(x$winsorized) == 1
   if (!winsorized_good) {
     errors <- append(errors, "winsorized must be a logical scalar")
+  }
+
+  user_replaced_zeros_good <- is.logical(x$user_replaced_zeros) &&
+    length(x$user_replaced_zeros) == 1
+  if (!user_replaced_zeros_good) {
+    errors <- append(errors, "user_replaced_zeros must be a logical scalar")
   }
 
   # Show users a semi-nice looking summary of all errors
@@ -68,6 +77,8 @@ audit_state <- function(x) {
 
 
 # TODO: worth writing a comment or two about what "stop" is (ie the function)
+
+# TODO: slightly confusing that these assertions work on the mvd object and not the state object. Probably should make them all work on the state object.
 
 # Throws state_error if x$state$data_type is not in `allowed`.
 # Throws internal_error if x$state$data_type is NULL, which indicates
@@ -139,4 +150,45 @@ assert_zeros_present <- function(x, call) {
 
 has_zeros <- function(x) {
   any(x == 0, na.rm = TRUE)
+}
+
+is_winsorized <- function(state) {
+  state$winsorized
+}
+
+has_user_replaced_zeros <- function(state) {
+  state$user_replaced_zeros
+}
+
+
+refute_winsorized <- function(state, call) {
+  if (isTRUE(is_winsorized(state))) {
+    stop_state(
+      message = sprintf(
+        "cannot apply %s: counts have already been winsorized",
+        call
+      ),
+      current = "count table is winsorized",
+      expected = "count table is not winsorized",
+      call = call
+    )
+  }
+
+  invisible(NULL)
+}
+
+refute_user_replaced_zeros <- function(state, call) {
+  if (isTRUE(has_user_replaced_zeros(state))) {
+    stop_state(
+      message = sprintf(
+        "cannot apply %s: zero replacement has already been performed on counts",
+        call
+      ),
+      current = "zero replacement has already happend",
+      expected = "zero replacement has not already happened",
+      call = call
+    )
+  }
+
+  invisible(NULL)
 }

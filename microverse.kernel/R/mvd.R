@@ -233,7 +233,8 @@ mvd <- function(counts, metadata = NULL) {
     # relative abundances, proportions, etc.
     state = new_state(
       data_type = "counts",
-      winsorized = FALSE
+      winsorized = FALSE,
+      user_replaced_zeros = FALSE
     ) |>
       audit_state(),
     provenance = list()

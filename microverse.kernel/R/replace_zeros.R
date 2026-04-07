@@ -23,5 +23,8 @@ replace_zeros_pseudocount <- function(x, value) {
     args = list(value = value)
   )
 
+  # TRUE: go through the access functions
+  x$state$user_replaced_zeros <- TRUE
+
   audit_mvd(x)
 }
