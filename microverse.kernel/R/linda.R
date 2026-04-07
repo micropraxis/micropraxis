@@ -148,10 +148,26 @@ linda <- function(
     fixed_effects = fixed_effects,
     random_effects = random_effects
   )
+  # TODO: this should probably be renamed to check presence or something
   check_all_variables(
     allvars = allvars,
     sample_metadata_names = colnames(meta.dat)
   )
+
+  # LinDA doesn't allow samples to have NA values in any of the variables
+  # included in the formulas
+  bad_cols <- columns_with_na_values(meta.dat[, allvars, drop = FALSE])
+  if (length(bad_cols) > 0) {
+    msg <- paste(
+      "NA values found in columns:",
+      paste(bad_cols, collapse = ", "),
+      "\nPlease remove or impute these values before running linda."
+    )
+    stop_assertion(msg)
+  }
+
+  # TODO: this Z data frame will have weird colnames. Not sure if it's important to fix or not.
+  # TODO: the original linda code doesn't use the drop = FALSE thing, so single variable formulas will make vectors here. Is that an issue?
   Z <- as.data.frame(meta.dat[, allvars])
 
   # Filter samples: remove samples with NA values in any of the variables

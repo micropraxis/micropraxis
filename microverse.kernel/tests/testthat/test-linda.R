@@ -244,3 +244,64 @@ test_that("linda throws state_error when data is not CLR-transformed", {
     class = "state_error"
   )
 })
+
+test_that("NA in sample metadata are handled correctly", {
+  # This is something the user should filter out
+  # TODO: docs
+  # TODO: is this a state or assertion error? Probably assertion, because the state error is for validation of mvd object itself. And the mvd object isn't in a bad state, just what the user wants to do with it.
+
+  # We do it like this so we can mess with the internals for the tests.
+  make_test_data <- function() {
+    sample_metadata <- data.frame(
+      SampleID = paste0("S", 1:10),
+      Group = c(
+        rep("Control", times = 5),
+        rep("Treatment", times = 5)
+      ),
+      Individual = c(1, 1, 2, 2, 3, 3, 4, 4, 5, 5),
+      Days = rep(c(0, 10), times = 5),
+      stringsAsFactors = FALSE,
+      row.names = paste0("S", 1:10)
+    )
+
+    counts <- matrix(
+      rnbinom(n = 10 * 50, mu = 10, size = 10),
+      nrow = 10,
+      ncol = 50,
+      dimnames = list(
+        sample_names = test_linda__sample_metadata$SampleID,
+        asv_names = paste0("ASV", 1:50)
+      )
+    )
+    counts[counts == 0] <- 1
+
+    x <- mvd(counts = counts, metadata = sample_metadata) |>
+      clr(base = 2)
+
+    x
+  }
+
+  test_that("linda throws if sample has NA in any fixed effect variable", {
+    x <- make_test_data()
+
+    x$metadata$Group[1] <- NA
+
+    expect_error(
+      linda(x, fixed_effects = "~ Group"),
+      class = "assertion_error",
+      regexp = "Group"
+    )
+  })
+
+  test_that("linda throws if sample has NA in any random effect variable", {
+    x <- make_test_data()
+
+    x$metadata$Individual[1] <- NA
+
+    expect_error(
+      linda(x, fixed_effects = "~ Group", random_effects = "~ Individual"),
+      class = "assertion_error",
+      regexp = "Individual"
+    )
+  })
+})
