@@ -55,7 +55,7 @@ test_that("assert_data_type throws internal_error when data_type is NULL", {
 
 # assert_zeros_absent --------------------------------------------------------
 
-test_that("assert_zeros_absent passes when zeros_absent is TRUE", {
+test_that("assert_zeros_absent passes when no zeros are present", {
   counts <- matrix(
     c(1.0, 2.0, 3.0, 4.0),
     nrow = 2,
@@ -65,7 +65,7 @@ test_that("assert_zeros_absent passes when zeros_absent is TRUE", {
   expect_no_error(assert_zeros_absent(x, call = "test"))
 })
 
-test_that("assert_zeros_absent throws state_error when zeros_absent is FALSE", {
+test_that("assert_zeros_absent throws state_error when zeros are present", {
   counts <- matrix(
     c(1.0, 0.0, 3.0, 4.0),
     nrow = 2,
@@ -79,19 +79,9 @@ test_that("assert_zeros_absent throws state_error when zeros_absent is FALSE", {
   )
 })
 
-test_that("assert_zeros_absent throws internal_error when zeros_absent is NULL", {
-  x <- mvd(counts = test_counts())
-  x$state$zeros_absent <- NULL
-
-  expect_error(
-    assert_zeros_absent(x, call = "clr"),
-    class = "internal_error"
-  )
-})
-
 # assert_zeros_present -------------------------------------------------------
 
-test_that("assert_zeros_present passes when zeros_absent is FALSE", {
+test_that("assert_zeros_present passes when zeros are present", {
   counts <- matrix(
     c(1.0, 0.0, 3.0, 4.0),
     nrow = 2,
@@ -101,7 +91,7 @@ test_that("assert_zeros_present passes when zeros_absent is FALSE", {
   expect_no_error(assert_zeros_present(x, call = "test"))
 })
 
-test_that("assert_zeros_present throws state_error when zeros_absent is TRUE", {
+test_that("assert_zeros_present throws state_error when zeros are absent", {
   counts <- matrix(
     c(1.0, 2.0, 3.0, 4.0),
     nrow = 2,
@@ -112,15 +102,5 @@ test_that("assert_zeros_present throws state_error when zeros_absent is TRUE", {
   expect_error(
     assert_zeros_present(x, call = "replace_zeros_pseudocount"),
     class = "state_error"
-  )
-})
-
-test_that("assert_zeros_present throws internal_error when zeros_absent is NULL", {
-  x <- mvd(counts = test_counts())
-  x$state$zeros_absent <- NULL
-
-  expect_error(
-    assert_zeros_present(x, call = "replace_zeros_pseudocount"),
-    class = "internal_error"
   )
 })

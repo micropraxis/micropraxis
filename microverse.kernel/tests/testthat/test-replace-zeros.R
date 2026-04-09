@@ -41,13 +41,6 @@ test_that("replace_zeros_pseudocount throws state_error on CLR-transformed data"
 
 # State mutations ------------------------------------------------------------
 
-test_that("replace_zeros_pseudocount sets zeros_absent to TRUE", {
-  x <- mvd(counts = test_counts()) |>
-    replace_zeros_pseudocount(value = 0.5)
-
-  expect_true(x$state$zeros_absent)
-})
-
 test_that("replace_zeros_pseudocount does not change data_type", {
   x <- mvd(counts = test_counts()) |>
     replace_zeros_pseudocount(value = 0.5)

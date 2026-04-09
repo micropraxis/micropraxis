@@ -47,23 +47,6 @@ test_that("clr sets data_type to 'clr'", {
   expect_identical(x$state$data_type, "clr")
 })
 
-test_that("clr does not change zeros_absent", {
-  counts <- matrix(
-    c(1.0, 2.0, 4.0, 4.0, 2.0, 1.0),
-    nrow = 2,
-    byrow = TRUE,
-    dimnames = list(
-      c("sample_1", "sample_2"),
-      c("asv_1", "asv_2", "asv_3")
-    )
-  )
-  x <- mvd(counts = counts)
-  zeros_absent_before <- x$state$zeros_absent
-  x <- clr(x, base = 2)
-
-  expect_identical(x$state$zeros_absent, zeros_absent_before)
-})
-
 # Provenance -----------------------------------------------------------------
 
 test_that("clr records provenance step with args", {

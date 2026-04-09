@@ -233,7 +233,6 @@ mvd <- function(counts, metadata = NULL) {
     # relative abundances, proportions, etc.
     state = new_state(
       data_type = "counts",
-      zeros_absent = !any(counts == 0, na.rm = TRUE),
       winsorized = FALSE
     ) |>
       audit_state(),

@@ -5,17 +5,10 @@
 # not. I'm leaning towards not exposing it to the user.
 
 # Internal state object constructor. Does no validation.
-new_state <- function(data_type, zeros_absent, winsorized) {
+new_state <- function(data_type, winsorized) {
   structure(
     list(
       data_type = data_type,
-      # TODO: before, this was used to track if a zero replacement operation was
-      # done. But that kind of messed up our state checking (as in calling CLR
-      # on data with no zeros that had not been zero replaced was flagged as an
-      # error when it shouldn't have been. Now, since this is purely a property
-      # of the data, we could drop this field entirely from the state, and
-      # provide a function to calculate it on demand.)
-      zeros_absent = zeros_absent,
       winsorized = winsorized
     ),
     class = c("state", "microverse")
@@ -39,12 +32,6 @@ check_state_fields <- function(x, stop_fn) {
       errors,
       "data_type must be one of 'counts', 'proportions', 'clr'"
     )
-  }
-
-  # TODO: will be removing this field
-  zeros_absent_good <- is.logical(x$zeros_absent) && length(x$zeros_absent) == 1
-  if (!zeros_absent_good) {
-    errors <- append(errors, "zeros_absent must be a logical scalar")
   }
 
   winsorized_good <- is.logical(x$winsorized) && length(x$winsorized) == 1
@@ -114,22 +101,8 @@ assert_data_type <- function(x, allowed, call) {
   invisible(NULL)
 }
 
-# Throws state_error if x$state$zeros_absent is FALSE, i.e. zeros are present
-# and have not been handled before an operation that requires it (e.g. clr).
-# Throws internal_error if x$state$zeros_absent is NULL.
 assert_zeros_absent <- function(x, call) {
-  value <- x$state$zeros_absent
-
-  if (is.null(value)) {
-    stop_internal(
-      sprintf(
-        "state$zeros_absent is NULL in '%s'; this is a bug in the package",
-        call
-      )
-    )
-  }
-
-  if (!isTRUE(value)) {
+  if (isTRUE(has_zeros(x$counts))) {
     stop_state(
       message = sprintf(
         paste0(
@@ -139,8 +112,8 @@ assert_zeros_absent <- function(x, call) {
         call,
         call
       ),
-      current = "zeros_absent = FALSE",
-      expected = "zeros_absent = TRUE",
+      current = "count table has zeros",
+      expected = "count table has no zeros",
       call = call
     )
   }
@@ -148,35 +121,22 @@ assert_zeros_absent <- function(x, call) {
   invisible(NULL)
 }
 
-# Throws state_error if x$state$zeros_absent is TRUE, i.e. no zeros remain
-# in the counts matrix and zero replacement is unnecessary.
-# Throws internal_error if x$state$zeros_absent is NULL.
 assert_zeros_present <- function(x, call) {
-  value <- x$state$zeros_absent
-
-  if (is.null(value)) {
-    stop_internal(
-      sprintf(
-        "state$zeros_absent is NULL in '%s'; this is a bug in the package",
-        call
-      )
-    )
-  }
-
-  if (isTRUE(value)) {
+  if (!isTRUE(has_zeros(x$counts))) {
     stop_state(
       message = sprintf(
-        paste0(
-          "cannot apply '%s': no zeros remain in the counts matrix, ",
-          "this call is unnecessary"
-        ),
+        "cannot apply '%s': no zeros remain in the counts matrix.",
         call
       ),
-      current = "zeros_absent = TRUE",
-      expected = "zeros_absent = FALSE",
+      current = "count table has no zeros",
+      expected = "count table has zeros",
       call = call
     )
   }
 
   invisible(NULL)
+}
+
+has_zeros <- function(x) {
+  any(x == 0, na.rm = TRUE)
 }

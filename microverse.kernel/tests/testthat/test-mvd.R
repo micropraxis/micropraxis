@@ -29,26 +29,6 @@ test_that("mvd initialises state$data_type to 'counts'", {
   expect_identical(x$state$data_type, "counts")
 })
 
-test_that("mvd initialises state$zeros_absent to FALSE when counts contain zeros", {
-  counts <- matrix(
-    c(1.0, 0.0, 3.0, 4.0),
-    nrow = 2,
-    dimnames = list(c("s1", "s2"), c("f1", "f2"))
-  )
-  x <- mvd(counts = counts)
-  expect_identical(x$state$zeros_absent, FALSE)
-})
-
-test_that("mvd initialises state$zeros_absent to TRUE when counts contain no zeros", {
-  counts <- matrix(
-    c(1.0, 2.0, 3.0, 4.0),
-    nrow = 2,
-    dimnames = list(c("s1", "s2"), c("f1", "f2"))
-  )
-  x <- mvd(counts = counts)
-  expect_identical(x$state$zeros_absent, TRUE)
-})
-
 # Coercing the counts --------------------------------------------------------
 
 test_that("data frame counts are coerced to matrix", {
