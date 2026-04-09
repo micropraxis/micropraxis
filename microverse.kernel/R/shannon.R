@@ -26,7 +26,7 @@ shannon <- function(x, base) {
 
   assert_data_type(
     x,
-    allowed = c("counts", "relative_abundance"),
+    allowed = c("counts", "proportions"),
     call = "shannon"
   )
 

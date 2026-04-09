@@ -28,7 +28,8 @@ clr <- function(x, base) {
 
   assert_data_type(
     x,
-    allowed = c("counts", "relative_abundance"),
+    # TODO: could use an assertion to make sure these are actually valid data_types
+    allowed = c("counts", "proportions"),
     call = "clr"
   )
   assert_zeros_absent(x, call = "clr")

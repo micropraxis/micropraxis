@@ -109,6 +109,12 @@ check_mvd_fields <- function(x, stop_fn) {
     stop_fn("colnames(counts) must be identical to feature_ids")
   }
 
+  # State checks -------------------------------------------------------------
+
+  check_state_fields(x$state, stop_fn = stop_fn)
+
+  # All good! ----------------------------------------------------------------
+
   x
 }
 
@@ -225,16 +231,12 @@ mvd <- function(counts, metadata = NULL) {
     # TODO: we should probably check that the user has actually provided counts.
     # In theory, a user might try and provide log ratio transformed values, or
     # relative abundances, proportions, etc.
-    state = list(
+    state = new_state(
       data_type = "counts",
-      # TODO: before, this was used to track if a zero replacement operation was
-      # done. But that kind of messed up our state checking (as in calling CLR
-      # on data with no zeros that had not been zero replaced was flagged as an
-      # error when it shouldn't have been. Now, since this is purely a property
-      # of the data, we could drop this field entirely from the state, and
-      # provide a function to calculate it on demand.)
-      zeros_absent = !any(counts == 0, na.rm = TRUE)
-    ),
+      zeros_absent = !any(counts == 0, na.rm = TRUE),
+      winsorized = FALSE
+    ) |>
+      audit_state(),
     provenance = list()
   ) |>
     validate_mvd()
