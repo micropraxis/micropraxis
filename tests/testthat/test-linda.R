@@ -1,0 +1,307 @@
+test_that("this linda impl matches original", {
+  # See _create_test_data folder for creating this data.
+  linda_00_input <- readRDS(test_path("test_data", "linda_00_input.rds"))
+  linda_00_output <- readRDS(test_path("test_data", "linda_00_output.rds"))
+
+  x <- micropraxis::mvd(
+    t(linda_00_input$otus),
+    linda_00_input$metadata
+  ) |>
+    micropraxis::clr(base = 2)
+
+  result <- micropraxis::linda(
+    x,
+    fixed_effects = "~ Smoke + Sex",
+    random_effects = "~ 1 | SubjectID",
+    winsorization_cutoff = NULL,
+    p_adjustment_method = "BH"
+  )
+
+  # To check p value cutoff. This is the same value as in the test oracle.
+  alpha_cutoff <- 0.1
+
+  # We manually check the results since they won't all be the same, and
+  # different things are allowed to be different amounts of "the same".
+
+  # NOTE: the degrees of freedom (df) won't be the same as they use different estimation methods.
+
+  # Variables should be the same
+  expect_equal(result$variables, linda_00_output$variables)
+
+  # Fit diagnostics should be the same
+  expect_equal(result$fit.diagnostics, linda_00_output$fit.diagnostics)
+
+  # Bias estimates should be quite close
+  expect_equal(result$bias, linda_00_output$bias, tolerance = 1e-5)
+
+  # Smokey output
+
+  # Whether to reject or not should be the same
+  smokey_reject <- result$output$Smokey$padj <= alpha_cutoff
+  expect_equal(
+    smokey_reject,
+    linda_00_output$output$Smokey$reject
+  )
+
+  # Some aspects of the results should be very similar regardless of the
+  # difference in df estimation.
+  expect_equal(
+    result$output$Smokey$baseMean,
+    linda_00_output$output$Smokey$baseMean,
+    tolerance = 1e-5
+  )
+  expect_equal(
+    result$output$Smokey$log2FoldChange,
+    linda_00_output$output$Smokey$log2FoldChange,
+    tolerance = 1e-5
+  )
+  expect_equal(
+    result$output$Smokey$lfcSE,
+    linda_00_output$output$Smokey$lfcSE,
+    tolerance = 1e-5
+  )
+  expect_equal(
+    result$output$Smokey$stat,
+    linda_00_output$output$Smokey$stat,
+    tolerance = 1e-5
+  )
+
+  # p-values will be less similar, though still pretty similar!
+  expect_equal(
+    result$output$Smokey$pvalue,
+    linda_00_output$output$Smokey$pvalue,
+    tolerance = 1e-3
+  )
+
+  # The adjusted p-values are a bit further apart, because of the df estimation
+  # used in lmerTest.
+  expect_equal(
+    result$output$Smokey$padj,
+    linda_00_output$output$Smokey$padj,
+    tolerance = 1e-2
+  )
+
+  # Sexmale output (same tests as for Smokey)
+
+  # Whether to reject or not sure be the same
+  sexmale_reject <- result$output$Sexmale$padj <= alpha_cutoff
+  expect_equal(
+    sexmale_reject,
+    linda_00_output$output$Sexmale$reject
+  )
+
+  # Some aspects of the results should be very similar regardless of the
+  # difference in df estimation.
+  expect_equal(
+    result$output$Sexmale$baseMean,
+    linda_00_output$output$Sexmale$baseMean,
+    tolerance = 1e-5
+  )
+  expect_equal(
+    result$output$Sexmale$log2FoldChange,
+    linda_00_output$output$Sexmale$log2FoldChange,
+    tolerance = 1e-5
+  )
+  expect_equal(
+    result$output$Sexmale$lfcSE,
+    linda_00_output$output$Sexmale$lfcSE,
+    tolerance = 1e-5
+  )
+  expect_equal(
+    result$output$Sexmale$stat,
+    linda_00_output$output$Sexmale$stat,
+    tolerance = 1e-5
+  )
+
+  # p-values will be less similar, though still pretty similar!
+  expect_equal(
+    result$output$Sexmale$pvalue,
+    linda_00_output$output$Sexmale$pvalue,
+    tolerance = 1e-3
+  )
+
+  # The adjusted p-values are a bit further apart, because of the df estimation
+  # used in lmerTest.
+  expect_equal(
+    result$output$Sexmale$padj,
+    linda_00_output$output$Sexmale$padj,
+    tolerance = 1e-2
+  )
+})
+
+# Test data (linda needs a real-ish amount of data because it is fitting models)
+
+test_linda__sample_metadata <- data.frame(
+  SampleID = paste0("S", 1:10),
+  Group = c(
+    rep("Control", times = 5),
+    rep("Treatment", times = 5)
+  ),
+  Individual = c(1, 1, 2, 2, 3, 3, 4, 4, 5, 5),
+  Days = rep(c(0, 10), times = 5),
+  stringsAsFactors = FALSE,
+  row.names = paste0("S", 1:10)
+)
+
+test_linda__counts <- matrix(
+  rnbinom(n = 10 * 50, mu = 10, size = 10),
+  nrow = 10,
+  ncol = 50,
+  dimnames = list(
+    sample_names = test_linda__sample_metadata$SampleID,
+    asv_names = paste0("ASV", 1:50)
+  )
+)
+test_linda__counts[test_linda__counts == 0] <- 1
+
+test_linda__make_mvd <- function() {
+  mvd(
+    counts = test_linda__counts,
+    metadata = test_linda__sample_metadata
+  )
+}
+
+test_linda__basic_fixed_effects <- "~ Group"
+
+# Validation -----------------------------------------------------------------
+
+# LinDA has some rules about the data. Let's check that these are enforced.
+
+test_that("linda throws if any counts are NA", {
+  x <- test_linda__make_mvd()
+  x |> clr(base = 2)
+
+  # User messes with the internal table data
+  x$counts[1, 1] <- NA
+
+  # And we get an error!
+  expect_error(
+    linda(
+      x,
+      fixed_effects = "~ Group",
+      random_effects = NULL,
+      winsorization_cutoff = 0.03,
+      p_adjustment_method = "BH"
+    ),
+    class = "assertion_error"
+  )
+})
+
+test_that("linda throws if fixed_effects has good & bad variables", {
+  x <- test_linda__make_mvd() |> clr(base = 2)
+
+  expect_error(
+    # Group is in there BadVar is not
+    linda(x, fixed_effects = "~ Group + BadVar"),
+    class = "assertion_error"
+  )
+})
+
+test_that("linda throws if fixed_effects has only bad variables", {
+  x <- test_linda__make_mvd() |> clr(base = 2)
+
+  expect_error(
+    # Group is in there BadVar is not
+    linda(x, fixed_effects = "~ BadVar"),
+    class = "assertion_error"
+  )
+})
+
+test_that("linda throws if random_effects has good & bad variables", {
+  x <- test_linda__make_mvd() |> clr(base = 2)
+
+  expect_error(
+    # Group is in there BadVar is not
+    linda(
+      x,
+      fixed_effects = "~ Group",
+      random_effects = "~ Individual + BadVar"
+    ),
+    class = "assertion_error"
+  )
+})
+
+test_that("linda throws if random_effects has only bad variables", {
+  x <- test_linda__make_mvd() |> clr(base = 2)
+
+  expect_error(
+    # Group is in there BadVar is not
+    linda(
+      x,
+      fixed_effects = "~ Group",
+      random_effects = "~ BadVar"
+    ),
+    class = "assertion_error"
+  )
+})
+
+
+test_that("linda throws state_error when data is not CLR-transformed", {
+  x <- test_linda__make_mvd()
+
+  expect_error(
+    linda(x, fixed_effects = test_linda__basic_fixed_effects),
+    class = "state_error"
+  )
+})
+
+test_that("NA in sample metadata are handled correctly", {
+  # This is something the user should filter out
+  # TODO: docs
+  # TODO: is this a state or assertion error? Probably assertion, because the state error is for validation of mvd object itself. And the mvd object isn't in a bad state, just what the user wants to do with it.
+
+  # We do it like this so we can mess with the internals for the tests.
+  make_test_data <- function() {
+    sample_metadata <- data.frame(
+      SampleID = paste0("S", 1:10),
+      Group = c(
+        rep("Control", times = 5),
+        rep("Treatment", times = 5)
+      ),
+      Individual = c(1, 1, 2, 2, 3, 3, 4, 4, 5, 5),
+      Days = rep(c(0, 10), times = 5),
+      stringsAsFactors = FALSE,
+      row.names = paste0("S", 1:10)
+    )
+
+    counts <- matrix(
+      rnbinom(n = 10 * 50, mu = 10, size = 10),
+      nrow = 10,
+      ncol = 50,
+      dimnames = list(
+        sample_names = test_linda__sample_metadata$SampleID,
+        asv_names = paste0("ASV", 1:50)
+      )
+    )
+    counts[counts == 0] <- 1
+
+    x <- mvd(counts = counts, metadata = sample_metadata) |>
+      clr(base = 2)
+
+    x
+  }
+
+  test_that("linda throws if sample has NA in any fixed effect variable", {
+    x <- make_test_data()
+
+    x$metadata$Group[1] <- NA
+
+    expect_error(
+      linda(x, fixed_effects = "~ Group"),
+      class = "assertion_error",
+      regexp = "Group"
+    )
+  })
+
+  test_that("linda throws if sample has NA in any random effect variable", {
+    x <- make_test_data()
+
+    x$metadata$Individual[1] <- NA
+
+    expect_error(
+      linda(x, fixed_effects = "~ Group", random_effects = "~ Individual"),
+      class = "assertion_error",
+      regexp = "Individual"
+    )
+  })
+})

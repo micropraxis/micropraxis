@@ -1,0 +1,113 @@
+# SPDX-License-Identifier: GPL-3.0
+# SPDX-FileCopyrightText: 2026 micropraxis authors
+
+# State guards ---------------------------------------------------------------
+
+test_that("replace_zeros_pseudocount throws state_error when data has no zeros", {
+  counts <- matrix(
+    c(1.0, 2.0, 3.0, 4.0, 5.0, 6.0),
+    nrow = 2,
+    dimnames = list(
+      c("sample_1", "sample_2"),
+      c("asv_1", "asv_2", "asv_3")
+    )
+  )
+  x <- mvd(counts = counts)
+
+  expect_error(
+    replace_zeros_pseudocount(x, value = 0.5),
+    class = "state_error"
+  )
+})
+
+test_that("replace_zeros_pseudocount throws state_error when called twice", {
+  x <- mvd(counts = test_counts()) |>
+    replace_zeros_pseudocount(value = 0.5)
+
+  expect_error(
+    replace_zeros_pseudocount(x, value = 0.5),
+    class = "state_error"
+  )
+})
+
+test_that("replace_zeros_pseudocount throws state_error on CLR-transformed data", {
+  x <- test_mvd_clr()
+
+  expect_error(
+    replace_zeros_pseudocount(x, value = 0.5),
+    class = "state_error"
+  )
+})
+
+# State mutations ------------------------------------------------------------
+
+test_that("replace_zeros_pseudocount does not change data_type", {
+  x <- mvd(counts = test_counts()) |>
+    replace_zeros_pseudocount(value = 0.5)
+
+  expect_identical(x$state$data_type, "counts")
+})
+
+test_that("replace_zeros_pseudocount sets user_replaced_zeros", {
+  x <- mvd(counts = test_counts())
+  expect_false(x$state$user_replaced_zeros)
+
+  x <- x |> replace_zeros_pseudocount(value = 0.5)
+  expect_true(x$state$user_replaced_zeros)
+})
+
+
+# Provenance -----------------------------------------------------------------
+
+test_that("replace_zeros_pseudocount records provenance step with args", {
+  x <- mvd(counts = test_counts(), metadata = test_metadata()) |>
+    replace_zeros_pseudocount(value = 0.5)
+
+  expect_provenance_step(
+    x,
+    step = "replace_zeros_pseudocount",
+    args = list(value = 0.5)
+  )
+})
+
+# Correctness ----------------------------------------------------------------
+
+test_that("replace_zeros_pseudocount replaces zeros with the given value", {
+  x <- mvd(
+    counts = matrix(
+      c(10.0, 0.0, 5.0, 3.0, 8.0, 1.0),
+      nrow = 2,
+      dimnames = list(
+        c("sample_1", "sample_2"),
+        c("asv_1", "asv_2", "asv_3")
+      )
+    )
+  ) |>
+    replace_zeros_pseudocount(value = 0.5)
+
+  expect_equal(object = x$counts["sample_2", "asv_1"], expected = 0.5)
+})
+
+test_that("replace_zeros_pseudocount does not modify non-zero values", {
+  original <- test_counts()
+  x <- mvd(counts = original) |>
+    replace_zeros_pseudocount(value = 0.5)
+
+  was_nonzero <- original != 0
+  expect_equal(
+    object = x$counts[was_nonzero],
+    expected = original[was_nonzero]
+  )
+})
+
+# NA handling ----------------------------------------------------------------
+
+test_that("replace_zeros_pseudocount throws with bad mvd object", {
+  x <- mvd(counts = test_counts())
+  x$counts[1, 1] <- NA
+
+  expect_error(
+    replace_zeros_pseudocount(x, value = 0.5),
+    class = "assertion_error"
+  )
+})

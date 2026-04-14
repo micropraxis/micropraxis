@@ -1,5 +1,13 @@
-/_*
-/.zed
-.Rproj.user
+**/.quarto/
+*.bak
 .DS_Store
+.httr-oauth
+.quarto
+.RData
 .Rhistory
+.Rproj.user
+/.clangd
+/.zed
+/_*
+/data-raw/**/.lib
+inst/doc

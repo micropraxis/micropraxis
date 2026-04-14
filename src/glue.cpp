@@ -1,0 +1,59 @@
+#include "micropraxis/data.hpp"
+#include "micropraxis/error.hpp"
+#include "micropraxis/fit_aitchison.hpp"
+#include "micropraxis/transforms.hpp"
+#include "rng_normal_r.hpp"
+#include "rng_uniform_r.hpp"
+#include <RcppEigen.h>
+
+// [[Rcpp::depends(RcppEigen)]]
+
+// [[Rcpp::export]]
+Rcpp::List glue_fit_aitchison(const Eigen::MatrixXd &counts,
+                              const int base_taxa_index,
+                              const Eigen::MatrixXd &covariates,
+                              const int em_iterations, const int em_burn,
+                              const double step_size, const int mc_iterations,
+                              const int mc_burn,
+                              const double zero_replacement_value) {
+
+  RngNormalR rng_normal;
+  RngUniformR rng_uniform;
+
+  // TODO: fix this error handling
+  try {
+    micropraxis::fit_aitchison::FitAitchisonResult result =
+        micropraxis::fit_aitchison::fit_aitchison(
+            // Should copy
+            micropraxis::data::Counts(counts),
+            static_cast<Eigen::Index>(base_taxa_index),
+            // Should copy
+            micropraxis::data::Covariates(covariates), em_iterations, em_burn,
+            step_size, mc_iterations, mc_burn, zero_replacement_value,
+            rng_normal, rng_uniform);
+
+    // TODO: change these names, for now this is what all the test code expects.
+    return Rcpp::List::create(
+        Rcpp::Named("em_taxa_means") = Rcpp::wrap(result.logratios_taxa_means),
+        Rcpp::Named("em_beta") = Rcpp::wrap(result.coefficients.data()),
+        Rcpp::Named("em_fitted_y") = Rcpp::wrap(result.logratios.data()),
+        Rcpp::Named("em_fitted_z") = Rcpp::wrap(result.proportions),
+        Rcpp::Named("sigma_mean") = Rcpp::wrap(result.covariance.data()));
+
+  } catch (const micropraxis::Error &e) {
+    // catches any other micropraxis error
+    Rcpp::stop(e.what());
+  } catch (const std::exception &e) {
+    // catches Eigen errors, stdlib errors, etc.
+    Rcpp::stop("Internal error: %s", e.what());
+  }
+}
+
+// [[Rcpp::export]]
+Eigen::MatrixXd glue_to_composition_matrix(const Eigen::MatrixXd &logratios,
+                                           const Eigen::Index base_taxa) {
+  return micropraxis::transforms::to_composition_matrix(
+      // Pretty sure this will copy because you can't move out of a const
+      // reference
+      micropraxis::data::AlrData(logratios), base_taxa);
+}
