@@ -28,6 +28,7 @@ test_metadata <- function() {
 # Create an mpd in counts state with zeros absent.
 # Used as a starting point for tests that require this precondition.
 #
+# Technically, this is Zero Replaced data, not data with no zeros naturally.
 test_mpd_zeros_absent <- function() {
   mpd(counts = test_counts()) |>
     replace_zeros_pseudocount(value = 0.5)

@@ -1,0 +1,93 @@
+# SPDX-License-Identifier: GPL-3.0
+# SPDX-FileCopyrightText: 2026 micropraxis authors
+
+basic_divnet_start_data <- function() {
+  mpd(counts = test_counts(), metadata = test_metadata())
+}
+
+run_divnet_community_estimates <- function(x, formula) {
+  divnet_community_estimates(
+    x,
+    formula,
+    base_taxa_index = 1,
+    em_iterations = 6,
+    em_burn = 3,
+    mc_iterations = 500,
+    mc_burn = 250,
+    step_size = 0.01,
+    zero_replacement_value = 0.5,
+    bootstrap_replicates = 5
+  )
+}
+
+# State Guards
+
+test_that("divnet_community_estimates requires mpd data", {
+  x <- test_counts()
+
+  expect_error(
+    run_divnet_community_estimates(x, ~group),
+    class = "micropraxis_assertion_error"
+  )
+})
+
+test_that("divnet_community_estimates throws state_error when data is not counts", {
+  # TODO: there are other types of data than transformed, but use CLR for this
+  # one test.
+  x <- test_mpd_clr()
+
+  expect_error(
+    run_divnet_community_estimates(x, ~group),
+    class = "micropraxis_state_error"
+  )
+})
+
+# DivNet needs the "raw" counts since it uses them in calculations.
+test_that("divnet_community_estimates throws state_error on counts with zeros replaced", {
+  x <- basic_divnet_start_data() |> replace_zeros_pseudocount(value = 0.5)
+
+  expect_error(
+    run_divnet_community_estimates(x, ~group),
+    class = "micropraxis_state_error"
+  )
+})
+
+
+# Output Structure
+
+test_that("divnet_community_estimates returns an object with correct class hierarchy", {
+  result <- basic_divnet_start_data() |> run_divnet_community_estimates(~group)
+
+  expect_s3_class(result, "micropraxis_divnet_community_estimates")
+  expect_s3_class(result, "micropraxis_community_estimates")
+  expect_s3_class(result, "micropraxis")
+})
+
+test_that("divnet_community_estimates stores the input mpd object faithfully", {
+  x <- basic_divnet_start_data()
+  result <- x |> run_divnet_community_estimates(~group)
+
+  expect_identical(result$mpd, x)
+})
+
+# Provenance
+
+test_that("divnet_community_estimates extends the source mpd provenance chain", {
+  # Zero prior steps are recorded in the mpd before calling the function, so the
+  # result's provenance must have length 1 and be only the aitchison_distance
+  # step.
+
+  result <- basic_divnet_start_data() |>
+    run_divnet_community_estimates(~group)
+
+  expect_length(result$provenance, 1)
+  expect_provenance_step(
+    result,
+    step = "divnet_community_estimates",
+    args = list()
+  )
+})
+
+# TODO: start here: enumerate the things that the result should have and then make the class.
+
+# TODO: make sure that passing in a variable that doesn't exist fails gracefully

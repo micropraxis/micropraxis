@@ -4,6 +4,7 @@
 # Internal `mpd` object constructor. Does no validation.
 new_mpd <- function(
   counts,
+  # TODO: metadata should be sample_metadata
   metadata,
   sample_ids,
   feature_ids,
@@ -33,6 +34,10 @@ new_mpd <- function(
 # with clear and actionable error messages. That is, we don't want the user to
 # think they did something wrong if it is an internal error.
 check_mpd_fields <- function(x, stop_fn) {
+  if (!inherits(x, "micropraxis_mpd")) {
+    stop_fn("x must be a micropraxis_mpd object")
+  }
+
   counts <- x$counts
   metadata <- x$metadata
   sample_ids <- x$sample_ids

@@ -2,6 +2,7 @@
 
 export(aitchison_distance)
 export(clr)
+export(divnet_community_estimates)
 export(fit_aitchison)
 export(linda)
 export(mpd)

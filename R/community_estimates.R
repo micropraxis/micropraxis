@@ -1,0 +1,120 @@
+#' @export
+divnet_community_estimates <- function(
+  x,
+  formula,
+  base_taxa_index,
+  em_iterations,
+  em_burn,
+  mc_iterations,
+  mc_burn,
+  step_size,
+  zero_replacement_value,
+  bootstrap_replicates
+) {
+  validate_mpd(x)
+
+  assert_data_type(
+    x,
+    allowed = "counts",
+    call = "divnet_community_estimates"
+  )
+
+  refute_user_replaced_zeros(x$state, call = "divnet_community_estimates")
+
+  covariates <- formula_to_covariate_matrix(formula, x)
+
+  counts <- t(x$counts)
+
+  fit_aitchison_result <- fit_aitchison(
+    counts = counts,
+    covariates = covariates,
+    base_taxa_index = base_taxa_index,
+    em_iterations = em_iterations,
+    em_burn = em_burn,
+    step_size = step_size,
+    mc_iterations = mc_iterations,
+    mc_burn = mc_burn,
+    zero_replacement_value = zero_replacement_value
+  )
+
+  bootstrap_result <-
+    lapply(
+      seq_len(bootstrap_replicates),
+      function(bootstrap_index) {
+        result <- parametric_bootstrap(
+          em_fitted_y = fit_aitchison_result$em_fitted_y,
+          em_sigma = fit_aitchison_result$sigma_mean,
+          counts = counts,
+          base_taxa_index = base_taxa_index,
+          covariates = covariates,
+          em_iterations = em_iterations,
+          em_burn = em_burn,
+          step_size = step_size,
+          mc_iterations = mc_iterations,
+          mc_burn = mc_burn,
+          zero_replacement_value = zero_replacement_value
+        )
+
+        result$em_fitted_y
+      }
+    )
+
+  provenance <- x$provenance |>
+    append_step(step = "divnet_community_estimates", args = list())
+
+  structure(
+    list(
+      community_estimate = fit_aitchison_result$em_fitted_y,
+      replicate_estimates = bootstrap_result,
+      mpd = x,
+      provenance = provenance
+    ),
+    class = c(
+      "micropraxis_divnet_community_estimates",
+      "micropraxis_community_estimates",
+      "micropraxis"
+    )
+  )
+}
+
+# TODO: write some tests for this especially!
+# TODO: does this need to be a matrix or dataframe or does it not mattter?
+formula_to_covariate_matrix <- function(formula, x) {
+  mm <- stats::model.matrix(formula, x$metadata)
+
+  # TODO: is no columns even possible? Just error for now.
+  if (ncol(mm) == 0) {
+    stop("The formula specified no covariates.")
+  }
+
+  # If the user does something like `~ 1` then that's an intercept only model
+  # matrix, which is an error. They probably meant to specify a model in which
+  # every sample is "unique" or in it's own group. So maybe want to warn them.
+  if (ncol(mm) == 1 && colnames(mm)[[1]] == "(Intercept)") {
+    # TODO: use our own condition
+    stop(
+      "The formula specified an intercept only model. Did you mean to specify a covariate?"
+    )
+  }
+
+  # If there is no intercept column, then the user probably tried to use the `-
+  # 1`, which produces a one-hot encoding for categorial/factor variables. This
+  # is not what we want. We want the "treatment encoding". So, rather than drop
+  # the first column assuming it's part of a one hot factor encoding, we throw.
+  # Like, the user could have specified `~ a + b - 1`, and if b is a factor then
+  # the columns will be a, then all levels of b, so it would be tricky to
+  # reliably remove the first column of the one-hot encoding.
+  if (!("(Intercept)" %in% colnames(mm))) {
+    stop(
+      "The formula specified no intercept column. Did you add a `- 1` to remove it? That will do one-hot encoding for factors, but we want treatment encoding."
+    )
+  }
+
+  # Depending on the way the user specified the formula, there may or not be an
+  # intercept column. If there is, we want to drop it.
+  if (colnames(mm)[[1]] == "(Intercept)") {
+    mm <- mm[, -1, drop = FALSE]
+  }
+
+  mm
+}
