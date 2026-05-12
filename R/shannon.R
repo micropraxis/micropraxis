@@ -3,7 +3,7 @@
 
 #' Shannon diversity index
 #'
-#' Computes the Shannon diversity index for each sample in an `mvd` object.
+#' Computes the Shannon diversity index for each sample in an `mpd` object.
 #' Shannon entropy is calculated as:
 #'
 #' `H = -sum(p * log(p, base))`
@@ -12,7 +12,7 @@
 #' excluded before calculation, consistent with the convention that
 #' `0 * log(0) = 0`.
 #'
-#' @param x An `mvd` object with `data_type` `"counts"` or
+#' @param x An `mpd` object with `data_type` `"counts"` or
 #'   `"relative_abundance"`.
 #' @param base The base of the logarithm. Common options are `2` for bits,
 #'   `10` for decimal digits, or `exp(1)` for nats.
@@ -22,7 +22,7 @@
 #' @export
 #'
 shannon <- function(x, base) {
-  validate_mvd(x)
+  validate_mpd(x)
 
   assert_data_type(
     x,
@@ -42,7 +42,7 @@ shannon <- function(x, base) {
   new_alpha(
     values = values,
     method = "shannon",
-    mvd = x,
+    mpd = x,
     provenance = provenance
   ) |>
     audit_alpha()

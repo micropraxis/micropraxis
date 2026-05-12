@@ -25,19 +25,19 @@ test_metadata <- function() {
   )
 }
 
-# Create an mvd in counts state with zeros absent.
+# Create an mpd in counts state with zeros absent.
 # Used as a starting point for tests that require this precondition.
 #
-test_mvd_zeros_absent <- function() {
-  mvd(counts = test_counts()) |>
+test_mpd_zeros_absent <- function() {
+  mpd(counts = test_counts()) |>
     replace_zeros_pseudocount(value = 0.5)
 }
 
-# Create an mvd in CLR state.
+# Create an mpd in CLR state.
 # Used as a starting point for tests that require CLR-transformed data.
 #
-test_mvd_clr <- function() {
-  mvd(counts = test_counts()) |>
+test_mpd_clr <- function() {
+  mpd(counts = test_counts()) |>
     replace_zeros_pseudocount(value = 0.5) |>
     clr(base = 2)
 }

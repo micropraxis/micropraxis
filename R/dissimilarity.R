@@ -2,15 +2,19 @@
 # SPDX-FileCopyrightText: 2026 micropraxis authors
 
 # Internal `symmetric_dissimilarity` constructor. Does no validation.
-new_symmetric_dissimilarity <- function(distances, method, mvd, provenance) {
+new_symmetric_dissimilarity <- function(distances, method, mpd, provenance) {
   structure(
     list(
       distances = distances,
       method = method,
-      mvd = mvd,
+      mpd = mpd,
       provenance = provenance
     ),
-    class = c("symmetric_dissimilarity", "dissimilarity", "microverse")
+    class = c(
+      "micropraxis_symmetric_dissimilarity",
+      "micropraxis_dissimilarity",
+      "micropraxis"
+    )
   )
 }
 
@@ -21,7 +25,7 @@ new_symmetric_dissimilarity <- function(distances, method, mvd, provenance) {
 check_dissimilarity_fields <- function(x, stop_fn) {
   distances <- x$distances
   method <- x$method
-  mvd <- x$mvd
+  mpd <- x$mpd
   provenance <- x$provenance
 
   # Type checks --------------------------------------------------------------
@@ -34,8 +38,8 @@ check_dissimilarity_fields <- function(x, stop_fn) {
     stop_fn("method must be a single non-NA character string")
   }
 
-  if (!inherits(mvd, "mvd")) {
-    stop_fn("mvd must be an mvd object")
+  if (!inherits(mpd, "micropraxis_mpd")) {
+    stop_fn("mpd must be an micropraxis_mpd object")
   }
 
   if (!is.list(provenance)) {
@@ -58,12 +62,12 @@ check_dissimilarity_fields <- function(x, stop_fn) {
 
   # Cross-field consistency checks -------------------------------------------
 
-  if (!identical(rownames(distances), mvd$sample_ids)) {
-    stop_fn("rownames(distances) must be identical to mvd$sample_ids")
+  if (!identical(rownames(distances), mpd$sample_ids)) {
+    stop_fn("rownames(distances) must be identical to mpd$sample_ids")
   }
 
-  if (!identical(colnames(distances), mvd$sample_ids)) {
-    stop_fn("colnames(distances) must be identical to mvd$sample_ids")
+  if (!identical(colnames(distances), mpd$sample_ids)) {
+    stop_fn("colnames(distances) must be identical to mpd$sample_ids")
   }
 
   x

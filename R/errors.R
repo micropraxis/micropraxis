@@ -7,7 +7,13 @@
 # that aren't in the data.
 new_assertion_error <- function(message, call = NULL) {
   structure(
-    class = c("assertion_error", "microverse_error", "error", "condition"),
+    class = c(
+      "micropraxis_assertion_error",
+      "micropraxis_error",
+      "error",
+      "condition",
+      "micropraxis"
+    ),
     list(message = message, call = call)
   )
 }
@@ -16,14 +22,26 @@ new_assertion_error <- function(message, call = NULL) {
 # non-CLR transformed data, that sort of thing.
 new_state_error <- function(message, current, expected, call = NULL) {
   structure(
-    class = c("state_error", "microverse_error", "error", "condition"),
+    class = c(
+      "micropraxis_state_error",
+      "micropraxis_error",
+      "error",
+      "condition",
+      "micropraxis"
+    ),
     list(message = message, current = current, expected = expected, call = call)
   )
 }
 
 new_internal_error <- function(message, context = NULL, call = NULL) {
   structure(
-    class = c("internal_error", "microverse_error", "error", "condition"),
+    class = c(
+      "micropraxis_internal_error",
+      "micropraxis_error",
+      "error",
+      "condition",
+      "micropraxis"
+    ),
     list(message = message, context = context, call = call)
   )
 }

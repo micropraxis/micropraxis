@@ -2,15 +2,15 @@
 # SPDX-FileCopyrightText: 2026 micropraxis authors
 
 # Internal `alpha` object constructor. Does no validation.
-new_alpha <- function(values, method, mvd, provenance) {
+new_alpha <- function(values, method, mpd, provenance) {
   structure(
     list(
       values = values,
       method = method,
-      mvd = mvd,
+      mpd = mpd,
       provenance = provenance
     ),
-    class = c("alpha", "microverse")
+    class = c("micropraxis_alpha", "micropraxis")
   )
 }
 
@@ -22,7 +22,7 @@ new_alpha <- function(values, method, mvd, provenance) {
 check_alpha_fields <- function(x, stop_fn) {
   values <- x$values
   method <- x$method
-  mvd <- x$mvd
+  mpd <- x$mpd
   provenance <- x$provenance
 
   # Type checks --------------------------------------------------------------
@@ -35,8 +35,8 @@ check_alpha_fields <- function(x, stop_fn) {
     stop_fn("method must be a single non-NA character string")
   }
 
-  if (!inherits(mvd, "mvd")) {
-    stop_fn("mvd must be an mvd object")
+  if (!inherits(mpd, "micropraxis_mpd")) {
+    stop_fn("mpd must be an micropraxis_mpd object")
   }
 
   if (!is.list(provenance)) {
@@ -55,8 +55,8 @@ check_alpha_fields <- function(x, stop_fn) {
 
   # Cross-field consistency checks -------------------------------------------
 
-  if (!identical(names(values), mvd$sample_ids)) {
-    stop_fn("names(values) must be identical to mvd$sample_ids")
+  if (!identical(names(values), mpd$sample_ids)) {
+    stop_fn("names(values) must be identical to mpd$sample_ids")
   }
 
   x

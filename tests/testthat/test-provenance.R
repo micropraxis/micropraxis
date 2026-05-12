@@ -2,7 +2,7 @@
 # SPDX-FileCopyrightText: 2026 micropraxis authors
 
 test_that("provenance accumultes", {
-  x <- mvd(counts = test_counts(), metadata = test_metadata())
+  x <- mpd(counts = test_counts(), metadata = test_metadata())
 
   x <- replace_zeros_pseudocount(x, value = 0.5)
   expect_length(x$provenance, 1)

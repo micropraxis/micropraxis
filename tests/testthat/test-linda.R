@@ -3,7 +3,7 @@ test_that("this linda impl matches original", {
   linda_00_input <- readRDS(test_path("test_data", "linda_00_input.rds"))
   linda_00_output <- readRDS(test_path("test_data", "linda_00_output.rds"))
 
-  x <- micropraxis::mvd(
+  x <- micropraxis::mpd(
     t(linda_00_input$otus),
     linda_00_input$metadata
   ) |>
@@ -154,8 +154,8 @@ test_linda__counts <- matrix(
 )
 test_linda__counts[test_linda__counts == 0] <- 1
 
-test_linda__make_mvd <- function() {
-  mvd(
+test_linda__make_mpd <- function() {
+  mpd(
     counts = test_linda__counts,
     metadata = test_linda__sample_metadata
   )
@@ -168,7 +168,7 @@ test_linda__basic_fixed_effects <- "~ Group"
 # LinDA has some rules about the data. Let's check that these are enforced.
 
 test_that("linda throws if any counts are NA", {
-  x <- test_linda__make_mvd()
+  x <- test_linda__make_mpd()
   x |> clr(base = 2)
 
   # User messes with the internal table data
@@ -183,32 +183,32 @@ test_that("linda throws if any counts are NA", {
       winsorization_cutoff = 0.03,
       p_adjustment_method = "BH"
     ),
-    class = "assertion_error"
+    class = "micropraxis_assertion_error"
   )
 })
 
 test_that("linda throws if fixed_effects has good & bad variables", {
-  x <- test_linda__make_mvd() |> clr(base = 2)
+  x <- test_linda__make_mpd() |> clr(base = 2)
 
   expect_error(
     # Group is in there BadVar is not
     linda(x, fixed_effects = "~ Group + BadVar"),
-    class = "assertion_error"
+    class = "micropraxis_assertion_error"
   )
 })
 
 test_that("linda throws if fixed_effects has only bad variables", {
-  x <- test_linda__make_mvd() |> clr(base = 2)
+  x <- test_linda__make_mpd() |> clr(base = 2)
 
   expect_error(
     # Group is in there BadVar is not
     linda(x, fixed_effects = "~ BadVar"),
-    class = "assertion_error"
+    class = "micropraxis_assertion_error"
   )
 })
 
 test_that("linda throws if random_effects has good & bad variables", {
-  x <- test_linda__make_mvd() |> clr(base = 2)
+  x <- test_linda__make_mpd() |> clr(base = 2)
 
   expect_error(
     # Group is in there BadVar is not
@@ -217,12 +217,12 @@ test_that("linda throws if random_effects has good & bad variables", {
       fixed_effects = "~ Group",
       random_effects = "~ Individual + BadVar"
     ),
-    class = "assertion_error"
+    class = "micropraxis_assertion_error"
   )
 })
 
 test_that("linda throws if random_effects has only bad variables", {
-  x <- test_linda__make_mvd() |> clr(base = 2)
+  x <- test_linda__make_mpd() |> clr(base = 2)
 
   expect_error(
     # Group is in there BadVar is not
@@ -231,24 +231,24 @@ test_that("linda throws if random_effects has only bad variables", {
       fixed_effects = "~ Group",
       random_effects = "~ BadVar"
     ),
-    class = "assertion_error"
+    class = "micropraxis_assertion_error"
   )
 })
 
 
 test_that("linda throws state_error when data is not CLR-transformed", {
-  x <- test_linda__make_mvd()
+  x <- test_linda__make_mpd()
 
   expect_error(
     linda(x, fixed_effects = test_linda__basic_fixed_effects),
-    class = "state_error"
+    class = "micropraxis_state_error"
   )
 })
 
 test_that("NA in sample metadata are handled correctly", {
   # This is something the user should filter out
   # TODO: docs
-  # TODO: is this a state or assertion error? Probably assertion, because the state error is for validation of mvd object itself. And the mvd object isn't in a bad state, just what the user wants to do with it.
+  # TODO: is this a state or assertion error? Probably assertion, because the state error is for validation of mpd object itself. And the mpd object isn't in a bad state, just what the user wants to do with it.
 
   # We do it like this so we can mess with the internals for the tests.
   make_test_data <- function() {
@@ -275,7 +275,7 @@ test_that("NA in sample metadata are handled correctly", {
     )
     counts[counts == 0] <- 1
 
-    x <- mvd(counts = counts, metadata = sample_metadata) |>
+    x <- mpd(counts = counts, metadata = sample_metadata) |>
       clr(base = 2)
 
     x
@@ -288,7 +288,7 @@ test_that("NA in sample metadata are handled correctly", {
 
     expect_error(
       linda(x, fixed_effects = "~ Group"),
-      class = "assertion_error",
+      class = "micropraxis_assertion_error",
       regexp = "Group"
     )
   })
@@ -300,7 +300,7 @@ test_that("NA in sample metadata are handled correctly", {
 
     expect_error(
       linda(x, fixed_effects = "~ Group", random_effects = "~ Individual"),
-      class = "assertion_error",
+      class = "micropraxis_assertion_error",
       regexp = "Individual"
     )
   })

@@ -11,20 +11,20 @@
 #'
 #' See <https://en.wikipedia.org/wiki/Compositional_data#Center_log_ratio_transform>.
 #'
-#' The `mvd` object must contain no zeros before calling this function. If zeros
+#' The `mpd` object must contain no zeros before calling this function. If zeros
 #' are present, use [micropraxis::replace_zeros_pseudocount()] or an
 #' equivalent before calling `clr()`.
 #'
-#' @param x An `mvd` object with `data_type` `"counts"` or
+#' @param x An `mpd` object with `data_type` `"counts"` or
 #'   `"relative_abundance"` and no zeros in the counts matrix.
 #' @param base The base of the logarithm.
 #'
-#' @return An `mvd` object with CLR-transformed counts.
+#' @return An `mpd` object with CLR-transformed counts.
 #'
 #' @export
 #'
 clr <- function(x, base) {
-  validate_mvd(x)
+  validate_mpd(x)
 
   assert_data_type(
     x,
@@ -44,5 +44,5 @@ clr <- function(x, base) {
 
   x <- add_step(x, step = "clr", args = list(base = base))
 
-  audit_mvd(x)
+  audit_mpd(x)
 }

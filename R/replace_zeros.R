@@ -3,14 +3,14 @@
 
 #' Replace zeros with the pseudocount specified by `value`.
 #'
-#' @param x An `mvd` object.
+#' @param x An `mpd` object.
 #' @param value A numeric value with which any zeros in `counts` will be
 #'   replaced.
 #'
 #' @export
 #'
 replace_zeros_pseudocount <- function(x, value) {
-  validate_mvd(x)
+  validate_mpd(x)
 
   assert_data_type(x, allowed = "counts", call = "replace_zeros_pseudocount")
   assert_zeros_present(x, call = "replace_zeros_pseudocount")
@@ -26,5 +26,5 @@ replace_zeros_pseudocount <- function(x, value) {
   # TRUE: go through the access functions
   x$state$user_replaced_zeros <- TRUE
 
-  audit_mvd(x)
+  audit_mpd(x)
 }

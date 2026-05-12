@@ -7,7 +7,7 @@
 aitchison_distance(x)
 }
 \arguments{
-\item{x}{An \code{mvd} object with \code{data_type} \code{"clr"}.}
+\item{x}{An \code{mpd} object with \code{data_type} \code{"clr"}.}
 }
 \value{
 A \code{symmetric_dissimilarity} object whose \code{distances} matrix
@@ -15,12 +15,12 @@ has rows and columns corresponding to the samples in \code{x}.
 }
 \description{
 Computes the Aitchison distance between all pairs of samples in an
-\code{mvd} object. Aitchison distance is the Euclidean distance in
+\code{mpd} object. Aitchison distance is the Euclidean distance in
 CLR-transformed space:
 }
 \details{
 \code{d(x, y) = sqrt(sum((clr(x) - clr(y))^2))}
 
-The \code{mvd} object must have CLR-transformed counts applied via
+The \code{mpd} object must have CLR-transformed counts applied via
 \code{\link[=clr]{clr()}} before calling this function.
 }

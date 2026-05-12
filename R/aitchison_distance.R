@@ -4,15 +4,15 @@
 #' Aitchison distance
 #'
 #' Computes the Aitchison distance between all pairs of samples in an
-#' `mvd` object. Aitchison distance is the Euclidean distance in
+#' `mpd` object. Aitchison distance is the Euclidean distance in
 #' CLR-transformed space:
 #'
 #' `d(x, y) = sqrt(sum((clr(x) - clr(y))^2))`
 #'
-#' The `mvd` object must have CLR-transformed counts applied via
+#' The `mpd` object must have CLR-transformed counts applied via
 #' [micropraxis::clr()] before calling this function.
 #'
-#' @param x An `mvd` object with `data_type` `"clr"`.
+#' @param x An `mpd` object with `data_type` `"clr"`.
 #'
 #' @return A `symmetric_dissimilarity` object whose `distances` matrix
 #'   has rows and columns corresponding to the samples in `x`.
@@ -20,7 +20,7 @@
 #' @export
 #'
 aitchison_distance <- function(x) {
-  validate_mvd(x)
+  validate_mpd(x)
 
   assert_data_type(x, allowed = "clr", call = "aitchison_distance")
 
@@ -38,7 +38,7 @@ aitchison_distance <- function(x) {
   new_symmetric_dissimilarity(
     distances = distances,
     method = "aitchison",
-    mvd = x,
+    mpd = x,
     provenance = provenance
   ) |>
     audit_symmetric_dissimilarity()

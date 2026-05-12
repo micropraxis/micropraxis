@@ -8,7 +8,7 @@
 # differential abundance analysis of microbiome compositional data" (Zhou et
 # al., 2022) (doi: 10.1186/s13059-022-02655-5).
 #
-# The main changes include getting it to work with `mvd` objects, vendoring
+# The main changes include getting it to work with `mpd` objects, vendoring
 # modeest functionality, switching from lmerTest to nlme package to reduce
 # dependencies, and removing the parallel option.
 
@@ -80,7 +80,7 @@ winsorize_proportions <- function(proportions, winsorization_quantile) {
 #' will be winsorized.  For reference, the default used in LinDA is 0.03.
 #'
 winsorize <- function(x, outlier_percentage) {
-  validate_mvd(x)
+  validate_mpd(x)
 
   assert_data_type(x, allowed = c("counts", "proportions"), call = "winsorize")
 
@@ -90,7 +90,7 @@ winsorize <- function(x, outlier_percentage) {
 
   # TODO: check if counts or proportions. For now, pretend all are counts.
   y <- winsorize_counts(
-    # Internal count table for mvd is samples X features. So it must be
+    # Internal count table for mpd is samples X features. So it must be
     # transposed.
     counts = t(x$counts),
     winsorization_quantile = 1 - outlier_percentage
@@ -106,7 +106,7 @@ winsorize <- function(x, outlier_percentage) {
     args = list(outlier_percentage = outlier_percentage)
   )
 
-  audit_mvd(x)
+  audit_mpd(x)
 }
 
 # Given how the current linda code works, this _should_ be all we need to
@@ -163,7 +163,7 @@ check_all_variables <- function(allvars, sample_metadata_names) {
 
 #' Linear (Lin) model for differential abundance (DA) analysis
 #'
-#' @param x An `mvd` object
+#' @param x An `mpd` object
 #'
 #' @param fixed_effects A formula specifying fixed effects of the model
 #'
@@ -188,7 +188,7 @@ linda <- function(
   winsorization_cutoff = 0.03,
   p_adjustment_method = "BH"
 ) {
-  validate_mvd(x)
+  validate_mpd(x)
 
   assert_data_type(x, allowed = "clr", call = "aitchison_distance")
 
@@ -203,7 +203,7 @@ linda <- function(
   # TODO: remove samples with zero total (handle this in filtering functions)
   # TODO: Filter features based on prevalence, mean abundance, and maximum abundance (handle in filtering functions)
   # TODO: early return if all features were filtered out (handle in filtering functions)
-  # TODO: Warn about features with less than 3 nonzero values (handle in filtering functions and on mvd creation)
+  # TODO: Warn about features with less than 3 nonzero values (handle in filtering functions and on mpd creation)
 
   # Set up the original variable names as the original linda function for now.
   feature.dat <- t(x$counts)
@@ -295,7 +295,7 @@ linda <- function(
   # it how they want to do it.
   #
   # There are two methods that it provides. We should include these as zero
-  # replacement options too, but in the normal mvd way.
+  # replacement options too, but in the normal mpd way.
   #
   # Then the code does the CLR transformation. But we also assume the user has
   # done this already.

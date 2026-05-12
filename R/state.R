@@ -12,7 +12,7 @@ new_state <- function(data_type, winsorized, user_replaced_zeros) {
       winsorized = winsorized,
       user_replaced_zeros = user_replaced_zeros
     ),
-    class = c("state", "microverse")
+    class = c("micropraxis_state", "micropraxis")
   )
 }
 
@@ -21,7 +21,7 @@ new_state <- function(data_type, winsorized, user_replaced_zeros) {
 check_state_fields <- function(x, stop_fn) {
   errors <- character(0)
 
-  class_good <- inherits(x, c("state", "microverse"))
+  class_good <- inherits(x, c("micropraxis_state", "micropraxis"))
   if (!class_good) {
     errors <- append(errors, "state must be an object with class 'state'")
   }
@@ -78,11 +78,11 @@ audit_state <- function(x) {
 
 # TODO: worth writing a comment or two about what "stop" is (ie the function)
 
-# TODO: slightly confusing that these assertions work on the mvd object and not the state object. Probably should make them all work on the state object.
+# TODO: slightly confusing that these assertions work on the mpd object and not the state object. Probably should make them all work on the state object.
 
-# Throws state_error if x$state$data_type is not in `allowed`.
+# Throws state error if x$state$data_type is not in `allowed`.
 # Throws internal_error if x$state$data_type is NULL, which indicates
-# the mvd was constructed without state initialisation.
+# the mpd was constructed without state initialisation.
 assert_data_type <- function(x, allowed, call) {
   current <- x$state$data_type
 

@@ -1,8 +1,8 @@
 # SPDX-License-Identifier: GPL-3.0
 # SPDX-FileCopyrightText: 2026 micropraxis authors
 
-# Internal `mvd` object constructor. Does no validation.
-new_mvd <- function(
+# Internal `mpd` object constructor. Does no validation.
+new_mpd <- function(
   counts,
   metadata,
   sample_ids,
@@ -21,18 +21,18 @@ new_mvd <- function(
       state = state,
       provenance = provenance
     ),
-    class = c("mvd", "microverse")
+    class = c("micropraxis_mpd", "micropraxis")
   )
 }
 
-# Shared invariant checks for mvd objects. stop_fn is called with a single
+# Shared invariant checks for mpd objects. stop_fn is called with a single
 # message string; callers pass stop_assertion (user context) or stop_internal
 # (post-transform audit context) to control which error class is thrown.
 #
 # The whole point of this indirection is to ensure that the user is presented
 # with clear and actionable error messages. That is, we don't want the user to
 # think they did something wrong if it is an internal error.
-check_mvd_fields <- function(x, stop_fn) {
+check_mpd_fields <- function(x, stop_fn) {
   counts <- x$counts
   metadata <- x$metadata
   sample_ids <- x$sample_ids
@@ -118,13 +118,13 @@ check_mvd_fields <- function(x, stop_fn) {
   x
 }
 
-# Called from mvd() to validate user-supplied inputs.
+# Called from mpd() to validate user-supplied inputs.
 # Throws assertion_error on failure.
 #
 # That is, the user has provided data that triggers one of these errors, so show
 # them an assertion error.
-validate_mvd <- function(x) {
-  check_mvd_fields(x, stop_fn = stop_assertion)
+validate_mpd <- function(x) {
+  check_mpd_fields(x, stop_fn = stop_assertion)
 }
 
 # Called at the end of transform functions to verify the package produced a
@@ -132,14 +132,14 @@ validate_mvd <- function(x) {
 #
 # That is, we the package developers have made some mistake, or something else
 # unexpected has happened, so show the users an internal error.
-audit_mvd <- function(x) {
-  check_mvd_fields(x, stop_fn = stop_internal)
+audit_mpd <- function(x) {
+  check_mpd_fields(x, stop_fn = stop_internal)
 }
 
 
-#' Constructor for `mvd` objects.
+#' Constructor for `mpd` objects.
 #'
-#' Coerces and normalises inputs into a validated `mvd` object. `counts`
+#' Coerces and normalises inputs into a validated `mpd` object. `counts`
 #' must have row names (sample IDs) and column names (feature IDs).
 #' `metadata`, if supplied, must have row names that match the row names
 #' of `counts` exactly; rows are reordered silently with a warning when
@@ -152,11 +152,11 @@ audit_mvd <- function(x) {
 #'   `NULL` a minimal data frame containing only a `sample_id` column is
 #'   created automatically.
 #'
-#' @return An object of class `c("mvd", "microverse")`.
+#' @return An object of class `c("mpd", "micropraxis")`.
 #'
 #' @export
 #'
-mvd <- function(counts, metadata = NULL) {
+mpd <- function(counts, metadata = NULL) {
   # Coerce counts ------------------------------------------------------------
 
   if (is.data.frame(counts)) {
@@ -223,7 +223,7 @@ mvd <- function(counts, metadata = NULL) {
 
   # Construct and validate ---------------------------------------------------
 
-  new_mvd(
+  new_mpd(
     counts = counts,
     metadata = metadata,
     sample_ids = sample_ids,
@@ -239,5 +239,5 @@ mvd <- function(counts, metadata = NULL) {
       audit_state(),
     provenance = list()
   ) |>
-    validate_mvd()
+    validate_mpd()
 }

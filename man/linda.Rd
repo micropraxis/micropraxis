@@ -13,7 +13,7 @@ linda(
 )
 }
 \arguments{
-\item{x}{An \code{mvd} object}
+\item{x}{An \code{mpd} object}
 
 \item{fixed_effects}{A formula specifying fixed effects of the model}
 

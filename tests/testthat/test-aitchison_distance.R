@@ -4,44 +4,44 @@
 # State guards ---------------------------------------------------------------
 
 test_that("aitchison_distance throws state_error when data is not CLR-transformed", {
-  x <- mvd(counts = test_counts())
+  x <- mpd(counts = test_counts())
 
-  expect_error(aitchison_distance(x), class = "state_error")
+  expect_error(aitchison_distance(x), class = "micropraxis_state_error")
 })
 
 # TODO: I don't think we actually need this test
 # That is, zero replacement has happened but transformation has not yet happened.
 test_that("aitchison_distance throws state_error on counts with zeros replaced", {
-  x <- test_mvd_zeros_absent()
+  x <- test_mpd_zeros_absent()
 
-  expect_error(aitchison_distance(x), class = "state_error")
+  expect_error(aitchison_distance(x), class = "micropraxis_state_error")
 })
 
 # Output structure -----------------------------------------------------------
 
 test_that("aitchison_distance returns an object with correct class hierarchy", {
-  result <- test_mvd_clr() |> aitchison_distance()
+  result <- test_mpd_clr() |> aitchison_distance()
 
-  expect_s3_class(result, "symmetric_dissimilarity")
-  expect_s3_class(result, "dissimilarity")
-  expect_s3_class(result, "microverse")
+  expect_s3_class(result, "micropraxis_symmetric_dissimilarity")
+  expect_s3_class(result, "micropraxis_dissimilarity")
+  expect_s3_class(result, "micropraxis")
 })
 
 test_that("aitchison_distance sets method to 'aitchison'", {
-  result <- test_mvd_clr() |> aitchison_distance()
+  result <- test_mpd_clr() |> aitchison_distance()
 
   expect_identical(result$method, "aitchison")
 })
 
-test_that("aitchison_distance stores the input mvd object faithfully", {
-  x <- test_mvd_clr()
+test_that("aitchison_distance stores the input mpd object faithfully", {
+  x <- test_mpd_clr()
   result <- aitchison_distance(x)
 
-  expect_identical(result$mvd, x)
+  expect_identical(result$mpd, x)
 })
 
 test_that("aitchison_distance distances matrix rows and columns are named by sample IDs", {
-  x <- test_mvd_clr()
+  x <- test_mpd_clr()
   result <- aitchison_distance(x)
 
   expect_identical(rownames(result$distances), x$sample_ids)
@@ -50,13 +50,13 @@ test_that("aitchison_distance distances matrix rows and columns are named by sam
 
 # Provenance -----------------------------------------------------------------
 
-test_that("aitchison_distance extends the source mvd provenance chain", {
-  # Two prior steps are recorded in the mvd before calling aitchison_distance,
+test_that("aitchison_distance extends the source mpd provenance chain", {
+  # Two prior steps are recorded in the mpd before calling aitchison_distance,
   # so the result's provenance must have length 3 and end with the
   # aitchison_distance step. This catches the bug where a fresh provenance is
   # created instead of extending the existing chain.
 
-  result <- mvd(counts = test_counts()) |>
+  result <- mpd(counts = test_counts()) |>
     replace_zeros_pseudocount(value = 0.5) |>
     clr(base = 2) |>
     aitchison_distance()
@@ -85,7 +85,7 @@ test_that("aitchison_distance computes Euclidean distance in CLR space", {
     )
   )
 
-  result <- mvd(counts = counts) |>
+  result <- mpd(counts = counts) |>
     clr(base = 2) |>
     aitchison_distance()
 
@@ -99,19 +99,19 @@ test_that("aitchison_distance computes Euclidean distance in CLR space", {
 # Integration ----------------------------------------------------------------
 
 test_that("aitchison_distance works end to end from a raw count matrix", {
-  result <- mvd(counts = test_counts()) |>
+  result <- mpd(counts = test_counts()) |>
     replace_zeros_pseudocount(value = 0.5) |>
     clr(base = 2) |>
     aitchison_distance()
 
-  expect_s3_class(result, "symmetric_dissimilarity")
+  expect_s3_class(result, "micropraxis_symmetric_dissimilarity")
   expect_length(result$provenance, 3)
 })
 
 # Error on bad input ---------------------------------------------------------
 
 test_that("aitchison_distance throws if the input is bad", {
-  x <- mvd(counts = test_counts()) |>
+  x <- mpd(counts = test_counts()) |>
     replace_zeros_pseudocount(value = 1) |>
     clr(base = 2)
 
@@ -119,5 +119,5 @@ test_that("aitchison_distance throws if the input is bad", {
   x$counts[1, 1] <- NA
 
   # And we get an error!
-  expect_error(aitchison_distance(x), class = "assertion_error")
+  expect_error(aitchison_distance(x), class = "micropraxis_assertion_error")
 })

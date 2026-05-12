@@ -4,35 +4,35 @@
 # State guards ---------------------------------------------------------------
 
 test_that("shannon throws state_error when data is CLR-transformed", {
-  x <- test_mvd_clr()
+  x <- test_mpd_clr()
 
-  expect_error(shannon(x, base = 2), class = "state_error")
+  expect_error(shannon(x, base = 2), class = "micropraxis_state_error")
 })
 
 # Output structure -----------------------------------------------------------
 
 test_that("shannon returns an object with correct class hierarchy", {
-  result <- mvd(counts = test_counts()) |> shannon(base = 2)
+  result <- mpd(counts = test_counts()) |> shannon(base = 2)
 
-  expect_s3_class(result, "alpha")
-  expect_s3_class(result, "microverse")
+  expect_s3_class(result, "micropraxis_alpha")
+  expect_s3_class(result, "micropraxis")
 })
 
 test_that("shannon sets method to 'shannon'", {
-  result <- mvd(counts = test_counts()) |> shannon(base = 2)
+  result <- mpd(counts = test_counts()) |> shannon(base = 2)
 
   expect_identical(result$method, "shannon")
 })
 
-test_that("shannon stores the input mvd object faithfully", {
-  x <- mvd(counts = test_counts())
+test_that("shannon stores the input mpd object faithfully", {
+  x <- mpd(counts = test_counts())
   result <- shannon(x, base = 2)
 
-  expect_identical(result$mvd, x)
+  expect_identical(result$mpd, x)
 })
 
 test_that("shannon values are named with sample IDs", {
-  x <- mvd(counts = test_counts())
+  x <- mpd(counts = test_counts())
   result <- shannon(x, base = 2)
 
   expect_identical(names(result$values), x$sample_ids)
@@ -40,13 +40,13 @@ test_that("shannon values are named with sample IDs", {
 
 # Provenance -----------------------------------------------------------------
 
-test_that("shannon extends the source mvd provenance chain", {
-  # One prior step is recorded in the mvd before calling shannon,
+test_that("shannon extends the source mpd provenance chain", {
+  # One prior step is recorded in the mpd before calling shannon,
   # so the result's provenance must have length 2 and end with the
   # shannon step. This catches the bug where a fresh provenance is
   # created instead of extending the existing chain.
 
-  result <- mvd(counts = test_counts()) |>
+  result <- mpd(counts = test_counts()) |>
     replace_zeros_pseudocount(value = 0.5) |>
     shannon(base = 2)
 
@@ -78,7 +78,7 @@ test_that("shannon computes entropy correctly (base 2)", {
     )
   )
 
-  result <- mvd(counts = counts) |> shannon(base = 2)
+  result <- mpd(counts = counts) |> shannon(base = 2)
 
   expect_equal(object = result$values[["sample_1"]], expected = 1)
   expect_equal(object = result$values[["sample_2"]], expected = 1.5)
@@ -92,7 +92,7 @@ test_that("shannon excludes zeros from entropy calculation", {
     dimnames = list("sample_1", c("asv_1", "asv_2", "asv_3"))
   )
 
-  result <- mvd(counts = counts) |> shannon(base = 2)
+  result <- mpd(counts = counts) |> shannon(base = 2)
 
   expect_equal(object = result$values[["sample_1"]], expected = 0)
 })
@@ -106,7 +106,7 @@ test_that("shannon works on relative_abundance data_type", {
     dimnames = list("sample_1", c("asv_1", "asv_2", "asv_3"))
   )
 
-  x <- mvd(counts = counts)
+  x <- mpd(counts = counts)
   # TODO: this is sort of a dirty hack, because we don't actually have a
   # relative abundance function at the moment. But we also don't really let the
   # user provide relative abundance data. This will need to be changed
@@ -120,17 +120,17 @@ test_that("shannon works on relative_abundance data_type", {
 
 # NA handling ----------------------------------------------------------------
 
-test_that("shannon fails if user has messed up the mvd object", {
+test_that("shannon fails if user has messed up the mpd object", {
   counts <- matrix(
     c(2.0, 2.0, 2.0),
     nrow = 1,
     dimnames = list("sample_1", c("asv_1", "asv_2", "asv_3"))
   )
 
-  x <- mvd(counts)
+  x <- mpd(counts)
   # User does something naughty
   x$counts[1, 2] <- NA
 
-  # Shannon errors out because we have invalidated the mvd object
-  expect_error(shannon(x, base = 2), class = "assertion_error")
+  # Shannon errors out because we have invalidated the mpd object
+  expect_error(shannon(x, base = 2), class = "micropraxis_assertion_error")
 })

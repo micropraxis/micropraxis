@@ -13,3 +13,14 @@ Requires R >= 4.1 (released May 2021). This is for the pipe (`|>`) operator, and
 
 - ggplot2
 - vegan
+
+## Hacking
+
+### S3 Classes
+
+All package classes are prefixed with `micropraxis_` and all package classes have `micropraxis` as their most granular class label. This gives:
+
+- `inherits(x, "micropraxis")`: broad package guard
+- `inherits(x, "micropraxis_whatever")`: specific type check
+- No collision risk on any of our class names
+- Dispatch works as you might expect

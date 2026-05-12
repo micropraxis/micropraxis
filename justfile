@@ -60,6 +60,22 @@ load_all:
     #!/usr/bin/env -S Rscript --vanilla
     devtools::load_all()
 
+coverage:
+    #!/usr/bin/env -S Rscript --vanilla
+    covr::report(
+      x = covr::package_coverage(),
+      file = "../_coverage/pkg_coverage.html",
+      browse = FALSE
+    )
+
+build_tests_cpp:
+    #!/usr/bin/env bash
+    set -euxo pipefail
+
+    cd tests/cpp
+    cmake -B build-debug -DMICROPRAXIS_DEBUG=ON -DCMAKE_EXPORT_COMPILE_COMMANDS=ON
+    cmake --build build-debug
+
 # Basic test, with document first. VERY SLOW, unless compiled with O2 first.
 test: document
     #!/usr/bin/env -S Rscript --vanilla
@@ -85,22 +101,6 @@ test_O2_debug_native_clean_and_recompile: clean_dll compile_O2_debug_native docu
 test_O2_debug_native: compile_O2_debug_native document
     #!/usr/bin/env -S Rscript --vanilla
     devtools::test()
-
-coverage:
-    #!/usr/bin/env -S Rscript --vanilla
-    covr::report(
-      x = covr::package_coverage(),
-      file = "../_coverage/pkg_coverage.html",
-      browse = FALSE
-    )
-
-build_tests_cpp:
-    #!/usr/bin/env bash
-    set -euxo pipefail
-
-    cd tests/cpp
-    cmake -B build-debug -DMICROPRAXIS_DEBUG=ON -DCMAKE_EXPORT_COMPILE_COMMANDS=ON
-    cmake --build build-debug
 
 test_cpp: build_tests_cpp
     #!/usr/bin/env bash
