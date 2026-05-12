@@ -8,7 +8,7 @@ local_lib <- file.path(here::here(), "data-raw", "lee_phylum", ".lib")
 dir.create(local_lib, showWarnings = FALSE)
 
 pak::pkg_install(
-  "mooreryan/DivNet@38158dcfa5c79f6158604abd4b5e451ecff5103d",
+  "mooreryan/DivNet@3c5e36558da786139558731c045ef074052d45ed",
   lib = local_lib
 )
 

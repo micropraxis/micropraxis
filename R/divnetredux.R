@@ -36,9 +36,7 @@ generate_counts <- function(
   base_taxa_index
 ) {
   generated_y <- apply(em_fitted_y, 2, function(taxa) {
-    # mgcv::rmvn(1, taxa, em_sigma)
-
-    MASS::mvrnorm(n = 1, mu = taxa, Sigma = em_sigma)
+    mgcv::rmvn(n = 1, mu = taxa, V = em_sigma)
   })
 
   generated_z <- to_composition_matrix(generated_y, base_taxa_index)
