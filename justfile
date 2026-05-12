@@ -9,8 +9,22 @@ clean_dll:
     #!/usr/bin/env -S Rscript --vanilla
     devtools::clean_dll()
 
+clean_test_cpp_builds:
+    rm -rf tests/cpp/build-*
+
 # When you need to compile for tests, but still need code to be fast
-compile_O2_debug_native: clean_dll
+compile_O2_debug_native:
+    #!/usr/bin/env bash
+    set -euxo pipefail
+
+    Rscript --vanilla -e '
+    Sys.setenv(CXXFLAGS = "-O2 -g -march=native")
+    Sys.setenv(PKG_CXXFLAGS = "-O2 -g -march=native")
+    print(Sys.getenv("CXXFLAGS"))
+    pkgbuild::compile_dll(debug = FALSE)
+    '
+
+compile_O2_debug_native_and_clean: clean_dll
     #!/usr/bin/env bash
     set -euxo pipefail
 
@@ -64,7 +78,11 @@ test_lldb:
     printf "\n\n"
 
 # Ensures C++ code is compiled to be fast before tests
-test_O2_debug_native: clean_dll compile_O2_debug_native document
+test_O2_debug_native_clean_and_recompile: clean_dll compile_O2_debug_native document
+    #!/usr/bin/env -S Rscript --vanilla
+    devtools::test()
+
+test_O2_debug_native: compile_O2_debug_native document
     #!/usr/bin/env -S Rscript --vanilla
     devtools::test()
 
@@ -113,6 +131,12 @@ test_cpp_signposts:
     cmake -B build-signposts -DMICROPRAXIS_DEBUG=ON -DMICROPRAXIS_SIGNPOSTS=ON
     cmake --build build-signposts
     cd build-signposts && ctest --output-on-failure
+
+test_file file_id:
+    #!/usr/bin/env -S Rscript --vanilla
+    pkgload::load_all()
+    devtools::document()
+    testthat::test_file("tests/testthat/test-{{ file_id }}.R")
 
 setup_dev:
     #!/usr/bin/env bash
