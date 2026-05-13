@@ -64,7 +64,7 @@ coverage:
     #!/usr/bin/env -S Rscript --vanilla
     covr::report(
       x = covr::package_coverage(),
-      file = "../_coverage/pkg_coverage.html",
+      file = "_coverage/pkg_coverage.html",
       browse = FALSE
     )
 
