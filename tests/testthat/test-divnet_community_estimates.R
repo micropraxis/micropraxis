@@ -58,9 +58,14 @@ test_that("divnet_community_estimates throws state_error on counts with zeros re
 test_that("divnet_community_estimates returns an object with correct class hierarchy", {
   result <- basic_divnet_start_data() |> run_divnet_community_estimates(~group)
 
-  expect_s3_class(result, "micropraxis_divnet_community_estimates")
   expect_s3_class(result, "micropraxis_community_estimates")
   expect_s3_class(result, "micropraxis")
+})
+
+test_that("divnet_community_estimates sets method to 'divnet'", {
+  result <- basic_divnet_start_data() |> run_divnet_community_estimates(~group)
+
+  expect_identical(result$method, "divnet")
 })
 
 test_that("divnet_community_estimates stores the input mpd object faithfully", {
@@ -70,6 +75,7 @@ test_that("divnet_community_estimates stores the input mpd object faithfully", {
   expect_identical(result$mpd, x)
 })
 
+
 # Provenance
 
 test_that("divnet_community_estimates extends the source mpd provenance chain", {
@@ -78,13 +84,33 @@ test_that("divnet_community_estimates extends the source mpd provenance chain", 
   # step.
 
   result <- basic_divnet_start_data() |>
-    run_divnet_community_estimates(~group)
+    divnet_community_estimates(
+      formula = ~group,
+      base_taxa_index = 1,
+      em_iterations = 6,
+      em_burn = 3,
+      mc_iterations = 500,
+      mc_burn = 250,
+      step_size = 0.01,
+      zero_replacement_value = 0.5,
+      bootstrap_replicates = 5
+    )
 
   expect_length(result$provenance, 1)
   expect_provenance_step(
     result,
     step = "divnet_community_estimates",
-    args = list()
+    args = list(
+      formula = ~group,
+      base_taxa_index = 1,
+      em_iterations = 6,
+      em_burn = 3,
+      mc_iterations = 500,
+      mc_burn = 250,
+      step_size = 0.01,
+      zero_replacement_value = 0.5,
+      bootstrap_replicates = 5
+    )
   )
 })
 
