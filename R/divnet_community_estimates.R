@@ -55,7 +55,7 @@ divnet_community_estimates <- function(
           zero_replacement_value = zero_replacement_value
         )
 
-        result$em_fitted_y
+        t(result$em_fitted_y)
       }
     )
 
@@ -75,8 +75,9 @@ divnet_community_estimates <- function(
       )
     )
 
+  # TODO: need to figure out what these types should be saved as
   new_community_estimates(
-    community_estimate = fit_aitchison_result$em_fitted_y,
+    community_estimate = t(fit_aitchison_result$em_fitted_y),
     replicates = bootstrap_result,
     method = "divnet",
     mpd = x,

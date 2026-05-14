@@ -27,6 +27,12 @@ new_community_estimates <- function(
 # This indirection is so we can show better error messages to users depending on
 # context in which the error occurs.
 check_community_estimates_fields <- function(x, stop_fn) {
+  community_estimate <- x$community_estimate
+  replicates <- x$replicates
+  method <- x$method
+  mpd <- x$mpd
+  provenance <- x$provenance
+
   # Type checks --------------------------------------------------------------
 
   # TODO: check the matrices/data frames
