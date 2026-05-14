@@ -4,7 +4,7 @@
 
 library(tidyverse)
 
-local_lib <- file.path(here::here(), "data-raw", "lee_phylum", ".lib")
+local_lib <- file.path(here::here(), "data-raw", "lee", ".lib")
 dir.create(local_lib, showWarnings = FALSE)
 
 pak::pkg_install(

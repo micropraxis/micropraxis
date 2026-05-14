@@ -1,0 +1,38 @@
+# If you're running interactively, do something like this at the end:
+# detach("package:DivNet", unload = TRUE)
+# But better to run as an Rscript to generate the data.
+
+local_lib <- file.path(here::here(), "data-raw", "lee", ".lib")
+dir.create(local_lib, showWarnings = FALSE)
+
+pak::pkg_install(
+  "mooreryan/DivNet@3c5e36558da786139558731c045ef074052d45ed",
+  lib = local_lib
+)
+
+withr::with_libpaths(
+  local_lib,
+  # Preprend the local_lib to the lib search path rather than replacing it
+  action = "prefix",
+  {
+    library(DivNet)
+
+    data(Lee)
+    stopifnot(taxa_are_rows(Lee))
+
+    count_data <- Lee |>
+      otu_table() |>
+      as.data.frame() |>
+      as.matrix() |>
+      t()
+
+    sample_data <- Lee |>
+      sample_data() |>
+      `class<-`("data.frame")
+    sample_data <- sample_data[, "char", drop = FALSE]
+    sample_data$char <- as.character(sample_data$char)
+
+    lee <- list(count_data = count_data, sample_data = sample_data)
+    usethis::use_data(lee, overwrite = TRUE)
+  }
+)

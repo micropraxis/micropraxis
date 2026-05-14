@@ -39,13 +39,19 @@ document:
     #!/usr/bin/env -S Rscript --vanilla
     devtools::document()
 
-generate_data_lee_phylum:
+generate_lee_pkg_data:
     #!/usr/bin/env bash
     set -euxo pipefail
 
-    Rscript --vanilla ./data-raw/lee_phylum/generate.R
+    Rscript --vanilla ./data-raw/lee/generate_lee_pkg_data.R
 
-generate_data_all: generate_data_lee_phylum
+generate_lee_phylum_test_data:
+    #!/usr/bin/env bash
+    set -euxo pipefail
+
+    Rscript --vanilla ./data-raw/lee/generate_lee_phylum_test_data.R
+
+generate_all_data: generate_lee_phylum_test_data
     #!/usr/bin/env bash
     set -euo pipefail
 
