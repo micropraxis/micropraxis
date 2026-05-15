@@ -20,13 +20,20 @@ withr::with_libpaths(
     data(Lee)
     stopifnot(taxa_are_rows(Lee))
 
-    count_data <- Lee |>
+    lee_phylum <- tax_glom(Lee, taxrank = "Phylum")
+
+    count_data <- lee_phylum |>
+      otu_table() |>
+      as.data.frame() |>
+      as.matrix()
+
+    count_data <- lee_phylum |>
       otu_table() |>
       as.data.frame() |>
       as.matrix() |>
       t()
 
-    sample_data <- Lee |>
+    sample_data <- lee_phylum |>
       sample_data() |>
       `class<-`("data.frame")
     sample_data <- sample_data[, "char", drop = FALSE]

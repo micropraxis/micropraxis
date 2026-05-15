@@ -9,7 +9,7 @@ A list with two tagged values:
 
 \describe{
 
-\item{\code{count_data}}{a numeric matrix with 16 samples (rows) and 1490 ASVs
+\item{\code{count_data}}{a numeric matrix with 16 samples (rows) and 20 ASVs
 (columns)}
 
 \item{\code{sample_data}}{a data frame with sample data}
@@ -23,8 +23,8 @@ A list with two tagged values:
 lee
 }
 \description{
-A dataset containing the abundance table and sample data from a 16S study of
-basalts on the Dorado Outcrop.
+A dataset containing the abundance table (grouped at Phylum level) and sample
+data from a 16S study of basalts on the Dorado Outcrop.
 }
 \references{
 "Microbial Communities on Seafloor Basalts at Dorado Outcrop
