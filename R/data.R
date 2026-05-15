@@ -20,3 +20,8 @@
 #' Reflect Level of Alteration and Highlight Global Lithic Clades" by Lee et al.,
 #' 2015, Frontiers in Microbiology.
 "lee"
+
+#' Super Cool Example Data
+#'
+#' TODO
+"probiotics"
