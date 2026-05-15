@@ -55,7 +55,10 @@ divnet_community_estimates <- function(
           zero_replacement_value = zero_replacement_value
         )
 
-        t(result$em_fitted_y)
+        bootstrap_proportions <- t(result$em_fitted_z)
+        rownames(bootstrap_proportions) <- x$sample_ids
+        colnames(bootstrap_proportions) <- x$feature_ids
+        bootstrap_proportions
       }
     )
 
@@ -75,9 +78,13 @@ divnet_community_estimates <- function(
       )
     )
 
+  community_estimate <- t(fit_aitchison_result$em_fitted_z)
+  rownames(community_estimate) <- x$sample_ids
+  colnames(community_estimate) <- x$feature_ids
+
   # TODO: need to figure out what these types should be saved as
   new_community_estimates(
-    community_estimate = t(fit_aitchison_result$em_fitted_y),
+    community_estimate = community_estimate,
     replicates = bootstrap_result,
     method = "divnet",
     mpd = x,
