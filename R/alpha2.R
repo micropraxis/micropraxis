@@ -105,3 +105,80 @@ validate_alpha2 <- function(x) {
 audit_alpha2 <- function(x) {
   check_alpha2_fields(x, stop_fn = stop_internal)
 }
+
+
+#' @export
+plot.micropraxis_alpha2 <- function(alpha2_object) {
+  base_color <- "#444444"
+
+  old_par <- par(
+    mgp = c(1.5, 0.4, 0),
+    tcl = -0.25,
+    ## Shrink the tick labels.
+    cex.axis = 0.85,
+    ## Set the axis label color
+    col.lab = base_color,
+    ## Adjust the margin:  bottom, left, top, right
+    mar = c(3, 3, 1, 3.5)
+  )
+
+  on.exit(par(old_par), add = TRUE)
+
+  sample_ids <- names(alpha2_object$values)
+  y <- alpha2_object$values
+  x <- seq_along(y) |> `names<-`(sample_ids)
+  ymin <- y - 2 * sqrt(alpha2_object$variances)
+  ymax <- y + 2 * sqrt(alpha2_object$variances)
+
+  plot(
+    # TODO: x label names
+    x = x,
+    y = y,
+    bty = "n",
+    xaxt = "n",
+    yaxt = "n",
+    pch = 20,
+    cex = 1.4,
+    ylim = c(min(0, y, ymin, ymax), max(y, ymin, ymax)),
+    xlab = "Sample",
+    ylab = "Shannon Index"
+  )
+
+  box(
+    "plot",
+    bty = "l",
+    lwd = 2,
+    ## Set the box color.
+    col = base_color
+  )
+
+  axis(
+    side = 1,
+    at = x,
+    labels = sample_ids,
+    lwd = 0,
+    lwd.ticks = 2,
+    mgp = c(1.5, 0.2, 0),
+    ## Set the axis tick and tick label colors.
+    col = base_color,
+    col.axis = base_color
+  )
+
+  axis(
+    side = 2,
+    lwd = 0,
+    lwd.ticks = 2,
+    las = 2,
+    ## Set the axis tick and tick label colors.
+    col = base_color,
+    col.axis = base_color
+  )
+
+  segments(
+    x0 = x,
+    y0 = ymin,
+    x1 = x,
+    y1 = ymax,
+    lwd = 2
+  )
+}
