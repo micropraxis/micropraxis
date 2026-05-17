@@ -95,7 +95,7 @@ divnet_community_estimates <- function(
 # TODO: write some tests for this especially!
 # TODO: does this need to be a matrix or dataframe or does it not mattter?
 formula_to_covariate_matrix <- function(formula, x) {
-  mm <- stats::model.matrix(formula, x$metadata)
+  mm <- stats::model.matrix(formula, x$sample_data)
 
   # TODO: is no columns even possible? Just error for now.
   if (ncol(mm) == 0) {

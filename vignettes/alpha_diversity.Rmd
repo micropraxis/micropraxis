@@ -25,7 +25,7 @@ Create an `mpd` object, use the DivNet algorithm to model the community, then, u
 ```{r}
 micropraxis(
   counts = micropraxis::lee$count_data,
-  metadata = micropraxis::lee$sample_data
+  sample_data = micropraxis::lee$sample_data
 ) |>
   divnet_community_estimates(
     formula = ~char,
@@ -46,7 +46,7 @@ micropraxis(
 ```{r}
 dat <- micropraxis(
   counts = micropraxis::lee$count_data,
-  metadata = micropraxis::lee$sample_data
+  sample_data = micropraxis::lee$sample_data
 )
 ```
 

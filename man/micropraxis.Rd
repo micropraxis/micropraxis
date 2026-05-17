@@ -4,14 +4,14 @@
 \alias{micropraxis}
 \title{Constructor for micropraxis \code{mpd} objects.}
 \usage{
-micropraxis(counts, metadata = NULL)
+micropraxis(counts, sample_data = NULL)
 }
 \arguments{
 \item{counts}{A numeric matrix (samples x features) or a data frame
 that can be coerced to one. Row names are treated as sample IDs;
 column names as feature IDs.}
 
-\item{metadata}{A data frame with one row per sample, or \code{NULL}. When
+\item{sample_data}{A data frame with one row per sample, or \code{NULL}. When
 \code{NULL} a minimal data frame containing only a \code{sample_id} column is
 created automatically.}
 }
@@ -21,7 +21,7 @@ An object of class \code{c("mpd", "micropraxis")}.
 \description{
 Coerces and normalises inputs into a validated \code{mpd} object. \code{counts}
 must have row names (sample IDs) and column names (feature IDs).
-\code{metadata}, if supplied, must have row names that match the row names
+\code{sample_data}, if supplied, must have row names that match the row names
 of \code{counts} exactly; rows are reordered silently with a warning when
 necessary.
 }

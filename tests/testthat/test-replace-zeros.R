@@ -60,7 +60,7 @@ test_that("replace_zeros_pseudocount sets user_replaced_zeros", {
 # Provenance -----------------------------------------------------------------
 
 test_that("replace_zeros_pseudocount records provenance step with args", {
-  x <- micropraxis(counts = test_counts(), metadata = test_metadata()) |>
+  x <- micropraxis(counts = test_counts(), sample_data = test_sample_data()) |>
     replace_zeros_pseudocount(value = 0.5)
 
   expect_provenance_step(

@@ -5,6 +5,7 @@ test_that("this linda impl matches original", {
 
   x <- micropraxis::micropraxis(
     t(linda_00_input$otus),
+    # TODO: change this test data to use the new sample_data name
     linda_00_input$metadata
   ) |>
     micropraxis::clr(base = 2)
@@ -131,7 +132,7 @@ test_that("this linda impl matches original", {
 
 # Test data (linda needs a real-ish amount of data because it is fitting models)
 
-test_linda__sample_metadata <- data.frame(
+test_linda__sample_data <- data.frame(
   SampleID = paste0("S", 1:10),
   Group = c(
     rep("Control", times = 5),
@@ -148,7 +149,7 @@ test_linda__counts <- matrix(
   nrow = 10,
   ncol = 50,
   dimnames = list(
-    sample_names = test_linda__sample_metadata$SampleID,
+    sample_names = test_linda__sample_data$SampleID,
     asv_names = paste0("ASV", 1:50)
   )
 )
@@ -157,7 +158,7 @@ test_linda__counts[test_linda__counts == 0] <- 1
 test_linda__make_mpd <- function() {
   micropraxis(
     counts = test_linda__counts,
-    metadata = test_linda__sample_metadata
+    sample_data = test_linda__sample_data
   )
 }
 
@@ -245,14 +246,14 @@ test_that("linda throws state_error when data is not CLR-transformed", {
   )
 })
 
-test_that("NA in sample metadata are handled correctly", {
+test_that("NA in sample data are handled correctly", {
   # This is something the user should filter out
   # TODO: docs
   # TODO: is this a state or assertion error? Probably assertion, because the state error is for validation of mpd object itself. And the mpd object isn't in a bad state, just what the user wants to do with it.
 
   # We do it like this so we can mess with the internals for the tests.
   make_test_data <- function() {
-    sample_metadata <- data.frame(
+    sample_data <- data.frame(
       SampleID = paste0("S", 1:10),
       Group = c(
         rep("Control", times = 5),
@@ -269,13 +270,13 @@ test_that("NA in sample metadata are handled correctly", {
       nrow = 10,
       ncol = 50,
       dimnames = list(
-        sample_names = test_linda__sample_metadata$SampleID,
+        sample_names = test_linda__sample_data$SampleID,
         asv_names = paste0("ASV", 1:50)
       )
     )
     counts[counts == 0] <- 1
 
-    x <- micropraxis(counts = counts, metadata = sample_metadata) |>
+    x <- micropraxis(counts = counts, sample_data = sample_data) |>
       clr(base = 2)
 
     x
@@ -284,7 +285,7 @@ test_that("NA in sample metadata are handled correctly", {
   test_that("linda throws if sample has NA in any fixed effect variable", {
     x <- make_test_data()
 
-    x$metadata$Group[1] <- NA
+    x$sample_data$Group[1] <- NA
 
     expect_error(
       linda(x, fixed_effects = "~ Group"),
@@ -296,7 +297,7 @@ test_that("NA in sample metadata are handled correctly", {
   test_that("linda throws if sample has NA in any random effect variable", {
     x <- make_test_data()
 
-    x$metadata$Individual[1] <- NA
+    x$sample_data$Individual[1] <- NA
 
     expect_error(
       linda(x, fixed_effects = "~ Group", random_effects = "~ Individual"),

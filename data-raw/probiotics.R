@@ -342,7 +342,7 @@ assign_dropout <- function(subjects) {
 }
 
 
-# Longitudinal metadata ++++++++++++++++++++++++++++++++++++++++++++++++++++++
+# Longitudinal sample_data +++++++++++++++++++++++++++++++++++++++++++++++++++
 
 # Draws fiber/calories/protein for a given arm and timepoint.
 #
@@ -446,7 +446,7 @@ compute_adherence <- function(arm, fiber, calories, protein) {
   )
 }
 
-build_sample_metadata <- function(subjects, dropout) {
+build_sample_data <- function(subjects, dropout) {
   rows <- vector("list", N_SUBJECTS * length(TIMEPOINTS))
   row_index <- 1
 
@@ -834,7 +834,7 @@ run_simulation <- function() {
   taxonomy <- build_taxonomy_table()
   subjects <- build_subject_table()
   dropout <- assign_dropout(subjects)
-  samples <- build_sample_metadata(subjects, dropout)
+  samples <- build_sample_data(subjects, dropout)
   params <- build_effect_parameters(taxonomy)
   subject_re <- build_subject_random_effects(N_SUBJECTS, taxonomy)
   counts <- generate_count_matrix(
@@ -984,7 +984,7 @@ sim <- run_simulation()
 run_sanity_checks(sim)
 
 cat("# Objects available in 'sim':\n")
-cat("  sim$samples   - sample metadata data frame\n")
+cat("  sim$samples   - sample data data frame\n")
 cat("  sim$counts    - count matrix (samples x ASVs, rows = sample_id)\n")
 cat("  sim$taxonomy  - ASV taxonomy table\n")
 cat("  sim$params    - ground truth effect parameters\n")

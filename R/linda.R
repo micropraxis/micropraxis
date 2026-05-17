@@ -151,11 +151,11 @@ all_variables <- function(fixed_effects, random_effects) {
   }
 }
 
-check_all_variables <- function(allvars, sample_metadata_names) {
-  missing_vars <- setdiff(allvars, sample_metadata_names)
+check_all_variables <- function(allvars, sample_data_names) {
+  missing_vars <- setdiff(allvars, sample_data_names)
   if (length(missing_vars) > 0) {
     stop_assertion(
-      "The following variables are not present in the sample metadata: ",
+      "The following variables are not present in the sample data: ",
       paste(missing_vars, collapse = ", ")
     )
   }
@@ -207,7 +207,7 @@ linda <- function(
 
   # Set up the original variable names as the original linda function for now.
   feature.dat <- t(x$counts)
-  meta.dat <- x$metadata
+  meta.dat <- x$sample_data
 
   # Extract all variables from the formulas
   allvars <- all_variables(
@@ -217,7 +217,7 @@ linda <- function(
   # TODO: this should probably be renamed to check presence or something
   check_all_variables(
     allvars = allvars,
-    sample_metadata_names = colnames(meta.dat)
+    sample_data_names = colnames(meta.dat)
   )
 
   # LinDA doesn't allow samples to have NA values in any of the variables
@@ -257,7 +257,7 @@ linda <- function(
   # this needs to be transposed ... see 393 of microbiome_stat_lindr.R
   W <- t(Y)
 
-  # Scale numerical variables in the metadata
+  # Scale numerical variables in the sample_data
   ind <- sapply(1:ncol(Z), function(i) is.numeric(Z[, i]))
   Z[, ind] <- scale(Z[, ind])
 

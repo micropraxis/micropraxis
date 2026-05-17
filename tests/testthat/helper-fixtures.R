@@ -15,9 +15,9 @@ test_counts <- function() {
   )
 }
 
-# Create metadata for tests (2 samples, 1 grouping variable)
+# Create sample_data for tests (2 samples, 1 grouping variable)
 #
-test_metadata <- function() {
+test_sample_data <- function() {
   data.frame(
     sample = c("sample_1", "sample_2"),
     group = c("control", "treatment"),
