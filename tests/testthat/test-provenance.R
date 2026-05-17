@@ -16,3 +16,25 @@ test_that("provenance accumultes", {
   expect_length(x$provenance, 2)
   expect_provenance_step(x, step = "clr", args = list(base = 2))
 })
+
+test_that("add step works", {
+  test_that("add_step appends a step record to provenance", {
+    obj <- micropraxis(counts = test_counts(), sample_data = test_sample_data())
+    obj2 <- add_step(obj, step = "my_step", args = list(a = 1))
+    expect_length(obj2$provenance, 1L)
+    expect_identical(obj2$provenance[[1]]$step, "my_step")
+    expect_identical(obj2$provenance[[1]]$args, list(a = 1))
+  })
+
+  test_that("add_step with no args defaults to an empty list", {
+    obj <- micropraxis(counts = test_counts(), sample_data = test_sample_data())
+    obj2 <- add_step(obj, step = "my_step")
+    expect_identical(obj2$provenance[[1]]$args, list())
+  })
+
+  test_that("add_step does not mutate the original object", {
+    obj <- micropraxis(counts = test_counts(), sample_data = test_sample_data())
+    add_step(obj, step = "my_step")
+    expect_length(obj$provenance, 0L)
+  })
+})
