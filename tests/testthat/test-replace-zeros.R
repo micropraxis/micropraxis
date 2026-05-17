@@ -12,7 +12,7 @@ test_that("replace_zeros_pseudocount throws state_error when data has no zeros",
       c("asv_1", "asv_2", "asv_3")
     )
   )
-  x <- mpd(counts = counts)
+  x <- micropraxis(counts = counts)
 
   expect_error(
     replace_zeros_pseudocount(x, value = 0.5),
@@ -21,7 +21,7 @@ test_that("replace_zeros_pseudocount throws state_error when data has no zeros",
 })
 
 test_that("replace_zeros_pseudocount throws state_error when called twice", {
-  x <- mpd(counts = test_counts()) |>
+  x <- micropraxis(counts = test_counts()) |>
     replace_zeros_pseudocount(value = 0.5)
 
   expect_error(
@@ -42,14 +42,14 @@ test_that("replace_zeros_pseudocount throws state_error on CLR-transformed data"
 # State mutations ------------------------------------------------------------
 
 test_that("replace_zeros_pseudocount does not change data_type", {
-  x <- mpd(counts = test_counts()) |>
+  x <- micropraxis(counts = test_counts()) |>
     replace_zeros_pseudocount(value = 0.5)
 
   expect_identical(x$state$data_type, "counts")
 })
 
 test_that("replace_zeros_pseudocount sets user_replaced_zeros", {
-  x <- mpd(counts = test_counts())
+  x <- micropraxis(counts = test_counts())
   expect_false(x$state$user_replaced_zeros)
 
   x <- x |> replace_zeros_pseudocount(value = 0.5)
@@ -60,7 +60,7 @@ test_that("replace_zeros_pseudocount sets user_replaced_zeros", {
 # Provenance -----------------------------------------------------------------
 
 test_that("replace_zeros_pseudocount records provenance step with args", {
-  x <- mpd(counts = test_counts(), metadata = test_metadata()) |>
+  x <- micropraxis(counts = test_counts(), metadata = test_metadata()) |>
     replace_zeros_pseudocount(value = 0.5)
 
   expect_provenance_step(
@@ -73,7 +73,7 @@ test_that("replace_zeros_pseudocount records provenance step with args", {
 # Correctness ----------------------------------------------------------------
 
 test_that("replace_zeros_pseudocount replaces zeros with the given value", {
-  x <- mpd(
+  x <- micropraxis(
     counts = matrix(
       c(10.0, 0.0, 5.0, 3.0, 8.0, 1.0),
       nrow = 2,
@@ -90,7 +90,7 @@ test_that("replace_zeros_pseudocount replaces zeros with the given value", {
 
 test_that("replace_zeros_pseudocount does not modify non-zero values", {
   original <- test_counts()
-  x <- mpd(counts = original) |>
+  x <- micropraxis(counts = original) |>
     replace_zeros_pseudocount(value = 0.5)
 
   was_nonzero <- original != 0
@@ -103,7 +103,7 @@ test_that("replace_zeros_pseudocount does not modify non-zero values", {
 # NA handling ----------------------------------------------------------------
 
 test_that("replace_zeros_pseudocount throws with bad mpd object", {
-  x <- mpd(counts = test_counts())
+  x <- micropraxis(counts = test_counts())
   x$counts[1, 1] <- NA
 
   expect_error(

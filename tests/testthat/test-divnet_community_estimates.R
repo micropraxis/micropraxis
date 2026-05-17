@@ -2,7 +2,7 @@
 # SPDX-FileCopyrightText: 2026 micropraxis authors
 
 basic_divnet_start_data <- function() {
-  mpd(counts = test_counts(), metadata = test_metadata())
+  micropraxis(counts = test_counts(), metadata = test_metadata())
 }
 
 run_divnet_community_estimates <- function(x, formula) {

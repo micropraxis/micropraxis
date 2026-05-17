@@ -2,7 +2,7 @@
 # SPDX-FileCopyrightText: 2026 micropraxis authors
 
 test_that("mpd has correct class hierarchy", {
-  x <- mpd(counts = test_counts(), metadata = test_metadata())
+  x <- micropraxis(counts = test_counts(), metadata = test_metadata())
   expect_s3_class(x, "micropraxis_mpd")
   expect_s3_class(x, "micropraxis")
 })
@@ -11,21 +11,21 @@ test_that("mpd stores fields correctly", {
   counts <- test_counts()
   metadata <- test_metadata()
 
-  x <- mpd(counts = counts, metadata = metadata)
+  x <- micropraxis(counts = counts, metadata = metadata)
 
   expect_identical(x$counts, counts)
   expect_identical(x$metadata, metadata)
 })
 
 test_that("mpd provenance defaults to empty list", {
-  x <- mpd(counts = test_counts(), metadata = test_metadata())
+  x <- micropraxis(counts = test_counts(), metadata = test_metadata())
   expect_identical(x$provenance, list())
 })
 
 # State initialisation -------------------------------------------------------
 
 test_that("mpd initialises state$data_type to 'counts'", {
-  x <- mpd(counts = test_counts())
+  x <- micropraxis(counts = test_counts())
   expect_identical(x$state$data_type, "counts")
 })
 
@@ -34,7 +34,7 @@ test_that("mpd initialises state$data_type to 'counts'", {
 test_that("data frame counts are coerced to matrix", {
   m <- matrix(1:4, nrow = 2, dimnames = list(c("s1", "s2"), c("f1", "f2")))
   df <- as.data.frame(m)
-  obj <- mpd(df)
+  obj <- micropraxis(df)
   expect_true(is.matrix(obj$counts))
   expect_equal(object = obj$counts, expected = m)
 })
@@ -42,13 +42,13 @@ test_that("data frame counts are coerced to matrix", {
 test_that("integer counts matrix is coerced to double storage mode", {
   m <- matrix(1L:4L, nrow = 2, dimnames = list(c("s1", "s2"), c("f1", "f2")))
   expect_identical(storage.mode(m), "integer")
-  obj <- mpd(m)
+  obj <- micropraxis(m)
   expect_identical(storage.mode(obj$counts), "double")
 })
 
 test_that("double counts matrix keeps double storage mode", {
   m <- matrix(1.0:4.0, nrow = 2, dimnames = list(c("s1", "s2"), c("f1", "f2")))
-  obj <- mpd(m)
+  obj <- micropraxis(m)
   expect_identical(storage.mode(obj$counts), "double")
 })
 
@@ -56,12 +56,12 @@ test_that("double counts matrix keeps double storage mode", {
 
 test_that("missing row names on counts raises an error", {
   m <- matrix(1:4, nrow = 2, dimnames = list(NULL, c("f1", "f2")))
-  expect_error(mpd(m), "counts must have row names")
+  expect_error(micropraxis(m), "counts must have row names")
 })
 
 test_that("missing column names on counts raises an error", {
   m <- matrix(1:4, nrow = 2, dimnames = list(c("s1", "s2"), NULL))
-  expect_error(mpd(m), "counts must have column names")
+  expect_error(micropraxis(m), "counts must have column names")
 })
 
 # Invalid input throws assertion_error ---------------------------------------
@@ -73,7 +73,7 @@ test_that("missing column names on counts raises an error", {
 
 test_that("invalid counts input throws assertion_error", {
   m <- matrix(1:4, nrow = 2, dimnames = list(NULL, c("f1", "f2")))
-  expect_error(mpd(m), class = "micropraxis_assertion_error")
+  expect_error(micropraxis(m), class = "micropraxis_assertion_error")
 })
 
 # Valid and Invalid counts data ----------------------------------------------
@@ -87,7 +87,7 @@ test_that("integer counts are fine", {
       c("asv_1", "asv_2")
     )
   )
-  expect_no_error(mpd(m))
+  expect_no_error(micropraxis(m))
 })
 
 test_that("counts represented as doubles are fine", {
@@ -99,7 +99,7 @@ test_that("counts represented as doubles are fine", {
       c("asv_1", "asv_2")
     )
   )
-  expect_no_error(mpd(m))
+  expect_no_error(micropraxis(m))
 })
 
 
@@ -114,7 +114,7 @@ test_that("double 'counts' are fine", {
       c("asv_1", "asv_2")
     )
   )
-  expect_no_error(mpd(m))
+  expect_no_error(micropraxis(m))
 })
 
 test_that("non-numeric counts raise an error", {
@@ -126,7 +126,7 @@ test_that("non-numeric counts raise an error", {
       c("asv_1", "asv_2")
     )
   )
-  expect_error(mpd(m), class = "micropraxis_assertion_error")
+  expect_error(micropraxis(m), class = "micropraxis_assertion_error")
 })
 
 
@@ -134,18 +134,18 @@ test_that("non-numeric counts raise an error", {
 
 test_that("empty counts matrix raises an error", {
   m <- matrix(numeric(0), nrow = 0, ncol = 0)
-  expect_error(mpd(m), "counts must have row names")
+  expect_error(micropraxis(m), "counts must have row names")
 })
 
 test_that("counts with duplicate row names raises an error", {
   m <- matrix(1:4, nrow = 2, dimnames = list(c("s1", "s1"), c("f1", "f2")))
   # TODO: this will be an actual R error
-  expect_error(mpd(m))
+  expect_error(micropraxis(m))
 })
 
 test_that("counts with duplicate column names raises an error", {
   m <- matrix(1:4, nrow = 2, dimnames = list(c("s1", "s2"), c("f1", "f1")))
-  expect_error(mpd(m), "feature_ids must be unique")
+  expect_error(micropraxis(m), "feature_ids must be unique")
 })
 
 test_that("counts with Inf values raises an error", {
@@ -157,7 +157,7 @@ test_that("counts with Inf values raises an error", {
 
   # TODO: switch all error assertions to asserting a class
   expect_error(
-    mpd(m),
+    micropraxis(m),
     regexp = "counts must contain only finite values",
     class = "micropraxis_assertion_error"
   )
@@ -169,20 +169,20 @@ test_that("counts with NA values raise error", {
     nrow = 2,
     dimnames = list(c("s1", "s2"), c("f1", "f2"))
   )
-  expect_error(mpd(m), class = "micropraxis_assertion_error")
+  expect_error(micropraxis(m), class = "micropraxis_assertion_error")
 })
 
 # Canonical IDs are set up correctly -----------------------------------------
 
 test_that("sample_ids equals rownames of counts", {
   m <- matrix(1:4, nrow = 2, dimnames = list(c("s1", "s2"), c("f1", "f2")))
-  obj <- mpd(m)
+  obj <- micropraxis(m)
   expect_identical(obj$sample_ids, c("s1", "s2"))
 })
 
 test_that("feature_ids equals colnames of counts", {
   m <- matrix(1:4, nrow = 2, dimnames = list(c("s1", "s2"), c("f1", "f2")))
-  obj <- mpd(m)
+  obj <- micropraxis(m)
   expect_identical(obj$feature_ids, c("f1", "f2"))
 })
 
@@ -190,7 +190,7 @@ test_that("feature_ids equals colnames of counts", {
 
 test_that("NULL metadata produces a data frame with sample_id column", {
   m <- matrix(1:4, nrow = 2, dimnames = list(c("s1", "s2"), c("f1", "f2")))
-  obj <- mpd(m)
+  obj <- micropraxis(m)
   expect_true(is.data.frame(obj$metadata))
   expect_true("sample_id" %in% names(obj$metadata))
   expect_identical(obj$metadata$sample_id, c("s1", "s2"))
@@ -198,14 +198,14 @@ test_that("NULL metadata produces a data frame with sample_id column", {
 
 test_that("NULL metadata row names equal sample_ids", {
   m <- matrix(1:4, nrow = 2, dimnames = list(c("s1", "s2"), c("f1", "f2")))
-  obj <- mpd(m)
+  obj <- micropraxis(m)
   expect_identical(rownames(obj$metadata), c("s1", "s2"))
 })
 
 test_that("matrix metadata is coerced to data frame", {
   m <- matrix(1:4, nrow = 2, dimnames = list(c("s1", "s2"), c("f1", "f2")))
   md <- matrix(c("a", "b"), nrow = 2, dimnames = list(c("s1", "s2"), "group"))
-  obj <- mpd(m, metadata = md)
+  obj <- micropraxis(m, metadata = md)
   expect_true(is.data.frame(obj$metadata))
 })
 
@@ -213,7 +213,7 @@ test_that("metadata without row names raises an error", {
   m <- matrix(1:4, nrow = 2, dimnames = list(c("s1", "s2"), c("f1", "f2")))
   md <- data.frame(group = c("a", "b"))
   expect_error(
-    mpd(m, metadata = md),
+    micropraxis(m, metadata = md),
     "sample IDs specified in rownames of metadata and counts must match"
   )
 })
@@ -222,7 +222,7 @@ test_that("metadata with extra row name raises an error", {
   m <- matrix(1:4, nrow = 2, dimnames = list(c("s1", "s2"), c("f1", "f2")))
   md <- data.frame(group = c("a", "b", "c"), row.names = c("s1", "s2", "s3"))
   expect_error(
-    mpd(m, metadata = md),
+    micropraxis(m, metadata = md),
     "sample IDs specified in rownames of metadata and counts must match"
   )
 })
@@ -231,7 +231,7 @@ test_that("metadata with missing row name raises an error", {
   m <- matrix(1:4, nrow = 2, dimnames = list(c("s1", "s2"), c("f1", "f2")))
   md <- data.frame(group = "a", row.names = "s1")
   expect_error(
-    mpd(m, metadata = md),
+    micropraxis(m, metadata = md),
     "sample IDs specified in rownames of metadata and counts must match"
   )
 })
@@ -239,14 +239,17 @@ test_that("metadata with missing row name raises an error", {
 test_that("metadata with zero columns raises an error", {
   m <- matrix(1:4, nrow = 2, dimnames = list(c("s1", "s2"), c("f1", "f2")))
   md <- data.frame(row.names = c("s1", "s2"))
-  expect_error(mpd(m, metadata = md), "metadata must have at least one column")
+  expect_error(
+    micropraxis(m, metadata = md),
+    "metadata must have at least one column"
+  )
 })
 
 test_that("out-of-order metadata is reordered with a warning", {
   m <- matrix(1:4, nrow = 2, dimnames = list(c("s1", "s2"), c("f1", "f2")))
   md <- data.frame(group = c("b", "a"), row.names = c("s2", "s1"))
   expect_warning(
-    obj <- mpd(m, metadata = md),
+    obj <- micropraxis(m, metadata = md),
     "metadata rows have been reordered to match counts"
   )
   expect_identical(rownames(obj$metadata), c("s1", "s2"))
@@ -256,23 +259,23 @@ test_that("out-of-order metadata is reordered with a warning", {
 test_that("correctly ordered metadata does not trigger a warning", {
   m <- matrix(1:4, nrow = 2, dimnames = list(c("s1", "s2"), c("f1", "f2")))
   md <- data.frame(group = c("a", "b"), row.names = c("s1", "s2"))
-  expect_no_warning(mpd(m, metadata = md))
+  expect_no_warning(micropraxis(m, metadata = md))
 })
 
 # Rownames are synchronised properly -----------------------------------------
 
 test_that("rownames(counts) identical to sample_ids after construction", {
-  obj <- mpd(counts = test_counts(), metadata = test_metadata())
+  obj <- micropraxis(counts = test_counts(), metadata = test_metadata())
   expect_identical(rownames(obj$counts), obj$sample_ids)
 })
 
 test_that("rownames(metadata) identical to sample_ids after construction", {
-  obj <- mpd(counts = test_counts(), metadata = test_metadata())
+  obj <- micropraxis(counts = test_counts(), metadata = test_metadata())
   expect_identical(rownames(obj$metadata), obj$sample_ids)
 })
 
 test_that("colnames(counts) identical to feature_ids after construction", {
-  obj <- mpd(counts = test_counts(), metadata = test_metadata())
+  obj <- micropraxis(counts = test_counts(), metadata = test_metadata())
   expect_identical(colnames(obj$counts), obj$feature_ids)
 })
 
@@ -280,7 +283,7 @@ test_that("colnames(counts) identical to feature_ids after construction", {
 
 test_that("audit_mpd throws internal_error for a malformed object", {
   # Directly corrupt an mpd object to simulate a package bug.
-  x <- mpd(counts = test_counts())
+  x <- micropraxis(counts = test_counts())
   x$counts <- "not a matrix"
 
   expect_error(audit_mpd(x), class = "micropraxis_internal_error")
@@ -289,7 +292,7 @@ test_that("audit_mpd throws internal_error for a malformed object", {
 # add_step -------------------------------------------------------------------
 
 test_that("add_step appends a step record to provenance", {
-  obj <- mpd(counts = test_counts(), metadata = test_metadata())
+  obj <- micropraxis(counts = test_counts(), metadata = test_metadata())
   obj2 <- add_step(obj, step = "my_step", args = list(a = 1))
   expect_length(obj2$provenance, 1L)
   expect_identical(obj2$provenance[[1]]$step, "my_step")
@@ -297,13 +300,13 @@ test_that("add_step appends a step record to provenance", {
 })
 
 test_that("add_step with no args defaults to an empty list", {
-  obj <- mpd(counts = test_counts(), metadata = test_metadata())
+  obj <- micropraxis(counts = test_counts(), metadata = test_metadata())
   obj2 <- add_step(obj, step = "my_step")
   expect_identical(obj2$provenance[[1]]$args, list())
 })
 
 test_that("add_step does not mutate the original object", {
-  obj <- mpd(counts = test_counts(), metadata = test_metadata())
+  obj <- micropraxis(counts = test_counts(), metadata = test_metadata())
   add_step(obj, step = "my_step")
   expect_length(obj$provenance, 0L)
 })

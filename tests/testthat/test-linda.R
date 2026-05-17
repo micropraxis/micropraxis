@@ -3,7 +3,7 @@ test_that("this linda impl matches original", {
   linda_00_input <- readRDS(test_path("test_data", "linda_00_input.rds"))
   linda_00_output <- readRDS(test_path("test_data", "linda_00_output.rds"))
 
-  x <- micropraxis::mpd(
+  x <- micropraxis::micropraxis(
     t(linda_00_input$otus),
     linda_00_input$metadata
   ) |>
@@ -155,7 +155,7 @@ test_linda__counts <- matrix(
 test_linda__counts[test_linda__counts == 0] <- 1
 
 test_linda__make_mpd <- function() {
-  mpd(
+  micropraxis(
     counts = test_linda__counts,
     metadata = test_linda__sample_metadata
   )
@@ -275,7 +275,7 @@ test_that("NA in sample metadata are handled correctly", {
     )
     counts[counts == 0] <- 1
 
-    x <- mpd(counts = counts, metadata = sample_metadata) |>
+    x <- micropraxis(counts = counts, metadata = sample_metadata) |>
       clr(base = 2)
 
     x

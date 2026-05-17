@@ -12,27 +12,27 @@ test_that("shannon throws state_error when data is CLR-transformed", {
 # Output structure -----------------------------------------------------------
 
 test_that("shannon returns an object with correct class hierarchy", {
-  result <- mpd(counts = test_counts()) |> shannon(base = 2)
+  result <- micropraxis(counts = test_counts()) |> shannon(base = 2)
 
   expect_s3_class(result, "micropraxis_alpha")
   expect_s3_class(result, "micropraxis")
 })
 
 test_that("shannon sets method to 'shannon'", {
-  result <- mpd(counts = test_counts()) |> shannon(base = 2)
+  result <- micropraxis(counts = test_counts()) |> shannon(base = 2)
 
   expect_identical(result$method, "shannon")
 })
 
 test_that("shannon stores the input mpd object faithfully", {
-  x <- mpd(counts = test_counts())
+  x <- micropraxis(counts = test_counts())
   result <- shannon(x, base = 2)
 
   expect_identical(result$mpd, x)
 })
 
 test_that("shannon values are named with sample IDs", {
-  x <- mpd(counts = test_counts())
+  x <- micropraxis(counts = test_counts())
   result <- shannon(x, base = 2)
 
   expect_identical(names(result$values), x$sample_ids)
@@ -46,7 +46,7 @@ test_that("shannon extends the source mpd provenance chain", {
   # shannon step. This catches the bug where a fresh provenance is
   # created instead of extending the existing chain.
 
-  result <- mpd(counts = test_counts()) |>
+  result <- micropraxis(counts = test_counts()) |>
     replace_zeros_pseudocount(value = 0.5) |>
     shannon(base = 2)
 
@@ -78,7 +78,7 @@ test_that("shannon computes entropy correctly (base 2)", {
     )
   )
 
-  result <- mpd(counts = counts) |> shannon(base = 2)
+  result <- micropraxis(counts = counts) |> shannon(base = 2)
 
   expect_equal(object = result$values[["sample_1"]], expected = 1)
   expect_equal(object = result$values[["sample_2"]], expected = 1.5)
@@ -92,7 +92,7 @@ test_that("shannon excludes zeros from entropy calculation", {
     dimnames = list("sample_1", c("asv_1", "asv_2", "asv_3"))
   )
 
-  result <- mpd(counts = counts) |> shannon(base = 2)
+  result <- micropraxis(counts = counts) |> shannon(base = 2)
 
   expect_equal(object = result$values[["sample_1"]], expected = 0)
 })
@@ -106,7 +106,7 @@ test_that("shannon works on relative_abundance data_type", {
     dimnames = list("sample_1", c("asv_1", "asv_2", "asv_3"))
   )
 
-  x <- mpd(counts = counts)
+  x <- micropraxis(counts = counts)
   # TODO: this is sort of a dirty hack, because we don't actually have a
   # relative abundance function at the moment. But we also don't really let the
   # user provide relative abundance data. This will need to be changed
@@ -127,7 +127,7 @@ test_that("shannon fails if user has messed up the mpd object", {
     dimnames = list("sample_1", c("asv_1", "asv_2", "asv_3"))
   )
 
-  x <- mpd(counts)
+  x <- micropraxis(counts)
   # User does something naughty
   x$counts[1, 2] <- NA
 

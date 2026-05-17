@@ -4,7 +4,7 @@
 # State guards ---------------------------------------------------------------
 
 test_that("aitchison_distance throws state_error when data is not CLR-transformed", {
-  x <- mpd(counts = test_counts())
+  x <- micropraxis(counts = test_counts())
 
   expect_error(aitchison_distance(x), class = "micropraxis_state_error")
 })
@@ -56,7 +56,7 @@ test_that("aitchison_distance extends the source mpd provenance chain", {
   # aitchison_distance step. This catches the bug where a fresh provenance is
   # created instead of extending the existing chain.
 
-  result <- mpd(counts = test_counts()) |>
+  result <- micropraxis(counts = test_counts()) |>
     replace_zeros_pseudocount(value = 0.5) |>
     clr(base = 2) |>
     aitchison_distance()
@@ -85,7 +85,7 @@ test_that("aitchison_distance computes Euclidean distance in CLR space", {
     )
   )
 
-  result <- mpd(counts = counts) |>
+  result <- micropraxis(counts = counts) |>
     clr(base = 2) |>
     aitchison_distance()
 
@@ -99,7 +99,7 @@ test_that("aitchison_distance computes Euclidean distance in CLR space", {
 # Integration ----------------------------------------------------------------
 
 test_that("aitchison_distance works end to end from a raw count matrix", {
-  result <- mpd(counts = test_counts()) |>
+  result <- micropraxis(counts = test_counts()) |>
     replace_zeros_pseudocount(value = 0.5) |>
     clr(base = 2) |>
     aitchison_distance()
@@ -111,7 +111,7 @@ test_that("aitchison_distance works end to end from a raw count matrix", {
 # Error on bad input ---------------------------------------------------------
 
 test_that("aitchison_distance throws if the input is bad", {
-  x <- mpd(counts = test_counts()) |>
+  x <- micropraxis(counts = test_counts()) |>
     replace_zeros_pseudocount(value = 1) |>
     clr(base = 2)
 

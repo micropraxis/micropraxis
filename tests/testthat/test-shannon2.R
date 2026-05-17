@@ -37,7 +37,7 @@ test_that("shannon is correct", {
         counts_to_proportions(counts + x)
       }),
       method = "divnet",
-      mpd = mpd(counts),
+      mpd = micropraxis(counts),
       provenance = list()
     ) |>
       shannon2(base = 2)

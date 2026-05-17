@@ -4,7 +4,7 @@
 # State guards ---------------------------------------------------------------
 
 test_that("clr throws state_error when zeros exist and have not been replaced", {
-  x <- mpd(
+  x <- micropraxis(
     counts = matrix(
       c(10.0, 0.0, 5.0, 3.0, 8.0, 1.0),
       nrow = 2,
@@ -19,7 +19,7 @@ test_that("clr throws state_error when zeros exist and have not been replaced", 
 })
 
 test_that("clr does not throw when data has no zeros and replace_zeros has not been called", {
-  x <- mpd(
+  x <- micropraxis(
     counts = matrix(
       c(10.0, 1.0, 5.0, 3.0, 8.0, 1.0),
       nrow = 2,
@@ -60,7 +60,7 @@ test_that("clr records provenance step with args", {
     )
   )
 
-  x <- mpd(counts = counts) |>
+  x <- micropraxis(counts = counts) |>
     clr(base = 2)
 
   expect_provenance_step(x, step = "clr", args = list(base = 2))
@@ -79,7 +79,7 @@ test_that("clr applies the CLR formula row-wise (sample-wise)", {
     )
   )
 
-  x <- mpd(counts = counts) |>
+  x <- micropraxis(counts = counts) |>
     clr(base = 2)
 
   # log2(c(1, 2, 4)) = c(0, 1, 2); mean = 1; clr = c(-1, 0, 1)
@@ -98,7 +98,7 @@ test_that("clr applies the CLR formula row-wise (sample-wise)", {
 # Error on bad input ---------------------------------------------------------
 
 test_that("clr throws if the input is bad", {
-  x <- mpd(counts = test_counts()) |>
+  x <- micropraxis(counts = test_counts()) |>
     replace_zeros_pseudocount(value = 0.5)
 
   # User messes with the internal table data

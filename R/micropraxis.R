@@ -4,8 +4,7 @@
 # Internal `mpd` object constructor. Does no validation.
 new_mpd <- function(
   counts,
-  # TODO: metadata should be sample_metadata
-  metadata,
+  sample_data,
   sample_ids,
   feature_ids,
   state,
@@ -14,7 +13,7 @@ new_mpd <- function(
   structure(
     list(
       counts = counts,
-      metadata = metadata,
+      sample_data = sample_data,
       # Sample and Feature IDs are stored explicitly so that we can ensure no
       # operations mess them up, drop them unexpectedly, etc.
       sample_ids = sample_ids,
@@ -39,7 +38,7 @@ check_mpd_fields <- function(x, stop_fn) {
   }
 
   counts <- x$counts
-  metadata <- x$metadata
+  sample_data <- x$sample_data
   sample_ids <- x$sample_ids
   feature_ids <- x$feature_ids
 
@@ -49,8 +48,8 @@ check_mpd_fields <- function(x, stop_fn) {
     stop_fn("counts must be a matrix")
   }
 
-  if (!is.data.frame(metadata)) {
-    stop_fn("metadata must be a data frame")
+  if (!is.data.frame(sample_data)) {
+    stop_fn("sample_data must be a data frame")
   }
 
   if (!is.character(sample_ids) || anyNA(sample_ids)) {
@@ -84,8 +83,8 @@ check_mpd_fields <- function(x, stop_fn) {
     stop_fn("feature_ids must be unique")
   }
 
-  if (ncol(metadata) < 1) {
-    stop_fn("metadata must have at least one column")
+  if (ncol(sample_data) < 1) {
+    stop_fn("sample_data must have at least one column")
   }
 
   # Cross-field consistency checks -------------------------------------------
@@ -94,8 +93,8 @@ check_mpd_fields <- function(x, stop_fn) {
     stop_fn("length of sample_ids must equal nrow(counts)")
   }
 
-  if (length(sample_ids) != nrow(metadata)) {
-    stop_fn("length of sample_ids must equal nrow(metadata)")
+  if (length(sample_ids) != nrow(sample_data)) {
+    stop_fn("length of sample_ids must equal nrow(sample_data)")
   }
 
   if (length(feature_ids) != ncol(counts)) {
@@ -106,8 +105,8 @@ check_mpd_fields <- function(x, stop_fn) {
     stop_fn("rownames(counts) must be identical to sample_ids")
   }
 
-  if (!identical(rownames(metadata), sample_ids)) {
-    stop_fn("rownames(metadata) must be identical to sample_ids")
+  if (!identical(rownames(sample_data), sample_ids)) {
+    stop_fn("rownames(sample_data) must be identical to sample_ids")
   }
 
   if (!identical(colnames(counts), feature_ids)) {
@@ -123,7 +122,7 @@ check_mpd_fields <- function(x, stop_fn) {
   x
 }
 
-# Called from mpd() to validate user-supplied inputs.
+# Called from micropraxis() to validate user-supplied inputs.
 # Throws assertion_error on failure.
 #
 # That is, the user has provided data that triggers one of these errors, so show
@@ -142,18 +141,18 @@ audit_mpd <- function(x) {
 }
 
 
-#' Constructor for `mpd` objects.
+#' Constructor for micropraxis `mpd` objects.
 #'
 #' Coerces and normalises inputs into a validated `mpd` object. `counts`
 #' must have row names (sample IDs) and column names (feature IDs).
-#' `metadata`, if supplied, must have row names that match the row names
+#' `sample_data`, if supplied, must have row names that match the row names
 #' of `counts` exactly; rows are reordered silently with a warning when
 #' necessary.
 #'
 #' @param counts A numeric matrix (samples x features) or a data frame
 #'   that can be coerced to one. Row names are treated as sample IDs;
 #'   column names as feature IDs.
-#' @param metadata A data frame with one row per sample, or `NULL`. When
+#' @param sample_data A data frame with one row per sample, or `NULL`. When
 #'   `NULL` a minimal data frame containing only a `sample_id` column is
 #'   created automatically.
 #'
@@ -161,7 +160,7 @@ audit_mpd <- function(x) {
 #'
 #' @export
 #'
-mpd <- function(counts, metadata = NULL) {
+micropraxis <- function(counts, sample_data = NULL) {
   # Coerce counts ------------------------------------------------------------
 
   if (is.data.frame(counts)) {
@@ -191,31 +190,31 @@ mpd <- function(counts, metadata = NULL) {
   sample_ids <- rownames(counts)
   feature_ids <- colnames(counts)
 
-  # Setup metadata -----------------------------------------------------------
+  # Setup sample_data -----------------------------------------------------------
 
-  # If user doesn't provide metadata, we set up a basic metadata table.
-  if (is.null(metadata)) {
-    metadata <- data.frame(
+  # If user doesn't provide sample_data, we set up a basic sample_data table.
+  if (is.null(sample_data)) {
+    sample_data <- data.frame(
       sample_id = sample_ids,
       row.names = sample_ids,
       stringsAsFactors = FALSE
     )
   } else {
-    # Metadata tables are always stored as data.frames, even if they could be
+    # sample_data tables are always stored as data.frames, even if they could be
     # stored as a matrix.
-    if (is.matrix(metadata)) {
-      metadata <- as.data.frame(metadata)
+    if (is.matrix(sample_data)) {
+      sample_data <- as.data.frame(sample_data)
     }
 
-    if (!setequal(rownames(metadata), sample_ids)) {
+    if (!setequal(rownames(sample_data), sample_ids)) {
       stop_assertion(
-        "sample IDs specified in rownames of metadata and counts must match"
+        "sample IDs specified in rownames of sample_data and counts must match"
       )
     }
 
-    if (!identical(rownames(metadata), sample_ids)) {
-      warning("metadata rows have been reordered to match counts")
-      metadata <- metadata[sample_ids, , drop = FALSE]
+    if (!identical(rownames(sample_data), sample_ids)) {
+      warning("sample_data rows have been reordered to match counts")
+      sample_data <- sample_data[sample_ids, , drop = FALSE]
     }
   }
 
@@ -224,13 +223,13 @@ mpd <- function(counts, metadata = NULL) {
   # This may be a bit paranoid at this point, but make doubly sure that the
   # rownames have survived in tact and are syncronized.
   rownames(counts) <- sample_ids
-  rownames(metadata) <- sample_ids
+  rownames(sample_data) <- sample_ids
 
   # Construct and validate ---------------------------------------------------
 
   new_mpd(
     counts = counts,
-    metadata = metadata,
+    sample_data = sample_data,
     sample_ids = sample_ids,
     feature_ids = feature_ids,
     # TODO: we should probably check that the user has actually provided counts.

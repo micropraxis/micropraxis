@@ -23,7 +23,7 @@ library(micropraxis)
 Create an `mpd` object, use the DivNet algorithm to model the community, then, use that modeled community estimate object to calculate Shannon index and plot it.
 
 ```{r}
-mpd(
+micropraxis(
   counts = micropraxis::lee$count_data,
   metadata = micropraxis::lee$sample_data
 ) |>
@@ -44,7 +44,7 @@ mpd(
 
 
 ```{r}
-dat <- mpd(
+dat <- micropraxis(
   counts = micropraxis::lee$count_data,
   metadata = micropraxis::lee$sample_data
 )

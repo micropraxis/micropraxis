@@ -10,7 +10,8 @@ test_that("winsorize checks data and state", {
   })
 
   test_that("winsorize throws if data is already winsorized", {
-    x <- mpd(counts = test_counts()) |> winsorize(outlier_percentage = 0.03)
+    x <- micropraxis(counts = test_counts()) |>
+      winsorize(outlier_percentage = 0.03)
 
     expect_error(
       winsorize(x, outlier_percentage = 0.03),
@@ -19,7 +20,8 @@ test_that("winsorize checks data and state", {
   })
 
   test_that("winsorize throws if data has been zero replaced", {
-    x <- mpd(counts = test_counts()) |> replace_zeros_pseudocount(value = 0.5)
+    x <- micropraxis(counts = test_counts()) |>
+      replace_zeros_pseudocount(value = 0.5)
 
     expect_error(
       winsorize(x, outlier_percentage = 0.03),
@@ -31,7 +33,7 @@ test_that("winsorize checks data and state", {
 # Provenance -----------------------------------------------------------------
 
 test_that("winsorize handles provenance", {
-  x <- mpd(counts = test_counts())
+  x <- micropraxis(counts = test_counts())
   expect_length(x$provenance, 0)
 
   x <- x |> winsorize(outlier_percentage = 0.03)

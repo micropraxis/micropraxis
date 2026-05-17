@@ -30,7 +30,7 @@ test_metadata <- function() {
 #
 # Technically, this is Zero Replaced data, not data with no zeros naturally.
 test_mpd_zeros_absent <- function() {
-  mpd(counts = test_counts()) |>
+  micropraxis(counts = test_counts()) |>
     replace_zeros_pseudocount(value = 0.5)
 }
 
@@ -38,7 +38,7 @@ test_mpd_zeros_absent <- function() {
 # Used as a starting point for tests that require CLR-transformed data.
 #
 test_mpd_clr <- function() {
-  mpd(counts = test_counts()) |>
+  micropraxis(counts = test_counts()) |>
     replace_zeros_pseudocount(value = 0.5) |>
     clr(base = 2)
 }
