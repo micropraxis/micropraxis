@@ -25,6 +25,30 @@ new_mpd <- function(
   )
 }
 
+#' @export
+counts <- function(x, ...) UseMethod("counts")
+
+#' @export
+counts.micropraxis_mpd <- function(x, ...) x$counts
+
+#' @export
+sample_data <- function(x, ...) UseMethod("sample_data")
+
+#' @export
+sample_data.micropraxis_mpd <- function(x, ...) x$sample_data
+
+#' @export
+sample_ids <- function(x, ...) UseMethod("sample_ids")
+
+#' @export
+sample_ids.micropraxis_mpd <- function(x, ...) x$sample_ids
+
+#' @export
+feature_ids <- function(x, ...) UseMethod("feature_ids")
+
+#' @export
+feature_ids.micropraxis_mpd <- function(x, ...) x$feature_ids
+
 # Shared invariant checks for mpd objects. stop_fn is called with a single
 # message string; callers pass stop_assertion (user context) or stop_internal
 # (post-transform audit context) to control which error class is thrown.

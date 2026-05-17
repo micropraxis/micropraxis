@@ -316,3 +316,41 @@ test_that("add_step does not mutate the original object", {
 # then we should keep it like that too. Some downstream functions like grouping
 # and stuff does need to be aware if the groups are factors or not though.
 test_that("micropraxis handles factors properly", {})
+
+# Data field accessors -------------------------------------------------------
+
+test_that("data field accessors", {
+  test_that("counts() returns the counts matrix", {
+    counts_mat <- test_counts()
+    obj <- micropraxis(counts = counts_mat, sample_data = test_sample_data())
+    expect_identical(counts(obj), counts_mat)
+  })
+
+  test_that("sample_data() returns the sample data frame", {
+    sd <- test_sample_data()
+    obj <- micropraxis(counts = test_counts(), sample_data = sd)
+    expect_identical(sample_data(obj), sd)
+  })
+
+  test_that("sample_ids() returns the sample IDs", {
+    sd <- test_sample_data()
+    obj <- micropraxis(counts = test_counts(), sample_data = sd)
+    expect_identical(sample_ids(obj), rownames(sd))
+  })
+
+  test_that("feature_ids() returns the feature IDs", {
+    counts_mat <- test_counts()
+    obj <- micropraxis(counts = counts_mat, sample_data = test_sample_data())
+    expect_identical(feature_ids(obj), colnames(counts_mat))
+  })
+
+  test_that("sample_ids() is consistent with rownames of counts()", {
+    obj <- micropraxis(counts = test_counts(), sample_data = test_sample_data())
+    expect_identical(sample_ids(obj), rownames(counts(obj)))
+  })
+
+  test_that("feature_ids() is consistent with colnames of counts()", {
+    obj <- micropraxis(counts = test_counts(), sample_data = test_sample_data())
+    expect_identical(feature_ids(obj), colnames(counts(obj)))
+  })
+})
