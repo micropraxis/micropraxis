@@ -303,35 +303,53 @@ test_that("micropraxis handles factors properly", {})
 test_that("data field accessors", {
   test_that("counts() returns the counts matrix", {
     counts_mat <- test_counts()
-    obj <- micropraxis(counts = counts_mat, sample_data = test_sample_data())
-    expect_identical(counts(obj), counts_mat)
+    mpd <- micropraxis(counts = counts_mat, sample_data = test_sample_data())
+    expect_identical(counts(mpd), counts_mat)
   })
 
   test_that("sample_data() returns the sample data frame", {
     sd <- test_sample_data()
-    obj <- micropraxis(counts = test_counts(), sample_data = sd)
-    expect_identical(sample_data(obj), sd)
+    mpd <- micropraxis(counts = test_counts(), sample_data = sd)
+    expect_identical(sample_data(mpd), sd)
   })
 
   test_that("sample_ids() returns the sample IDs", {
     sd <- test_sample_data()
-    obj <- micropraxis(counts = test_counts(), sample_data = sd)
-    expect_identical(sample_ids(obj), rownames(sd))
+    mpd <- micropraxis(counts = test_counts(), sample_data = sd)
+    expect_identical(sample_ids(mpd), rownames(sd))
   })
 
   test_that("feature_ids() returns the feature IDs", {
     counts_mat <- test_counts()
-    obj <- micropraxis(counts = counts_mat, sample_data = test_sample_data())
-    expect_identical(feature_ids(obj), colnames(counts_mat))
+    mpd <- micropraxis(counts = counts_mat, sample_data = test_sample_data())
+    expect_identical(feature_ids(mpd), colnames(counts_mat))
   })
 
   test_that("sample_ids() is consistent with rownames of counts()", {
-    obj <- micropraxis(counts = test_counts(), sample_data = test_sample_data())
-    expect_identical(sample_ids(obj), rownames(counts(obj)))
+    mpd <- micropraxis(counts = test_counts(), sample_data = test_sample_data())
+    expect_identical(sample_ids(mpd), rownames(counts(mpd)))
   })
 
   test_that("feature_ids() is consistent with colnames of counts()", {
-    obj <- micropraxis(counts = test_counts(), sample_data = test_sample_data())
-    expect_identical(feature_ids(obj), colnames(counts(obj)))
+    mpd <- micropraxis(counts = test_counts(), sample_data = test_sample_data())
+    expect_identical(feature_ids(mpd), colnames(counts(mpd)))
+  })
+
+  test_that("normal R copy semantics...", {
+    test_that("the matrix returned by counts doesn't break normal R copy semantics", {
+      counts_mat <- test_counts()
+      original_count_1_1 <- counts_mat[1, 1]
+      new_count_1_1 <- original_count_1_1 * 10
+
+      mpd <- micropraxis(counts = counts_mat, sample_data = test_sample_data())
+
+      count_data <- mpd |> counts()
+      count_data[1, 1] <- new_count_1_1
+
+      # Both the counts stored in the mpd object and the one "returned" from the
+      # mpd object are still the same.
+      expect_identical(mpd$counts[1, 1], original_count_1_1)
+      expect_identical(count_data[1, 1], new_count_1_1)
+    })
   })
 })
