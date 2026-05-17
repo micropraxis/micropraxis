@@ -310,3 +310,9 @@ test_that("add_step does not mutate the original object", {
   add_step(obj, step = "my_step")
   expect_length(obj$provenance, 0L)
 })
+
+# tbh I'm not sure what this entails. If user provides some sample metadata as a
+# factor, then we should keep it a factor. If they provide it as character data,
+# then we should keep it like that too. Some downstream functions like grouping
+# and stuff does need to be aware if the groups are factors or not though.
+test_that("micropraxis handles factors properly", {})
