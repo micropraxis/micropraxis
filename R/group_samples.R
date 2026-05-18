@@ -5,6 +5,8 @@
 group_samples <- function(x, by) {
   validate_mpd(x)
 
+  assert_data_type(x, allowed = "counts", call = "group_samples")
+
   # TODO: assertions about all params
 
   # This will throw if the column spec is bad

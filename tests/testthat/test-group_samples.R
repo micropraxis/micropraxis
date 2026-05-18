@@ -614,4 +614,17 @@ test_that("group_samples", {
       expect_equal(result, expected)
     })
   })
+
+  test_that("state guards", {
+    test_that("shannon throws state_error when data is CLR-transformed", {
+      x <- example_data() |>
+        replace_zeros_pseudocount(value = 0.5) |>
+        clr(base = 2)
+
+      expect_error(
+        group_samples(x, Location),
+        class = "micropraxis_state_error"
+      )
+    })
+  })
 })
