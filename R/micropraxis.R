@@ -262,7 +262,8 @@ micropraxis <- function(counts, sample_data = NULL) {
     state = new_state(
       data_type = "counts",
       winsorized = FALSE,
-      user_replaced_zeros = FALSE
+      user_replaced_zeros = FALSE,
+      grouped_by = NULL
     ) |>
       audit_state(),
     provenance = list()

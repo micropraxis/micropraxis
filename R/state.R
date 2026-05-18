@@ -5,12 +5,13 @@
 # not. I'm leaning towards not exposing it to the user.
 
 # Internal state object constructor. Does no validation.
-new_state <- function(data_type, winsorized, user_replaced_zeros) {
+new_state <- function(data_type, winsorized, user_replaced_zeros, grouped_by) {
   structure(
     list(
       data_type = data_type,
       winsorized = winsorized,
-      user_replaced_zeros = user_replaced_zeros
+      user_replaced_zeros = user_replaced_zeros,
+      grouped_by = grouped_by
     ),
     class = c("micropraxis_state", "micropraxis")
   )
@@ -34,6 +35,19 @@ check_state_fields <- function(x, stop_fn) {
     errors <- append(
       errors,
       "data_type must be one of 'counts', 'proportions', 'clr'"
+    )
+  }
+
+  # TODO: test
+  #
+  # TODO: grouped_by must refer to a legit variable. But, if this
+  # isn't public then it should be okay unless we pkg authors made a mistake.
+  grouped_by_good <- is.null(x$grouped_by) ||
+    (is.character(x$grouped_by) && length(x$grouped_by) == 1)
+  if (!grouped_by_good) {
+    errors <- append(
+      errors,
+      "grouped_by must be a character scalar"
     )
   }
 
@@ -186,6 +200,26 @@ refute_user_replaced_zeros <- function(state, call) {
       ),
       current = "zero replacement has already happend",
       expected = "zero replacement has not already happened",
+      call = call
+    )
+  }
+
+  invisible(NULL)
+}
+
+is_grouped <- function(state) {
+  !is.null(state$grouped_by)
+}
+
+refute_grouped <- function(state, call) {
+  if (isTRUE(is_grouped(state))) {
+    stop_state(
+      message = sprintf(
+        "cannot apply %s: data is grouped",
+        call
+      ),
+      current = "data is grouped",
+      expected = "data is not grouped",
       call = call
     )
   }

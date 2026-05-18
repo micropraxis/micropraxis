@@ -7,6 +7,8 @@ group_samples <- function(x, by) {
 
   assert_data_type(x, allowed = "counts", call = "group_samples")
 
+  refute_grouped(x$state, call = "group_samples")
+
   # TODO: assertions about all params
 
   # This will throw if the column spec is bad
@@ -69,7 +71,7 @@ group_samples <- function(x, by) {
   ) |>
     `colnames<-`(column_spec)
 
-  new_mpd(
+  x <- new_mpd(
     counts = grouped_counts,
     sample_data = new_sample_data,
     sample_ids = unique_values,
@@ -78,8 +80,10 @@ group_samples <- function(x, by) {
     state = x$state,
     # TODO
     provenance = x$provenance
-  ) |>
-    audit_mpd()
+  )
+  x$state$grouped_by <- column_spec
+
+  x |> audit_mpd()
 }
 
 # Handles checking the user's column specification. Converts it to something we

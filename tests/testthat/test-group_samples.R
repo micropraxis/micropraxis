@@ -183,6 +183,7 @@ test_that("group_samples", {
         stringsAsFactors = FALSE
       )
     )
+    expected$state$grouped_by <- "Location"
 
     result <- group_samples(mpd, "Location")
     expect_equal(result, expected, ignore_attr = FALSE)
@@ -205,6 +206,7 @@ test_that("group_samples", {
         stringsAsFactors = FALSE
       )
     )
+    expected$state$grouped_by <- "Silliness"
 
     expect_equal(group_samples(mpd, "Silliness"), expected)
   })
@@ -275,6 +277,7 @@ test_that("group_samples", {
           stringsAsFactors = FALSE
         )
       )
+      expected$state$grouped_by <- "Location"
 
       result <- group_samples(mpd, Location)
       expect_equal(result, expected)
@@ -345,6 +348,7 @@ test_that("group_samples", {
           stringsAsFactors = FALSE
         )
       )
+      expected$state$grouped_by <- "Location"
 
       result <- group_samples(mpd, Location)
       expect_equal(result, expected)
@@ -415,6 +419,7 @@ test_that("group_samples", {
           stringsAsFactors = FALSE
         )
       )
+      expected$state$grouped_by <- "Location"
 
       result <- group_samples(mpd, Location)
       expect_equal(result, expected)
@@ -488,6 +493,7 @@ test_that("group_samples", {
           stringsAsFactors = FALSE
         )
       )
+      expected$state$grouped_by <- "Location"
 
       result <- group_samples(mpd, Location)
       expect_equal(result, expected)
@@ -558,6 +564,7 @@ test_that("group_samples", {
           stringsAsFactors = FALSE
         )
       )
+      expected$state$grouped_by <- "Location"
 
       result <- group_samples(mpd, Location)
       expect_equal(result, expected)
@@ -609,6 +616,7 @@ test_that("group_samples", {
           stringsAsFactors = FALSE
         )
       )
+      expected$state$grouped_by <- "Location"
 
       result <- group_samples(mpd, Location)
       expect_equal(result, expected)
@@ -616,10 +624,19 @@ test_that("group_samples", {
   })
 
   test_that("state guards", {
-    test_that("shannon throws state_error when data is CLR-transformed", {
+    test_that("group_samples throws state_error when data is CLR-transformed", {
       x <- example_data() |>
         replace_zeros_pseudocount(value = 0.5) |>
         clr(base = 2)
+
+      expect_error(
+        group_samples(x, Location),
+        class = "micropraxis_state_error"
+      )
+    })
+
+    test_that("you're not allowed to group data that's already been grouped", {
+      x <- example_data() |> group_samples(Location)
 
       expect_error(
         group_samples(x, Location),
