@@ -111,7 +111,7 @@ audit_alpha2 <- function(x) {
 plot.micropraxis_alpha2 <- function(alpha2_object) {
   base_color <- "#444444"
 
-  old_par <- par(
+  old_par <- graphics::par(
     mgp = c(1.5, 0.4, 0),
     tcl = -0.25,
     ## Shrink the tick labels.
@@ -122,7 +122,7 @@ plot.micropraxis_alpha2 <- function(alpha2_object) {
     mar = c(3, 3, 1, 3.5)
   )
 
-  on.exit(par(old_par), add = TRUE)
+  on.exit(graphics::par(old_par), add = TRUE)
 
   sample_ids <- names(alpha2_object$values)
   y <- alpha2_object$values
@@ -130,7 +130,7 @@ plot.micropraxis_alpha2 <- function(alpha2_object) {
   ymin <- y - 2 * sqrt(alpha2_object$variances)
   ymax <- y + 2 * sqrt(alpha2_object$variances)
 
-  plot(
+  graphics::plot(
     # TODO: x label names
     x = x,
     y = y,
@@ -144,7 +144,7 @@ plot.micropraxis_alpha2 <- function(alpha2_object) {
     ylab = "Shannon Index"
   )
 
-  box(
+  graphics::box(
     "plot",
     bty = "l",
     lwd = 2,
@@ -152,7 +152,7 @@ plot.micropraxis_alpha2 <- function(alpha2_object) {
     col = base_color
   )
 
-  axis(
+  graphics::axis(
     side = 1,
     at = x,
     labels = sample_ids,
@@ -164,7 +164,7 @@ plot.micropraxis_alpha2 <- function(alpha2_object) {
     col.axis = base_color
   )
 
-  axis(
+  graphics::axis(
     side = 2,
     lwd = 0,
     lwd.ticks = 2,
@@ -174,7 +174,7 @@ plot.micropraxis_alpha2 <- function(alpha2_object) {
     col.axis = base_color
   )
 
-  segments(
+  graphics::segments(
     x0 = x,
     y0 = ymin,
     x1 = x,

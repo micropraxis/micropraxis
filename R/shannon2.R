@@ -27,7 +27,7 @@ shannon2 <- function(x, base) {
 
   variances <- x$replicates |>
     sapply(do_shannon, base = 2) |>
-    apply(1, var, na.rm = TRUE)
+    apply(1, stats::var, na.rm = TRUE)
 
   # TODO: use our normal assert error
   stopifnot(length(values) == length(variances))

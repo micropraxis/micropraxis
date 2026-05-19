@@ -40,7 +40,9 @@ group_samples <- function(x, by) {
     # We explicitly do NOT sort, since sorting is locale dependent and therefore
     # not reproducible. Similar to why we don't add factors ourselves and let
     # users manage that.
-    unique_values <- x$sample_data[, column_spec] |> na.omit() |> unique()
+    unique_values <- x$sample_data[, column_spec] |>
+      stats::na.omit() |>
+      unique()
   }
 
   grouped_counts <- t(sapply(unique_values, function(value) {

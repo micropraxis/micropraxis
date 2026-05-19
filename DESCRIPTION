@@ -9,9 +9,11 @@ License: GPL (>= 3) + file LICENSE
 Depends:
     R (>= 4.1.0)
 Imports:
+    graphics,
     mgcv,
     nlme,
-    Rcpp
+    Rcpp,
+    stats
 Suggests:
     quarto,
     rmarkdown,
@@ -19,11 +21,12 @@ Suggests:
 LinkingTo:
     Rcpp,
     RcppEigen
+VignetteBuilder: 
+    quarto
 Config/testthat/edition: 3
 Config/testthat/parallel: true
 Config/testthat/start-first: fit_aitchison, linda
 Encoding: UTF-8
+LazyData: true
 Roxygen: list(markdown = TRUE)
 RoxygenNote: 7.3.3
-LazyData: true
-VignetteBuilder: quarto
