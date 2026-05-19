@@ -16,7 +16,8 @@
 #' equivalent before calling `clr()`.
 #'
 #' @param x An `mpd` object with `data_type` `"counts"` or
-#'   `"relative_abundance"` and no zeros in the counts matrix.
+#' `"relative_abundance"` and no zeros in the counts matrix.
+#'
 #' @param base The base of the logarithm.
 #'
 #' @return An `mpd` object with CLR-transformed counts.

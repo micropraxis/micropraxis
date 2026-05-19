@@ -25,29 +25,46 @@ new_mpd <- function(
   )
 }
 
+#' Get counts matrix from a micropraxis object
+#' @param x A micropraxis object.
+#' @return The counts matrix.
 #' @export
-counts <- function(x, ...) UseMethod("counts")
+counts <- function(x) UseMethod("counts")
 
+#' @rdname counts
 #' @export
-counts.micropraxis_mpd <- function(x, ...) x$counts
+counts.micropraxis_mpd <- function(x) x$counts
 
+#' Get sample data from a micropraxis object
+#' @param x A micropraxis object.
+#' @return The sample data.
 #' @export
-sample_data <- function(x, ...) UseMethod("sample_data")
+sample_data <- function(x) UseMethod("sample_data")
 
+#' @rdname sample_data
 #' @export
-sample_data.micropraxis_mpd <- function(x, ...) x$sample_data
+sample_data.micropraxis_mpd <- function(x) x$sample_data
 
+#' Get sample IDs from a micropraxis object
+#' @param x A micropraxis object.
+#' @return A vector of sample IDs.
 #' @export
-sample_ids <- function(x, ...) UseMethod("sample_ids")
+sample_ids <- function(x) UseMethod("sample_ids")
 
+#' @rdname sample_ids
 #' @export
-sample_ids.micropraxis_mpd <- function(x, ...) x$sample_ids
+sample_ids.micropraxis_mpd <- function(x) x$sample_ids
 
+#' Get feature IDs from a micropraxis object
+#' @param x A micropraxis object.
+#' @return A vector of feature IDs.
 #' @export
-feature_ids <- function(x, ...) UseMethod("feature_ids")
+feature_ids <- function(x) UseMethod("feature_ids")
 
+#' @rdname feature_ids
 #' @export
-feature_ids.micropraxis_mpd <- function(x, ...) x$feature_ids
+feature_ids.micropraxis_mpd <- function(x) x$feature_ids
+
 
 # Shared invariant checks for mpd objects. stop_fn is called with a single
 # message string; callers pass stop_assertion (user context) or stop_internal

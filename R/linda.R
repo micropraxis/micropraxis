@@ -172,11 +172,12 @@ check_all_variables <- function(allvars, sample_data_names) {
 #' \code{NULL})
 #'
 #' @param winsorization_cutoff A numeric value between 0 and 1; Winsorization
-#'   cutoff (percentile) for the feature table, e.g., 0.03. If NULL, the
-#'   Winsorization process will not be conducted. (TODO move this out of the function.)
+#' cutoff (percentile) for the feature table, e.g., 0.03. If NULL, the
+#' Winsorization process will not be conducted. (TODO move this out of the
+#' function.)
 #'
-#' @param p_adjustment_method Character; p-value adjusting approach. See R function
-#'   p.adjust. Default is 'BH'.
+#' @param p_adjustment_method Character; p-value adjusting approach. See R
+#' function p.adjust. Default is 'BH'.
 #'
 #' @export
 #'

@@ -1,4 +1,33 @@
+#' Generate community estimates using DivNet
+#'
+#' @param x An `mpd` object
+#'
+#' @param formula A formula object specifying covariates
+#'
+#' @param base_taxa_index The index of the taxa to use as the base for the ALR
+#' transformation
+#'
+#' @param em_iterations The number of Expectation-Maximization iterations to
+#' perform. Must be 2x the number of `em_burn` iterations.
+#'
+#' @param em_burn The number of Expectation-Maximization iterations that are
+#' part of the burn-in stage. Must be 1/2 the number of `em_iterations`.
+#'
+#' @param mc_iterations The number of Monte Carlo iterations to perform. Must be
+#' 2x the number of `mc_burn` iterations.
+#'
+#' @param mc_burn The number of Monte Carlo iterations that are part of the
+#' burn-in stage. Must be 1/2 the number of `mc_iterations`.
+#'
+#' @param step_size The step size to use for the Monte Carlo iterations.
+#'
+#' @param zero_replacement_value The value to use for zero replacement in the
+#' ALR transformation.
+#'
+#' @param bootstrap_replicates The number of bootstrap replicates to perform.
+#'
 #' @export
+#'
 divnet_community_estimates <- function(
   x,
   formula,

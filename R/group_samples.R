@@ -19,7 +19,16 @@ column_specification <- function(df, column) {
   column
 }
 
+#' Group samples by a column in the sample data
+#'
+#' Groups the samples by summing the counts for each group.
+#'
+#' @param x An `mpd` object
+#'
+#' @param by The column to group by. Only a single column is accepted.
+#'
 #' @export
+#'
 group_samples <- function(x, by) {
   validate_mpd(x)
 
