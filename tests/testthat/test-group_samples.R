@@ -14,20 +14,16 @@ test_that("column_specification", {
     expect_equal(column_specification(df, "b"), "b")
   })
 
-  test_that("column can be a symbol", {
+  test_that("column cannot be a symbol", {
     df <- data.frame(a = 1:3, b = 4:6, c = 7:9)
-    expect_equal(column_specification(df, quote(a)), "a")
-    expect_equal(column_specification(df, quote(b)), "b")
-  })
-
-  test_that("symbols don't get messed up if there is a variable bound to that name in the enclosing scope that also is NOT a colname", {
-    df <- data.frame(a = 1:3, b = 4:6, c = 7:9)
-
-    a <- "apple"
-    b <- "banana"
-
-    expect_equal(column_specification(df, quote(a)), "a")
-    expect_equal(column_specification(df, quote(b)), "b")
+    expect_error(
+      column_specification(df, quote(a)),
+      class = "micropraxis_assertion_error"
+    )
+    expect_error(
+      column_specification(df, quote(b)),
+      class = "micropraxis_assertion_error"
+    )
   })
 
   test_that("column must refer to something actually in the df", {
@@ -36,37 +32,24 @@ test_that("column_specification", {
       column_specification(df, "d"),
       class = "micropraxis_assertion_error"
     )
-    expect_error(
-      column_specification(df, quote(d)),
-      class = "micropraxis_assertion_error"
-    )
   })
 
-  test_that("symbols don't refer to a variable holding a column name", {
+  test_that("symbols refer to a variable holding a column name, NOT some tidy eval thing", {
     df <- data.frame(a = 1:3, b = 4:6, c = 7:9)
 
     column_a <- "a"
     column_b <- "b"
 
-    expect_error(
-      column_specification(df, quote(column_a)),
-      class = "micropraxis_assertion_error"
-    )
-    expect_error(
-      column_specification(df, quote(column_b)),
-      class = "micropraxis_assertion_error"
-    )
+    expect_equal(column_specification(df, column_a), "a")
+    expect_equal(column_specification(df, column_b), "b")
   })
 
+  # TODO: for now....
   test_that("column cannot be a vector", {
     df <- data.frame(a = 1:3, b = 4:6, c = 7:9)
 
     expect_error(
       column_specification(df, c("a", "b")),
-      class = "micropraxis_assertion_error"
-    )
-    expect_error(
-      column_specification(df, quote(c(a, b))),
       class = "micropraxis_assertion_error"
     )
   })
@@ -76,14 +59,6 @@ test_that("column_specification", {
 
     expect_error(
       column_specification(df, list("a", "b")),
-      class = "micropraxis_assertion_error"
-    )
-    expect_error(
-      column_specification(df, list(quote(a), quote(b))),
-      class = "micropraxis_assertion_error"
-    )
-    expect_error(
-      column_specification(df, quote(list(a, b))),
       class = "micropraxis_assertion_error"
     )
   })
@@ -133,11 +108,6 @@ test_that("group_samples", {
       )
 
       expect_error(
-        group_samples(mpd, by = Beep),
-        class = "micropraxis_assertion_error"
-      )
-
-      expect_error(
         group_samples(mpd, by = NA),
         class = "micropraxis_assertion_error"
       )
@@ -170,7 +140,6 @@ test_that("group_samples", {
         byrow = TRUE,
         nrow = 2,
         ncol = 5,
-        # TODO: should we have "named" dimnames
         dimnames = list(
           # The orderering here is based on the ordering in the input data
           c("Spain", "Portugal"),
@@ -184,8 +153,13 @@ test_that("group_samples", {
       )
     )
     expected$state$grouped_by <- "Location"
+    expected$provenance <- expected$provenance |>
+      append_step(
+        step = "group_samples",
+        args = list(by = "Location")
+      )
 
-    result <- group_samples(mpd, "Location")
+    result <- group_samples(mpd, by = "Location")
     expect_equal(result, expected, ignore_attr = FALSE)
   })
 
@@ -207,6 +181,11 @@ test_that("group_samples", {
       )
     )
     expected$state$grouped_by <- "Silliness"
+    expected$provenance <- expected$provenance |>
+      append_step(
+        step = "group_samples",
+        args = list(by = "Silliness")
+      )
 
     expect_equal(group_samples(mpd, "Silliness"), expected)
   })
@@ -262,7 +241,6 @@ test_that("group_samples", {
           byrow = TRUE,
           nrow = 3,
           ncol = 5,
-          # TODO: should we have "named" dimnames
           dimnames = list(
             c("Portugal", "Azores", "Spain"),
             feature_ids(mpd)
@@ -278,8 +256,13 @@ test_that("group_samples", {
         )
       )
       expected$state$grouped_by <- "Location"
+      expected$provenance <- expected$provenance |>
+        append_step(
+          step = "group_samples",
+          args = list(by = "Location")
+        )
 
-      result <- group_samples(mpd, Location)
+      result <- group_samples(mpd, "Location")
       expect_equal(result, expected)
     })
 
@@ -333,7 +316,6 @@ test_that("group_samples", {
           byrow = TRUE,
           nrow = 3,
           ncol = 5,
-          # TODO: should we have "named" dimnames
           dimnames = list(
             c("Portugal", "Azores", "Spain"),
             feature_ids(mpd)
@@ -349,8 +331,13 @@ test_that("group_samples", {
         )
       )
       expected$state$grouped_by <- "Location"
+      expected$provenance <- expected$provenance |>
+        append_step(
+          step = "group_samples",
+          args = list(by = "Location")
+        )
 
-      result <- group_samples(mpd, Location)
+      result <- group_samples(mpd, "Location")
       expect_equal(result, expected)
     })
 
@@ -404,7 +391,6 @@ test_that("group_samples", {
           byrow = TRUE,
           nrow = 3,
           ncol = 5,
-          # TODO: should we have "named" dimnames
           dimnames = list(
             c("Portugal", "Azores", "Spain"),
             feature_ids(mpd)
@@ -420,8 +406,13 @@ test_that("group_samples", {
         )
       )
       expected$state$grouped_by <- "Location"
+      expected$provenance <- expected$provenance |>
+        append_step(
+          step = "group_samples",
+          args = list(by = "Location")
+        )
 
-      result <- group_samples(mpd, Location)
+      result <- group_samples(mpd, "Location")
       expect_equal(result, expected)
     })
 
@@ -494,8 +485,13 @@ test_that("group_samples", {
         )
       )
       expected$state$grouped_by <- "Location"
+      expected$provenance <- expected$provenance |>
+        append_step(
+          step = "group_samples",
+          args = list(by = "Location")
+        )
 
-      result <- group_samples(mpd, Location)
+      result <- group_samples(mpd, "Location")
       expect_equal(result, expected)
     })
 
@@ -549,7 +545,6 @@ test_that("group_samples", {
           byrow = TRUE,
           nrow = 3,
           ncol = 5,
-          # TODO: should we have "named" dimnames
           dimnames = list(
             c("Portugal", "Azores", "Spain"),
             feature_ids(mpd)
@@ -565,24 +560,15 @@ test_that("group_samples", {
         )
       )
       expected$state$grouped_by <- "Location"
+      expected$provenance <- expected$provenance |>
+        append_step(
+          step = "group_samples",
+          args = list(by = "Location")
+        )
 
-      result <- group_samples(mpd, Location)
+      result <- group_samples(mpd, "Location")
       expect_equal(result, expected)
     })
-  })
-
-  test_that("group samples can use tidy eval", {
-    mpd <- example_data()
-
-    expect_equal(
-      group_samples(mpd, Location),
-      group_samples(mpd, "Location")
-    )
-
-    expect_equal(
-      group_samples(mpd, Season),
-      group_samples(mpd, "Season")
-    )
   })
 
   test_that("handling NAs in the sample data", {
@@ -617,8 +603,13 @@ test_that("group_samples", {
         )
       )
       expected$state$grouped_by <- "Location"
+      expected$provenance <- expected$provenance |>
+        append_step(
+          step = "group_samples",
+          args = list(by = "Location")
+        )
 
-      result <- group_samples(mpd, Location)
+      result <- group_samples(mpd, "Location")
       expect_equal(result, expected)
     })
   })
@@ -630,18 +621,32 @@ test_that("group_samples", {
         clr(base = 2)
 
       expect_error(
-        group_samples(x, Location),
+        group_samples(x, "Location"),
         class = "micropraxis_state_error"
       )
     })
 
     test_that("you're not allowed to group data that's already been grouped", {
-      x <- example_data() |> group_samples(Location)
+      x <- example_data() |> group_samples("Location")
 
       expect_error(
-        group_samples(x, Location),
+        group_samples(x, "Location"),
         class = "micropraxis_state_error"
       )
     })
+  })
+
+  test_that("provenance tracking works", {
+    x <- example_data() |>
+      replace_zeros_pseudocount(value = 0.5) |>
+      group_samples("Location")
+
+    expect_length(x$provenance, 2)
+
+    expect_provenance_step(
+      x,
+      step = "group_samples",
+      args = list(by = "Location")
+    )
   })
 })
