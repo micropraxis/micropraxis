@@ -3,8 +3,7 @@ CXX_STD = CXX17
 PKG_CPPFLAGS = -I./core/include
 
 # TODO: make sure these match the cmakelists file
-# Note: the writing R extensions doc mentions -O2 not being portable...
-PKG_CXXFLAGS ?= -O2 -g -march=native -DNDEBUG -DEIGEN_NO_DEBUG
+PKG_CXXFLAGS ?= -DNDEBUG -DEIGEN_NO_DEBUG
 
 SOURCES = \
   ./glue.cpp
