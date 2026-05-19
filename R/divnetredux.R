@@ -1,4 +1,3 @@
-#' @export
 fit_aitchison <- function(
   counts,
   base_taxa_index,
@@ -52,7 +51,6 @@ generate_counts <- function(
   generated_counts
 }
 
-#' @export
 parametric_bootstrap <- function(
   em_fitted_y,
   em_sigma,
