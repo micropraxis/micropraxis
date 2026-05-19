@@ -1,0 +1,77 @@
+---
+title: "Alpha Diversity"
+vignette: >
+  %\VignetteIndexEntry{Alpha Diversity}
+  %\VignetteEngine{quarto::html}
+  %\VignetteEncoding{UTF-8}
+knitr:
+  opts_chunk:
+    collapse: true
+    comment: '#>'
+---
+
+Let's use the micropraxis package to estimate the diversity of a microbial community.
+
+First, load the library and set the seed for the random number generator.
+
+```{r}
+#| label: setup
+library(micropraxis)
+
+set.seed(7834659)
+```
+
+
+
+Define a function to calculate elapsed time. DivNet is fairly slow, but the micropraxis implementation of it is much faster.
+
+```{r}
+#| label: define helpers
+elapsed_time <- function(ts) {
+  elapsed <- as.numeric(difftime(Sys.time(), ts, units = "secs"))
+  message(sprintf("Elapsed: %.2f seconds", elapsed))
+  invisible(elapsed)
+}
+```
+
+Create a micropraxis data object (`mpd`) from the example data.
+
+```{r}
+#| label: create mpd
+mpd <- micropraxis(
+  counts = micropraxis::lee$count_data,
+  sample_data = micropraxis::lee$sample_data
+)
+```
+
+Use the DivNet algorithm to generate community estimates.  This will give an estimate of the true community as well as replicates, which can be used in downstream functions to calculate variance in diversity measures. 
+
+_Note: We can use the "careful" settings from the original DivNet R package since this implementation is much faster than the original._
+
+```{r}
+#| label: run community estimates
+ts <- Sys.time()
+community_estimates <- divnet_community_estimates(
+  x = mpd,
+  formula = ~char,
+  base_taxa_index = 1,
+  em_iterations = 10,
+  em_burn = 5,
+  mc_iterations = 1000,
+  mc_burn = 500,
+  step_size = 0.01,
+  zero_replacement_value = 0.5,
+  bootstrap_replicates = 5
+)
+elapsed_time(ts)
+```
+
+Finally, calculate the Shannon index of the modeled community and use the replicates to calculate variance in those values.
+
+```{r}
+#| label: calculate shannon
+shannon <- shannon2(x = community_estimates, base = exp(1))
+plot(shannon)
+```
+
+_Note: Depending on the size of your window, you might not see all the x-axis labels.  These are basic base R plots: if you expand the window size they will appear or disappear to keep the labels from overlapping._

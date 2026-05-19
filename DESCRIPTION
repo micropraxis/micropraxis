@@ -9,10 +9,11 @@ License: GPL (>= 3) + file LICENSE
 Depends:
     R (>= 4.1.0)
 Imports:
+    mgcv,
     nlme,
     Rcpp
 Suggests:
-    knitr,
+    quarto,
     rmarkdown,
     testthat (>= 3.0.0)
 LinkingTo:
@@ -25,4 +26,4 @@ Encoding: UTF-8
 Roxygen: list(markdown = TRUE)
 RoxygenNote: 7.3.3
 LazyData: true
-VignetteBuilder: knitr
+VignetteBuilder: quarto
