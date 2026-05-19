@@ -107,8 +107,14 @@ audit_alpha2 <- function(x) {
 }
 
 
+#' Plot micropraxis alpha 2 objects
+#'
+#' @param x A micropraxis alpha 2 object.
+#' @param ... Additional arguments (ignored).
+#'
 #' @export
-plot.micropraxis_alpha2 <- function(alpha2_object) {
+#'
+plot.micropraxis_alpha2 <- function(x, ...) {
   base_color <- "#444444"
 
   old_par <- graphics::par(
@@ -124,22 +130,22 @@ plot.micropraxis_alpha2 <- function(alpha2_object) {
 
   on.exit(graphics::par(old_par), add = TRUE)
 
-  sample_ids <- names(alpha2_object$values)
-  y <- alpha2_object$values
-  x <- seq_along(y) |> `names<-`(sample_ids)
-  ymin <- y - 2 * sqrt(alpha2_object$variances)
-  ymax <- y + 2 * sqrt(alpha2_object$variances)
+  sample_ids <- names(x$values)
+  y_values <- x$values
+  x_values <- seq_along(y_values) |> `names<-`(sample_ids)
+  ymin <- y_values - 2 * sqrt(x$variances)
+  ymax <- y_values + 2 * sqrt(x$variances)
 
   graphics::plot(
     # TODO: x label names
-    x = x,
-    y = y,
+    x = x_values,
+    y = y_values,
     bty = "n",
     xaxt = "n",
     yaxt = "n",
     pch = 20,
     cex = 1.4,
-    ylim = c(min(0, y, ymin, ymax), max(y, ymin, ymax)),
+    ylim = c(min(0, y_values, ymin, ymax), max(y_values, ymin, ymax)),
     xlab = "Sample",
     ylab = "Shannon Index"
   )
@@ -154,7 +160,7 @@ plot.micropraxis_alpha2 <- function(alpha2_object) {
 
   graphics::axis(
     side = 1,
-    at = x,
+    at = x_values,
     labels = sample_ids,
     lwd = 0,
     lwd.ticks = 2,
@@ -175,9 +181,9 @@ plot.micropraxis_alpha2 <- function(alpha2_object) {
   )
 
   graphics::segments(
-    x0 = x,
+    x0 = x_values,
     y0 = ymin,
-    x1 = x,
+    x1 = x_values,
     y1 = ymax,
     lwd = 2
   )
