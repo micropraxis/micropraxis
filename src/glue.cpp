@@ -1,9 +1,9 @@
-#include "micropraxis/data.hpp"
-#include "micropraxis/error.hpp"
-#include "micropraxis/fit_aitchison.hpp"
-#include "micropraxis/transforms.hpp"
-#include "rng_normal_r.hpp"
-#include "rng_uniform_r.hpp"
+#include "micropraxis/data.h"
+#include "micropraxis/error.h"
+#include "micropraxis/fit_aitchison.h"
+#include "micropraxis/transforms.h"
+#include "rng_normal_r.h"
+#include "rng_uniform_r.h"
 #include <RcppEigen.h>
 
 // [[Rcpp::depends(RcppEigen)]]

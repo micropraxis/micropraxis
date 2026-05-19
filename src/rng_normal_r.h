@@ -12,7 +12,7 @@
  * and then passing it as your rng_fun argument.
  */
 
-#include "micropraxis/rng_normal_policy.hpp"
+#include "micropraxis/rng_normal_policy.h"
 #include <Rcpp.h>
 
 /**

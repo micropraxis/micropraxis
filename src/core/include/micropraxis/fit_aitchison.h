@@ -1,6 +1,6 @@
-#include "micropraxis/data.hpp"
-#include "micropraxis/error.hpp"
-#include "micropraxis/transforms.hpp"
+#include "micropraxis/data.h"
+#include "micropraxis/error.h"
+#include "micropraxis/transforms.h"
 #include <Eigen/Dense>
 #include <vector>
 

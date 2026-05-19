@@ -1,10 +1,10 @@
-#include "test_helpers.hpp"
+#include "test_helpers.h"
 #include <Eigen/Dense>
 #include <catch2/catch_test_macros.hpp>
-#include <micropraxis/data.hpp>
-#include <micropraxis/fit_aitchison.hpp>
-#include <micropraxis/rng_normal.hpp>
-#include <micropraxis/rng_uniform.hpp>
+#include <micropraxis/data.h>
+#include <micropraxis/fit_aitchison.h>
+#include <micropraxis/rng_normal.h>
+#include <micropraxis/rng_uniform.h>
 
 TEST_CASE("update mean") {
   SECTION("updating with same matrix doesn't change anything") {

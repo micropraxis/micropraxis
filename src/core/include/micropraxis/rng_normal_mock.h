@@ -5,7 +5,7 @@
 
 #pragma once
 
-#include "micropraxis/rng_normal_policy.hpp"
+#include "micropraxis/rng_normal_policy.h"
 #include <stdexcept>
 #include <vector>
 

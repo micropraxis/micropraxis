@@ -1,23 +1,24 @@
 /**
- * RngNormal -- C++ standard-library RNG; useful in pure C++ tests outside of R.
+ * RngUniform -- C++ standard-library RNG; useful in pure C++ tests outside of
+ * R.
  */
 
 #pragma once
 
-#include "micropraxis/rng_normal_policy.hpp"
+#include "micropraxis/rng_uniform_policy.h"
 #include <random>
 
 namespace micropraxis {
 
 /**
- * RngNormal: uses C++'s own RNG; useful in pure C++ tests outside of R.
+ * RngUniform: uses C++'s own RNG; useful in pure C++ tests outside of R.
  *
  * This one holds state: a seeded RNG engine and a distribution object.
  *
- * `: public RngNormalPolicy` = "RngNormal fulfills the RngNormalPolicy
+ * `: public RngUniformPolicy` = "RngUniform fulfills the RngUniformPolicy
  * contract."
  */
-struct RngNormal : public RngNormalPolicy {
+struct RngUniform : public RngUniformPolicy {
 
   /**
    * Mersenne Twister RNG engine.
@@ -33,12 +34,15 @@ struct RngNormal : public RngNormalPolicy {
   mutable std::mt19937 gen;
 
   /**
-   * N(0,1) distribution object.
+   * Uniform(0, 1) distribution object.
    *
    * Also marked `mutable` for the same reason as `gen`: sampling advances its
    * internal state even in a const context.
+   *
+   * We use the canonical [0, 1) base distribution and shift/scale in
+   * operator() to produce the requested [min, max) range.
    */
-  mutable std::normal_distribution<double> dist;
+  mutable std::uniform_real_distribution<double> dist;
 
   /**
    * Constructor.
@@ -61,24 +65,24 @@ struct RngNormal : public RngNormalPolicy {
    * The `{}` at the end is an empty constructor body. All the work was done
    * in the initializer list.
    */
-  explicit RngNormal(unsigned int seed = std::random_device{}())
+  explicit RngUniform(unsigned int seed = std::random_device{}())
       : gen(seed), dist(0.0, 1.0) {}
 
   /**
-   * Draw one sample from a normal distribution with given mean and sd.
+   * Draw one sample from a uniform distribution over [min, max).
    *
-   * dist(gen) draws one N(0,1) number using the engine. We manually
-   * shift/scale to get N(mean, sd^2).
+   * dist(gen) draws one Uniform(0, 1) number using the engine. We manually
+   * shift/scale to get Uniform(min, max).
    *
-   * R analogy: mean + sd * rnorm(1, 0, 1)
+   * R analogy: min + (max - min) * runif(1, 0, 1)
    *
    * `override` tells the compiler: "I intend this to replace the pure virtual
-   * method in RngPolicy." If the signature doesn't match exactly, the compiler
-   * errors instead of silently declaring a new unrelated method. Always use
-   * override — it catches typos that would otherwise be silent bugs.
+   * method in RngUniformPolicy." If the signature doesn't match exactly, the
+   * compiler errors instead of silently declaring a new unrelated method.
+   * Always use override — it catches typos that would otherwise be silent bugs.
    */
-  double operator()(double mean, double sd) const override {
-    return mean + sd * dist(gen);
+  double operator()(double min, double max) const override {
+    return min + (max - min) * dist(gen);
   }
 };
 

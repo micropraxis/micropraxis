@@ -5,7 +5,7 @@
 
 #pragma once
 
-#include "micropraxis/rng_uniform_policy.hpp"
+#include "micropraxis/rng_uniform_policy.h"
 #include <stdexcept>
 #include <vector>
 

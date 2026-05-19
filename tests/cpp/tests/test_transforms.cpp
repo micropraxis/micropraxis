@@ -1,8 +1,8 @@
-#include "test_helpers.hpp"
+#include "test_helpers.h"
 #include <Eigen/Dense>
 #include <catch2/catch_test_macros.hpp>
-#include <micropraxis/data.hpp>
-#include <micropraxis/transforms.hpp>
+#include <micropraxis/data.h>
+#include <micropraxis/transforms.h>
 #include <random>
 
 // ---------------------------------------------------------------------------

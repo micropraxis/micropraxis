@@ -1,6 +1,6 @@
 #pragma once
 
-#include "micropraxis/data.hpp"
+#include "micropraxis/data.h"
 #include <Eigen/Dense>
 
 namespace micropraxis {
