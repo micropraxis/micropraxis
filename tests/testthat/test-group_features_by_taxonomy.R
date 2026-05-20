@@ -61,6 +61,113 @@ test_that("group features by taxonomy works", {
     )
   }
 
+  # TODO: rowname weirdness when there are duplicate tax names?
+
+  test_that("grouping works", {
+    mpd <- example_data()
+
+    test_that("grouping by phylum", {
+      expected <- micropraxis(
+        counts = matrix(
+          # fmt: skip
+          c(
+            # Phylum 1
+            6, 60, 600, 6000,
+            # Phylum 2
+            9, 90, 900, 9000,
+            # Phylum 3
+            6, 60, 600, 6000
+          ),
+          byrow = FALSE,
+          nrow = 4,
+          ncol = 3,
+          dimnames = list(
+            paste0("Sample_", 1:4),
+            paste0("Phylum_", 1:3)
+          )
+        ),
+        # These two stay the same
+        sample_data = mpd$sample_data,
+        taxonomy = mpd$taxonomy
+      )
+
+      result <- group_features_by_taxonomy(mpd, level = "Phylum")
+
+      expect_equal(result$counts, expected$counts)
+    })
+
+    test_that("grouping by genus", {
+      expected <- micropraxis(
+        counts = matrix(
+          # fmt: skip
+          c(
+            # Genus 1
+            3, 30, 300, 3000,
+            # Genus 2
+            3, 30, 300, 3000,
+            # Genus 3
+            4, 40, 400, 4000,
+            # Genus 4
+            5, 50, 500, 5000,
+            # Genus 5
+            6, 60, 600, 6000
+
+          ),
+          byrow = FALSE,
+          nrow = 4,
+          ncol = 5,
+          dimnames = list(
+            paste0("Sample_", 1:4),
+            paste0("Genus_", 1:5)
+          )
+        ),
+        # These two stay the same
+        sample_data = mpd$sample_data,
+        taxonomy = mpd$taxonomy
+      )
+
+      result <- group_features_by_taxonomy(mpd, level = "Genus")
+
+      expect_equal(result$counts, expected$counts)
+    })
+
+    test_that("grouping by species", {
+      expected <- micropraxis(
+        counts = matrix(
+          # fmt: skip
+          c(
+            # Species 1
+            1, 10, 100, 1000,
+            # Species 2
+            2, 20, 200, 2000,
+            # Species 3
+            3, 30, 300, 3000,
+            # Species 4
+            4, 40, 400, 4000,
+            # Species 5
+            5, 50, 500, 5000,
+            # Species 6
+            6, 60, 600, 6000
+          ),
+          byrow = FALSE,
+          nrow = 4,
+          ncol = 6,
+          dimnames = list(
+            paste0("Sample_", 1:4),
+            paste0("Species_", 1:6)
+          )
+        ),
+        # These two stay the same
+        sample_data = mpd$sample_data,
+        taxonomy = mpd$taxonomy
+      )
+
+      result <- group_features_by_taxonomy(mpd, level = "Species")
+
+      expect_equal(result$counts, expected$counts)
+    })
+  })
+
   test_that("it raises if 'level' isn't valid", {
     mpd <- example_data()
 

@@ -20,7 +20,38 @@ group_features_by_taxonomy <- function(x, level) {
     stop_assertion("`level` must be present in the taxonomy")
   }
 
+  # NOTE: we're pretty much trusting that the user has provided a sensible
+  # taxonomy.
+
+  # TODO: for now, assume we can use the columns as is, what we really need is
+  # to cat all previous columns and create a derived column to avoid "bubbles"
+  # in the taxonomy.
+
+  index <- x$taxonomy[, level]
+
+  # TODO: what to do about factors?
+
+  unique_ranks <- unique(index)
+
+  grouped_counts <- sapply(unique_ranks, function(rank) {
+    keep_these_columns <- index == rank
+    # TODO: double check group by samples to make sure we have drop = FALSE
+
+    # Rows are samples, columns are the features with the given rank
+    # So rowSums gives the total count for each sample across all features with the targeted rank.
+    x$counts[, keep_these_columns, drop = FALSE] |> rowSums()
+  })
+
+  # Internal consistency check
+  if (any(colnames(grouped_counts) != unique_ranks)) {
+    stop_internal("grouped counts columns should equal unique ranks")
+  }
+  if (any(rownames(grouped_counts) != x$sample_ids)) {
+    stop_internal("grouped count rownames should be the sample IDs")
+  }
+
   new_x <- x
+  new_x$counts <- grouped_counts
   new_x$provenance <- x$provenance |>
     append_step(step = "group_features_by_taxonomy", args = list(level = level))
   # TODO: This is a good example of why it would be nice to have setters....
