@@ -172,6 +172,57 @@ test_that("invalid inputs throw assertion errors", {
       expect_error(micropraxis(m), class = "micropraxis_assertion_error")
     })
   })
+
+  test_that("invalid taxonomy data throws", {
+    # TODO: need to decide about valid and invalid data here. Probably use a character matrix?
+    #
+    # test_that("taxonomy column names must be unique", {
+    #   m <- matrix(1:4, nrow = 2, dimnames = list(c("s1", "s2"), c("f1", "f2")))
+    #   tax <- data.frame(A = c("1", "2"), B = c("3", "4"))
+    #   # Force column names to be duplicated
+    #   colnames(tax) <- c("A", "A")
+    #   expect_error(
+    #     micropraxis(m, taxonomy = tax),
+    #     class = "micropraxis_assertion_error"
+    #   )
+    # })
+    # test_that("taxonomy data must be a data frame", {
+    #   m <- matrix(1:4, nrow = 2, dimnames = list(c("s1", "s2"), c("f1", "f2")))
+    #   expect_error(
+    #     micropraxis(
+    #       m,
+    #       taxonomy = matrix(
+    #         letters[1:4],
+    #         nrow = 2,
+    #         ncol = 2,
+    #         dimnames = list(c("s1", "s2"), c("t1", "t2"))
+    #       )
+    #     ),
+    #     class = "micropraxis_assertion_error"
+    #   )
+    # })
+    # test_that("taxonomy data must character data", {
+    #   m <- matrix(1:4, nrow = 2, dimnames = list(c("s1", "s2"), c("f1", "f2")))
+    #   test_that("it can't be numeric", {
+    #     expect_error(
+    #       micropraxis(m, taxonomy = data.frame(A = 1:2, B = 3:4)),
+    #       class = "micropraxis_assertion_error"
+    #     )
+    #   })
+    #   test_that("it can't be factor", {
+    #     expect_error(
+    #       micropraxis(
+    #         m,
+    #         taxonomy = data.frame(
+    #           A = as.factor(c("1", "2")),
+    #           B = as.factor(c("3", "4"))
+    #         )
+    #       ),
+    #       class = "micropraxis_assertion_error"
+    #     )
+    #   })
+    # })
+  })
 })
 
 
