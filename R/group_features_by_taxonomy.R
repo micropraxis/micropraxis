@@ -23,10 +23,6 @@ group_features_by_taxonomy <- function(x, level) {
   # NOTE: we're pretty much trusting that the user has provided a sensible
   # taxonomy.
 
-  # TODO: for now, assume we can use the columns as is, what we really need is
-  # to cat all previous columns and create a derived column to avoid "bubbles"
-  # in the taxonomy.
-
   # TODO: also assumes that taxonomy colnames are unique
 
   column_index <- which(level == taxonomy_level_names)
@@ -70,15 +66,15 @@ group_features_by_taxonomy <- function(x, level) {
 
   unique_ranks <- feature_ranks |> unique()
 
-  # TODO: what to do about factors?
-  # TODO: what about NAs?s
-
   grouped_counts <- sapply(unique_ranks, function(rank) {
     keep_these_columns <- feature_ranks == rank
-    # TODO: double check group by samples to make sure we have drop = FALSE
 
     # Rows are samples, columns are the features with the given rank
-    # So rowSums gives the total count for each sample across all features with the targeted rank.
+    #
+    # So rowSums gives the total count for each sample across all features with
+    # the targeted rank.
+    #
+    # TODO: na.rm = TRUE is present in the group samples
     x$counts[, keep_these_columns, drop = FALSE] |> rowSums()
   })
 

@@ -587,3 +587,9 @@ test_that("grouping by taxonomy and by sample works", {
 
   test_that("you can group by taxonomy before grouping by sample", {})
 })
+
+test_that("NAs in the taxonomy are handled properly", {})
+
+test_that("factor data in the taxonomy is handled properly", {
+  # TODO: probably only allow character data
+})
