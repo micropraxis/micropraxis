@@ -36,9 +36,37 @@ group_features_by_taxonomy <- function(x, level) {
   keep_these_columns <- seq_len(column_index)
 
   # This will be features X 1:column_index taxonomy cols
-  feature_ranks <- x$taxonomy[, keep_these_columns, drop = FALSE] |>
+  reduced_taxonomy <- x$taxonomy[, keep_these_columns, drop = FALSE]
+
+  try <- 0
+  MAX_TRIES <- 10
+  separator <- ";"
+
+  contains_separator <- function(sep) {
+    any(grepl(
+      pattern = sep,
+      x = reduced_taxonomy,
+      fixed = TRUE,
+      useBytes = TRUE
+    ))
+  }
+
+  while (contains_separator(separator)) {
+    try <- try + 1
+    separator <- paste0(separator, ";", collapse = "")
+
+    # Try 10 times. If there are more than that, the user may be trolling us, so just
+    # throw.
+    if (try > MAX_TRIES) {
+      stop_assertion(
+        "There are more than 10 `;` in a row in your taxonomy data"
+      )
+    }
+  }
+
+  feature_ranks <- reduced_taxonomy |>
     # for each row, "paste" those taxonomy columns to get a non-bubble rank
-    apply(1, paste0, collapse = ";")
+    apply(1, paste0, collapse = separator)
 
   unique_ranks <- feature_ranks |> unique()
 

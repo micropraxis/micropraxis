@@ -344,6 +344,246 @@ test_that("group features by taxonomy works", {
   })
 })
 
-test_that("taxonomy rank names that include the separator throw", {})
+test_that("taxonomy rank names that include the separator don't break", {
+  test_that("one instance of the separator", {
+    test_that("group by top level", {
+      mpd <- micropraxis(
+        counts = matrix(
+          # fmt: skip
+          c(
+            # Feature 1
+            1, 10, 100, 1000,
+            # Feature 2
+            2, 20, 200, 2000
+          ),
+          byrow = FALSE,
+          nrow = 4,
+          ncol = 2,
+          dimnames = list(
+            paste0("Sample_", 1:4),
+            paste0("Feature_", 1:2)
+          )
+        ),
+        taxonomy = data.frame(
+          apple = c("apple;1", "apple 2"),
+          pie = c("piee_1", "pi;e2")
+        )
+      )
 
-# TODO actually would be better to detect the sep, and simply add one more if it's present
+      expected <- micropraxis(
+        counts = matrix(
+          # fmt: skip
+          c(
+            # Feature 1
+            1, 10, 100, 1000,
+            # Feature 2
+            2, 20, 200, 2000
+          ),
+          byrow = FALSE,
+          nrow = 4,
+          ncol = 2,
+          dimnames = list(
+            paste0("Sample_", 1:4),
+            c("apple;1", "apple 2")
+          )
+        ),
+        taxonomy = data.frame(
+          apple = c("apple;1", "apple 2"),
+          pie = c("piee_1", "pi;e2")
+        )
+      )
+      expected$state$features_grouped_by_taxonomy_level <- "apple"
+      expected$provenance <- mpd$provenance |>
+        append_step(
+          step = "group_features_by_taxonomy",
+          args = list(level = "apple")
+        )
+
+      actual <- group_features_by_taxonomy(mpd, "apple")
+
+      expect_equal(actual, expected)
+    })
+
+    test_that("group by bottom level", {
+      mpd <- micropraxis(
+        counts = matrix(
+          # fmt: skip
+          c(
+            # Feature 1
+            1, 10, 100, 1000,
+            # Feature 2
+            2, 20, 200, 2000
+          ),
+          byrow = FALSE,
+          nrow = 4,
+          ncol = 2,
+          dimnames = list(
+            paste0("Sample_", 1:4),
+            paste0("Feature_", 1:2)
+          )
+        ),
+        taxonomy = data.frame(
+          apple = c("apple;1", "apple 2"),
+          pie = c("piee_1", "pi;e2")
+        )
+      )
+
+      expected <- micropraxis(
+        counts = matrix(
+          # fmt: skip
+          c(
+            # Feature 1
+            1, 10, 100, 1000,
+            # Feature 2
+            2, 20, 200, 2000
+          ),
+          byrow = FALSE,
+          nrow = 4,
+          ncol = 2,
+          dimnames = list(
+            paste0("Sample_", 1:4),
+            c("apple;1;;piee_1", "apple 2;;pi;e2")
+          )
+        ),
+        taxonomy = data.frame(
+          apple = c("apple;1", "apple 2"),
+          pie = c("piee_1", "pi;e2")
+        )
+      )
+      expected$state$features_grouped_by_taxonomy_level <- "pie"
+      expected$provenance <- mpd$provenance |>
+        append_step(
+          step = "group_features_by_taxonomy",
+          args = list(level = "pie")
+        )
+
+      actual <- group_features_by_taxonomy(mpd, "pie")
+
+      expect_equal(actual, expected)
+    })
+  })
+
+  test_that("two instances of the separator", {
+    test_that("group by top level", {
+      mpd <- micropraxis(
+        counts = matrix(
+          # fmt: skip
+          c(
+            # Feature 1
+            1, 10, 100, 1000,
+            # Feature 2
+            2, 20, 200, 2000
+          ),
+          byrow = FALSE,
+          nrow = 4,
+          ncol = 2,
+          dimnames = list(
+            paste0("Sample_", 1:4),
+            paste0("Feature_", 1:2)
+          )
+        ),
+        taxonomy = data.frame(
+          apple = c("apple;;1", "apple 2"),
+          pie = c("piee_1", "pi;;e2")
+        )
+      )
+
+      expected <- micropraxis(
+        counts = matrix(
+          # fmt: skip
+          c(
+            # Feature 1
+            1, 10, 100, 1000,
+            # Feature 2
+            2, 20, 200, 2000
+          ),
+          byrow = FALSE,
+          nrow = 4,
+          ncol = 2,
+          dimnames = list(
+            paste0("Sample_", 1:4),
+            c("apple;;1", "apple 2")
+          )
+        ),
+        taxonomy = data.frame(
+          apple = c("apple;;1", "apple 2"),
+          pie = c("piee_1", "pi;;e2")
+        )
+      )
+      expected$state$features_grouped_by_taxonomy_level <- "apple"
+      expected$provenance <- mpd$provenance |>
+        append_step(
+          step = "group_features_by_taxonomy",
+          args = list(level = "apple")
+        )
+
+      actual <- group_features_by_taxonomy(mpd, "apple")
+
+      expect_equal(actual, expected)
+    })
+
+    test_that("group by bottom level", {
+      mpd <- micropraxis(
+        counts = matrix(
+          # fmt: skip
+          c(
+            # Feature 1
+            1, 10, 100, 1000,
+            # Feature 2
+            2, 20, 200, 2000
+          ),
+          byrow = FALSE,
+          nrow = 4,
+          ncol = 2,
+          dimnames = list(
+            paste0("Sample_", 1:4),
+            paste0("Feature_", 1:2)
+          )
+        ),
+        taxonomy = data.frame(
+          apple = c("apple;;1", "apple 2"),
+          pie = c("piee_1", "pi;;e2")
+        )
+      )
+
+      expected <- micropraxis(
+        counts = matrix(
+          # fmt: skip
+          c(
+            # Feature 1
+            1, 10, 100, 1000,
+            # Feature 2
+            2, 20, 200, 2000
+          ),
+          byrow = FALSE,
+          nrow = 4,
+          ncol = 2,
+          dimnames = list(
+            paste0("Sample_", 1:4),
+            c("apple;;1;;;piee_1", "apple 2;;;pi;;e2")
+          )
+        ),
+        taxonomy = data.frame(
+          apple = c("apple;;1", "apple 2"),
+          pie = c("piee_1", "pi;;e2")
+        )
+      )
+      expected$state$features_grouped_by_taxonomy_level <- "pie"
+      expected$provenance <- mpd$provenance |>
+        append_step(
+          step = "group_features_by_taxonomy",
+          args = list(level = "pie")
+        )
+
+      actual <- group_features_by_taxonomy(mpd, "pie")
+
+      expect_equal(actual, expected)
+    })
+  })
+})
+
+test_that("grouping by taxonomy and by sample works", {
+  test_that("you can group by taxonomy after grouping by sample", {})
+
+  test_that("you can group by taxonomy before grouping by sample", {})
+})
