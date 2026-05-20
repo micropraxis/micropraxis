@@ -1,1 +1,1 @@
-options(languageserver.diagnostics = FALSE)
+options(languageserver.diagnostics = TRUE)
