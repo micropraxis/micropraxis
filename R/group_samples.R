@@ -98,16 +98,17 @@ group_samples <- function(x, by) {
   ) |>
     `colnames<-`(column_spec)
 
-  x <- new_mpd(
+  new_x <- new_mpd(
     counts = grouped_counts,
     sample_data = new_sample_data,
+    taxonomy = x$taxonomy,
     sample_ids = unique_values,
     feature_ids = x$feature_ids,
     state = x$state,
     provenance = x$provenance |>
       append_step(step = "group_samples", args = list(by = column_spec))
   )
-  x$state$grouped_by <- column_spec
+  new_x$state$grouped_by <- column_spec
 
-  x |> audit_mpd()
+  new_x |> audit_mpd()
 }
