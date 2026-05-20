@@ -54,7 +54,7 @@ test_that("fit_aitchison matches original DivNet", {
       sample = rownames(oracle$data$sample_data),
       shannon_estimate = fit_aitchison_result$em_fitted_z |> shannon(),
       shannon_variance = bootstrap_result |>
-        sapply(function(x) x$em_fitted_z |> shannon()) |>
+        sapply(function(x) shannon(x$em_fitted_z)) |>
         apply(1, var, na.rm = TRUE),
       i = seed_index,
       which = "micropraxis"

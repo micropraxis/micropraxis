@@ -283,6 +283,15 @@ micropraxis <- function(counts, sample_data = NULL, taxonomy = NULL) {
 
   # Construct and validate ---------------------------------------------------
 
+  state <- new_state(
+    data_type = "counts",
+    winsorized = FALSE,
+    user_replaced_zeros = FALSE,
+    grouped_by = NULL,
+    features_grouped_by_taxonomy_level = NULL
+  ) |>
+    audit_state()
+
   new_mpd(
     counts = counts,
     sample_data = sample_data,
@@ -292,14 +301,7 @@ micropraxis <- function(counts, sample_data = NULL, taxonomy = NULL) {
     # TODO: we should probably check that the user has actually provided counts.
     # In theory, a user might try and provide log ratio transformed values, or
     # relative abundances, proportions, etc.
-    state = new_state(
-      data_type = "counts",
-      winsorized = FALSE,
-      user_replaced_zeros = FALSE,
-      grouped_by = NULL,
-      features_grouped_by_taxonomy_level = NULL
-    ) |>
-      audit_state(),
+    state = state,
     provenance = list()
   ) |>
     validate_mpd()

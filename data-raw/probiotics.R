@@ -246,12 +246,6 @@ alr_inverse <- function(alr_vec) {
 build_taxonomy_table <- function() {
   phylum_names <- names(ASVS_PER_PHYLUM)
 
-  # Assign genera labels within each phylum
-  genus_labels <- unlist(lapply(phylum_names, function(ph) {
-    n <- GENERA_PER_PHYLUM[ph]
-    paste0(ph, "_Genus_", seq_len(n))
-  }))
-
   # Assign each ASV to a phylum and genus
   phylum_assignments <- rep(phylum_names, times = ASVS_PER_PHYLUM)
 
