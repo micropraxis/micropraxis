@@ -5,13 +5,20 @@
 # not. I'm leaning towards not exposing it to the user.
 
 # Internal state object constructor. Does no validation.
-new_state <- function(data_type, winsorized, user_replaced_zeros, grouped_by) {
+new_state <- function(
+  data_type,
+  winsorized,
+  user_replaced_zeros,
+  grouped_by,
+  features_grouped_by_taxonomy_level
+) {
   structure(
     list(
       data_type = data_type,
       winsorized = winsorized,
       user_replaced_zeros = user_replaced_zeros,
-      grouped_by = grouped_by
+      grouped_by = grouped_by,
+      features_grouped_by_taxonomy_level = features_grouped_by_taxonomy_level
     ),
     class = c("micropraxis_state", "micropraxis")
   )
@@ -47,7 +54,23 @@ check_state_fields <- function(x, stop_fn) {
   if (!grouped_by_good) {
     errors <- append(
       errors,
-      "grouped_by must be a character scalar"
+      "grouped_by must be a character scalar or NULL"
+    )
+  }
+
+  # TODO: test
+  #
+  # TODO: grouped_by must refer to a legit variable. But, if this
+  # isn't public then it should be okay unless we pkg authors made a mistake.
+  features_grouped_by_taxonomy_level_good <- is.null(
+    x$features_grouped_by_taxonomy_level
+  ) ||
+    (is.character(x$features_grouped_by_taxonomy_level) &&
+      length(x$features_grouped_by_taxonomy_level) == 1)
+  if (!features_grouped_by_taxonomy_level_good) {
+    errors <- append(
+      errors,
+      "features_grouped_by_taxonomy_level must be a character scalar or NULL"
     )
   }
 
@@ -211,6 +234,10 @@ is_grouped <- function(state) {
   !is.null(state$grouped_by)
 }
 
+are_features_grouped_by_taxonomy <- function(state) {
+  !is.null(state$features_grouped_by_taxonomy_level)
+}
+
 refute_grouped <- function(state, call) {
   if (isTRUE(is_grouped(state))) {
     stop_state(
@@ -220,6 +247,22 @@ refute_grouped <- function(state, call) {
       ),
       current = "data is grouped",
       expected = "data is not grouped",
+      call = call
+    )
+  }
+
+  invisible(NULL)
+}
+
+refute_features_grouped_by_taxonomy <- function(state, call) {
+  if (isTRUE(are_features_grouped_by_taxonomy(state))) {
+    stop_state(
+      message = sprintf(
+        "cannot apply %s: data has features grouped by taxonomy",
+        call
+      ),
+      current = "data has features grouped by taxonomy",
+      expected = "data does not have features grouped by taxonomy",
       call = call
     )
   }

@@ -64,27 +64,31 @@ test_that("group features by taxonomy works", {
   test_that("it raises if 'level' isn't valid", {
     mpd <- example_data()
 
-    expect_error(
-      group_features_by_taxonomy(mpd, level = "COLORS"),
-      class = "micropraxis_assertion_error"
-    )
+    test_that("level is not present in the taxonomy", {
+      expect_error(
+        group_features_by_taxonomy(mpd, level = "COLORS"),
+        class = "micropraxis_assertion_error"
+      )
+    })
 
-    expect_error(
-      group_features_by_taxonomy(mpd, level = NA),
-      class = "micropraxis_assertion_error"
-    )
+    test_that("level is NULL", {
+      expect_error(
+        group_features_by_taxonomy(mpd, level = NULL),
+        class = "micropraxis_assertion_error"
+      )
+    })
 
-    expect_error(
-      group_features_by_taxonomy(mpd, level = NULL),
-      class = "micropraxis_assertion_error"
-    )
+    test_that("level is NA", {
+      expect_error(
+        group_features_by_taxonomy(mpd, level = NA),
+        class = "micropraxis_assertion_error"
+      )
+    })
   })
 
   test_that("state guards", {
     test_that("group_samples throws state_error when data is CLR-transformed", {
-      x <- example_data() |>
-        replace_zeros_pseudocount(value = 0.5) |>
-        clr(base = 2)
+      x <- example_data() |> clr(base = 2)
 
       expect_error(
         group_features_by_taxonomy(x, level = "Genus"),
@@ -94,7 +98,6 @@ test_that("group features by taxonomy works", {
 
     test_that("you're not allowed to group features if they have already been grouped", {
       x <- example_data() |> group_features_by_taxonomy(level = "Genus")
-
       expect_error(
         group_features_by_taxonomy(x, level = "Genus"),
         class = "micropraxis_state_error"
@@ -103,15 +106,20 @@ test_that("group features by taxonomy works", {
   })
 
   test_that("provenance tracking works", {
-    x <- example_data() |>
+    x <- example_data()
+    x$counts[1, 1] <- 0
+
+    x <- x |>
+      # Add in another step here so we can make sure we're not making a fresh
+      # provenance object.
       replace_zeros_pseudocount(value = 0.5) |>
-      group_featuers_by_taxonomy(level = "Genus")
+      group_features_by_taxonomy(level = "Genus")
 
     expect_length(x$provenance, 2)
 
     expect_provenance_step(
       x,
-      step = "group_featuers_by_taxonomy",
+      step = "group_features_by_taxonomy",
       args = list(level = "Genus")
     )
   })

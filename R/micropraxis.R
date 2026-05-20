@@ -296,7 +296,8 @@ micropraxis <- function(counts, sample_data = NULL, taxonomy = NULL) {
       data_type = "counts",
       winsorized = FALSE,
       user_replaced_zeros = FALSE,
-      grouped_by = NULL
+      grouped_by = NULL,
+      features_grouped_by_taxonomy_level = NULL
     ) |>
       audit_state(),
     provenance = list()
