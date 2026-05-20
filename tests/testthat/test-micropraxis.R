@@ -313,6 +313,16 @@ test_that("data field accessors", {
     expect_identical(sample_data(mpd), sd)
   })
 
+  test_that("taxonomy() returns the taxonomy data frame", {
+    td <- test_taxonomy_data()
+    mpd <- micropraxis(
+      counts = test_counts(),
+      sample_data = test_sample_data(),
+      taxonomy = td
+    )
+    expect_identical(taxonomy(mpd), td)
+  })
+
   test_that("sample_ids() returns the sample IDs", {
     sd <- test_sample_data()
     mpd <- micropraxis(counts = test_counts(), sample_data = sd)

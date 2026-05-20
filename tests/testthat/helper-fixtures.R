@@ -25,6 +25,14 @@ test_sample_data <- function() {
   )
 }
 
+test_taxonomy_data <- function() {
+  data.frame(
+    Phylum = c("phylum_1", "phylum_1", "phylum_2"),
+    Genus = c("genus_1", "genus_2", "genus_3"),
+    row.names = c("asv_1", "asv_2", "asv_3")
+  )
+}
+
 # Create an mpd in counts state with zeros absent.
 # Used as a starting point for tests that require this precondition.
 #

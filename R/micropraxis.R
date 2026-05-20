@@ -5,6 +5,7 @@
 new_mpd <- function(
   counts,
   sample_data,
+  taxonomy,
   sample_ids,
   feature_ids,
   state,
@@ -14,6 +15,7 @@ new_mpd <- function(
     list(
       counts = counts,
       sample_data = sample_data,
+      taxonomy = taxonomy,
       # Sample and Feature IDs are stored explicitly so that we can ensure no
       # operations mess them up, drop them unexpectedly, etc.
       sample_ids = sample_ids,
@@ -44,6 +46,16 @@ sample_data <- function(x) UseMethod("sample_data")
 #' @rdname sample_data
 #' @export
 sample_data.micropraxis_mpd <- function(x) x$sample_data
+
+#' Get taxonomy from a micropraxis object
+#' @param x A micropraxis object.
+#' @return The taxonomy
+#' @export
+taxonomy <- function(x) UseMethod("taxonomy")
+
+#' @rdname taxonomy
+#' @export
+taxonomy.micropraxis_mpd <- function(x) x$taxonomy
 
 #' Get sample IDs from a micropraxis object
 #' @param x A micropraxis object.
@@ -193,15 +205,18 @@ audit_mpd <- function(x) {
 #' @param counts A numeric matrix (samples x features) or a data frame
 #'   that can be coerced to one. Row names are treated as sample IDs;
 #'   column names as feature IDs.
+#'
 #' @param sample_data A data frame with one row per sample, or `NULL`. When
 #'   `NULL` a minimal data frame containing only a `sample_id` column is
 #'   created automatically.
+#'
+#' @param taxonomy A data frame with taxonomy info
 #'
 #' @return An object of class `c("mpd", "micropraxis")`.
 #'
 #' @export
 #'
-micropraxis <- function(counts, sample_data = NULL) {
+micropraxis <- function(counts, sample_data = NULL, taxonomy = NULL) {
   # Coerce counts ------------------------------------------------------------
 
   if (is.data.frame(counts)) {
@@ -271,6 +286,7 @@ micropraxis <- function(counts, sample_data = NULL) {
   new_mpd(
     counts = counts,
     sample_data = sample_data,
+    taxonomy = taxonomy,
     sample_ids = sample_ids,
     feature_ids = feature_ids,
     # TODO: we should probably check that the user has actually provided counts.

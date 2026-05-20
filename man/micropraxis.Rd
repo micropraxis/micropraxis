@@ -4,7 +4,7 @@
 \alias{micropraxis}
 \title{Constructor for micropraxis \code{mpd} objects.}
 \usage{
-micropraxis(counts, sample_data = NULL)
+micropraxis(counts, sample_data = NULL, taxonomy = NULL)
 }
 \arguments{
 \item{counts}{A numeric matrix (samples x features) or a data frame
@@ -14,6 +14,8 @@ column names as feature IDs.}
 \item{sample_data}{A data frame with one row per sample, or \code{NULL}. When
 \code{NULL} a minimal data frame containing only a \code{sample_id} column is
 created automatically.}
+
+\item{taxonomy}{A data frame with taxonomy info}
 }
 \value{
 An object of class \code{c("mpd", "micropraxis")}.
