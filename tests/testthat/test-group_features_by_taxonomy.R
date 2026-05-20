@@ -25,8 +25,8 @@ test_that("group features by taxonomy works", {
       )
     )
 
-    # TODO: does it have to be a data frame or can it be a matrix?
-    # NOTE: this one doesn't have any of the weird/tricky cases. Specific tests will handle those.
+    # NOTE: this one doesn't have any of the weird/tricky cases. Specific tests
+    # will handle those.
     taxonomy <- data.frame(
       Phylum = c(
         "Phylum_1",
@@ -63,6 +63,10 @@ test_that("group features by taxonomy works", {
 
   # TODO: rowname weirdness when there are duplicate tax names?
 
+  test_that("taxonomy table as a matrix is okay", {
+    # TODO: probably gets converted to dataframe internally?
+  })
+
   test_that("grouping works", {
     mpd <- example_data()
 
@@ -90,10 +94,16 @@ test_that("group features by taxonomy works", {
         sample_data = mpd$sample_data,
         taxonomy = mpd$taxonomy
       )
+      expected$state$features_grouped_by_taxonomy_level <- "Phylum"
+      expected$provenance <- mpd$provenance |>
+        append_step(
+          step = "group_features_by_taxonomy",
+          args = list(level = "Phylum")
+        )
 
       result <- group_features_by_taxonomy(mpd, level = "Phylum")
 
-      expect_equal(result$counts, expected$counts)
+      expect_equal(result, expected)
     })
 
     test_that("grouping by genus", {
@@ -111,24 +121,35 @@ test_that("group features by taxonomy works", {
             5, 50, 500, 5000,
             # Genus 5
             6, 60, 600, 6000
-
           ),
           byrow = FALSE,
           nrow = 4,
           ncol = 5,
           dimnames = list(
             paste0("Sample_", 1:4),
-            paste0("Genus_", 1:5)
+            c(
+              "Phylum_1;Genus_1",
+              "Phylum_1;Genus_2",
+              "Phylum_2;Genus_3",
+              "Phylum_2;Genus_4",
+              "Phylum_3;Genus_5"
+            )
           )
         ),
         # These two stay the same
         sample_data = mpd$sample_data,
         taxonomy = mpd$taxonomy
       )
+      expected$state$features_grouped_by_taxonomy_level <- "Genus"
+      expected$provenance <- mpd$provenance |>
+        append_step(
+          step = "group_features_by_taxonomy",
+          args = list(level = "Genus")
+        )
 
       result <- group_features_by_taxonomy(mpd, level = "Genus")
 
-      expect_equal(result$counts, expected$counts)
+      expect_equal(result, expected)
     })
 
     test_that("grouping by species", {
@@ -154,18 +175,109 @@ test_that("group features by taxonomy works", {
           ncol = 6,
           dimnames = list(
             paste0("Sample_", 1:4),
-            paste0("Species_", 1:6)
+            c(
+              "Phylum_1;Genus_1;Species_1",
+              "Phylum_1;Genus_1;Species_2",
+              "Phylum_1;Genus_2;Species_3",
+              "Phylum_2;Genus_3;Species_4",
+              "Phylum_2;Genus_4;Species_5",
+              "Phylum_3;Genus_5;Species_6"
+            )
           )
         ),
         # These two stay the same
         sample_data = mpd$sample_data,
         taxonomy = mpd$taxonomy
       )
+      expected$state$features_grouped_by_taxonomy_level <- "Species"
+      expected$provenance <- mpd$provenance |>
+        append_step(
+          step = "group_features_by_taxonomy",
+          args = list(level = "Species")
+        )
 
       result <- group_features_by_taxonomy(mpd, level = "Species")
 
-      expect_equal(result$counts, expected$counts)
+      expect_equal(result, expected)
     })
+  })
+
+  test_that("repeated rank names are handled correctly", {
+    # This one is a bit tricky. You can have cases like this:
+    #
+    #   Phylum_1 -> Genus_1 -> Species_1
+    #   Phylum_1 -> Genus_1 -> Species_2
+    #   Phylum_2 -> Genus_1 -> Species_3
+    #
+    # You see how the rank name Genus_1 is duplicated? Only the first two are
+    # actually the same genus though. They two actual ones are in two different
+    # phyla but they share the same name.
+    #
+    # This is what I call "bubbles" in the taxonomy. If you just treat a single
+    # taxonomy column as an atomic unit, then you will get errors due to these
+    # bubbles. So special care must be taken to handle them properly.
+
+    mpd <- micropraxis(
+      counts = matrix(
+        # fmt: skip
+        c(
+          # Feature 1
+          1, 10, 100,
+          # Feature 2
+          2, 20, 200,
+          # Feature 3
+          3, 30, 300,
+          # Feature 4
+          4, 40, 400
+        ),
+        byrow = FALSE,
+        nrow = 3,
+        ncol = 4,
+        dimnames = list(
+          paste0("Sample_", 1:3),
+          paste0("Feature_", 1:4)
+        )
+      ),
+      taxonomy = data.frame(
+        Phylum = c("Phylum_1", "Phylum_1", "Phylum_2", "Phylum_1"),
+        Genus = c("Genus_1", "Genus_1", "Genus_1", "Genus_2"),
+        Species = c("Species_1", "Species_2", "Species_3", "Species_4"),
+        # TODO: rownames for each of these in the other tests too?
+        row.names = paste0("Feature_", 1:4)
+      )
+    )
+
+    actual <- group_features_by_taxonomy(mpd, level = "Genus")
+
+    expected <- micropraxis(
+      counts = matrix(
+        # fmt: skip
+        c(
+          # Phylum_1;Genus_1
+          3, 30, 300,
+          # Phylum_2;Genus_1
+          3, 30, 300,
+          # Phylum_1;Genus_2
+          4, 40, 400
+        ),
+        byrow = FALSE,
+        nrow = 3,
+        ncol = 3,
+        dimnames = list(
+          paste0("Sample_", 1:3),
+          c("Phylum_1;Genus_1", "Phylum_2;Genus_1", "Phylum_1;Genus_2")
+        )
+      ),
+      taxonomy = mpd$taxonomy
+    )
+    expected$state$features_grouped_by_taxonomy_level <- "Genus"
+    expected$provenance <- mpd$provenance |>
+      append_step(
+        step = "group_features_by_taxonomy",
+        args = list(level = "Genus")
+      )
+
+    expect_equal(actual, expected)
   })
 
   test_that("it raises if 'level' isn't valid", {
@@ -231,3 +343,7 @@ test_that("group features by taxonomy works", {
     )
   })
 })
+
+test_that("taxonomy rank names that include the separator throw", {})
+
+# TODO actually would be better to detect the sep, and simply add one more if it's present

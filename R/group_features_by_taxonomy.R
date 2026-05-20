@@ -27,14 +27,26 @@ group_features_by_taxonomy <- function(x, level) {
   # to cat all previous columns and create a derived column to avoid "bubbles"
   # in the taxonomy.
 
-  index <- x$taxonomy[, level]
+  # TODO: also assumes that taxonomy colnames are unique
+
+  column_index <- which(level == taxonomy_level_names)
+  if (column_index < 1) {
+    stop_internal("column_index should be >= 1")
+  }
+  keep_these_columns <- seq_len(column_index)
+
+  # This will be features X 1:column_index taxonomy cols
+  feature_ranks <- x$taxonomy[, keep_these_columns, drop = FALSE] |>
+    # for each row, "paste" those taxonomy columns to get a non-bubble rank
+    apply(1, paste0, collapse = ";")
+
+  unique_ranks <- feature_ranks |> unique()
 
   # TODO: what to do about factors?
-
-  unique_ranks <- unique(index)
+  # TODO: what about NAs?s
 
   grouped_counts <- sapply(unique_ranks, function(rank) {
-    keep_these_columns <- index == rank
+    keep_these_columns <- feature_ranks == rank
     # TODO: double check group by samples to make sure we have drop = FALSE
 
     # Rows are samples, columns are the features with the given rank
@@ -50,8 +62,11 @@ group_features_by_taxonomy <- function(x, level) {
     stop_internal("grouped count rownames should be the sample IDs")
   }
 
+  # Should we use the user-facing micropraxis function here to ensure things are
+  # consistent?
   new_x <- x
   new_x$counts <- grouped_counts
+  new_x$feature_ids <- colnames(grouped_counts)
   new_x$provenance <- x$provenance |>
     append_step(step = "group_features_by_taxonomy", args = list(level = level))
   # TODO: This is a good example of why it would be nice to have setters....
