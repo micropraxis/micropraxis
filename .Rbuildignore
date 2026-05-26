@@ -14,9 +14,10 @@
 ^data-raw$
 ^justfile$
 ^LICENSE\.md$
+^licenses$
 ^src/core/CMakeLists\.txt$
 ^tests/cpp$
+^vignettes/*_files$
 ^vignettes/.*_files$
 ^vignettes/.*_html$
 ^vignettes/\.quarto$
-^vignettes/*_files$
