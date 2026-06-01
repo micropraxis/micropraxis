@@ -1,0 +1,53 @@
+example_data <- function() {
+  count_data <- matrix(
+    # fmt: skip
+    c(
+      # Sample 1
+      0, 0, 0, 1, 10,
+      # Sample 2
+      0, 0, 1, 2, 20,
+      # Sample 3
+      0, 1, 2, 3, 30,
+      # Sample 4
+      1, 2, 3, 4, 40
+    ),
+    byrow = TRUE,
+    nrow = 4,
+    ncol = 5,
+    dimnames = list(
+      Samples = paste0("Sample_", 1:4),
+      Features = paste0("Feature_", 1:5)
+    )
+  )
+
+  sample_data <- data.frame(
+    Location = c("Spain", "Spain", "Portugal", "Spain"),
+    Season = c("Summer", "Summer", "Winter", "Winter"),
+    Silliness = c("Silly", "Silly", "Silly", "Silly"),
+    row.names = paste0("Sample_", 1:4),
+    stringsAsFactors = FALSE
+  )
+
+  micropraxis(counts = count_data, sample_data = sample_data)
+}
+
+test_that("shannon values are reasonable", {})
+
+test_that("variance is reasonable", {})
+
+test_that("divnet_community_estimates requires mpd data", {})
+
+test_that("state errors", {
+  test_that("it requires counts or proportions/RAs", {})
+  test_that("it can accept zero replaced values", {})
+})
+
+test_that("it returns object with correct class hierarchy", {})
+
+test_that("it sets method to 'dirichlet'", {})
+
+test_that("provenance", {
+  test_that("it extends the source mpd provenance chain", {})
+})
+
+test_that("it fails gracefully with bogus inputs", {})

@@ -1,0 +1,36 @@
+dirichlet_community_estimates <- function(x, replicates, pseudocount) {
+  community_estimate <- x$counts |> relative_abundance()
+
+  tmp <- rowSums(community_estimate)
+  # TODO: use pkg error and use a better "close enough" function
+  stopifnot(all(tmp > 0.999 & tmp < 1.001))
+
+  replicates <- lapply(seq_len(replicates), function(i) {
+    simulate(x$counts, pseudocount)
+  })
+
+  result <- new_community_estimates(
+    community_estimate = community_estimate,
+    replicates = replicates,
+    method = "dirichlet",
+    mpd = x,
+    provenance = list()
+  )
+
+  result
+}
+
+relative_abundance <- function(counts) {
+  t(apply(counts, 1, function(x) x / sum(x)))
+}
+
+# Counts is sample X feature count table
+simulate <- function(counts, pseudocount) {
+  result <- t(apply(counts + pseudocount, 1, function(alpha) {
+    rdirichlet(1, alpha)
+  }))
+
+  colnames(result) <- colnames(counts)
+
+  result
+}
