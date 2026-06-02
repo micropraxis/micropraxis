@@ -2,12 +2,18 @@
 # SPDX-FileCopyrightText: 2026 micropraxis authors
 
 # Internal `symmetric_dissimilarity` constructor. Does no validation.
-new_symmetric_dissimilarity <- function(distances, method, mpd, provenance) {
+new_symmetric_dissimilarity <- function(
+  values,
+  variances,
+  method,
+  mpd,
+  provenance
+) {
   structure(
     list(
-      distances = distances,
+      values = values,
+      variances = variances,
       method = method,
-      mpd = mpd,
       provenance = provenance
     ),
     class = c(
@@ -23,23 +29,23 @@ new_symmetric_dissimilarity <- function(distances, method, mpd, provenance) {
 # Shared invariant checks for all dissimilarity objects. stop_fn controls
 # which error class is thrown.
 check_dissimilarity_fields <- function(x, stop_fn) {
-  distances <- x$distances
+  values <- x$values
+  variances <- x$variances
   method <- x$method
-  mpd <- x$mpd
   provenance <- x$provenance
 
   # Type checks --------------------------------------------------------------
 
-  if (!is.matrix(distances) || !is.numeric(distances)) {
-    stop_fn("distances must be a numeric matrix")
+  if (!is.matrix(values) || !is.numeric(values)) {
+    stop_fn("values must be a numeric matrix")
+  }
+
+  if (!is.matrix(values) || !is.numeric(variances)) {
+    stop_fn("variances must be a numeric matrix")
   }
 
   if (!is.character(method) || length(method) != 1 || is.na(method)) {
     stop_fn("method must be a single non-NA character string")
-  }
-
-  if (!inherits(mpd, "micropraxis_mpd")) {
-    stop_fn("mpd must be an micropraxis_mpd object")
   }
 
   if (!is.list(provenance)) {
@@ -48,27 +54,33 @@ check_dissimilarity_fields <- function(x, stop_fn) {
 
   # Structure checks ---------------------------------------------------------
 
-  if (nrow(distances) == 0) {
-    stop_fn("distances must be non-empty")
+  if (nrow(values) == 0) {
+    stop_fn("values must be non-empty")
   }
 
-  if (nrow(distances) != ncol(distances)) {
-    stop_fn("distances must be a square matrix")
+  if (nrow(values) != ncol(values)) {
+    stop_fn("values must be a square matrix")
   }
 
-  if (!all(diag(distances) == 0)) {
-    stop_fn("diagonal of distances must be zero")
+  if (!all(diag(values) == 0)) {
+    stop_fn("diagonal of values must be zero")
+  }
+
+  if (nrow(variances) == 0) {
+    stop_fn("variances must be non-empty")
+  }
+
+  if (nrow(variances) != ncol(variances)) {
+    stop_fn("variances must be a square matrix")
+  }
+
+  if (!all(diag(variances) == 0)) {
+    stop_fn("diagonal of variances must be zero")
   }
 
   # Cross-field consistency checks -------------------------------------------
 
-  if (!identical(rownames(distances), mpd$sample_ids)) {
-    stop_fn("rownames(distances) must be identical to mpd$sample_ids")
-  }
-
-  if (!identical(colnames(distances), mpd$sample_ids)) {
-    stop_fn("colnames(distances) must be identical to mpd$sample_ids")
-  }
+  # TODO
 
   x
 }
@@ -78,8 +90,14 @@ check_dissimilarity_fields <- function(x, stop_fn) {
 check_symmetric_dissimilarity_fields <- function(x, stop_fn) {
   x <- check_dissimilarity_fields(x, stop_fn)
 
-  if (!isTRUE(all.equal(x$distances, t(x$distances)))) {
-    stop_fn("distances must be symmetric")
+  # TODO: will these break on little floating point errors?
+
+  if (!isTRUE(all.equal(x$values, t(x$values)))) {
+    stop_fn("values must be symmetric")
+  }
+
+  if (!isTRUE(all.equal(x$variances, t(x$variances)))) {
+    stop_fn("variances must be symmetric")
   }
 
   x
