@@ -7,7 +7,7 @@
 aitchison_distance(x)
 }
 \arguments{
-\item{x}{An \code{mpd} object with \code{data_type} \code{"clr"}.}
+\item{x}{An \code{community_estimates} object with \code{data_type} \code{"clr"}.}
 }
 \value{
 A \code{symmetric_dissimilarity} object whose \code{distances} matrix
