@@ -1,5 +1,16 @@
+#' Generate community estimates using Dirichlet distribution
+#'
+#' @param x An `mpd` object
+#'
+#' @param replicates The number of replicates to perform
+#'
+#' @param pseudocount Pseudocount (prior) to add to the counts
+#'
+#' @export
+#'
 dirichlet_community_estimates <- function(x, replicates, pseudocount) {
-  community_estimate <- x$counts |> relative_abundance()
+  # Posterior mean composition: expected value of posterior distribution.
+  community_estimate <- relative_abundance(x$counts + pseudocount)
 
   tmp <- rowSums(community_estimate)
   # TODO: use pkg error and use a better "close enough" function
