@@ -23,7 +23,13 @@
 shannon2 <- function(x, base) {
   validate_community_estimates(x)
 
-  values <- do_shannon(x$community_estimate, base)
+  if (x$method == "dirichlet") {
+    values <- x$replicates |>
+      sapply(do_shannon, base = 2) |>
+      apply(1, mean, na.rm = TRUE)
+  } else {
+    values <- do_shannon(x$community_estimate, base)
+  }
 
   variances <- x$replicates |>
     sapply(do_shannon, base = 2) |>
