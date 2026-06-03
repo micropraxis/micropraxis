@@ -44,7 +44,7 @@ test_that("clr throws state_error when data is already CLR-transformed", {
 test_that("clr sets data_type to 'clr'", {
   x <- test_mpd_clr()
 
-  expect_identical(x$state$data_type, "clr")
+  expect_identical(data_type(x), "clr")
 })
 
 # Provenance -----------------------------------------------------------------

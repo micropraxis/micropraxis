@@ -24,9 +24,9 @@ test_that("mpd provenance defaults to empty list", {
 
 # State initialisation -------------------------------------------------------
 
-test_that("mpd initialises state$data_type to 'counts'", {
+test_that("mpd initialises data_type to 'counts'", {
   x <- micropraxis(counts = test_counts())
-  expect_identical(x$state$data_type, "counts")
+  expect_identical(data_type(x), "counts")
 })
 
 test_that("counts are coerced properly", {

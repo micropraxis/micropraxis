@@ -68,12 +68,9 @@ test_that("divnet_community_estimates sets method to 'divnet'", {
   expect_identical(result$method, "divnet")
 })
 
-test_that("divnet_community_estimates stores the input mpd object faithfully", {
-  x <- basic_divnet_start_data()
-  result <- x |> run_divnet_community_estimates(~group)
-
-  expect_identical(result$mpd, x)
-})
+test_that("it stores the data type", {})
+test_that("it stores the sample IDs", {})
+test_that("it stores the feature IDs", {})
 
 
 # Provenance

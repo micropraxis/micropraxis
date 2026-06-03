@@ -45,7 +45,7 @@ test_that("replace_zeros_pseudocount does not change data_type", {
   x <- micropraxis(counts = test_counts()) |>
     replace_zeros_pseudocount(value = 0.5)
 
-  expect_identical(x$state$data_type, "counts")
+  expect_identical(data_type(x), "counts")
 })
 
 test_that("replace_zeros_pseudocount sets user_replaced_zeros", {

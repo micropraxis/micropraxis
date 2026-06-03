@@ -51,3 +51,7 @@ test_that("provenance", {
 })
 
 test_that("it fails gracefully with bogus inputs", {})
+
+test_that("it stores the data type", {})
+test_that("it stores the sample IDs", {})
+test_that("it stores the feature IDs", {})

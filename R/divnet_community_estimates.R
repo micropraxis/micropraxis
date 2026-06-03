@@ -116,7 +116,9 @@ divnet_community_estimates <- function(
     community_estimate = community_estimate,
     replicates = bootstrap_result,
     method = "divnet",
-    mpd = x,
+    data_type = "proportions",
+    sample_ids = sample_ids(x),
+    feature_ids = feature_ids(x),
     provenance = provenance
   )
 }

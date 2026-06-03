@@ -13,7 +13,10 @@ dirichlet_community_estimates <- function(x, replicates, pseudocount) {
     community_estimate = community_estimate,
     replicates = replicates,
     method = "dirichlet",
-    mpd = x,
+    data_type = "proportions",
+    sample_ids = sample_ids(x),
+    feature_ids = feature_ids(x),
+    # TODO: real provenance
     provenance = list()
   )
 

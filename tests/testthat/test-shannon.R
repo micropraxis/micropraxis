@@ -111,7 +111,7 @@ test_that("shannon works on relative_abundance data_type", {
   # relative abundance function at the moment. But we also don't really let the
   # user provide relative abundance data. This will need to be changed
   # eventually.
-  x$state$data_type <- "proportions"
+  data_type(x) <- "proportions"
 
   result <- shannon(x, base = 2)
 

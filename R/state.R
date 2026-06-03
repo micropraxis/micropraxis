@@ -35,9 +35,9 @@ check_state_fields <- function(x, stop_fn) {
   }
 
   allowed_data_types <- c("counts", "proportions", "clr")
-  data_type_good <- is.character(x$data_type) &&
-    length(x$data_type) == 1 &&
-    x$data_type %in% allowed_data_types
+  data_type_good <- is.character(data_type(x)) &&
+    length(data_type(x)) == 1 &&
+    data_type(x) %in% allowed_data_types
   if (!data_type_good) {
     errors <- append(
       errors,
@@ -116,38 +116,6 @@ audit_state <- function(x) {
 # TODO: worth writing a comment or two about what "stop" is (ie the function)
 
 # TODO: slightly confusing that these assertions work on the mpd object and not the state object. Probably should make them all work on the state object.
-
-# Throws state error if x$state$data_type is not in `allowed`.
-# Throws internal_error if x$state$data_type is NULL, which indicates
-# the mpd was constructed without state initialisation.
-assert_data_type <- function(x, allowed, call) {
-  current <- x$state$data_type
-
-  if (is.null(current)) {
-    stop_internal(
-      sprintf(
-        "state$data_type is NULL in '%s'; this is a bug in the package",
-        call
-      )
-    )
-  }
-
-  if (!current %in% allowed) {
-    stop_state(
-      message = sprintf(
-        "cannot apply '%s': data_type is '%s', expected %s",
-        call,
-        current,
-        paste(sprintf("'%s'", allowed), collapse = " or ")
-      ),
-      current = current,
-      expected = allowed,
-      call = call
-    )
-  }
-
-  invisible(NULL)
-}
 
 assert_zeros_absent <- function(x, call) {
   if (isTRUE(has_zeros(x$counts))) {

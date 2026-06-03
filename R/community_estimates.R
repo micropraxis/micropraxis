@@ -6,7 +6,9 @@ new_community_estimates <- function(
   community_estimate,
   replicates,
   method,
-  mpd,
+  data_type,
+  sample_ids,
+  feature_ids,
   provenance
 ) {
   structure(
@@ -14,7 +16,9 @@ new_community_estimates <- function(
       community_estimate = community_estimate,
       replicates = replicates,
       method = method,
-      mpd = mpd,
+      data_type = data_type,
+      sample_ids = sample_ids,
+      feature_ids = feature_ids,
       provenance = provenance
     ),
     class = c("micropraxis_community_estimates", "micropraxis")
@@ -27,12 +31,15 @@ new_community_estimates <- function(
 # This indirection is so we can show better error messages to users depending on
 # context in which the error occurs.
 check_community_estimates_fields <- function(x, stop_fn) {
+  # TODO: check type of x
+
   # TODO: actually check these
-  # community_estimate <- x$community_estimate
+  community_estimate <- x$community_estimate
   # replicates <- x$replicates
 
   method <- x$method
-  mpd <- x$mpd
+  sample_ids <- x$sample_ids
+  feature_ids <- x$feature_ids
   provenance <- x$provenance
 
   # Type checks --------------------------------------------------------------
@@ -43,17 +50,43 @@ check_community_estimates_fields <- function(x, stop_fn) {
     stop_fn("method must be a single non-NA character string")
   }
 
-  if (!inherits(mpd, "micropraxis_mpd")) {
-    stop_fn("mpd must be an micropraxis_mpd object")
+  if (!is.character(sample_ids) || anyNA(sample_ids)) {
+    stop_fn("sample_ids must be a non-NA character vector")
+  }
+
+  if (!is.character(feature_ids) || anyNA(feature_ids)) {
+    stop_fn("feature_ids must be a non-NA character vector")
   }
 
   if (!is.list(provenance)) {
     stop_fn("provenance must be a list")
   }
 
+  # TODO: these data_type checks are very similar to the ones in state.R
+  # TODO: put count back in if we do some sort of dirichlet-multinomial
+  #       estimates later.
+  allowed_data_types <- c("proportions", "clr")
+  data_type_good <- is.character(data_type(x)) &&
+    length(data_type(x)) == 1 &&
+    data_type(x) %in% allowed_data_types
+  if (!data_type_good) {
+    errors <- append(
+      errors,
+      "data_type must be one of 'proportions', 'clr'"
+    )
+  }
+
   # Structure checks ---------------------------------------------------------
 
   # TODO: check that matrices have correct dimensions
+
+  if (anyDuplicated(sample_ids) > 0) {
+    stop_fn("sample_ids must be unique")
+  }
+
+  if (anyDuplicated(feature_ids) > 0) {
+    stop_fn("feature_ids must be unique")
+  }
 
   # Cross-field consistency checks -------------------------------------------
 
@@ -61,6 +94,24 @@ check_community_estimates_fields <- function(x, stop_fn) {
   # if (!identical(names(values), mpd$sample_ids)) {
   #   stop_fn("names(values) must be identical to mpd$sample_ids")
   # }
+
+  if (length(sample_ids) != nrow(community_estimate)) {
+    stop_fn("length of sample_ids must equal nrow(community_estimate)")
+  }
+
+  if (length(feature_ids) != ncol(community_estimate)) {
+    stop_fn("length of feature_ids must equal ncol(community_estimate)")
+  }
+
+  if (!identical(rownames(community_estimate), sample_ids)) {
+    stop_fn("rownames(community_estimate) must be identical to sample_ids")
+  }
+
+  if (!identical(colnames(community_estimate), feature_ids)) {
+    stop_fn("colnames(community_estimate) must be identical to feature_ids")
+  }
+
+  # TODO: check replicates too
 
   x
 }

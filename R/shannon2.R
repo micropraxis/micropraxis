@@ -39,6 +39,7 @@ shannon2 <- function(x, base) {
     values = values,
     variances = variances,
     method = "shannon",
+    # TODO: this will break because community estimates no longer carries mpd
     mpd = x$mpd,
     community_estimates = x,
     provenance = provenance

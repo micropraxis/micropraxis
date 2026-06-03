@@ -41,7 +41,7 @@ clr <- function(x, base) {
     log(row, base = base) - mean(log(row, base = base))
   }))
 
-  x$state$data_type <- "clr"
+  data_type(x) <- "clr"
 
   x <- add_step(x, step = "clr", args = list(base = base))
 
