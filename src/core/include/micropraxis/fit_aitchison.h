@@ -250,9 +250,9 @@ fit_aitchison(const data::Counts &counts, const Eigen::Index base_taxa_index,
   data::AlrData logratios =
       transforms::alr(counts, base_taxa_index, zero_replacement_value);
 
+  // TODO: need to do assertions on these values, either here or in the caller.
   Eigen::Index sample_count = logratios.sample_count();
   Eigen::Index taxa_count = logratios.full_taxa_count();
-  Eigen::Index variable_count = covariates.variable_count();
 
   // Aka b0
   Eigen::VectorXd logratios_taxa_means = logratios.taxa_means();
