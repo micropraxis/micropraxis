@@ -8,6 +8,7 @@
 .Rhistory
 .Rproj.user
 /.clangd
+/.Rprofile
 /.rules
 /.zed
 /_*
