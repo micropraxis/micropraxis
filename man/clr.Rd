@@ -2,9 +2,15 @@
 % Please edit documentation in R/log_transform.R
 \name{clr}
 \alias{clr}
+\alias{clr.micropraxis_mpd}
+\alias{clr.micropraxis_community_estimates}
 \title{CLR transform}
 \usage{
 clr(x, base)
+
+\method{clr}{micropraxis_mpd}(x, base)
+
+\method{clr}{micropraxis_community_estimates}(x, base)
 }
 \arguments{
 \item{x}{An \code{mpd} object with \code{data_type} \code{"counts"} or

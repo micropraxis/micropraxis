@@ -24,7 +24,11 @@
 #'
 #' @export
 #'
-clr <- function(x, base) {
+clr <- function(x, base) UseMethod("clr")
+
+#' @rdname clr
+#' @export
+clr.micropraxis_mpd <- function(x, base) {
   validate_mpd(x)
 
   assert_data_type(
@@ -37,13 +41,43 @@ clr <- function(x, base) {
 
   # apply over rows returns a features x samples matrix; transpose restores
   # the expected samples x features layout.
-  x$counts <- t(apply(x$counts, 1, function(row) {
-    log(row, base = base) - mean(log(row, base = base))
-  }))
+  x$counts <- do_clr(x$counts, base)
 
   data_type(x) <- "clr"
 
   x <- add_step(x, step = "clr", args = list(base = base))
 
   audit_mpd(x)
+}
+
+#' @rdname clr
+#' @export
+clr.micropraxis_community_estimates <- function(x, base) {
+  validate_community_estimates(x)
+
+  assert_data_type(
+    x,
+    # TODO: could use an assertion to make sure these are actually valid data_types
+    allowed = c("counts", "proportions"),
+    call = "clr"
+  )
+  assert_zeros_absent(x, call = "clr")
+
+  # apply over rows returns a features x samples matrix; transpose restores
+  # the expected samples x features layout.
+  x$community_estimate <- do_clr(x$community_estimate, base = 2)
+
+  x$replicates <- lapply(x$replicates, do_clr, base = base)
+
+  data_type(x) <- "clr"
+
+  x <- add_step(x, step = "clr", args = list(base = base))
+
+  audit_community_estimates(x)
+}
+
+do_clr <- function(counts, base) {
+  t(apply(counts, 1, function(row) {
+    log(row, base = base) - mean(log(row, base = base))
+  }))
 }

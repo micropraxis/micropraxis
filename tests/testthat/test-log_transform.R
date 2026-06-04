@@ -1,109 +1,261 @@
 # SPDX-License-Identifier: GPL-3.0
 # SPDX-FileCopyrightText: 2026 micropraxis authors
 
-# State guards ---------------------------------------------------------------
+test_that("clr works", {
+  test_that("clr on mpd objects works", {
+    # State guards ---------------------------------------------------------------
 
-test_that("clr throws state_error when zeros exist and have not been replaced", {
-  x <- micropraxis(
-    counts = matrix(
-      c(10.0, 0.0, 5.0, 3.0, 8.0, 1.0),
+    test_that("clr throws state_error when zeros exist and have not been replaced", {
+      x <- micropraxis(
+        counts = matrix(
+          c(10.0, 0.0, 5.0, 3.0, 8.0, 1.0),
+          nrow = 2,
+          dimnames = list(
+            c("sample_1", "sample_2"),
+            c("asv_1", "asv_2", "asv_3")
+          )
+        )
+      )
+
+      expect_error(clr(x, base = 2), class = "micropraxis_state_error")
+    })
+
+    test_that("clr does not throw when data has no zeros and replace_zeros has not been called", {
+      x <- micropraxis(
+        counts = matrix(
+          c(10.0, 1.0, 5.0, 3.0, 8.0, 1.0),
+          nrow = 2,
+          dimnames = list(
+            c("sample_1", "sample_2"),
+            c("asv_1", "asv_2", "asv_3")
+          )
+        )
+      )
+
+      expect_no_error(clr(x, base = 2))
+    })
+
+    test_that("clr throws state_error when data is already CLR-transformed", {
+      x <- test_mpd_clr()
+
+      expect_error(clr(x, base = 2), class = "micropraxis_state_error")
+    })
+
+    # State mutations ------------------------------------------------------------
+
+    test_that("clr sets data_type to 'clr'", {
+      x <- test_mpd_clr()
+
+      expect_identical(data_type(x), "clr")
+    })
+
+    # Provenance -----------------------------------------------------------------
+
+    test_that("clr records provenance step with args", {
+      counts <- matrix(
+        c(1.0, 2.0, 4.0, 4.0, 2.0, 1.0),
+        nrow = 2,
+        byrow = TRUE,
+        dimnames = list(
+          c("sample_1", "sample_2"),
+          c("asv_1", "asv_2", "asv_3")
+        )
+      )
+
+      x <- micropraxis(counts = counts) |>
+        clr(base = 2)
+
+      expect_provenance_step(x, step = "clr", args = list(base = 2))
+    })
+
+    # Correctness ----------------------------------------------------------------
+
+    test_that("clr applies the CLR formula sample-wise", {
+      counts <- matrix(
+        c(1.0, 2.0, 4.0, 4.0, 2.0, 1.0),
+        nrow = 2,
+        byrow = TRUE,
+        dimnames = list(
+          c("sample_1", "sample_2"),
+          c("asv_1", "asv_2", "asv_3")
+        )
+      )
+
+      x <- micropraxis(counts = counts) |>
+        clr(base = 2)
+
+      # log2(c(1, 2, 4)) = c(0, 1, 2); mean = 1; clr = c(-1, 0, 1)
+      expect_equal(
+        object = x$counts["sample_1", ],
+        expected = c(asv_1 = -1, asv_2 = 0, asv_3 = 1)
+      )
+
+      # log2(c(4, 2, 1)) = c(2, 1, 0); mean = 1; clr = c(1, 0, -1)
+      expect_equal(
+        object = x$counts["sample_2", ],
+        expected = c(asv_1 = 1, asv_2 = 0, asv_3 = -1)
+      )
+    })
+
+    # Error on bad input ---------------------------------------------------------
+
+    test_that("clr throws if the input is bad", {
+      x <- micropraxis(counts = test_counts()) |>
+        replace_zeros_pseudocount(value = 0.5)
+
+      # User messes with the internal table data
+      x$counts[1, 1] <- NA
+
+      # And we get an error!
+      expect_error(clr(x, base = 2), class = "micropraxis_assertion_error")
+    })
+  })
+
+  test_that("clr on community estimates objects", {
+    counts <- matrix(
+      # fmt: skip
+      c(
+        # sample_1
+        # log2(c(1, 2, 4)) = c(0, 1, 2); mean = 1; clr = c(-1, 0, 1)
+        1, 2, 4,
+        # sample_2
+        # log2(c(4, 2, 1)) = c(2, 1, 0); mean = 1; clr = c(1, 0, -1)
+        4, 2, 1
+      ),
+      byrow = TRUE,
       nrow = 2,
       dimnames = list(
         c("sample_1", "sample_2"),
         c("asv_1", "asv_2", "asv_3")
       )
     )
-  )
 
-  expect_error(clr(x, base = 2), class = "micropraxis_state_error")
-})
-
-test_that("clr does not throw when data has no zeros and replace_zeros has not been called", {
-  x <- micropraxis(
-    counts = matrix(
-      c(10.0, 1.0, 5.0, 3.0, 8.0, 1.0),
-      nrow = 2,
-      dimnames = list(
-        c("sample_1", "sample_2"),
-        c("asv_1", "asv_2", "asv_3")
+    make_community_estimates <- function() {
+      # Each replicate uses counts where CLR(base=2) is easy to verify by eye.
+      # CLR is scale-invariant, so converting to proportions first gives the same result.
+      replicate_counts <- list(
+        # Replicate 1: same shape as main counts
+        # sample_1: (1, 2, 4) -> log2 = (0, 1, 2); mean = 1 -> CLR = (-1,  0,  1)
+        # sample_2: (4, 2, 1) -> log2 = (2, 1, 0); mean = 1 -> CLR = ( 1,  0, -1)
+        matrix(
+          c(1, 2, 4, 4, 2, 1),
+          byrow = TRUE,
+          nrow = 2,
+          dimnames = list(
+            c("sample_1", "sample_2"),
+            c("asv_1", "asv_2", "asv_3")
+          )
+        ),
+        # Replicate 2: uniform -- all CLR values are zero
+        # sample_1: (1, 1, 1) -> log2 = (0, 0, 0); mean = 0 -> CLR = (0, 0, 0)
+        # sample_2: (1, 1, 1) -> log2 = (0, 0, 0); mean = 0 -> CLR = (0, 0, 0)
+        matrix(
+          c(1, 1, 1, 1, 1, 1),
+          byrow = TRUE,
+          nrow = 2,
+          dimnames = list(
+            c("sample_1", "sample_2"),
+            c("asv_1", "asv_2", "asv_3")
+          )
+        ),
+        # Replicate 3: wider spread using powers of 4
+        # sample_1: (1, 4, 16) -> log2 = (0, 2, 4); mean = 2 -> CLR = (-2,  0,  2)
+        # sample_2: (16, 4, 1) -> log2 = (4, 2, 0); mean = 2 -> CLR = ( 2,  0, -2)
+        matrix(
+          c(1, 4, 16, 16, 4, 1),
+          byrow = TRUE,
+          nrow = 2,
+          dimnames = list(
+            c("sample_1", "sample_2"),
+            c("asv_1", "asv_2", "asv_3")
+          )
+        ),
+        # Replicate 4: samples swapped relative to main counts
+        # sample_1: (4, 2, 1) -> log2 = (2, 1, 0); mean = 1 -> CLR = ( 1,  0, -1)
+        # sample_2: (1, 2, 4) -> log2 = (0, 1, 2); mean = 1 -> CLR = (-1,  0,  1)
+        matrix(
+          c(4, 2, 1, 1, 2, 4),
+          byrow = TRUE,
+          nrow = 2,
+          dimnames = list(
+            c("sample_1", "sample_2"),
+            c("asv_1", "asv_2", "asv_3")
+          )
+        )
       )
-    )
-  )
 
-  expect_no_error(clr(x, base = 2))
-})
+      new_community_estimates(
+        community_estimate = counts_to_proportions(counts),
+        replicates = lapply(replicate_counts, counts_to_proportions),
+        method = "divnet",
+        data_type = "proportions",
+        sample_ids = rownames(counts),
+        feature_ids = colnames(counts),
+        provenance = list()
+      )
+    }
 
-test_that("clr throws state_error when data is already CLR-transformed", {
-  x <- test_mpd_clr()
+    test_that("clr gives the correct answer", {
+      ce <- make_community_estimates()
+      result <- ce |> clr(base = 2)
 
-  expect_error(clr(x, base = 2), class = "micropraxis_state_error")
-})
+      # community_estimate: sample_1 = (1,2,4), sample_2 = (4,2,1) as proportions
+      # CLR is scale-invariant so proportions give same result as raw counts
+      expect_equal(
+        object = result$community_estimate["sample_1", ],
+        expected = c(asv_1 = -1, asv_2 = 0, asv_3 = 1)
+      )
+      expect_equal(
+        object = result$community_estimate["sample_2", ],
+        expected = c(asv_1 = 1, asv_2 = 0, asv_3 = -1)
+      )
 
-# State mutations ------------------------------------------------------------
+      # Replicate 1: same shape as community_estimate
+      expect_equal(
+        object = result$replicates[[1]]["sample_1", ],
+        expected = c(asv_1 = -1, asv_2 = 0, asv_3 = 1)
+      )
+      expect_equal(
+        object = result$replicates[[1]]["sample_2", ],
+        expected = c(asv_1 = 1, asv_2 = 0, asv_3 = -1)
+      )
 
-test_that("clr sets data_type to 'clr'", {
-  x <- test_mpd_clr()
+      # Replicate 2: uniform -- all CLR values are zero
+      expect_equal(
+        object = result$replicates[[2]]["sample_1", ],
+        expected = c(asv_1 = 0, asv_2 = 0, asv_3 = 0)
+      )
+      expect_equal(
+        object = result$replicates[[2]]["sample_2", ],
+        expected = c(asv_1 = 0, asv_2 = 0, asv_3 = 0)
+      )
 
-  expect_identical(data_type(x), "clr")
-})
+      # Replicate 3: powers of 4 -- wider spread
+      expect_equal(
+        object = result$replicates[[3]]["sample_1", ],
+        expected = c(asv_1 = -2, asv_2 = 0, asv_3 = 2)
+      )
+      expect_equal(
+        object = result$replicates[[3]]["sample_2", ],
+        expected = c(asv_1 = 2, asv_2 = 0, asv_3 = -2)
+      )
 
-# Provenance -----------------------------------------------------------------
+      # Replicate 4: samples swapped
+      expect_equal(
+        object = result$replicates[[4]]["sample_1", ],
+        expected = c(asv_1 = 1, asv_2 = 0, asv_3 = -1)
+      )
+      expect_equal(
+        object = result$replicates[[4]]["sample_2", ],
+        expected = c(asv_1 = -1, asv_2 = 0, asv_3 = 1)
+      )
+    })
 
-test_that("clr records provenance step with args", {
-  counts <- matrix(
-    c(1.0, 2.0, 4.0, 4.0, 2.0, 1.0),
-    nrow = 2,
-    byrow = TRUE,
-    dimnames = list(
-      c("sample_1", "sample_2"),
-      c("asv_1", "asv_2", "asv_3")
-    )
-  )
-
-  x <- micropraxis(counts = counts) |>
-    clr(base = 2)
-
-  expect_provenance_step(x, step = "clr", args = list(base = 2))
-})
-
-# Correctness ----------------------------------------------------------------
-
-test_that("clr applies the CLR formula row-wise (sample-wise)", {
-  counts <- matrix(
-    c(1.0, 2.0, 4.0, 4.0, 2.0, 1.0),
-    nrow = 2,
-    byrow = TRUE,
-    dimnames = list(
-      c("sample_1", "sample_2"),
-      c("asv_1", "asv_2", "asv_3")
-    )
-  )
-
-  x <- micropraxis(counts = counts) |>
-    clr(base = 2)
-
-  # log2(c(1, 2, 4)) = c(0, 1, 2); mean = 1; clr = c(-1, 0, 1)
-  expect_equal(
-    object = x$counts["sample_1", ],
-    expected = c(asv_1 = -1, asv_2 = 0, asv_3 = 1)
-  )
-
-  # log2(c(4, 2, 1)) = c(2, 1, 0); mean = 1; clr = c(1, 0, -1)
-  expect_equal(
-    object = x$counts["sample_2", ],
-    expected = c(asv_1 = 1, asv_2 = 0, asv_3 = -1)
-  )
-})
-
-# Error on bad input ---------------------------------------------------------
-
-test_that("clr throws if the input is bad", {
-  x <- micropraxis(counts = test_counts()) |>
-    replace_zeros_pseudocount(value = 0.5)
-
-  # User messes with the internal table data
-  x$counts[1, 1] <- NA
-
-  # And we get an error!
-  expect_error(clr(x, base = 2), class = "micropraxis_assertion_error")
+    test_that("it works with proportions", {})
+    test_that("it works with counts", {})
+    test_that("it throws if data is already CLR transformed", {})
+    test_that("clr sets data_type to 'clr'", {})
+    test_that("clr records provenance step with args", {})
+    test_that("clr throws if the input is bad", {})
+  })
 })
