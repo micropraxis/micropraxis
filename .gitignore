@@ -1,5 +1,6 @@
 **/.quarto/
 *.bak
+*~
 .DS_Store
 .httr-oauth
 .quarto
@@ -7,6 +8,7 @@
 .Rhistory
 .Rproj.user
 /.clangd
+/.rules
 /.zed
 /_*
 /data-raw/**/.lib

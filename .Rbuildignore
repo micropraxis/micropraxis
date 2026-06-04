@@ -9,8 +9,10 @@
 ^\.lintr$
 ^\.quarto$
 ^\.Rproj\.user$
+^\.rules$
 ^\.zed$
 ^_
+^AGENTS.md$
 ^data-raw$
 ^justfile$
 ^LICENSE\.md$
@@ -21,3 +23,4 @@
 ^vignettes/.*_files$
 ^vignettes/.*_html$
 ^vignettes/\.quarto$
+~$

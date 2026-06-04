@@ -24,3 +24,7 @@ All package classes are prefixed with `micropraxis_` and all package classes hav
 - `inherits(x, "micropraxis_whatever")`: specific type check
 - No collision risk on any of our class names
 - Dispatch works as you might expect
+
+### AI Tooling
+
+Treat AI-generated output the way you would treat a patch from an unfamiliar contributor: read it, understand it, and own it before committing. See [AGENTS.md](./AGENTS.md) for constraints your tools should respect.
