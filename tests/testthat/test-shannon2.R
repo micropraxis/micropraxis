@@ -1,13 +1,6 @@
 # Correctness ----------------------------------------------------------------
 
 test_that("shannon is correct", {
-  counts_to_proportions <- function(samples_x_taxa) {
-    apply(samples_x_taxa, 1, function(sample) {
-      sample / sum(sample)
-    }) |>
-      t()
-  }
-
   # sample_1: counts [2, 2, 0] -> proportions [0.5, 0.5] -> H = 1 bit
   # sample_2: counts [4, 2, 2] -> proportions [0.5, 0.25, 0.25] -> H = 1.5 bits
   counts <- matrix(
