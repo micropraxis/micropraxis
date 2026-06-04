@@ -46,6 +46,24 @@ new_internal_error <- function(message, context = NULL, call = NULL) {
   )
 }
 
+new_dispatch_error <- function(message, generic, actual_class, call = NULL) {
+  structure(
+    class = c(
+      "micropraxis_dispatch_error",
+      "micropraxis_error",
+      "error",
+      "condition",
+      "micropraxis"
+    ),
+    list(
+      message = message,
+      generic = generic,
+      actual_class = actual_class,
+      call = call
+    )
+  )
+}
+
 # stop_* wrappers ------------------------------------------------------------
 
 stop_assertion <- function(message, call = NULL) {
@@ -67,4 +85,17 @@ stop_state <- function(message, current, expected, call = NULL) {
 
 stop_internal <- function(message, context = NULL, call = NULL) {
   stop(new_internal_error(message, context = context, call = call))
+}
+
+stop_dispatch <- function(generic, actual_class, call = NULL) {
+  stop(new_dispatch_error(
+    message = sprintf(
+      "`%s()` is not defined for objects of class \"%s\".",
+      generic,
+      paste(actual_class, collapse = ", ")
+    ),
+    generic = generic,
+    actual_class = actual_class,
+    call = call
+  ))
 }
