@@ -3,24 +3,24 @@
 
 #' CLR transform
 #'
-#' Applies the centered log-ratio (CLR) transform to the counts matrix.
-#' Each sample is transformed by subtracting the mean of the log-transformed
-#' values from each individual log-transformed value:
+#' Applies the centered log-ratio (CLR) transform to the data. Each sample is
+#' transformed by subtracting the mean of the log-transformed values from each
+#' individual log-transformed value:
 #'
 #' `clr(x) = log(x, base) - mean(log(x, base))`
 #'
 #' See <https://en.wikipedia.org/wiki/Compositional_data#Center_log_ratio_transform>.
 #'
-#' The `mpd` object must contain no zeros before calling this function. If zeros
+#' The data object must contain no zeros before calling this function. If zeros
 #' are present, use [micropraxis::replace_zeros_pseudocount()] or an
 #' equivalent before calling `clr()`.
 #'
-#' @param x An `mpd` object with `data_type` `"counts"` or
-#' `"relative_abundance"` and no zeros in the counts matrix.
+#' @param x An object with `data_type` `"counts"` or `"proportions"` and no
+#' zeros in the counts matrix.
 #'
 #' @param base The base of the logarithm.
 #'
-#' @return An `mpd` object with CLR-transformed counts.
+#' @return A data object of the same class as `x` with CLR-transformed counts.
 #'
 #' @export
 #'

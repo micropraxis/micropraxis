@@ -13,25 +13,25 @@ clr(x, base)
 \method{clr}{micropraxis_community_estimates}(x, base)
 }
 \arguments{
-\item{x}{An \code{mpd} object with \code{data_type} \code{"counts"} or
-\code{"relative_abundance"} and no zeros in the counts matrix.}
+\item{x}{An object with \code{data_type} \code{"counts"} or \code{"proportions"} and no
+zeros in the counts matrix.}
 
 \item{base}{The base of the logarithm.}
 }
 \value{
-An \code{mpd} object with CLR-transformed counts.
+A data object of the same class as \code{x} with CLR-transformed counts.
 }
 \description{
-Applies the centered log-ratio (CLR) transform to the counts matrix.
-Each sample is transformed by subtracting the mean of the log-transformed
-values from each individual log-transformed value:
+Applies the centered log-ratio (CLR) transform to the data. Each sample is
+transformed by subtracting the mean of the log-transformed values from each
+individual log-transformed value:
 }
 \details{
 \code{clr(x) = log(x, base) - mean(log(x, base))}
 
 See \url{https://en.wikipedia.org/wiki/Compositional_data#Center_log_ratio_transform}.
 
-The \code{mpd} object must contain no zeros before calling this function. If zeros
+The data object must contain no zeros before calling this function. If zeros
 are present, use \code{\link[=replace_zeros_pseudocount]{replace_zeros_pseudocount()}} or an
 equivalent before calling \code{clr()}.
 }
