@@ -1,6 +1,8 @@
 # SPDX-License-Identifier: GPL-3.0
 # SPDX-FileCopyrightText: 2026 micropraxis authors
 
+`%||%` <- function(x, y) if (is.null(x)) y else x
+
 # Create count data for tests (3 features, 2 samples)
 #
 test_counts <- function() {
@@ -49,4 +51,40 @@ test_mpd_clr <- function() {
   micropraxis(counts = test_counts()) |>
     replace_zeros_pseudocount(value = 0.5) |>
     clr(base = 2)
+}
+
+default_state <- function(
+  data_type = NULL,
+  winsorized = NULL,
+  user_replaced_zeros = NULL,
+  grouped_by = NULL,
+  features_grouped_by_taxonomy_level = NULL
+) {
+  new_state(
+    data_type = data_type,
+    winsorized = winsorized,
+    user_replaced_zeros = user_replaced_zeros,
+    grouped_by = grouped_by,
+    features_grouped_by_taxonomy_level = features_grouped_by_taxonomy_level
+  )
+}
+
+default_mpd <- function(
+  counts = NULL,
+  sample_data = NULL,
+  taxonomy = NULL,
+  sample_ids = NULL,
+  feature_ids = NULL,
+  state = NULL,
+  provenance = NULL
+) {
+  new_mpd(
+    counts = NULL,
+    sample_data = NULL,
+    taxonomy = NULL,
+    sample_ids = NULL,
+    feature_ids = NULL,
+    state = state %||% default_state(),
+    provenance = NULL
+  )
 }
