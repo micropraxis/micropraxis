@@ -3,8 +3,8 @@
 
 #' Aitchison distance
 #'
-#' Computes the Aitchison distance between all pairs of samples in an
-#' `mpd` object. Aitchison distance is the Euclidean distance in
+#' Computes the Aitchison distance between all pairs of samples in an community
+#' estimates object. Aitchison distance is the Euclidean distance in
 #' CLR-transformed space:
 #'
 #' `d(x, y) = sqrt(sum((clr(x) - clr(y))^2))`
@@ -12,14 +12,28 @@
 #' The `mpd` object must have CLR-transformed counts applied via
 #' [micropraxis::clr()] before calling this function.
 #'
-#' @param x An `community_estimates` object with `data_type` `"clr"`.
+#' @param x An object with `data_type` `"clr"`.
 #'
 #' @return A `symmetric_dissimilarity` object whose `distances` matrix
 #'   has rows and columns corresponding to the samples in `x`.
 #'
 #' @export
 #'
-aitchison_distance <- function(x) {
+aitchison_distance <- function(x) UseMethod("aitchison_distance")
+
+#' @rdname aitchison_distance
+#' @export
+aitchison_distance.default <- function(x) {
+  stop_dispatch(
+    generic = "aitchison_distance",
+    actual_class = class(x),
+    call = sys.call(-1L)
+  )
+}
+
+#' @rdname aitchison_distance
+#' @export
+aitchison_distance.micropraxis_community_estimates <- function(x) {
   validate_community_estimates(x)
 
   assert_data_type(x, allowed = "clr", call = "aitchison_distance")

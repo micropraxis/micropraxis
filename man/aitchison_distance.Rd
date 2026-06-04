@@ -2,20 +2,26 @@
 % Please edit documentation in R/aitchison_distance.R
 \name{aitchison_distance}
 \alias{aitchison_distance}
+\alias{aitchison_distance.default}
+\alias{aitchison_distance.micropraxis_community_estimates}
 \title{Aitchison distance}
 \usage{
 aitchison_distance(x)
+
+\method{aitchison_distance}{default}(x)
+
+\method{aitchison_distance}{micropraxis_community_estimates}(x)
 }
 \arguments{
-\item{x}{An \code{community_estimates} object with \code{data_type} \code{"clr"}.}
+\item{x}{An object with \code{data_type} \code{"clr"}.}
 }
 \value{
 A \code{symmetric_dissimilarity} object whose \code{distances} matrix
 has rows and columns corresponding to the samples in \code{x}.
 }
 \description{
-Computes the Aitchison distance between all pairs of samples in an
-\code{mpd} object. Aitchison distance is the Euclidean distance in
+Computes the Aitchison distance between all pairs of samples in an community
+estimates object. Aitchison distance is the Euclidean distance in
 CLR-transformed space:
 }
 \details{
