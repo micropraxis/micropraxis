@@ -110,7 +110,7 @@ private:
 
 class CenteredCovariates {
   // Only Covariates can construct this.
-  friend class Covariates;
+  friend struct Covariates;
 
   explicit CenteredCovariates(Eigen::MatrixXd m) : data_(std::move(m)) {}
 
