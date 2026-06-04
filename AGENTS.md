@@ -11,6 +11,7 @@ This constraint does not apply to chat responses or markdown prose.
 ## Code Style
 
 - Base R only. No tidyverse, no rlang, no magrittr. Use the base pipe (`|>`) and base R idioms throughout.
+- Mandatory S3 generics. All public accessors and object operations must be S3 generics, even if they currently have only a single default or class method.
 - Explicitness over abstraction. Prefer clear, direct code over clever generalization. Use `match.arg()` and `switch()` for dispatch. Always use `drop = FALSE` when subsetting matrices or data frames.
 - No unsolicited changes. Do not modify lines or files unrelated to the task. Do not refactor or restyle code that isn't broken.
 - No placeholders. All generated code must be complete and functional. Do not emit `# TODO: implement` stubs.
