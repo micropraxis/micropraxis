@@ -40,7 +40,7 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 # Build options
 # ---------------------------------------------------------------------------
 
-# MICROPRAXIS_DEBUG – optimize for debuggability rather than speed.
+# MICROPRAXIS_DEBUG -- optimize for debuggability rather than speed.
 #
 # Because this is a header-only library, there is nothing to compile here.
 # These flags are propagated via INTERFACE to any target that links against
@@ -48,7 +48,7 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 # instantiations and inlined code actually get compiled.
 #
 # When ON, enables:
-#   -O0                        no optimization – values live where you expect them
+#   -O0                        no optimization -- values live where you expect them
 #   -g                         full DWARF debug info for lldb and Instruments
 #   -fno-omit-frame-pointer    keep the frame pointer so stack unwinding is reliable
 #   -fno-inline                suppress inlining so call stacks are accurate
@@ -64,7 +64,7 @@ option(MICROPRAXIS_DEBUG
     OFF
 )
 
-# MICROPRAXIS_EIGEN_MALLOC_CHECK – enable Eigen's runtime heap-allocation guard.
+# MICROPRAXIS_EIGEN_MALLOC_CHECK -- enable Eigen's runtime heap-allocation guard.
 #
 # Defining EIGEN_RUNTIME_NO_MALLOC compiles in Eigen's allocation-tracking
 # machinery. Checking is NOT active by default after this flag is set; you must
@@ -75,7 +75,7 @@ option(MICROPRAXIS_EIGEN_MALLOC_CHECK
     OFF
 )
 
-# MICROPRAXIS_SIGNPOSTS – compile in Apple os/signpost instrumentation.
+# MICROPRAXIS_SIGNPOSTS -- compile in Apple os/signpost instrumentation.
 #
 # When ON, MICROPRAXIS_ENABLE_SIGNPOSTS is defined for any target that links to
 # this library, so source files can guard signpost calls with:
@@ -96,7 +96,7 @@ option(MICROPRAXIS_SIGNPOSTS
 add_library(micropraxis_core INTERFACE)
 
 # ---------------------------------------------------------------------------
-# Compiler flags – debug vs. release
+# Compiler flags -- debug vs. release
 #
 # These are attached as INTERFACE properties so they propagate to consumers.
 # ---------------------------------------------------------------------------

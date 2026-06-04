@@ -20,7 +20,7 @@
  *
  * `: public RngNormalPolicy` = "RngNormalR fulfills the RngNormalPolicy
  * contract." Any code that accepts an RngNormalPolicy reference will accept an
- * RngNormalR without modification — that's the whole point of the policy
+ * RngNormalR without modification -- that's the whole point of the policy
  * interface.
  */
 struct RngNormalR : public RngNormalPolicy {
@@ -34,12 +34,13 @@ struct RngNormalR : public RngNormalPolicy {
    * `override` tells the compiler: "I intend this to replace the pure virtual
    * method in RngNormalPolicy." If the signature doesn't match exactly, the
    * compiler errors instead of silently declaring a new unrelated method.
-   * Always use override — it catches typos that would otherwise be silent bugs.
+   * Always use override -- it catches typos that would otherwise be silent
+   * bugs.
    *
    * `const` after the arguments mirrors the promise in
    * RngNormalPolicy::operator(). R::rnorm internally mutates R's global RNG
-   * state, but that happens entirely inside R's runtime — not through any field
-   * of this struct — so the const promise holds from C++'s perspective.
+   * state, but that happens entirely inside R's runtime -- not through any
+   * field of this struct -- so the const promise holds from C++'s perspective.
    */
   double operator()(double mean, double sd) const override {
     return R::rnorm(mean, sd);

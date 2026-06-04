@@ -79,7 +79,8 @@ struct RngUniform : public RngUniformPolicy {
    * `override` tells the compiler: "I intend this to replace the pure virtual
    * method in RngUniformPolicy." If the signature doesn't match exactly, the
    * compiler errors instead of silently declaring a new unrelated method.
-   * Always use override — it catches typos that would otherwise be silent bugs.
+   * Always use override -- it catches typos that would otherwise be silent
+   * bugs.
    */
   double operator()(double min, double max) const override {
     return min + (max - min) * dist(gen);

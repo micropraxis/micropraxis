@@ -23,7 +23,7 @@
  *
  * `: public RngUniformPolicy` = "RngUniformR fulfills the RngUniformPolicy
  * contract." Any code that accepts an RngUniformPolicy reference will accept an
- * RngUniformR without modification — that's the whole point of the policy
+ * RngUniformR without modification -- that's the whole point of the policy
  * interface.
  */
 struct RngUniformR : public RngUniformPolicy {
@@ -37,12 +37,13 @@ struct RngUniformR : public RngUniformPolicy {
    * `override` tells the compiler: "I intend this to replace the pure virtual
    * method in RngUniformPolicy." If the signature doesn't match exactly, the
    * compiler errors instead of silently declaring a new unrelated method.
-   * Always use override — it catches typos that would otherwise be silent bugs.
+   * Always use override -- it catches typos that would otherwise be silent
+   * bugs.
    *
    * `const` after the arguments mirrors the promise in
    * RngUniformPolicy::operator(). R::runif internally mutates R's global RNG
-   * state, but that happens entirely inside R's runtime — not through any
-   * field of this struct — so the const promise holds from C++'s perspective.
+   * state, but that happens entirely inside R's runtime -- not through any
+   * field of this struct -- so the const promise holds from C++'s perspective.
    */
   double operator()(double min, double max) const override {
     return R::runif(min, max);

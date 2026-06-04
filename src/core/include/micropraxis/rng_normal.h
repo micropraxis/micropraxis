@@ -75,7 +75,7 @@ struct RngNormal : public RngNormalPolicy {
    * `override` tells the compiler: "I intend this to replace the pure virtual
    * method in RngPolicy." If the signature doesn't match exactly, the compiler
    * errors instead of silently declaring a new unrelated method. Always use
-   * override — it catches typos that would otherwise be silent bugs.
+   * override -- it catches typos that would otherwise be silent bugs.
    */
   double operator()(double mean, double sd) const override {
     return mean + sd * dist(gen);
