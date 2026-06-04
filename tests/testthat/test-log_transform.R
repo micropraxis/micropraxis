@@ -201,54 +201,74 @@ test_that("clr works", {
 
       # community_estimate: sample_1 = (1,2,4), sample_2 = (4,2,1) as proportions
       # CLR is scale-invariant so proportions give same result as raw counts
-      expect_equal(
-        object = result$community_estimate["sample_1", ],
-        expected = c(asv_1 = -1, asv_2 = 0, asv_3 = 1)
-      )
-      expect_equal(
-        object = result$community_estimate["sample_2", ],
-        expected = c(asv_1 = 1, asv_2 = 0, asv_3 = -1)
-      )
+      test_that("community estimate is correct for sample_1", {
+        expect_equal(
+          object = result$community_estimate["sample_1", ],
+          expected = c(asv_1 = -1, asv_2 = 0, asv_3 = 1)
+        )
+      })
+      test_that("community estimate is correct for sample_2", {
+        expect_equal(
+          object = result$community_estimate["sample_2", ],
+          expected = c(asv_1 = 1, asv_2 = 0, asv_3 = -1)
+        )
+      })
 
       # Replicate 1: same shape as community_estimate
-      expect_equal(
-        object = result$replicates[[1]]["sample_1", ],
-        expected = c(asv_1 = -1, asv_2 = 0, asv_3 = 1)
-      )
-      expect_equal(
-        object = result$replicates[[1]]["sample_2", ],
-        expected = c(asv_1 = 1, asv_2 = 0, asv_3 = -1)
-      )
+      test_that("replicate 1 is correct for sample_1", {
+        expect_equal(
+          object = result$replicates[[1]]["sample_1", ],
+          expected = c(asv_1 = -1, asv_2 = 0, asv_3 = 1)
+        )
+      })
+      test_that("replicate 1 is correct for sample_2", {
+        expect_equal(
+          object = result$replicates[[1]]["sample_2", ],
+          expected = c(asv_1 = 1, asv_2 = 0, asv_3 = -1)
+        )
+      })
 
       # Replicate 2: uniform -- all CLR values are zero
-      expect_equal(
-        object = result$replicates[[2]]["sample_1", ],
-        expected = c(asv_1 = 0, asv_2 = 0, asv_3 = 0)
-      )
-      expect_equal(
-        object = result$replicates[[2]]["sample_2", ],
-        expected = c(asv_1 = 0, asv_2 = 0, asv_3 = 0)
-      )
+      test_that("replicate 2 is correct for sample_1", {
+        expect_equal(
+          object = result$replicates[[2]]["sample_1", ],
+          expected = c(asv_1 = 0, asv_2 = 0, asv_3 = 0)
+        )
+      })
+      test_that("replicate 2 is correct for sample_2", {
+        expect_equal(
+          object = result$replicates[[2]]["sample_2", ],
+          expected = c(asv_1 = 0, asv_2 = 0, asv_3 = 0)
+        )
+      })
 
       # Replicate 3: powers of 4 -- wider spread
-      expect_equal(
-        object = result$replicates[[3]]["sample_1", ],
-        expected = c(asv_1 = -2, asv_2 = 0, asv_3 = 2)
-      )
-      expect_equal(
-        object = result$replicates[[3]]["sample_2", ],
-        expected = c(asv_1 = 2, asv_2 = 0, asv_3 = -2)
-      )
+      test_that("replicate 3 is correct for sample_1", {
+        expect_equal(
+          object = result$replicates[[3]]["sample_1", ],
+          expected = c(asv_1 = -2, asv_2 = 0, asv_3 = 2)
+        )
+      })
+      test_that("replicate 3 is correct for sample_2", {
+        expect_equal(
+          object = result$replicates[[3]]["sample_2", ],
+          expected = c(asv_1 = 2, asv_2 = 0, asv_3 = -2)
+        )
+      })
 
       # Replicate 4: samples swapped
-      expect_equal(
-        object = result$replicates[[4]]["sample_1", ],
-        expected = c(asv_1 = 1, asv_2 = 0, asv_3 = -1)
-      )
-      expect_equal(
-        object = result$replicates[[4]]["sample_2", ],
-        expected = c(asv_1 = -1, asv_2 = 0, asv_3 = 1)
-      )
+      test_that("replicate 4 is correct for sample_1", {
+        expect_equal(
+          object = result$replicates[[4]]["sample_1", ],
+          expected = c(asv_1 = 1, asv_2 = 0, asv_3 = -1)
+        )
+      })
+      test_that("replicate 4 is correct for sample_2", {
+        expect_equal(
+          object = result$replicates[[4]]["sample_2", ],
+          expected = c(asv_1 = -1, asv_2 = 0, asv_3 = 1)
+        )
+      })
     })
 
     test_that("it works with proportions", {})
