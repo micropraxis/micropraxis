@@ -6,8 +6,6 @@ Guidelines for AI coding assistants operating on this repository.
 
 In source files (R, C++, headers), restrict all code, identifiers, and comments to ASCII. No smart quotes, em-dashes, or non-breaking spaces. Unicode is only permitted in user-facing string literals when explicitly required.
 
-This constraint does not apply to chat responses or markdown prose.
-
 ## Code Style
 
 - Base R only. No tidyverse, no rlang, no magrittr. Use the base pipe (`|>`) and base R idioms throughout.
@@ -16,15 +14,17 @@ This constraint does not apply to chat responses or markdown prose.
 - No unsolicited changes. Do not modify lines or files unrelated to the task. Do not refactor or restyle code that isn't broken.
 - No placeholders. All generated code must be complete and functional. Do not emit `# TODO: implement` stubs.
 
+## File Organisation
+
+Co-locate all implementations of an algorithm in a single file (`R/clr.R`, `R/aitchison_distance.R`). Structural accessors and setters go in the class file, with the generic defined in `R/generics.R`. Rule of thumb: if understanding one implementation requires reading the others, keep them together; if the implementation is just `x$field`, it belongs with the class.
+
 ## Dependencies
 
-Do not introduce new R package dependencies or new C++ dependencies without explicit approval. This is a hard constraint. The package has a strict minimal-dependency policy.
+Do not introduce new R package or C++ dependencies without explicit approval. Minimal-dependency policy is a core design principle.
 
 ## Testing
 
-Write BDD-style tests using `describe()` and `it()`. Use `describe()` to group by
-capability or behaviour; use `it()` for individual specifications. Reserve
-`test_that()` for simple isolated assertions that don't benefit from grouping.
+Write BDD-style tests using `describe()` and `it()`. Use `describe()` to group by capability or behaviour; use `it()` for individual specifications. Reserve `test_that()` for simple isolated assertions that don't benefit from grouping. Nesting `describe()`/`it()` blocks arbitrarily is fine and encouraged.
 
 ```r
 describe("scalar multiplication", {
@@ -41,10 +41,6 @@ describe("scalar multiplication", {
 })
 ```
 
-As of testthat 3.3.0 (CRAN: 2025-11-13), `test_that()`, `describe()`, and `it()`
-can be arbitrarily nested. Do not warn about or discourage nesting. Failures report
-the full description path; skips are correctly scoped per subtest.
-
 - Tests cover behaviour and business rules, not implementation details.
 - All public API functions must be tested.
 - Tests for `R/{name}.R` go in `tests/testthat/test-{name}.R`.
@@ -53,8 +49,7 @@ the full description path; skips are correctly scoped per subtest.
 
 ## Documentation
 
-- Every user-facing function must be exported and have roxygen2 documentation.
-- Internal functions do not need roxygen2 documentation. A plain comment above the
-  function is sufficient if the purpose isn't obvious from the name and signature.
+- Every exported function must have roxygen2 documentation.
+- Internal functions do not need roxygen2 documentation. A plain comment above the function is sufficient if the purpose isn't obvious from the name and signature.
 - Wrap roxygen2 comments at 80 characters.
 - Use sentence case for headings and US English spelling.
