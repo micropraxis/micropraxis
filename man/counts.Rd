@@ -2,19 +2,30 @@
 % Please edit documentation in R/generics.R, R/micropraxis.R
 \name{counts}
 \alias{counts}
+\alias{counts.default}
+\alias{counts<-}
+\alias{counts<-.default}
 \alias{counts.micropraxis_mpd}
-\title{Extract counts matrix}
+\title{Extract or replace the counts matrix}
 \usage{
 counts(x)
+
+\method{counts}{default}(x)
+
+counts(x) <- value
+
+\method{counts}{default}(x) <- value
 
 \method{counts}{micropraxis_mpd}(x)
 }
 \arguments{
 \item{x}{An object from which to extract a counts matrix.}
+
+\item{value}{A replacement counts matrix.}
 }
 \value{
 A counts matrix.
 }
 \description{
-Extract counts matrix
+Extract or replace the counts matrix
 }

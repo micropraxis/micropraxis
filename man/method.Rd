@@ -4,7 +4,9 @@
 \alias{method.micropraxis_community_estimates}
 \alias{method<-.micropraxis_community_estimates}
 \alias{method}
+\alias{method.default}
 \alias{method<-}
+\alias{method<-.default}
 \title{Extract or replace the method name}
 \usage{
 \method{method}{micropraxis_community_estimates}(x)
@@ -13,7 +15,11 @@
 
 method(x)
 
+\method{method}{default}(x)
+
 method(x) <- value
+
+\method{method}{default}(x) <- value
 }
 \arguments{
 \item{x}{An object from which to extract a method name.}

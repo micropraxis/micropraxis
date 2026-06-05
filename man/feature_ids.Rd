@@ -2,19 +2,30 @@
 % Please edit documentation in R/generics.R, R/micropraxis.R
 \name{feature_ids}
 \alias{feature_ids}
+\alias{feature_ids.default}
+\alias{feature_ids<-}
+\alias{feature_ids<-.default}
 \alias{feature_ids.micropraxis_mpd}
-\title{Extract feature IDs}
+\title{Extract or replace feature IDs}
 \usage{
 feature_ids(x)
+
+\method{feature_ids}{default}(x)
+
+feature_ids(x) <- value
+
+\method{feature_ids}{default}(x) <- value
 
 \method{feature_ids}{micropraxis_mpd}(x)
 }
 \arguments{
 \item{x}{An object from which to extract feature IDs.}
+
+\item{value}{A replacement character vector of feature IDs.}
 }
 \value{
 A character vector of feature IDs.
 }
 \description{
-Extract feature IDs
+Extract or replace feature IDs
 }

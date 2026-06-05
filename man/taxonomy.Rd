@@ -2,19 +2,30 @@
 % Please edit documentation in R/generics.R, R/micropraxis.R
 \name{taxonomy}
 \alias{taxonomy}
+\alias{taxonomy.default}
+\alias{taxonomy<-}
+\alias{taxonomy<-.default}
 \alias{taxonomy.micropraxis_mpd}
-\title{Extract taxonomy}
+\title{Extract or replace taxonomy}
 \usage{
 taxonomy(x)
+
+\method{taxonomy}{default}(x)
+
+taxonomy(x) <- value
+
+\method{taxonomy}{default}(x) <- value
 
 \method{taxonomy}{micropraxis_mpd}(x)
 }
 \arguments{
 \item{x}{An object from which to extract taxonomy.}
+
+\item{value}{A replacement taxonomy table.}
 }
 \value{
 A taxonomy table.
 }
 \description{
-Extract taxonomy
+Extract or replace taxonomy
 }

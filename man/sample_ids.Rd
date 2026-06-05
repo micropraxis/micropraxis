@@ -2,19 +2,30 @@
 % Please edit documentation in R/generics.R, R/micropraxis.R
 \name{sample_ids}
 \alias{sample_ids}
+\alias{sample_ids.default}
+\alias{sample_ids<-}
+\alias{sample_ids<-.default}
 \alias{sample_ids.micropraxis_mpd}
-\title{Extract sample IDs}
+\title{Extract or replace sample IDs}
 \usage{
 sample_ids(x)
+
+\method{sample_ids}{default}(x)
+
+sample_ids(x) <- value
+
+\method{sample_ids}{default}(x) <- value
 
 \method{sample_ids}{micropraxis_mpd}(x)
 }
 \arguments{
 \item{x}{An object from which to extract sample IDs.}
+
+\item{value}{A replacement character vector of sample IDs.}
 }
 \value{
 A character vector of sample IDs.
 }
 \description{
-Extract sample IDs
+Extract or replace sample IDs
 }

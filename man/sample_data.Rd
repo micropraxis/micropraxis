@@ -2,19 +2,30 @@
 % Please edit documentation in R/generics.R, R/micropraxis.R
 \name{sample_data}
 \alias{sample_data}
+\alias{sample_data.default}
+\alias{sample_data<-}
+\alias{sample_data<-.default}
 \alias{sample_data.micropraxis_mpd}
-\title{Extract sample data}
+\title{Extract or replace sample data}
 \usage{
 sample_data(x)
+
+\method{sample_data}{default}(x)
+
+sample_data(x) <- value
+
+\method{sample_data}{default}(x) <- value
 
 \method{sample_data}{micropraxis_mpd}(x)
 }
 \arguments{
 \item{x}{An object from which to extract sample data.}
+
+\item{value}{A replacement data frame of sample metadata.}
 }
 \value{
 A data frame of sample metadata.
 }
 \description{
-Extract sample data
+Extract or replace sample data
 }

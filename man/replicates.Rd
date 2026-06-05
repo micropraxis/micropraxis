@@ -4,7 +4,9 @@
 \alias{replicates.micropraxis_community_estimates}
 \alias{replicates<-.micropraxis_community_estimates}
 \alias{replicates}
+\alias{replicates.default}
 \alias{replicates<-}
+\alias{replicates<-.default}
 \title{Extract or replace replicates}
 \usage{
 \method{replicates}{micropraxis_community_estimates}(x)
@@ -13,7 +15,11 @@
 
 replicates(x)
 
+\method{replicates}{default}(x)
+
 replicates(x) <- value
+
+\method{replicates}{default}(x) <- value
 }
 \arguments{
 \item{x}{An object from which to extract replicates.}

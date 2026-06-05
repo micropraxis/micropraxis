@@ -4,7 +4,9 @@
 \alias{community_estimate.micropraxis_community_estimates}
 \alias{community_estimate<-.micropraxis_community_estimates}
 \alias{community_estimate}
+\alias{community_estimate.default}
 \alias{community_estimate<-}
+\alias{community_estimate<-.default}
 \title{Extract or replace the community estimate matrix}
 \usage{
 \method{community_estimate}{micropraxis_community_estimates}(x)
@@ -13,7 +15,11 @@
 
 community_estimate(x)
 
+\method{community_estimate}{default}(x)
+
 community_estimate(x) <- value
+
+\method{community_estimate}{default}(x) <- value
 }
 \arguments{
 \item{x}{An object from which to extract a community estimate matrix.}

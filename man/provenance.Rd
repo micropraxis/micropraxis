@@ -4,7 +4,9 @@
 \alias{provenance.micropraxis_community_estimates}
 \alias{provenance<-.micropraxis_community_estimates}
 \alias{provenance}
+\alias{provenance.default}
 \alias{provenance<-}
+\alias{provenance<-.default}
 \title{Extract or replace provenance metadata}
 \usage{
 \method{provenance}{micropraxis_community_estimates}(x)
@@ -13,7 +15,11 @@
 
 provenance(x)
 
+\method{provenance}{default}(x)
+
 provenance(x) <- value
+
+\method{provenance}{default}(x) <- value
 }
 \arguments{
 \item{x}{An object from which to extract provenance.}
