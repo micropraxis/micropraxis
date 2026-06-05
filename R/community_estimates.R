@@ -25,14 +25,68 @@ new_community_estimates <- function(
   )
 }
 
+#' @rdname community_estimate
+#' @export
+community_estimate.micropraxis_community_estimates <- function(x) {
+  x$community_estimate
+}
+
+#' @rdname community_estimate
+#' @export
+`community_estimate<-.micropraxis_community_estimates` <- function(x, value) {
+  x$community_estimate <- value
+  x
+}
+
 #' @rdname data_type
 #' @export
-data_type.micropraxis_community_estimates <- function(x) x$data_type
+data_type.micropraxis_community_estimates <- function(x) {
+  x$data_type
+}
 
 #' @rdname data_type
 #' @export
 `data_type<-.micropraxis_community_estimates` <- function(x, value) {
   x$data_type <- value
+  x
+}
+
+#' @rdname method
+#' @export
+method.micropraxis_community_estimates <- function(x) {
+  x$method
+}
+
+#' @rdname method
+#' @export
+`method<-.micropraxis_community_estimates` <- function(x, value) {
+  x$method <- value
+  x
+}
+
+#' @rdname provenance
+#' @export
+provenance.micropraxis_community_estimates <- function(x) {
+  x$provenance
+}
+
+#' @rdname provenance
+#' @export
+`provenance<-.micropraxis_community_estimates` <- function(x, value) {
+  x$provenance <- value
+  x
+}
+
+#' @rdname replicates
+#' @export
+replicates.micropraxis_community_estimates <- function(x) {
+  x$replicates
+}
+
+#' @rdname replicates
+#' @export
+`replicates<-.micropraxis_community_estimates` <- function(x, value) {
+  x$replicates <- value
   x
 }
 
