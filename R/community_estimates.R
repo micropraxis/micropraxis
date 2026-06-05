@@ -25,6 +25,17 @@ new_community_estimates <- function(
   )
 }
 
+#' @rdname data_type
+#' @export
+data_type.micropraxis_community_estimates <- function(x) x$data_type
+
+#' @rdname data_type
+#' @export
+`data_type<-.micropraxis_community_estimates` <- function(x, value) {
+  x$data_type <- value
+  x
+}
+
 # Shared invariant checks for community_estimates objects. stop_fn controls which error
 # class is thrown: stop_assertion (user context) or stop_internal (audit).
 #

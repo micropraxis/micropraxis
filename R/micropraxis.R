@@ -49,6 +49,17 @@ sample_ids.micropraxis_mpd <- function(x) x$sample_ids
 #' @export
 feature_ids.micropraxis_mpd <- function(x) x$feature_ids
 
+#' @rdname data_type
+#' @export
+data_type.micropraxis_mpd <- function(x) x$state$data_type
+
+#' @rdname data_type
+#' @export
+`data_type<-.micropraxis_mpd` <- function(x, value) {
+  x$state$data_type <- value
+  x
+}
+
 
 # Shared invariant checks for mpd objects. stop_fn is called with a single
 # message string; callers pass stop_assertion (user context) or stop_internal

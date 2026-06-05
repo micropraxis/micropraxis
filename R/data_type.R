@@ -1,50 +1,16 @@
-#' Get `data_type` from an object
-#' @param x An object
-#' @return The `data_type` of the object
+#' Extract data type
+#' @param x An object from which to extract data type.
+#' @return A data type
 #' @export
 data_type <- function(x) UseMethod("data_type")
-
-#' @rdname data_type
-#' @export
-data_type.micropraxis_mpd <- function(x) x$state$data_type
-
-#' @rdname data_type
-#' @export
-data_type.micropraxis_state <- function(x) x$data_type
-
-#' @rdname data_type
-#' @export
-data_type.micropraxis_community_estimates <- function(x) x$data_type
 
 
 #' @rdname data_type
 #' @export
 `data_type<-` <- function(x, value) UseMethod("data_type<-")
 
-# TODO: for the setters, don't let users pass in invalid values
-
-#' @rdname data_type
-#' @export
-`data_type<-.micropraxis_mpd` <- function(x, value) {
-  x$state$data_type <- value
-  x
-}
-
-#' @rdname data_type
-#' @export
-`data_type<-.micropraxis_state` <- function(x, value) {
-  x$data_type <- value
-  x
-}
-
-
-#' @rdname data_type
-#' @export
-`data_type<-.micropraxis_community_estimates` <- function(x, value) {
-  x$data_type <- value
-  x
-}
-
+# TODO: for the setters, don't let users pass in invalid values. (They are all
+#       next to the objects they mutate.)
 
 # Throws state error if x$state$data_type is not in `allowed`.
 # Throws internal_error if x$state$data_type is NULL, which indicates

@@ -24,6 +24,16 @@ new_state <- function(
   )
 }
 
+#' @rdname data_type
+#' @export
+data_type.micropraxis_state <- function(x) x$data_type
+
+#' @rdname data_type
+#' @export
+`data_type<-.micropraxis_state` <- function(x, value) {
+  x$data_type <- value
+  x
+}
 
 # TODO: this is really checking the state object as a whole too, not just fields.
 check_state_fields <- function(x, stop_fn) {
