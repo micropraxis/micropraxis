@@ -38,21 +38,54 @@ aitchison_distance.micropraxis_community_estimates <- function(x) {
 
   assert_data_type(x, allowed = "clr", call = "aitchison_distance")
 
-  distances <- as.matrix(stats::dist(x$counts, method = "euclidean"))
+  replicate_distances <- replicates(x) |>
+    lapply(function(sample_by_feature_matrix) {
+      as.matrix(stats::dist(sample_by_feature_matrix, method = "euclidean"))
+    })
+
+  # How to calculate the "estimate" depends on the method. DivNet uses the
+  # modeled community for the main values, while Dirichlet needs to use the mean
+  # of the measure calculated on each replicate.
+  if (method(x) == "divnet") {
+    main_distances <- as.matrix(stats::dist(
+      community_estimate(x),
+      method = "euclidean"
+    ))
+  } else if (method(x) == "dirichlet") {
+    main_distances <- Reduce("+", replicate_matrices) /
+      length(replicate_matrices)
+  } else {
+    stop_assertion(
+      message = paste0(
+        "aitchison_distance only works on community_estimates objects with methods divnet or dirichlet. Got: ",
+        method(x)
+      ),
+      call = "aitchison_distance.micropraxis_community_estimates"
+    )
+  }
+
+  # Stack the list of n_samples X n_samples matrices into a single n_samples X
+  # n_samples X n_replicates 3D array, then apply var() over MARGIN = c(1, 2) to
+  # compute the variance at each [i, j] position across all replicates.
+  arr <- simplify2array(replicate_distances)
+  variance_distances <- apply(arr, MARGIN = c(1, 2), FUN = stats::var)
 
   # dist() should preserve the row names in Labels attr, and as.matrix, should
   # preserve those too. Given that, this should be redundant, but let's be
   # explicit about it anyway.
-  rownames(distances) <- x$sample_ids
-  colnames(distances) <- x$sample_ids
+  rownames(main_distances) <- sample_ids(x)
+  colnames(main_distances) <- sample_ids(x)
 
-  provenance <- x$provenance |>
+  rownames(variance_distances) <- sample_ids(x)
+  colnames(variance_distances) <- sample_ids(x)
+
+  provenance <- provenance(x) |>
     append_step(step = "aitchison_distance", args = list())
 
   new_symmetric_dissimilarity(
-    distances = distances,
+    values = main_distances,
+    variances = variance_distances,
     method = "aitchison",
-    mpd = x,
     provenance = provenance
   ) |>
     audit_symmetric_dissimilarity()
