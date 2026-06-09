@@ -30,6 +30,8 @@ counts <- read.table(
 )
 rownames(counts) <- counts$FeatureID
 counts$FeatureID <- NULL
+# We need sample X counts
+counts <- t(counts)
 
 # Raw taxonomy strings (semicolon-delimited rank assignments from QIIME 2)
 taxonomy_raw <- read.table(
