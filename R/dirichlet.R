@@ -8,7 +8,7 @@ rdirichlet <- function(n, alpha) {
   # out: D x n
   out <- matrix(NA, D, n)
   for (d in seq_len(D)) {
-    out[d, ] <- log(rgamma(n, alpha[d], 1))
+    out[d, ] <- log(stats::rgamma(n, alpha[d], 1))
   }
 
   # To normalize each column to sum to 1 (on the probability scale), we need
