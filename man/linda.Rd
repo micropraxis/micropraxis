@@ -32,3 +32,6 @@ function p.adjust. Default is 'BH'.}
 \description{
 Linear (Lin) model for differential abundance (DA) analysis
 }
+\references{
+doi: 0.1186/s13059-022-02655-5
+}

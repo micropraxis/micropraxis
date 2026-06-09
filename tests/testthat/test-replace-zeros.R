@@ -111,3 +111,36 @@ test_that("replace_zeros_pseudocount throws with bad mpd object", {
     class = "micropraxis_assertion_error"
   )
 })
+
+describe("replacing zeros with LinDA method", {
+  it("works", {
+    x <- micropraxis(
+      counts = matrix(
+        # fmt: skip
+        c(
+          # sample 1: depth = 8
+          2.0,  0.0, 6.0,
+          # sample 2: depth = 4
+          4.0,  0.0, 0.0,
+          # sample 3: depth = 16
+          10.0, 2.0, 4.0,
+          # sample 4: depth = 3
+          1.0,  1.0, 1.0
+        ),
+        nrow = 4,
+        byrow = TRUE,
+        dimnames = list(
+          c("sample_1", "sample_2", "sample_3", "sample_4"),
+          c("taxa_1", "taxa_2", "taxa_3")
+        )
+      )
+    ) |>
+      replace_zeros_linda()
+
+    expect_equal(object = x$counts["sample_1", "taxa_2"], expected = 1.0)
+    expect_equal(object = x$counts["sample_2", "taxa_2"], expected = 0.5)
+    expect_equal(object = x$counts["sample_2", "taxa_3"], expected = 1)
+  })
+
+  # TODO: the rest of the state/provenance/error tests.
+})

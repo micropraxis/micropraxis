@@ -179,6 +179,8 @@ check_all_variables <- function(allvars, sample_data_names) {
 #' @param p_adjustment_method Character; p-value adjusting approach. See R
 #' function p.adjust. Default is 'BH'.
 #'
+#' @references doi: 0.1186/s13059-022-02655-5
+#'
 #' @export
 #'
 linda <- function(
