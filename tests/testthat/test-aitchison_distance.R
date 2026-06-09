@@ -42,7 +42,7 @@ describe("aitchison distance", {
     # Replicate distances d(sample_1, sample_2):
     #   rep1: same as community_estimate              -> 2*sqrt(2)
     #   rep2: all zeros (uniform composition)         -> 0
-    #   rep3: (-2, 0, 2) / ( 2, 0, -2) (wider spread) -> 4*sqrt(2)
+    #   rep3: (-4, 0, 4) / ( 4, 0, -4) (wider spread) -> 8*sqrt(2)
     #   rep4: ( 1, 0,-1) / (-1, 0,  1) (swapped)      -> 2*sqrt(2)
     #
     make_clr_community_estimates <- function(method) {
@@ -63,7 +63,7 @@ describe("aitchison distance", {
         replicates = list(
           clr_mat(c(-1, 0, 1, 1, 0, -1)), # rep1: same as main -> 2*sqrt(2)
           clr_mat(c(0, 0, 0, 0, 0, 0)), #   rep2: uniform      -> 0
-          clr_mat(c(-2, 0, 2, 2, 0, -2)), # rep3: wider spread -> 4*sqrt(2)
+          clr_mat(c(-4, 0, 4, 4, 0, -4)), # rep3: wider spread -> 8*sqrt(2)
           clr_mat(c(1, 0, -1, -1, 0, 1)) #  rep4: swapped      -> 2*sqrt(2)
         ),
         method = method,
@@ -74,19 +74,42 @@ describe("aitchison distance", {
       )
     }
 
-    it("computes the correct aitchison distance matrix (divnet estimates)", {
+    describe("working with divnet community estimates", {
       ce <- make_clr_community_estimates(method = "divnet")
       result <- aitchison_distance(ce)
 
-      expect_equal(
-        object = result$values["sample_1", "sample_2"],
-        expected = 2 * sqrt(2)
-      )
+      it("calculates main values based on the fitted community", {
+        expect_equal(
+          object = result$values["sample_1", "sample_2"],
+          expected = 2 * sqrt(2)
+        )
+      })
 
-      expect_equal(
-        object = result$variances["sample_1", "sample_2"],
-        expected = var(c(2 * sqrt(2), 0, 4 * sqrt(2), 2 * sqrt(2)))
-      )
+      it("calculates variances based on the distances of the replicates", {
+        expect_equal(
+          object = result$variances["sample_1", "sample_2"],
+          expected = var(c(2 * sqrt(2), 0, 8 * sqrt(2), 2 * sqrt(2)))
+        )
+      })
+    })
+
+    describe("working with dirichlet community estimates", {
+      ce <- make_clr_community_estimates(method = "dirichlet")
+      result <- aitchison_distance(ce)
+
+      it("calculates main values based on the mean of distances across replicates", {
+        expect_equal(
+          object = result$values["sample_1", "sample_2"],
+          expected = mean(c(2 * sqrt(2), 0, 8 * sqrt(2), 2 * sqrt(2)))
+        )
+      })
+
+      it("calculates variances based on the distances of the replicates", {
+        expect_equal(
+          object = result$variances["sample_1", "sample_2"],
+          expected = var(c(2 * sqrt(2), 0, 8 * sqrt(2), 2 * sqrt(2)))
+        )
+      })
     })
   })
 

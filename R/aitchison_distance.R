@@ -52,8 +52,8 @@ aitchison_distance.micropraxis_community_estimates <- function(x) {
       method = "euclidean"
     ))
   } else if (method(x) == "dirichlet") {
-    main_distances <- Reduce("+", replicate_matrices) /
-      length(replicate_matrices)
+    main_distances <- Reduce("+", replicate_distances) /
+      length(replicate_distances)
   } else {
     stop_assertion(
       message = paste0(
