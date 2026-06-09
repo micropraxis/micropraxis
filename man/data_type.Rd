@@ -30,6 +30,8 @@ data_type(x) <- value
 }
 \arguments{
 \item{x}{An object from which to extract data type.}
+
+\item{value}{The new data type value to assign.}
 }
 \value{
 A data type
