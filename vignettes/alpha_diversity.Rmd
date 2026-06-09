@@ -47,8 +47,8 @@ Create a micropraxis data object (`mpd`) from the example data.
 
 ```{r create_mpd}
 mpd <- micropraxis(
-  counts = micropraxis::lee$count_data,
-  sample_data = micropraxis::lee$sample_data
+  counts = micropraxis::moving_pictures$counts,
+  sample_data = micropraxis::moving_pictures$sample_data
 )
 ```
 
@@ -56,11 +56,13 @@ Use the DivNet algorithm to generate community estimates.  This will give an est
 
 _Note: We can use the "careful" settings from the original DivNet R package since this implementation is much faster than the original._
 
+This should take a few moments.
+
 ```{r run_community_estimates}
 ts <- Sys.time()
 community_estimates <- divnet_community_estimates(
   x = mpd,
-  formula = ~char,
+  formula = ~BodySite,
   base_taxa_index = 1,
   em_iterations = 10,
   em_burn = 5,
@@ -81,3 +83,34 @@ plot(shannon)
 ```
 
 _Note: Depending on the plot dimensions and label sizes, not all x-axis labels may be displayed. This figure uses base R plotting functions, which automatically suppress overlapping axis labels to improve readability._
+
+See how a bunch of the samples now have the same estimate and error bars? That's because DivNet gives estimates for groups specified by the `formula` argument.  In this case there are four unique sites, and so you see four estimates for diversity.
+
+A better visualization for this would show the estimated diversity for only those four sites.
+
+TODO: actually replace the DivNet estimates output with the group version
+
+Let's try a different style of estimating the community. This time we can use the Dirichlet estimates.
+
+```{r}
+ts <- Sys.time()
+community_estimates <- dirichlet_community_estimates(
+  x = mpd,
+  replicates = 128,
+  pseudocount = 0.5
+)
+elapsed_time(ts)
+```
+
+Now diversity:
+
+```{r}
+shannon <- shannon2(x = community_estimates, base = exp(1))
+plot(shannon)
+```
+
+Couple things to notice:
+
+- Each sample has its own diversity and variance estimates.
+- The Dirichlet method doesn't leverage across-sample info; it treats samples individually.
+- This means it's model is not as powerful as DivNet, but also, it doesn't make as many assumptions about your samples either. 
