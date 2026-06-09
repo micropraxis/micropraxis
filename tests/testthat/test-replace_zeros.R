@@ -144,3 +144,37 @@ describe("replacing zeros with LinDA method", {
 
   # TODO: the rest of the state/provenance/error tests.
 })
+
+describe("replacing zeros with zCompositions cmultRepl GBM", {
+  it("works", {
+    x <- micropraxis(
+      counts = matrix(
+        # fmt: skip
+        c(
+          # sample 1: depth = 8
+          2.0,  0.0, 6.0,
+          # sample 2: depth = 4
+          4.0,  0.0, 0.0,
+          # sample 3: depth = 16
+          10.0, 2.0, 4.0,
+          # sample 4: depth = 3
+          1.0,  1.0, 1.0
+        ),
+        nrow = 4,
+        byrow = TRUE,
+        dimnames = list(
+          c("sample_1", "sample_2", "sample_3", "sample_4"),
+          c("taxa_1", "taxa_2", "taxa_3")
+        )
+      )
+    )
+
+    y <- replace_zeros_cmult_gbm(x)
+
+    expect_gt(object = y$counts["sample_1", "taxa_2"], expected = 0)
+    expect_gt(object = y$counts["sample_2", "taxa_2"], expected = 0)
+    expect_gt(object = y$counts["sample_2", "taxa_3"], expected = 0)
+  })
+
+  # TODO: the rest of the state/provenance/error tests.
+})
