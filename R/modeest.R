@@ -126,8 +126,9 @@
 # mlv(x, method = "asselin", bw = 2/3)
 # mlv(x, method = "vieu")
 # mlv(x, method = "meanshift")
-#
-# @noRd
+
+#' @keywords internal
+#' @noRd
 mlv <-
   function(x, ...) {
     UseMethod("mlv")
@@ -135,8 +136,9 @@ mlv <-
 
 
 # NOTE: we only use "meanshift" method in LinDA
-#' @rdname mlv
-#'
+
+#' @exportS3Method mlv default
+#' @keywords internal
 #' @noRd
 mlv.default <-
   function(x, bw = NULL, method, na.rm = FALSE, ...) {

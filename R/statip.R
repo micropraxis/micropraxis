@@ -33,6 +33,7 @@
 # k <- kernelfun("epanechnikov")
 # curve(k(x), xlim = c(-1, 1))
 #
+
 #' @noRd
 kernelfun <-
   function(name, ...) {
@@ -40,6 +41,8 @@ kernelfun <-
   }
 
 
+#' @exportS3Method kernelfun character
+#' @keywords internal
 #' @noRd
 kernelfun.character <-
   function(name, derivative = FALSE, ...) {
