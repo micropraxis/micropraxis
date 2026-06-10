@@ -171,6 +171,9 @@ test_that("invalid inputs throw assertion errors", {
       )
       expect_error(micropraxis(m), class = "micropraxis_assertion_error")
     })
+
+    test_that("negative counts raise errors", {})
+    test_that("proportions raise errors unless user specifies them", {})
   })
 
   test_that("invalid taxonomy data throws", {
