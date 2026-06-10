@@ -35,20 +35,22 @@ cmultRepl <- function(
   # TODO: replace all conditions with the micropraxis conditions.
 
   if (any(X < 0, na.rm = TRUE)) {
-    stop("X contains negative values")
+    stop_assertion("X contains negative values")
   }
   if (is.vector(X) || is.character(X) || (nrow(X) == 1)) {
-    stop("X must be a data matrix")
+    stop_assertion("X must be a data matrix")
   }
   if (!is.na(label)) {
     if (!any(X == label, na.rm = TRUE)) {
-      stop(paste("Label", label, "was not found in the data set"))
+      stop_assertion(paste("Label", label, "was not found in the data set"))
     }
     if (label != 0 && any(X == 0, na.rm = TRUE)) {
-      stop("Zero values not labelled as count zeros were found in the data set")
+      stop_assertion(
+        "Zero values not labelled as count zeros were found in the data set"
+      )
     }
     if (any(is.na(X))) {
-      stop(paste(
+      stop_assertion(paste(
         "NA values not labelled as count zeros were found in the data set"
       ))
     }
@@ -56,15 +58,17 @@ cmultRepl <- function(
 
   if (is.na(label)) {
     if (any(X == 0, na.rm = TRUE)) {
-      stop("Zero values not labelled as count zeros were found in the data set")
+      stop_assertion(
+        "Zero values not labelled as count zeros were found in the data set"
+      )
     }
     if (!any(is.na(X), na.rm = TRUE)) {
-      stop(paste("Label", label, "was not found in the data set"))
+      stop_assertion(paste("Label", label, "was not found in the data set"))
     }
   }
 
   if (!missing("delta")) {
-    warning(
+    warn_micropraxis(
       "The delta argument is deprecated, use frac instead: frac has been set equal to delta."
     )
     frac <- delta
@@ -80,7 +84,7 @@ cmultRepl <- function(
     cases <- which(checkNumZerosCol / nrow(X) > z.warning)
     if (z.delete == TRUE) {
       if (length(cases) > (ncol(X) - 2)) {
-        stop(paste(
+        stop_assertion(paste(
           "Almost all columns contain >",
           z.warning * 100,
           "% zeros/unobserved values (see arguments z.warning and z.delete).",
@@ -90,7 +94,7 @@ cmultRepl <- function(
       X <- X[, -cases]
       action <- "deleted"
 
-      warning(paste(
+      warn_micropraxis(paste(
         "Column no. ",
         cases,
         " containing >",
@@ -102,7 +106,7 @@ cmultRepl <- function(
       ))
     } else {
       action <- "found"
-      warning(paste(
+      warn_micropraxis(paste(
         "Column no. ",
         cases,
         " containing >",
@@ -120,7 +124,7 @@ cmultRepl <- function(
     cases <- which(checkNumZerosRow / ncol(X) > z.warning)
     if (z.delete == TRUE) {
       if (length(cases) > (nrow(X) - 2)) {
-        stop(paste(
+        stop_assertion(paste(
           "Almost all rows contain >",
           z.warning * 100,
           "% zeros/unobserved values (see arguments z.warning and z.delete).",
@@ -130,7 +134,7 @@ cmultRepl <- function(
       X <- X[-cases, ]
       action <- "deleted"
 
-      warning(paste(
+      warn_micropraxis(paste(
         "Row no. ",
         cases,
         " containing >",
@@ -142,7 +146,7 @@ cmultRepl <- function(
       ))
     } else {
       action <- "found"
-      warning(paste(
+      warn_micropraxis(paste(
         "Row no. ",
         cases,
         " containing >",
@@ -174,7 +178,7 @@ cmultRepl <- function(
       }
       t <- alpha / rowSums(alpha)
       if ((method == "GBM") && (any(t == 0))) {
-        stop(
+        stop_assertion(
           "GBM method: not enough information to compute t hyper-parameter,
                                                 probably there are columns with < 2 positive values."
         )
