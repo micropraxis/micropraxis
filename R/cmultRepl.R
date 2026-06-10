@@ -6,7 +6,12 @@
 # SPDX-FileCopyrightText: 2026 micropraxis authors
 # SPDX-License-Identifier: GPL-3.0
 #
-# The only current changes are formatting with Air.
+# Changes include:
+# - Reformatting with Air
+# - Fixing lintr issues
+# - Using micropraxis condition system
+# - Replace cat with message
+#
 
 # X: rows = samples, columns = features
 #
@@ -29,17 +34,17 @@ cmultRepl <- function(
 ) {
   # TODO: replace all conditions with the micropraxis conditions.
 
-  if (any(X < 0, na.rm = T)) {
+  if (any(X < 0, na.rm = TRUE)) {
     stop("X contains negative values")
   }
-  if (is.vector(X) | is.character(X) | (nrow(X) == 1)) {
+  if (is.vector(X) || is.character(X) || (nrow(X) == 1)) {
     stop("X must be a data matrix")
   }
   if (!is.na(label)) {
-    if (!any(X == label, na.rm = T)) {
+    if (!any(X == label, na.rm = TRUE)) {
       stop(paste("Label", label, "was not found in the data set"))
     }
-    if (label != 0 & any(X == 0, na.rm = T)) {
+    if (label != 0 && any(X == 0, na.rm = TRUE)) {
       stop("Zero values not labelled as count zeros were found in the data set")
     }
     if (any(is.na(X))) {
@@ -50,10 +55,10 @@ cmultRepl <- function(
   }
 
   if (is.na(label)) {
-    if (any(X == 0, na.rm = T)) {
+    if (any(X == 0, na.rm = TRUE)) {
       stop("Zero values not labelled as count zeros were found in the data set")
     }
-    if (!any(is.na(X), na.rm = T)) {
+    if (!any(is.na(X), na.rm = TRUE)) {
       stop(paste("Label", label, "was not found in the data set"))
     }
   }
@@ -165,7 +170,7 @@ cmultRepl <- function(
     } else {
       alpha <- matrix(0, nrow = N, ncol = D)
       for (i in 1:N) {
-        alpha[i, ] <- apply(X, 2, function(x) sum(x[-i], na.rm = T))
+        alpha[i, ] <- apply(X, 2, function(x) sum(x[-i], na.rm = TRUE))
       }
       t <- alpha / rowSums(alpha)
       if ((method == "GBM") && (any(t == 0))) {
@@ -233,11 +238,11 @@ cmultRepl <- function(
   }
 
   if (suppress.print == FALSE) {
-    if ((adjust == TRUE) & (adjusted > 0)) {
-      cat(paste("No. adjusted imputations: ", adjusted, "\n"))
+    if ((adjust == TRUE) && (adjusted > 0)) {
+      message(paste("No. adjusted imputations: ", adjusted, "\n"))
     }
   }
-  return(as.data.frame(res, stringsAsFactors = TRUE))
+  as.data.frame(res, stringsAsFactors = TRUE)
 }
 
 cmultRepl_gbm <- function(sample_by_feature_counts) {
