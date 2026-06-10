@@ -1,0 +1,83 @@
+# SPDX-License-Identifier: GPL-3.0
+# SPDX-FileCopyrightText: 2026 micropraxis authors
+#
+# This code is based on the implementation presented MicrobiomeStat
+# (https://github.com/cafferychen777/MicrobiomeStat), file R/linda.R, git
+# commit: 7d68c1790b49661291e450ad5f73557b485b0f43 (2026-02-03), which is
+# licensed under GPL-3, and the manuscript "LinDA: linear models for
+# differential abundance analysis of microbiome compositional data" (Zhou et
+# al., 2022) (doi: 10.1186/s13059-022-02655-5).
+
+# These two functions are taken almost exactly from the `winsor.fun` function
+# from the MicrobiomeStat package.
+
+# Here, features are rows, and samples are columns.
+winsorize_counts <- function(counts, winsorization_quantile) {
+  Y <- counts
+  # For count data: normalize, winsorize, then scale back
+  N <- colSums(Y)
+  P <- t(t(Y) / N)
+  cut <- apply(P, 1, stats::quantile, winsorization_quantile)
+  Cut <- matrix(rep(cut, ncol(Y)), nrow(Y))
+  ind <- P > Cut
+  P[ind] <- Cut[ind]
+  Y <- round(t(t(P) * N))
+  Y
+}
+
+
+# Here, features are rows, and samples are columns.
+winsorize_proportions <- function(proportions, winsorization_quantile) {
+  Y <- proportions
+  # For proportion data: winsorize directly
+  cut <- apply(Y, 1, stats::quantile, winsorization_quantile)
+  Cut <- matrix(rep(cut, ncol(Y)), nrow(Y))
+  ind <- Y > Cut
+  Y[ind] <- Cut[ind]
+
+  Y
+}
+
+#' Apply Winsorization to the data
+#'
+#' This procedure may introduce zeros into a count table that previously had
+#' none. You may need to run a zero replacement method _after_ running this
+#' function. (This is similar to how LinDA does it internally: Winsorize if the
+#' user requests it, then handle zeros.)
+#'
+#' @param x An mpd object
+#'
+#' @param outlier_percentage The expected percentage of outliers. These outliers
+#' will be winsorized.  For reference, the default used in LinDA is 0.03.
+#'
+#' @export
+#'
+winsorize <- function(x, outlier_percentage) {
+  validate_mpd(x)
+
+  assert_data_type(x, allowed = c("counts", "proportions"), call = "winsorize")
+
+  refute_winsorized(x$state, "winsorize")
+
+  refute_user_replaced_zeros(x$state, "winsorize")
+
+  # TODO: check if counts or proportions. For now, pretend all are counts.
+  y <- winsorize_counts(
+    # Internal count table for mpd is samples X features. So it must be
+    # transposed.
+    counts = t(x$counts),
+    winsorization_quantile = 1 - outlier_percentage
+  )
+
+  x$counts <- t(y)
+
+  x$state$winsorized <- TRUE
+
+  x <- add_step(
+    x,
+    step = "winsorize",
+    args = list(outlier_percentage = outlier_percentage)
+  )
+
+  audit_mpd(x)
+}

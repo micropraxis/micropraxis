@@ -4,13 +4,7 @@
 \alias{linda}
 \title{Linear (Lin) model for differential abundance (DA) analysis}
 \usage{
-linda(
-  x,
-  fixed_effects,
-  random_effects = NULL,
-  winsorization_cutoff = 0.03,
-  p_adjustment_method = "BH"
-)
+linda(x, fixed_effects, random_effects = NULL, p_adjustment_method = "BH")
 }
 \arguments{
 \item{x}{An \code{mpd} object}
@@ -21,11 +15,6 @@ linda(
 Pass \code{NULL} if you don't have any random effects in your model. (Default
 \code{NULL})}
 
-\item{winsorization_cutoff}{A numeric value between 0 and 1; Winsorization
-cutoff (percentile) for the feature table, e.g., 0.03. If NULL, the
-Winsorization process will not be conducted. (TODO move this out of the
-function.)}
-
 \item{p_adjustment_method}{Character; p-value adjusting approach. See R
 function p.adjust. Default is 'BH'.}
 }
@@ -33,5 +22,7 @@ function p.adjust. Default is 'BH'.}
 Linear (Lin) model for differential abundance (DA) analysis
 }
 \references{
-doi: 0.1186/s13059-022-02655-5
+Zhou, Huijuan, Kejun He, Jun Chen, and Xianyang Zhang. 2022.
+“LinDA: Linear Models for Differential Abundance Analysis of Microbiome
+Compositional Data.” Genome Biology 23 (1): 95.
 }

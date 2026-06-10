@@ -10,104 +10,8 @@
 #
 # The main changes include getting it to work with `mpd` objects, vendoring
 # modeest functionality, switching from lmerTest to nlme package to reduce
-# dependencies, and removing the parallel option.
-
-# This function is taken exactly from the MicrobiomeStat package. See copyright
-# info above.
-winsor.fun <- function(Y, quan, feature.dat.type) {
-  # Apply Winsorization based on data type
-  # Using switch for mutually exclusive conditions
-  switch(
-    feature.dat.type,
-    count = {
-      # For count data: normalize, winsorize, then scale back
-      N <- colSums(Y)
-      P <- t(t(Y) / N)
-      cut <- apply(P, 1, stats::quantile, quan)
-      Cut <- matrix(rep(cut, ncol(Y)), nrow(Y))
-      ind <- P > Cut
-      P[ind] <- Cut[ind]
-      Y <- round(t(t(P) * N))
-    },
-    proportion = {
-      # For proportion data: winsorize directly
-      cut <- apply(Y, 1, stats::quantile, quan)
-      Cut <- matrix(rep(cut, ncol(Y)), nrow(Y))
-      ind <- Y > Cut
-      Y[ind] <- Cut[ind]
-    }
-    # For "other": no winsorization needed, Y unchanged
-  )
-
-  return(Y)
-}
-
-# Adapted from the MicrobiomeStat package. See copyright info above.
-#
-# Here, features are rows, and samples are columns.
-winsorize_counts <- function(counts, winsorization_quantile) {
-  Y <- counts
-  # For count data: normalize, winsorize, then scale back
-  N <- colSums(Y)
-  P <- t(t(Y) / N)
-  cut <- apply(P, 1, stats::quantile, winsorization_quantile)
-  Cut <- matrix(rep(cut, ncol(Y)), nrow(Y))
-  ind <- P > Cut
-  P[ind] <- Cut[ind]
-  Y <- round(t(t(P) * N))
-  Y
-}
-
-# Adapted from the MicrobiomeStat package. See copyright info above.
-#
-# Here, features are rows, and samples are columns.
-winsorize_proportions <- function(proportions, winsorization_quantile) {
-  Y <- proportions
-  # For proportion data: winsorize directly
-  cut <- apply(Y, 1, stats::quantile, winsorization_quantile)
-  Cut <- matrix(rep(cut, ncol(Y)), nrow(Y))
-  ind <- Y > Cut
-  Y[ind] <- Cut[ind]
-
-  Y
-}
-
-#' TODO
-#'
-#' @param x TODO
-#'
-#' @param outlier_percentage The expected percentage of outliers. These outliers
-#' will be winsorized.  For reference, the default used in LinDA is 0.03.
-#'
-winsorize <- function(x, outlier_percentage) {
-  validate_mpd(x)
-
-  assert_data_type(x, allowed = c("counts", "proportions"), call = "winsorize")
-
-  refute_winsorized(x$state, "winsorize")
-
-  refute_user_replaced_zeros(x$state, "winsorize")
-
-  # TODO: check if counts or proportions. For now, pretend all are counts.
-  y <- winsorize_counts(
-    # Internal count table for mpd is samples X features. So it must be
-    # transposed.
-    counts = t(x$counts),
-    winsorization_quantile = 1 - outlier_percentage
-  )
-
-  x$counts <- t(y)
-
-  x$state$winsorized <- TRUE
-
-  x <- add_step(
-    x,
-    step = "winsorize",
-    args = list(outlier_percentage = outlier_percentage)
-  )
-
-  audit_mpd(x)
-}
+# dependencies, and removing the parallel option, removing a bunch of the
+# pre-processing stuff (as they become explicit steps in our pkg).
 
 # Given how the current linda code works, this _should_ be all we need to
 # process the output from lme such that it behaves like the output from
@@ -171,15 +75,12 @@ check_all_variables <- function(allvars, sample_data_names) {
 #' Pass \code{NULL} if you don't have any random effects in your model. (Default
 #' \code{NULL})
 #'
-#' @param winsorization_cutoff A numeric value between 0 and 1; Winsorization
-#' cutoff (percentile) for the feature table, e.g., 0.03. If NULL, the
-#' Winsorization process will not be conducted. (TODO move this out of the
-#' function.)
-#'
 #' @param p_adjustment_method Character; p-value adjusting approach. See R
 #' function p.adjust. Default is 'BH'.
 #'
-#' @references doi: 0.1186/s13059-022-02655-5
+#' @references Zhou, Huijuan, Kejun He, Jun Chen, and Xianyang Zhang. 2022.
+#' “LinDA: Linear Models for Differential Abundance Analysis of Microbiome
+#' Compositional Data.” Genome Biology 23 (1): 95.
 #'
 #' @export
 #'
@@ -187,15 +88,12 @@ linda <- function(
   x,
   fixed_effects,
   random_effects = NULL,
-  # TODO: move this process out and do it as a preprocessing step.
-  winsorization_cutoff = 0.03,
   p_adjustment_method = "BH"
 ) {
   validate_mpd(x)
 
+  # TODO: this call should be linda
   assert_data_type(x, allowed = "clr", call = "aitchison_distance")
-
-  # TODO: check the winsorization_cutoff arg
 
   # Here are a bunch of to dos that the original code does. Many of these will
   # be handled in earier steps in this package, but I'm putting them all down
@@ -263,14 +161,6 @@ linda <- function(
   # Scale numerical variables in the sample_data
   ind <- sapply(1:ncol(Z), function(i) is.numeric(Z[, i]))
   Z[, ind] <- scale(Z[, ind])
-
-  # TODO: oops...we can't do this here as we assume user will have already done
-  # this if that's what they want to do.
-  #
-  # Apply Winsorization to handle outliers if specified
-  # if (!is.null(winsorization_cutoff)) {
-  #   Y <- winsor.fun(Y, 1 - outlier.pct, feature.dat.type)
-  # }
 
   # TODO: clean this up now that we provide both
   # Determine if the model includes random effects

@@ -1,5 +1,5 @@
-test_that("winsorize checks data and state", {
-  test_that("winsorize throws if data isn't counts", {
+describe("checking data and state conditions", {
+  it("throws if data isn't counts", {
     # Some log transformed data
     x <- test_mpd_clr()
 
@@ -9,7 +9,7 @@ test_that("winsorize checks data and state", {
     )
   })
 
-  test_that("winsorize throws if data is already winsorized", {
+  it("throws if data is already winsorized", {
     x <- micropraxis(counts = test_counts()) |>
       winsorize(outlier_percentage = 0.03)
 
@@ -19,7 +19,7 @@ test_that("winsorize checks data and state", {
     )
   })
 
-  test_that("winsorize throws if data has been zero replaced", {
+  it("throws if data has been zero replaced", {
     x <- micropraxis(counts = test_counts()) |>
       replace_zeros_pseudocount(value = 0.5)
 
@@ -30,18 +30,40 @@ test_that("winsorize checks data and state", {
   })
 })
 
-# Provenance -----------------------------------------------------------------
+describe("provenance tracking", {
+  it("extends the provenance chain", {
+    x <- micropraxis(counts = test_counts())
+    expect_length(x$provenance, 0)
 
-test_that("winsorize handles provenance", {
-  x <- micropraxis(counts = test_counts())
-  expect_length(x$provenance, 0)
+    x <- x |> winsorize(outlier_percentage = 0.03)
 
-  x <- x |> winsorize(outlier_percentage = 0.03)
+    expect_length(x$provenance, 1)
+    expect_provenance_step(
+      x,
+      step = "winsorize",
+      args = list(outlier_percentage = 0.03)
+    )
+  })
+})
 
-  expect_length(x$provenance, 1)
-  expect_provenance_step(
-    x,
-    step = "winsorize",
-    args = list(outlier_percentage = 0.03)
-  )
+
+describe("working with LinDA", {
+  it("doesn't crash", {
+    linda_00_input <- readRDS(test_path("test_data", "linda_00_input.rds"))
+
+    testthat::expect_no_error({
+      micropraxis(
+        counts = t(linda_00_input$otus),
+        sample_data = linda_00_input$metadata
+      ) |>
+        winsorize(outlier_percentage = 0.03) |>
+        replace_zeros_linda() |>
+        clr(base = 2) |>
+        linda(
+          fixed_effects = "~ Smoke + Sex",
+          random_effects = "~ 1 | SubjectID",
+          p_adjustment_method = "BH"
+        )
+    })
+  })
 })

@@ -14,7 +14,6 @@ test_that("this linda impl matches original", {
     x,
     fixed_effects = "~ Smoke + Sex",
     random_effects = "~ 1 | SubjectID",
-    winsorization_cutoff = NULL,
     p_adjustment_method = "BH"
   )
 
@@ -181,7 +180,6 @@ test_that("linda throws if any counts are NA", {
       x,
       fixed_effects = "~ Group",
       random_effects = NULL,
-      winsorization_cutoff = 0.03,
       p_adjustment_method = "BH"
     ),
     class = "micropraxis_assertion_error"
