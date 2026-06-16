@@ -1,0 +1,218 @@
+new_pca <- function(values, variances, pc_variance, provenance) {
+  structure(
+    list(
+      values = values,
+      variances = variances,
+      pc_variance = pc_variance,
+      provenance = provenance
+    ),
+    class = c("micropraxis_pca", "micropraxis_ordination", "micropraxis")
+  )
+}
+
+#' PCA
+#'
+#' @export
+pca <- function(x) UseMethod("pca")
+
+#' @rdname pca
+#' @export
+pca.default <- function(x) {
+  stop_dispatch(
+    generic = "pca",
+    actual_class = class(x),
+    call = sys.call(-1L)
+  )
+}
+
+# Rows are points/observations/samples, columns are the new axes (eg PCs for PCA)
+fix_ordination_signs <- function(ordinations) {
+  stopifnot(length(ordinations) > 1)
+  num_axes <- ncol(ordinations[[1]])
+
+  for (axis in seq_len(num_axes)) {
+    for (i in seq_len(length(ordinations) - 1)) {
+      a <- ordinations[[i]]
+      b <- ordinations[[i + 1]]
+
+      # Check the correlation between this ordination and the next one in the list, for the current axis.
+      cc <- cor(a[, axis], b[, axis]) |> round(4)
+      # cor() returns NA when both vectors are near-constant (e.g., trailing PCoA
+      # axes where scores are indistinguishable from zero); treat as correlation 1
+      # to skip the flip, since the sign is meaningless for these axes anyway.
+      if (is.na(cc)) {
+        warn_micropraxis(paste0(
+          "cor for replicate ",
+          i,
+          " axis ",
+          axis,
+          " was NA.",
+          " This typically indicates a near-constant trailing PCoA axis (scores",
+          " indistinguishable from zero); sign alignment will be skipped for this axis."
+        ))
+        cc <- 1
+      }
+
+      # If it's negative we probably had a sign change.  Seems to work well in practice, but could use more thorough testing.
+      if (cc < 0) {
+        ordinations[[i + 1]][, axis] <-
+          ordinations[[i + 1]][, axis] * -1
+
+        # Check
+        a <- ordinations[[i]]
+        b <- ordinations[[i + 1]]
+        cc_new <- cor(a[, axis], b[, axis]) |> round(4)
+        cc_new <- ifelse(is.na(cc_new), 1, cc_new)
+
+        # TODO: pkg condition
+        stopifnot(cc_new >= cc && cc_new > 0)
+      }
+    }
+  }
+
+  ordinations
+}
+
+#' @rdname pca
+#' @export
+pca.micropraxis_community_estimates <- function(x) {
+  validate_community_estimates(x)
+
+  assert_data_type(x, allowed = "clr", call = "pca")
+
+  replicate_ordinations <- replicates(x)
+
+  replicate_pc_scores <- replicate_ordinations |>
+    lapply(function(sample_by_feature_matrix) {
+      result <- do_pca(
+        sample_by_feature_matrix,
+        scale_data = FALSE,
+        max_pc = Inf
+      )
+
+      result$pc_scores
+    }) |>
+    fix_ordination_signs() |>
+    simplify2array()
+
+  # Stack the list of n_samples X n_axes matrices into a single n_samples X
+  # n_axes X n_replicates 3D array, then apply var() over MARGIN = c(1, 2) to
+  # compute the variance at each [i, j] position across all replicates.
+  variance_of_pc_scores <- replicate_pc_scores |>
+    apply(c(1, 2), stats::var, na.rm = TRUE)
+
+  # How to calculate the "estimate" depends on the method. DivNet uses the
+  # modeled community for the main values, while Dirichlet needs to use the mean
+  # of the measure calculated on each replicate.
+  if (method(x) == "divnet") {
+    main_pc_scores <- do_pca(
+      community_estimate(x),
+      scale_data = FALSE,
+      max_pc = Inf
+    )
+  } else if (method(x) == "dirichlet") {
+    main_pc_scores <- replicate_pc_scores |>
+      apply(c(1, 2), mean, na.rm = TRUE)
+  } else {
+    stop_assertion(
+      message = paste0(
+        "pca only works on community_estimates objects with methods divnet or dirichlet. Got: ",
+        method(x)
+      ),
+      call = "pca.micropraxis_community_estimates"
+    )
+  }
+
+  new_pca(
+    values = main_pc_scores,
+    variances = variance_of_pc_scores,
+    # TODO!
+    pc_variance = c(),
+    provenance = provenance(x) |>
+      append_step(step = "pca", args = list())
+  )
+}
+
+# Principal components analysis (PCA) calculated using singular value
+# decomposition (SVD).
+#
+# Each row is an observation, each column is a variable. Each row will become a
+# point in a biplot, and each column will become a vector in a biplot.
+#
+# https://github.com/mooreryan/biplotr/blob/master/R/pca.R
+do_pca <- function(data, scale_data, max_pc) {
+  principal_component_count <- min(nrow(data), ncol(data), max_pc)
+
+  # E.g., c("PC1", "PC2", ...)
+  pc_names <- unlist(lapply(seq_len(principal_component_count), function(n) {
+    paste("PC", n, sep = "")
+  }))
+
+  centered_data <- scale(data, center = TRUE, scale = FALSE)
+
+  decomposition <- svd(
+    centered_data,
+    nu = principal_component_count,
+    nv = principal_component_count
+  )
+
+  singular_values <- decomposition$d
+
+  stopifnot(ncol(decomposition$u) == ncol(decomposition$v))
+
+  # svd() will always calculate all singular values. We may need fewer for
+  # matrix multiplication.
+  singular_values_for_matrix_multiplication <- diag(decomposition$d[
+    seq_len(ncol(decomposition$u))
+  ])
+
+  left_singular_vectors <- decomposition$u
+  rownames(left_singular_vectors) <- rownames(data)
+  colnames(left_singular_vectors) <- pc_names
+
+  right_singular_vectors <- decomposition$v
+  rownames(right_singular_vectors) <- colnames(data)
+  colnames(right_singular_vectors) <- pc_names
+
+  # Eigenvalues show variances of their respective PCs.
+  # Eigenvalues (lambda) are lambda = svals ** 2
+  # (https://stats.stackexchange.com/a/134283)
+
+  # Variance explained for each PC
+  pc_variance <- singular_values**2 / sum(singular_values**2) * 100
+
+  # Cumulative variance as you add more and more PCs
+  cumulative_variance <- cumsum(pc_variance)
+
+  # Principal component scores, i.e., the rows projected into latent PC space.
+  pc_scores <- left_singular_vectors %*%
+    singular_values_for_matrix_multiplication
+  rownames(pc_scores) <- rownames(data)
+  colnames(pc_scores) <- pc_names
+
+  # Scaled to unit variance
+  pc_scores_scaled <- left_singular_vectors * sqrt(nrow(data) - 1)
+  rownames(pc_scores_scaled) <- rownames(data)
+  colnames(pc_scores_scaled) <- pc_names
+
+  # Note that in the biplots, these will be scaled to look good with the plotted
+  # data.  Loadings (len. of arrows ~ SD of orig vars, scalar
+  # products between 2 arrows ~ covariance between them, cosine of
+  # angles between 2 arrows ~ correlations between orig vars)
+  variable_loadings <- right_singular_vectors %*%
+    singular_values_for_matrix_multiplication /
+    sqrt(nrow(data) - 1)
+  rownames(variable_loadings) <- colnames(data)
+  colnames(variable_loadings) <- pc_names
+
+  list(
+    singular_values = singular_values,
+    left_singular_vectors = left_singular_vectors,
+    right_singular_vectors = right_singular_vectors,
+    pc_variance = pc_variance,
+    cumulative_pc_variance = cumulative_variance,
+    pc_scores = pc_scores,
+    scaled_pc_scores = pc_scores_scaled,
+    variable_loadings = variable_loadings
+  )
+}

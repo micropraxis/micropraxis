@@ -1,0 +1,92 @@
+---
+title: "Beta Diversity"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Beta Diversity}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>"
+)
+```
+
+```{r setup}
+library(micropraxis)
+library(tibble)
+library(dplyr)
+library(ggplot2)
+library(ggforce)
+```
+
+
+```{r}
+x <- micropraxis(
+  counts = micropraxis::moving_pictures$counts,
+  sample_data = micropraxis::moving_pictures$sample_data
+) |>
+  dirichlet_community_estimates(replicates = 25, pseudocount = 0.5) |>
+  clr(base = exp(1)) |>
+  pca()
+```
+
+Plot the data:
+
+```{r}
+ordination_plot_data <- dplyr::inner_join(
+  # Matrix with first 2 PCs
+  x$values[, 1:2] |>
+    as.data.frame() |>
+    rownames_to_column("Sample"),
+  # Matrix with first 2 PCs variance
+  x$variances[, 1:2] |>
+    as.data.frame() |>
+    rownames_to_column("Sample") |>
+    rename(PC1_variance = PC1, PC2_variance = PC2),
+  by = "Sample"
+) |>
+  # Add in the sample data so we can use it to annotate the plot
+  left_join(
+    micropraxis::moving_pictures$sample_data |>
+      rownames_to_column("Sample")
+  ) |>
+  mutate(Year = as.factor(Year)) |>
+  # For nice data frame printing
+  as_tibble()
+```
+
+Plot the data and set the fill to a couple potentially interesting sample data variables.
+
+```{r}
+plt <- function(the_fill) {
+  ordination_plot_data |>
+    ggplot(aes(x = PC1, y = PC2, fill = .data[[the_fill]])) +
+    geom_ellipse(
+      aes(
+        x0 = PC1,
+        y0 = PC2,
+        # a is x radius
+        a = sqrt(PC1_variance) * 2,
+        # b is y "radius"
+        b = sqrt(PC2_variance) * 2,
+        angle = 0
+      ),
+      alpha = 0.2
+    ) +
+    theme_classic()
+}
+
+for (fill in c(
+  "Year",
+  "BodySite",
+  "Subject",
+  "ReportedAntibioticUsage"
+)) {
+  plt(fill) |> print()
+}
+
+plt("DaysSinceExperimentStart") + scale_fill_viridis_b()
+```
