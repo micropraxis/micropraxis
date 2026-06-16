@@ -1,10 +1,32 @@
 # SPDX-License-Identifier: GPL-3.0
 # SPDX-FileCopyrightText: 2026 micropraxis authors
 
+# Helper: create a basic divnet-style community_estimates for use across tests.
+make_ce <- function() {
+  counts <- matrix(
+    c(2, 2, 0, 4, 2, 2),
+    byrow = TRUE,
+    nrow = 2,
+    dimnames = list(
+      c("sample_1", "sample_2"),
+      c("asv_1", "asv_2", "asv_3")
+    )
+  )
+  new_community_estimates(
+    community_estimate = counts_to_proportions(counts),
+    replicates = lapply(1:4, function(x) counts_to_proportions(counts + x)),
+    method = "divnet",
+    data_type = "proportions",
+    sample_ids = rownames(counts),
+    feature_ids = colnames(counts),
+    provenance = list()
+  )
+}
+
 # State guards ---------------------------------------------------------------
 
 test_that("shannon throws state_error when data is CLR-transformed", {
-  x <- test_mpd_clr()
+  x <- make_clr_community_estimates("divnet")
 
   expect_error(shannon(x, base = 2), class = "micropraxis_state_error")
 })
@@ -12,43 +34,67 @@ test_that("shannon throws state_error when data is CLR-transformed", {
 # Output structure -----------------------------------------------------------
 
 test_that("shannon returns an object with correct class hierarchy", {
-  result <- micropraxis(counts = test_counts()) |> shannon(base = 2)
+  result <- shannon(make_ce(), base = 2)
 
   expect_s3_class(result, "micropraxis_alpha")
   expect_s3_class(result, "micropraxis")
 })
 
 test_that("shannon sets method to 'shannon'", {
-  result <- micropraxis(counts = test_counts()) |> shannon(base = 2)
+  result <- shannon(make_ce(), base = 2)
 
   expect_identical(result$method, "shannon")
 })
 
-test_that("shannon stores the input mpd object faithfully", {
-  x <- micropraxis(counts = test_counts())
-  result <- shannon(x, base = 2)
+test_that("shannon stores the input community_estimates object faithfully", {
+  ce <- make_ce()
+  result <- shannon(ce, base = 2)
 
-  expect_identical(result$mpd, x)
+  expect_identical(result$community_estimates, ce)
 })
 
 test_that("shannon values are named with sample IDs", {
-  x <- micropraxis(counts = test_counts())
-  result <- shannon(x, base = 2)
+  ce <- make_ce()
+  result <- shannon(ce, base = 2)
 
-  expect_identical(names(result$values), x$sample_ids)
+  expect_identical(names(result$values), ce$sample_ids)
+})
+
+test_that("shannon variances are named with sample IDs", {
+  ce <- make_ce()
+  result <- shannon(ce, base = 2)
+
+  expect_identical(names(result$variances), ce$sample_ids)
 })
 
 # Provenance -----------------------------------------------------------------
 
-test_that("shannon extends the source mpd provenance chain", {
-  # One prior step is recorded in the mpd before calling shannon,
-  # so the result's provenance must have length 2 and end with the
-  # shannon step. This catches the bug where a fresh provenance is
-  # created instead of extending the existing chain.
+test_that("shannon extends the source community_estimates provenance chain", {
+  # One prior step is recorded in the community_estimates before calling
+  # shannon, so the result's provenance must have length 2 and end with the
+  # shannon step. This catches the bug where a fresh provenance is created
+  # instead of extending the existing chain.
 
-  result <- micropraxis(counts = test_counts()) |>
-    replace_zeros_pseudocount(value = 0.5) |>
-    shannon(base = 2)
+  counts <- matrix(
+    c(2, 2, 0, 4, 2, 2),
+    byrow = TRUE,
+    nrow = 2,
+    dimnames = list(
+      c("sample_1", "sample_2"),
+      c("asv_1", "asv_2", "asv_3")
+    )
+  )
+  ce <- new_community_estimates(
+    community_estimate = counts_to_proportions(counts),
+    replicates = lapply(1:4, function(x) counts_to_proportions(counts + x)),
+    method = "divnet",
+    data_type = "proportions",
+    sample_ids = rownames(counts),
+    feature_ids = colnames(counts),
+    provenance = list(list(step = "prior_step", args = list()))
+  )
+
+  result <- shannon(ce, base = 2)
 
   expect_length(result$provenance, 2)
   expect_provenance_step(result, step = "shannon", args = list(base = 2))
@@ -56,19 +102,19 @@ test_that("shannon extends the source mpd provenance chain", {
 
 # Correctness ----------------------------------------------------------------
 
-test_that("shannon computes entropy correctly (base 2)", {
+test_that("shannon is correct", {
   # sample_1: counts [2, 2, 0] -> proportions [0.5, 0.5] -> H = 1 bit
   # sample_2: counts [4, 2, 2] -> proportions [0.5, 0.25, 0.25] -> H = 1.5 bits
   counts <- matrix(
     c(
       # sample_1
-      2.0,
-      2.0,
+      2,
+      2,
       0.0,
       # sample_2
-      4.0,
-      2.0,
-      2.0
+      4,
+      2,
+      2
     ),
     byrow = TRUE,
     nrow = 2,
@@ -78,59 +124,112 @@ test_that("shannon computes entropy correctly (base 2)", {
     )
   )
 
-  result <- micropraxis(counts = counts) |> shannon(base = 2)
+  make_community_estimates <- function() {
+    # Use internal function to directly construct data how we want it for the test
+    new_community_estimates(
+      community_estimate = counts_to_proportions(counts),
+      replicates = lapply(1:4, function(x) {
+        counts_to_proportions(counts + x)
+      }),
+      method = "divnet",
+      data_type = "proportions",
+      sample_ids = rownames(counts),
+      feature_ids = colnames(counts),
+      provenance = list()
+    )
+  }
 
-  expect_equal(object = result$values[["sample_1"]], expected = 1)
-  expect_equal(object = result$values[["sample_2"]], expected = 1.5)
+  test_that("shannon computes entropy correctly (base 2) for divnet style estimates", {
+    ce <- make_community_estimates()
+    ce$method <- "divnet"
+
+    result <- shannon(ce, base = 2)
+
+    expect_equal(object = result$values[["sample_1"]], expected = 1)
+    expect_equal(object = result$values[["sample_2"]], expected = 1.5)
+
+    # Basically this, but calculated by hand
+    # sapply(1:4, function(x) shannon(counts + x, base = 2)) |>
+    #   apply(1, var, na.rm = TRUE)
+    expect_equal(
+      object = result$variances[["sample_1"]],
+      expected = 0.002530525,
+      tolerance = 0.00001
+    )
+    expect_equal(
+      object = result$variances[["sample_2"]],
+      expected = 0.000190256,
+      tolerance = 0.00001
+    )
+  })
+
+  test_that("shannon computes entropy correctly (base 2) for dirichlet style estimates", {
+    ce <- make_community_estimates()
+    ce$method <- "dirichlet"
+
+    result <- shannon(ce, base = 2)
+
+    # Basically this, but calculated by hand
+    # sapply(1:4, function(x) do_shannon(counts + x, base = 2)) |>
+    #   apply(1, mean, na.rm = TRUE)
+    expect_equal(
+      object = result$values[["sample_1"]],
+      expected = 1.520151,
+      tolerance = 0.00001
+    )
+    expect_equal(
+      object = result$values[["sample_2"]],
+      expected = 1.558186,
+      tolerance = 0.00001
+    )
+
+    # Basically this, but calculated by hand
+    # sapply(1:4, function(x) do_shannon(counts + x, base = 2)) |>
+    #   apply(1, var, na.rm = TRUE)
+    expect_equal(
+      object = result$variances[["sample_1"]],
+      expected = 0.002530525,
+      tolerance = 0.00001
+    )
+    expect_equal(
+      object = result$variances[["sample_2"]],
+      expected = 0.000190256,
+      tolerance = 0.00001
+    )
+  })
 })
 
 test_that("shannon excludes zeros from entropy calculation", {
-  # sample with one non-zero count has H = 0 regardless of zero counts
-  counts <- matrix(
+  # sample with one non-zero proportion has H = 0 regardless of zero proportions
+  zero_counts <- matrix(
     c(4.0, 0.0, 0.0),
     nrow = 1,
     dimnames = list("sample_1", c("asv_1", "asv_2", "asv_3"))
   )
+  ce <- new_community_estimates(
+    community_estimate = counts_to_proportions(zero_counts),
+    replicates = lapply(1:4, function(x) {
+      counts_to_proportions(zero_counts + x)
+    }),
+    method = "divnet",
+    data_type = "proportions",
+    sample_ids = "sample_1",
+    feature_ids = c("asv_1", "asv_2", "asv_3"),
+    provenance = list()
+  )
 
-  result <- micropraxis(counts = counts) |> shannon(base = 2)
+  result <- shannon(ce, base = 2)
 
   expect_equal(object = result$values[["sample_1"]], expected = 0)
 })
 
-test_that("shannon works on relative_abundance data_type", {
-  # Verify the state guard permits relative_abundance input.
-  # Proportions that sum to 1: [0.5, 0.25, 0.25] -> H = 1.5 bits
-  counts <- matrix(
-    c(0.5, 0.25, 0.25),
-    nrow = 1,
-    dimnames = list("sample_1", c("asv_1", "asv_2", "asv_3"))
-  )
-
-  x <- micropraxis(counts = counts)
-  # TODO: this is sort of a dirty hack, because we don't actually have a
-  # relative abundance function at the moment. But we also don't really let the
-  # user provide relative abundance data. This will need to be changed
-  # eventually.
-  data_type(x) <- "proportions"
-
-  result <- shannon(x, base = 2)
-
-  expect_equal(object = result$values[["sample_1"]], expected = 1.5)
-})
-
 # NA handling ----------------------------------------------------------------
 
-test_that("shannon fails if user has messed up the mpd object", {
-  counts <- matrix(
-    c(2.0, 2.0, 2.0),
-    nrow = 1,
-    dimnames = list("sample_1", c("asv_1", "asv_2", "asv_3"))
-  )
-
-  x <- micropraxis(counts)
+test_that("shannon fails if user has corrupted the community_estimates object", {
+  ce <- make_ce()
   # User does something naughty
-  x$counts[1, 2] <- NA
+  ce$community_estimate[1, 2] <- NA
 
-  # Shannon errors out because we have invalidated the mpd object
-  expect_error(shannon(x, base = 2), class = "micropraxis_assertion_error")
+  # Shannon errors out because we have invalidated the community_estimates object
+  expect_error(shannon(ce, base = 2), class = "micropraxis_assertion_error")
 })

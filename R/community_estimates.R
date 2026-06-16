@@ -137,6 +137,11 @@ check_community_estimates_fields <- function(x, stop_fn) {
 
   # TODO: check the matrices/data frames
 
+  if (anyNA(community_estimate)) {
+    # TODO: add test for this
+    stop_fn("community_estimate must not contain NA values")
+  }
+
   if (!is.character(method) || length(method) != 1 || is.na(method)) {
     stop_fn("method must be a single non-NA character string")
   }

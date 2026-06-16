@@ -7,8 +7,7 @@
 shannon(x, base)
 }
 \arguments{
-\item{x}{An \code{mpd} object with \code{data_type} \code{"counts"} or
-\code{"relative_abundance"}.}
+\item{x}{A \code{community_estimates} object with \code{data_type} \code{"proportions"}.}
 
 \item{base}{The base of the logarithm. Common options are \code{2} for bits,
 \code{10} for decimal digits, or \code{exp(1)} for nats.}
@@ -17,8 +16,8 @@ shannon(x, base)
 An \code{alpha} object.
 }
 \description{
-Computes the Shannon diversity index for each sample in an \code{mpd} object.
-Shannon entropy is calculated as:
+Computes the Shannon diversity index for each sample in a
+\code{community_estimates} object. Shannon entropy is calculated as:
 }
 \details{
 \code{H = -sum(p * log(p, base))}
