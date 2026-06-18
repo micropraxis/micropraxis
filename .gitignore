@@ -11,6 +11,6 @@
 /.Rprofile
 /.rules
 /.zed
-/_*
 /data-raw/**/.lib
+_*
 inst/doc
