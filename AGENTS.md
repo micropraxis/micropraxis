@@ -12,6 +12,8 @@ In source files (R, C++, headers), restrict all code, identifiers, and comments 
 - Mandatory S3 generics. All public accessors and object operations must be S3 generics, even if they currently have only a single default or class method.
 - Explicitness over abstraction. Prefer clear, direct code over clever generalization. Use `match.arg()` and `switch()` for dispatch. Always use `drop = FALSE` when subsetting matrices or data frames.
 - No unsolicited changes. Do not modify lines or files unrelated to the task. Do not refactor or restyle code that isn't broken.
+- Preserve existing comments. Do not remove, rewrite, relocate, or shorten existing comments unless the task explicitly requires updating the documented behaviour or the comment is demonstrably incorrect.
+- Inline rationale, don't append it. If you would include "Notes", "Design Decisions", "Caveats", or similar sections in your response, place that content as comments adjacent to the relevant code or tests instead. Comments should explain why something is implemented a particular way, documenting assumptions, invariants, edge cases, and non-obvious testing rationale, not restate what the code already does.
 - No placeholders. All generated code must be complete and functional. Do not emit `# TODO: implement` stubs.
 
 ## File Organisation
