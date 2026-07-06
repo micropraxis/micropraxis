@@ -23,21 +23,23 @@ TODO: `testthat::test_path` in a vignette feels weird
 Basic example:
 
 ```{r}
-linda_00_input <- readRDS(testthat::test_path(
-  "test_data",
-  "linda_00_input.rds"
-))
+# linda_00_input <- readRDS(testthat::test_path(
+#   "test_data",
+#   "linda_00_input.rds"
+# ))
 
-result <- micropraxis(
-  counts = t(linda_00_input$otus),
-  sample_data = linda_00_input$metadata
-) |>
-  winsorize(outlier_percentage = 0.03) |>
-  replace_zeros_linda() |>
-  clr(base = 2) |>
-  linda(
-    fixed_effects = "~ Smoke + Sex",
-    random_effects = "~ 1 | SubjectID",
-    p_adjustment_method = "BH"
-  )
+# result <- micropraxis(
+#   counts = t(linda_00_input$otus),
+#   sample_data = linda_00_input$metadata
+# ) |>
+#   winsorize(outlier_percentage = 0.03) |>
+#   replace_zeros_linda() |>
+#   clr(base = 2) |>
+#   linda(
+#     fixed_effects = "~ Smoke + Sex",
+#     random_effects = "~ 1 | SubjectID",
+#     p_adjustment_method = "BH"
+#   )
 ```
+
+(TODO: Uncomment this out when you're ready to write the vignette)
