@@ -47,7 +47,7 @@ Create a micropraxis data object (`mpd`) from the example data.
 
 ```{r create_mpd}
 mpd <- micropraxis(
-  counts = micropraxis::moving_pictures$counts,
+  counts = micropraxis::moving_pictures$counts[, 1:100],
   sample_data = micropraxis::moving_pictures$sample_data
 )
 ```
@@ -78,7 +78,7 @@ elapsed_time(ts)
 Finally, calculate the Shannon index of the modeled community and use the replicates to calculate variance in those values.
 
 ```{r calculate_shannon}
-shannon <- shannon2(x = community_estimates, base = exp(1))
+shannon <- shannon(x = community_estimates, base = exp(1))
 plot(shannon)
 ```
 
@@ -105,7 +105,7 @@ elapsed_time(ts)
 Now diversity:
 
 ```{r}
-shannon <- shannon2(x = community_estimates, base = exp(1))
+shannon <- shannon(x = community_estimates, base = exp(1))
 plot(shannon)
 ```
 
