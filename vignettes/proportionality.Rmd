@@ -15,10 +15,6 @@ knitr::opts_chunk$set(
 ```
 
 ```{r setup}
-# REMOVE THIS WHEN YOU'RE DONE
-devtools::load_all(recompile = FALSE)
-devtools::document()
-
 library(micropraxis)
 library(tictoc)
 library(tibble)
