@@ -15,13 +15,21 @@ Imports:
     Rcpp,
     stats
 Suggests:
+    circlize,
+    ComplexHeatmap,
+    dplyr,
+    ggforce,
+    ggplot2,
+    igraph,
     knitr,
     rmarkdown,
-    testthat (>= 3.0.0)
+    testthat (>= 3.0.0),
+    tibble,
+    tidyr
 LinkingTo:
     Rcpp,
     RcppEigen
-VignetteBuilder: 
+VignetteBuilder:
     knitr
 Config/roxygen2/version: 8.0.0
 Config/testthat/edition: 3

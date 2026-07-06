@@ -6,6 +6,11 @@
 \usage{
 \method{print}{micropraxis_phis_proportionality}(x, ...)
 }
+\arguments{
+\item{x}{an object}
+
+\item{...}{further arguments passed to or from other methods}
+}
 \description{
 Printing phis classes
 }

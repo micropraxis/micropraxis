@@ -12,6 +12,17 @@ phis(x, cutoffs, permutation_count, target_false_discovery_rate)
 
 \method{phis}{micropraxis_community_estimates}(x, cutoffs, permutation_count, target_false_discovery_rate)
 }
+\arguments{
+\item{x}{An object}
+
+\item{cutoffs}{A named vector of cutoff values for FDR testing}
+
+\item{permutation_count}{The number of permutations for FDR testing (e.g.,
+100)}
+
+\item{target_false_discovery_rate}{The target false discovery rate (e.g.,
+0.05)}
+}
 \description{
 Phi_s proportionality measure
 }

@@ -12,6 +12,9 @@ pca(x)
 
 \method{pca}{micropraxis_community_estimates}(x)
 }
+\arguments{
+\item{x}{An object}
+}
 \description{
 PCA
 }

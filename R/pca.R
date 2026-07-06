@@ -12,6 +12,8 @@ new_pca <- function(values, variances, pc_variance, provenance) {
 
 #' PCA
 #'
+#' @param x An object
+#'
 #' @export
 pca <- function(x) UseMethod("pca")
 
@@ -36,7 +38,7 @@ fix_ordination_signs <- function(ordinations) {
       b <- ordinations[[i + 1]]
 
       # Check the correlation between this ordination and the next one in the list, for the current axis.
-      cc <- cor(a[, axis], b[, axis]) |> round(4)
+      cc <- stats::cor(a[, axis], b[, axis]) |> round(4)
       # cor() returns NA when both vectors are near-constant (e.g., trailing PCoA
       # axes where scores are indistinguishable from zero); treat as correlation 1
       # to skip the flip, since the sign is meaningless for these axes anyway.
@@ -61,7 +63,7 @@ fix_ordination_signs <- function(ordinations) {
         # Check
         a <- ordinations[[i]]
         b <- ordinations[[i + 1]]
-        cc_new <- cor(a[, axis], b[, axis]) |> round(4)
+        cc_new <- stats::cor(a[, axis], b[, axis]) |> round(4)
         cc_new <- ifelse(is.na(cc_new), 1, cc_new)
 
         # TODO: pkg condition

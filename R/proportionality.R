@@ -1,5 +1,15 @@
 #' Phi_s proportionality measure
 #'
+#' @param x An object
+#'
+#' @param cutoffs A named vector of cutoff values for FDR testing
+#'
+#' @param permutation_count The number of permutations for FDR testing (e.g.,
+#' 100)
+#'
+#' @param target_false_discovery_rate The target false discovery rate (e.g.,
+#' 0.05)
+#'
 #' @export
 #'
 phis <- function(x, cutoffs, permutation_count, target_false_discovery_rate) {
@@ -122,6 +132,9 @@ new_phis_proportionality <- function(
 
 #' Printing phis classes
 #'
+#' @param x an object
+#' @param ... further arguments passed to or from other methods
+#'
 #' @export
 print.micropraxis_phis_proportionality <- function(x, ...) {
   cat(
@@ -145,6 +158,8 @@ print.micropraxis_phis_proportionality <- function(x, ...) {
 #'
 #' @return List with keys: `values`, `variances`, `false_discovery_rates`,
 #' `cutoff`.
+#'
+#' @noRd
 #'
 estimate_phis <- function(
   sample_x_feature_clr_replicates,
@@ -205,6 +220,8 @@ estimate_phis <- function(
 #'
 #' @return List with keys: `values`, `false_discovery_rates`, `cutoff`.
 #'
+#' @noRd
+#'
 estimate_phis_no_replicates <- function(
   sample_x_feature_clr,
   cutoffs,
@@ -212,7 +229,7 @@ estimate_phis_no_replicates <- function(
   target_false_discovery_rate
 ) {
   result <- glue_estimate_phis_no_replicates(
-    sample_x_feature_clr_replicates,
+    sample_x_feature_clr,
     cutoffs,
     permutation_count
   )
