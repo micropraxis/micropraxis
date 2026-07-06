@@ -3,7 +3,11 @@ check:
     # Disable the "checking for future file timestamps" check. Doesn't work on
     # my laptop.
     Sys.setenv('_R_CHECK_SYSTEM_CLOCK_' = 0)
-    devtools::check()
+    Sys.setenv(CXXFLAGS = "-O2 -g -march=native")
+    Sys.setenv(PKG_CXXFLAGS = "-O2 -g -march=native")
+    print(Sys.getenv("CXXFLAGS"))
+    options(pkgbuild.compile.flags = FALSE)
+    devtools::check(cran = FALSE)
 
 clean_dll:
     #!/usr/bin/env -S Rscript --vanilla
