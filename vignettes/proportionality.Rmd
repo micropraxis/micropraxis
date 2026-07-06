@@ -1,0 +1,279 @@
+---
+title: "Proportionality"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Proportionality}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>"
+)
+```
+
+```{r setup}
+# REMOVE THIS WHEN YOU'RE DONE
+devtools::load_all(recompile = FALSE)
+devtools::document()
+
+library(micropraxis)
+library(tictoc)
+library(tibble)
+library(ggplot2)
+library(ggridges)
+library(tidyr)
+library(dplyr)
+library(purrr)
+
+set.seed(39847)
+
+timer <- new_timer()
+
+pr <- function(df, msg = NULL, rows = 5, cols = 5, round_to = 2) {
+  if (!is.null(msg)) {
+    cat(msg, "\n", sep = "")
+  }
+  show_rows <- min(nrow(df), rows)
+  show_cols <- min(ncol(df), cols)
+
+  df[seq_len(show_rows), seq_len(show_cols)] |> round(round_to) |> print()
+  cat("\n")
+}
+```
+
+
+Take a small sample of features, based on their size. They are already arranged by count:
+
+```{r}
+colSums(moving_pictures$counts) |> plot()
+```
+
+So we can take the first N that we want.
+ 
+```{r}
+nfeatures <- 100
+tiny_counts <- moving_pictures$counts[, seq_len(nfeatures)]
+
+PERMUTATION_COUNT <- 250
+DIRICHLET_DRAWS <- 128
+TARGET_FDR_RATE <- 0.05
+
+timer$start("mp and dirichlet")
+x <- micropraxis(
+  counts = tiny_counts,
+  sample_data = moving_pictures$sample_data
+) |>
+  dirichlet_community_estimates(
+    replicates = DIRICHLET_DRAWS,
+    pseudocount = 0.5
+  ) |>
+  clr(base = exp(1))
+timer$stop()
+```
+
+Really filtering should take into account samples size, feature prevalence, total feature abuncance. The issue with total feature abundance is that something can be really abundant, but only be like three samples and then we still won't be able to say anything about it. It's proportionality to other stuff because it's just not enough observations. Almost everything we know about it is going to be noise or you know this sort of randomness from the 0.5 prior.
+
+
+```{r}
+tibble(
+  prevalence = (tiny_counts |> apply(1, \(x) x > 0) |> rowSums()) /
+    nrow(tiny_counts),
+  abundance = tiny_counts |> colSums()
+) |>
+  ggplot(aes(x = abundance, y = prevalence)) +
+  geom_point() +
+  scale_x_log10() +
+  geom_smooth(method = "lm") +
+  xlab("Feature Abundance") +
+  ylab("Feature Prevalence")
+```
+
+Takes a few seconds with the top 100 features.
+
+```{r}
+cutoffs <- seq(from = 0.01, to = 1, by = 0.01)
+names(cutoffs) <- cutoffs
+
+timer$start("Hello, Proportionality!")
+hello <- x |>
+  phis(
+    cutoffs = cutoffs,
+    permutation_count = PERMUTATION_COUNT,
+    target_false_discovery_rate = TARGET_FDR_RATE
+  )
+timer$stop()
+
+hello$values |> pr()
+hello$variances |> pr()
+hello$false_discovery_rates |> head()
+hello$cutoff
+```
+
+```{r}
+hello$false_discovery_rates |>
+  mutate(FalseDiscoveryRate = pmin(FalseDiscoveryRate, 1)) |>
+  ggplot(aes(x = Cutoff, y = FalseDiscoveryRate)) +
+  geom_path() +
+  xlab(expression(phi[s])) +
+  ylab("False Discovery Rate")
+```
+
+TODO: check if cutoff is < or <=
+
+Look at all the phi values:
+
+```{r}
+inner_join(
+  hello$values |>
+    as.data.frame() |>
+    rownames_to_column("FeatureA") |>
+    pivot_longer(-FeatureA, names_to = "FeatureB", values_to = "phi_s"),
+  hello$variances |>
+    as.data.frame() |>
+    rownames_to_column("FeatureA") |>
+    pivot_longer(-FeatureA, names_to = "FeatureB", values_to = "variance")
+) |>
+  filter(FeatureA < FeatureB) |>
+  mutate(BelowCutoff = phi_s < hello$cutoff) |>
+  unite(Pair, FeatureA, FeatureB) |>
+  ggplot(aes(x = phi_s, y = reorder(Pair, -phi_s))) +
+  geom_linerange(
+    aes(
+      xmin = phi_s - 2 * sqrt(variance),
+      xmax = phi_s + 2 * sqrt(variance)
+    ),
+    alpha = 0.1
+  ) +
+  geom_point(size = 1) +
+  geom_vline(xintercept = hello$cutoff, linetype = "dashed") +
+  scale_x_log10() +
+  theme_classic() +
+  theme(axis.text.y = element_blank(), axis.ticks.y = element_blank()) +
+  ylab("Feature Pair") +
+  xlab(expression(phi[s]))
+```
+
+
+Let's make a little network of features that have phi_s values below the FDR cutoff.
+
+```{r}
+library(igraph)
+
+phis_long <- hello$values |>
+  as.data.frame() |>
+  rownames_to_column("FeatureA") |>
+  pivot_longer(-FeatureA, names_to = "FeatureB", values_to = "PhiS") |>
+  filter(PhiS < (hello$cutoff / 1)) |>
+  # Only keep one of the pairs (A-B only not B-A, not A-A, not B-B)
+  filter(FeatureA < FeatureB) |>
+  mutate(Weight = 1 / PhiS)
+phis_long
+
+graph <- igraph::graph_from_data_frame(
+  phis_long |> select(-PhiS),
+  directed = FALSE
+)
+
+plot(graph, edge.width = igraph::E(graph)$Weight, vertex.label = NA)
+```
+
+We could make dendrograms too.  It's a bit trickier because we would like to "zero out" any PhiS values that are above the FDR cutoff.  However, since it's acting like a distance, we need to put those values to Infinity.  But that will break all clustering algorithms.  We can get pretty much the same effect by setting any PhiS over the cutoff to some "big" number.  You can play with it, but generally anything from the max observed phi_s value and higher will give pretty much the same dendrograms.
+
+```{r}
+fill_value <- max(hello$values) * 10
+max_good_phis <- max(phis_long$PhiS)
+phis_wide <- phis_long |>
+  select(-Weight) |>
+  pivot_wider(
+    values_from = PhiS,
+    names_from = FeatureB,
+    values_fill = fill_value
+  ) |>
+  column_to_rownames("FeatureA") |>
+  as.matrix()
+
+ComplexHeatmap::Heatmap(
+  phis_wide,
+  name = "PhiS",
+  row_labels = rep("", times = nrow(phis_wide)),
+  column_labels = rep("", times = ncol(phis_wide)),
+  col = circlize::colorRamp2(
+    breaks = c(0, max_good_phis, fill_value),
+    colors = c("#000000", "#DDDDDD", "#FFFFFF"),
+    space = "LAB"
+  ),
+  heatmap_legend_param = list(
+    at = c(0, max_good_phis / 2, max_good_phis),
+    labels = c(
+      "0",
+      format(max_good_phis / 2, digits = 2),
+      format(max_good_phis, digits = 2)
+    )
+  ),
+  clustering_method_rows = "ward.D2",
+  clustering_method_columns = "ward.D2"
+)
+
+# All pairs, but values above cutoff are "ignored"
+
+all_pairs <- hello$values
+all_pairs[all_pairs >= max_good_phis] <- fill_value * 10
+ComplexHeatmap::Heatmap(
+  all_pairs,
+  name = "PhiS",
+  row_labels = rep("", times = nrow(all_pairs)),
+  column_labels = rep("", times = ncol(all_pairs)),
+  col = circlize::colorRamp2(
+    breaks = c(0, max_good_phis, fill_value * 10),
+    colors = c("#000000", "#DDDDDD", "#FFFFFF"),
+    space = "LAB"
+  ),
+  heatmap_legend_param = list(
+    at = c(0, max_good_phis / 2, max_good_phis),
+    labels = c(
+      "0",
+      format(max_good_phis / 2, digits = 2),
+      format(max_good_phis, digits = 2)
+    )
+  ),
+  clustering_method_rows = "complete",
+  clustering_method_columns = "complete"
+)
+```
+
+Another fun thing to do is to plot the CLR values of some of the features across the samples.  Rather than let every feature sit in the same panel, we can group them by our cluster membership as defined by the connected components of the graph.  We could do something similar with cuts from the dendrogram too.
+
+```{r}
+keep_these_features <- c(phis_long$FeatureA, phis_long$FeatureB) |> unique()
+length(keep_these_features)
+
+connected_components <- igraph::components(graph)
+
+# Make sure all the features we want are here
+stopifnot(all(names(connected_components$membership) %in% keep_these_features))
+
+
+x |>
+  community_estimate() |>
+  as.data.frame() |>
+  rownames_to_column("Sample") |>
+  as_tibble() |>
+  pivot_longer(-Sample, names_to = "Feature", values_to = "CLR") |>
+  filter(Feature %in% keep_these_features) |>
+  left_join(tibble(
+    Feature = names(connected_components$membership),
+    Cluster = as.factor(connected_components$membership)
+  )) |>
+  left_join(moving_pictures$sample_data |> rownames_to_column("Sample")) |>
+  ggplot(aes(x = Sample, y = CLR, group = Feature, color = BodySite)) +
+  facet_wrap(~Cluster) +
+  geom_path() +
+  theme(axis.text.x = element_text(angle = 90, hjust = 1, size = 6))
+```
+
+```{r}
+1
+```

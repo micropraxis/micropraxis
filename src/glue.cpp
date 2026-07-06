@@ -1,12 +1,61 @@
 #include "micropraxis/data.h"
 #include "micropraxis/error.h"
 #include "micropraxis/fit_aitchison.h"
+#include "micropraxis/proportionality.h"
 #include "micropraxis/transforms.h"
 #include "rng_normal_r.h"
 #include "rng_uniform_r.h"
 #include <RcppEigen.h>
 
 // [[Rcpp::depends(RcppEigen)]]
+
+// [[Rcpp::export]]
+Rcpp::List glue_estimate_phis(
+    const std::vector<Eigen::MatrixXd> &sample_x_feature_clr_replicates,
+    const Eigen::VectorXd &cutoffs, const size_t permutation_count) {
+  RngUniformR rng_uniform;
+
+  try {
+    auto result = micropraxis::proportionality::estimate_phis(
+        sample_x_feature_clr_replicates, cutoffs, permutation_count,
+        rng_uniform);
+
+    return Rcpp::List::create(Rcpp::Named("values") = Rcpp::wrap(result.values),
+                              Rcpp::Named("variances") =
+                                  Rcpp::wrap(result.variances),
+                              Rcpp::Named("false_discovery_rates") =
+                                  Rcpp::wrap(result.false_discovery_rates));
+  } catch (const micropraxis::Error &e) {
+    // catches any other micropraxis error
+    Rcpp::stop(e.what());
+  } catch (const std::exception &e) {
+    // catches Eigen errors, stdlib errors, etc.
+    Rcpp::stop("Internal error: %s", e.what());
+  }
+}
+
+// [[Rcpp::export]]
+Rcpp::List
+glue_estimate_phis_no_replicates(const Eigen::MatrixXd &sample_x_feature_clr,
+                                 const Eigen::VectorXd &cutoffs,
+                                 const size_t permutation_count) {
+  RngUniformR rng_uniform;
+
+  try {
+    auto result = micropraxis::proportionality::estimate_phis_no_replicates(
+        sample_x_feature_clr, cutoffs, permutation_count, rng_uniform);
+
+    return Rcpp::List::create(Rcpp::Named("values") = Rcpp::wrap(result.values),
+                              Rcpp::Named("false_discovery_rates") =
+                                  Rcpp::wrap(result.false_discovery_rates));
+  } catch (const micropraxis::Error &e) {
+    // catches any other micropraxis error
+    Rcpp::stop(e.what());
+  } catch (const std::exception &e) {
+    // catches Eigen errors, stdlib errors, etc.
+    Rcpp::stop("Internal error: %s", e.what());
+  }
+}
 
 // [[Rcpp::export]]
 Rcpp::List glue_fit_aitchison(const Eigen::MatrixXd &counts,

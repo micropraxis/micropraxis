@@ -11,6 +11,32 @@ Rcpp::Rostream<true>&  Rcpp::Rcout = Rcpp::Rcpp_cout_get();
 Rcpp::Rostream<false>& Rcpp::Rcerr = Rcpp::Rcpp_cerr_get();
 #endif
 
+// glue_estimate_phis
+Rcpp::List glue_estimate_phis(const std::vector<Eigen::MatrixXd>& sample_x_feature_clr_replicates, const Eigen::VectorXd& cutoffs, const size_t permutation_count);
+RcppExport SEXP _micropraxis_glue_estimate_phis(SEXP sample_x_feature_clr_replicatesSEXP, SEXP cutoffsSEXP, SEXP permutation_countSEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::RNGScope rcpp_rngScope_gen;
+    Rcpp::traits::input_parameter< const std::vector<Eigen::MatrixXd>& >::type sample_x_feature_clr_replicates(sample_x_feature_clr_replicatesSEXP);
+    Rcpp::traits::input_parameter< const Eigen::VectorXd& >::type cutoffs(cutoffsSEXP);
+    Rcpp::traits::input_parameter< const size_t >::type permutation_count(permutation_countSEXP);
+    rcpp_result_gen = Rcpp::wrap(glue_estimate_phis(sample_x_feature_clr_replicates, cutoffs, permutation_count));
+    return rcpp_result_gen;
+END_RCPP
+}
+// glue_estimate_phis_no_replicates
+Rcpp::List glue_estimate_phis_no_replicates(const Eigen::MatrixXd& sample_x_feature_clr, const Eigen::VectorXd& cutoffs, const size_t permutation_count);
+RcppExport SEXP _micropraxis_glue_estimate_phis_no_replicates(SEXP sample_x_feature_clrSEXP, SEXP cutoffsSEXP, SEXP permutation_countSEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::RNGScope rcpp_rngScope_gen;
+    Rcpp::traits::input_parameter< const Eigen::MatrixXd& >::type sample_x_feature_clr(sample_x_feature_clrSEXP);
+    Rcpp::traits::input_parameter< const Eigen::VectorXd& >::type cutoffs(cutoffsSEXP);
+    Rcpp::traits::input_parameter< const size_t >::type permutation_count(permutation_countSEXP);
+    rcpp_result_gen = Rcpp::wrap(glue_estimate_phis_no_replicates(sample_x_feature_clr, cutoffs, permutation_count));
+    return rcpp_result_gen;
+END_RCPP
+}
 // glue_fit_aitchison
 Rcpp::List glue_fit_aitchison(const Eigen::MatrixXd& counts, const int base_taxa_index, const Eigen::MatrixXd& covariates, const int em_iterations, const int em_burn, const double step_size, const int mc_iterations, const int mc_burn, const double zero_replacement_value);
 RcppExport SEXP _micropraxis_glue_fit_aitchison(SEXP countsSEXP, SEXP base_taxa_indexSEXP, SEXP covariatesSEXP, SEXP em_iterationsSEXP, SEXP em_burnSEXP, SEXP step_sizeSEXP, SEXP mc_iterationsSEXP, SEXP mc_burnSEXP, SEXP zero_replacement_valueSEXP) {
@@ -44,6 +70,8 @@ END_RCPP
 }
 
 static const R_CallMethodDef CallEntries[] = {
+    {"_micropraxis_glue_estimate_phis", (DL_FUNC) &_micropraxis_glue_estimate_phis, 3},
+    {"_micropraxis_glue_estimate_phis_no_replicates", (DL_FUNC) &_micropraxis_glue_estimate_phis_no_replicates, 3},
     {"_micropraxis_glue_fit_aitchison", (DL_FUNC) &_micropraxis_glue_fit_aitchison, 9},
     {"_micropraxis_glue_to_composition_matrix", (DL_FUNC) &_micropraxis_glue_to_composition_matrix, 2},
     {NULL, NULL, 0}
