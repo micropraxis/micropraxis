@@ -63,11 +63,31 @@ filter_samples.micropraxis_mpd <- function(x, where) {
   }
 
   filtered_counts <- counts(x)[where, , drop = FALSE]
-  filtered_sample_data <- sample_data(x)[where, , drop = FALSE]
+
+  if (any(colSums(filtered_counts) == 0)) {
+    feature_ids <- colnames(filtered_counts)[colSums(filtered_counts) == 0]
+
+    features_with_zero_counts <- paste0(
+      "feature_ids: ",
+      paste(feature_ids, collapse = ", ")
+    )
+
+    message <- paste0(
+      "some features in have zero counts after filtering (you should filter out these features)",
+      "\n",
+      features_with_zero_counts
+    )
+
+    warn_micropraxis(message)
+  }
 
   filtered_x <- x
   filtered_x$counts <- filtered_counts
-  filtered_x$sample_data <- filtered_sample_data
+
+  if (!is.null(sample_data(x))) {
+    filtered_sample_data <- sample_data(x)[where, , drop = FALSE]
+    filtered_x$sample_data <- filtered_sample_data
+  }
 
   if (is.null(rownames(filtered_counts))) {
     stop_internal("filtered_counts had no rownames")

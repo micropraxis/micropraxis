@@ -69,6 +69,8 @@ data_type.micropraxis_mpd <- function(x) x$state$data_type
 # with clear and actionable error messages. That is, we don't want the user to
 # think they did something wrong if it is an internal error.
 check_mpd_fields <- function(x, stop_fn) {
+  # TODO: need to check the taxonomy table
+
   if (!inherits(x, "micropraxis_mpd")) {
     stop_fn("x must be a micropraxis_mpd object")
   }
