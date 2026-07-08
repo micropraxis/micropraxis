@@ -38,7 +38,7 @@ describe("filtering", {
       )
 
       expect_error(
-        filter_features(x, where = matrix(TRUE, 4, 5)),
+        filter_features(x, where = matrix(TRUE, nrow = 4, ncol = 5)),
         class = "micropraxis_assertion_error"
       )
     })
@@ -249,5 +249,219 @@ describe("filtering", {
     describe("state", {})
   })
 
-  describe("filtering samples", {})
+  describe("filtering samples", {
+    it("fails if where isn't a logical vector", {
+      x <- micropraxis(
+        counts = test_count_table(),
+        sample_data = test_sample_data()
+      )
+
+      expect_error(
+        filter_samples(x, where = matrix(TRUE, nrow = 4, ncol = 5)),
+        class = "micropraxis_assertion_error"
+      )
+    })
+
+    it("doesn't change the original object", {
+      x <- micropraxis(
+        counts = test_count_table(),
+        sample_data = test_sample_data()
+      )
+
+      y <- filter_samples(x, where = c(TRUE, TRUE, FALSE, FALSE))
+
+      expect_equal(
+        x,
+        micropraxis(
+          counts = test_count_table(),
+          sample_data = test_sample_data()
+        )
+      )
+    })
+
+    describe("with logical vectors", {
+      it("works with explicitly provided logical vector", {
+        x <- micropraxis(
+          counts = test_count_table(),
+          sample_data = test_sample_data()
+        )
+
+        expected <- micropraxis(
+          counts = test_count_table()[1:2, , drop = FALSE],
+          sample_data = test_sample_data()[1:2, , drop = FALSE]
+        )
+
+        actual <- x |>
+          filter_samples(where = c(TRUE, TRUE, FALSE, FALSE))
+
+        expect_equal(actual, expected)
+      })
+
+      it("handles 'fancy' filtering...it's just a logical after all", {
+        x <- micropraxis(
+          counts = test_count_table(),
+          sample_data = test_sample_data()
+        )
+
+        expected <- micropraxis(
+          counts = test_count_table()[2:4, , drop = FALSE],
+          sample_data = test_sample_data()[2:4, , drop = FALSE]
+        )
+
+        # Samples whose counts in features 3 through 5 are greater than 15000
+        actual <- filter_samples(
+          x,
+          where = counts(x) |>
+            apply(1, function(sample) {
+              sum(sample[3:5]) > 15000
+            })
+        )
+
+        expect_equal(actual, expected)
+      })
+    })
+
+    describe("filtering with functions", {
+      it("handles 'fancy' filtering...it's just a logical after all", {
+        x <- micropraxis(
+          counts = test_count_table(),
+          sample_data = test_sample_data()
+        )
+
+        expected <- micropraxis(
+          counts = test_count_table()[2:4, , drop = FALSE],
+          sample_data = test_sample_data()[2:4, , drop = FALSE]
+        )
+
+        actual <- filter_samples(x, where = function(sample) {
+          sum(sample[3:5]) > 15000
+        })
+
+        expect_equal(actual, expected)
+      })
+    })
+
+    describe("edge cases", {
+      describe("edge cases that work out okay", {
+        it("handles the case where only one sample remains after filtering", {
+          x <- micropraxis(
+            counts = test_count_table(),
+            sample_data = test_sample_data()
+          )
+
+          expected <- micropraxis(
+            counts = test_count_table()[4, , drop = FALSE],
+            sample_data = test_sample_data()[4, , drop = FALSE]
+          )
+
+          actual <- filter_samples(
+            x,
+            where = c(FALSE, FALSE, FALSE, TRUE)
+          )
+
+          expect_equal(actual, expected)
+        })
+
+        it("treats NA the same as false", {
+          x <- micropraxis(
+            counts = test_count_table(),
+            sample_data = test_sample_data()
+          )
+
+          expected <- filter_samples(
+            x,
+            where = c(FALSE, TRUE, FALSE, TRUE)
+          )
+
+          actual <- filter_samples(
+            x,
+            where = c(NA, TRUE, FALSE, TRUE)
+          )
+
+          expect_equal(actual, expected)
+        })
+      })
+
+      describe("failures", {
+        it("fails if the logical vector is not the same length as num samples", {
+          x <- micropraxis(
+            counts = test_count_table(),
+            sample_data = test_sample_data()
+          )
+
+          expect_error(
+            x |> filter_samples(where = c(TRUE, TRUE, FALSE)),
+            class = "micropraxis_assertion_error"
+          )
+        })
+
+        it("fails if the vector isn't logical", {
+          # E.g., user tries to filter by ID or something
+          x <- micropraxis(
+            counts = test_count_table(),
+            sample_data = test_sample_data()
+          )
+
+          expect_error(
+            x |> filter_samples(where = letters[1:4]),
+            class = "micropraxis_assertion_error"
+          )
+        })
+
+        it("fails if the user tries to remove all samples", {
+          x <- micropraxis(
+            counts = test_count_table(),
+            sample_data = test_sample_data()
+          )
+
+          expect_error(
+            x |> filter_samples(where = rep(FALSE, nrow(test_count_table()))),
+            class = "micropraxis_assertion_error"
+          )
+        })
+
+        it("fails if the predicate produces more than one logical value", {
+          x <- micropraxis(
+            counts = test_count_table(),
+            sample_data = test_sample_data()
+          )
+
+          expect_error(
+            filter_samples(x, where = function(sample) sample > 50),
+            class = "micropraxis_assertion_error"
+          )
+        })
+
+        it("fails if the predicate produces a non-logical value", {
+          x <- micropraxis(
+            counts = test_count_table(),
+            sample_data = test_sample_data()
+          )
+
+          expect_error(
+            filter_samples(x, where = function(sample) 50),
+            class = "micropraxis_assertion_error"
+          )
+        })
+      })
+
+      describe("warnings", {
+        it("warns if the user tries to remove no samples", {
+          x <- micropraxis(
+            counts = test_count_table(),
+            sample_data = test_sample_data()
+          )
+
+          expect_warning(
+            x |> filter_samples(where = rep(TRUE, nrow(test_count_table()))),
+            class = "micropraxis_warning"
+          )
+        })
+      })
+    })
+
+    describe("provenance", {})
+
+    describe("state", {})
+  })
 })
