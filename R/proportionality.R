@@ -5,7 +5,8 @@
 #' @param cutoffs A named vector of cutoff values for FDR testing
 #'
 #' @param permutation_count The number of permutations for FDR testing (e.g.,
-#' 100)
+#' 100) TODO: describe how it interacts with the replicates of community
+#' estimates object
 #'
 #' @param target_false_discovery_rate The target false discovery rate (e.g.,
 #' 0.05)

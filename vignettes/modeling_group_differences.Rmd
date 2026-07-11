@@ -1,0 +1,205 @@
+---
+title: "Modeling Group Differences"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Modeling Group Differences}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>"
+)
+```
+
+```{r setup}
+library(micropraxis)
+```
+
+```{r}
+set.seed(324987)
+
+x <- micropraxis(
+  counts = moving_pictures$counts,
+  sample_data = moving_pictures$sample_data
+) |>
+  dirichlet_community_estimates(replicates = 12, pseudocount = 0.5) |>
+  clr(base = exp(1))
+
+y <- permdisp(x, grouping_variable = "BodySite", ordination_max_dimensions = 10)
+```
+
+Plots!
+
+```{r}
+library(ggplot2)
+# library(RColorBrewer)
+library(ggforce)
+```
+
+You may want to visually compare the dinstances to group centroids within each group.  If they look a lot different, then the permdisp test will probably indicate a significant difference between group dispersions.
+
+```{r}
+y$group_distances |>
+  ggplot(aes(y = distance, x = group, fill = group)) +
+  geom_boxplot() +
+  ylab("Distance to Group Centroid") +
+  xlab("Body Site") +
+  labs(fill = "Body Site")
+```
+
+What's the p-value for the test?
+
+```{r}
+y$p_value
+```
+
+That's less than the commonly used critical value of 0.05, so we reject the null hypothesis that there is homogeneity of group variances.
+
+If you want to take a look at the null distribution of F-values you can do that. The density curve represents the permuted F-values across all replicates.  The dashed line is the posterior mean F-value. (Or in the case of DivNet replicates, it would be the mean F-value using DivNet's fitted community as the community estimate.).
+
+```{r}
+data.frame(f_null = y$f_values_null_distribution) |>
+  ggplot(aes(x = f_null)) +
+  geom_histogram() +
+  geom_vline(
+    xintercept = y$f_value_mean,
+    linetype = "dashed",
+    color = "#666"
+  ) +
+  xlab("F-value") +
+  ylab("Count")
+```
+
+There are so few replicates compared to the null distribution, that it doesn't make too much sense to show histograms of both on the same plot.
+
+You could take a look at the data by itself though.
+
+```{r}
+data.frame(f_value = y$replicate_f_values) |>
+  ggplot(aes(x = f_value)) +
+  geom_histogram() +
+  xlab("F-value") +
+  ylab("Count")
+```
+
+
+Okay, so the permdisp output gives us a high F-value (which tells us that the variance between body sites is higher than variance within body sites), and the permutation test shows that this F-value is higher than we would expect to see by random chance.
+
+One other neat thing you can look at is the variation in the individual sample's distances to the group centroid.  We can do this because we're calculating these things on community estimates objects.
+
+```{r}
+y$group_distances |>
+  ggplot(aes(x = sample, y = distance, fill = group)) +
+  geom_bar(stat = "identity") +
+  geom_linerange(
+    aes(ymin = distance - 2 * error, ymax = distance + 2 * error),
+    color = "#666"
+  ) +
+  xlab("Sample") +
+  ylab("Distance to Group Centroid") +
+  theme(axis.text.x = element_text(angle = 90, size = 8))
+```
+
+This can be useful to give you an idea of how noisy those distances are just based on the uncertainty of the sequencing data. (If you're using DivNet community estimates that interpretation is a little different.)
+
+Finally, you may want to take a look at the ordination along with the centroids.  Here's how you can do it.
+
+```{r}
+ordination_data <- data.frame(
+  Sample = rownames(y$ordination),
+
+  PC1 = y$ordination[, "PC1"],
+  PC2 = y$ordination[, "PC2"],
+
+  PC1_error = 2 * sqrt(y$ordination_variance[, "PC1"]),
+  PC2_error = 2 * sqrt(y$ordination_variance[, "PC2"]),
+
+  row.names = rownames(y$ordination)
+)
+
+ordination_data <- merge(ordination_data, sample_data(x), by = "row.names")
+
+centroid_data <- data.frame(
+  BodySite = rownames(y$centroids),
+  PC1 = y$centroids[, "PC1"],
+  PC2 = y$centroids[, "PC2"],
+  PC1_error = 2 * sqrt(y$centroids_variance[, "PC1"]),
+  PC2_error = 2 * sqrt(y$centroids_variance[, "PC2"])
+)
+
+ordination_data <- merge(
+  ordination_data,
+  centroid_data,
+  by = "BodySite",
+  suffixes = c("", "_centroid")
+)
+
+ordination_data |>
+  ggplot() +
+
+  # Line segments connecting sample means to the centroid means
+  geom_segment(aes(
+    x = PC1,
+    xend = PC1_centroid,
+    y = PC2,
+    yend = PC2_centroid,
+    color = BodySite
+  )) +
+
+  # Centroid ellipsed
+  geom_ellipse(
+    aes(
+      x0 = PC1,
+      y0 = PC2,
+      a = PC1_error,
+      b = PC2_error,
+      fill = BodySite,
+      color = BodySite,
+      linetype = "Centroid",
+      linewidth = "Centroid",
+      angle = 0
+    ),
+    data = centroid_data,
+    alpha = 0.05
+  ) +
+  # Centroid points
+  geom_point(
+    aes(x = PC1, y = PC2, size = "Centroid", color = BodySite),
+    data = centroid_data
+  ) +
+
+  # Sample points
+  geom_point(aes(x = PC1, y = PC2, color = BodySite, size = "Sample")) +
+  # 95% confidence ellipses for the samples
+  geom_ellipse(
+    aes(
+      x0 = PC1,
+      y0 = PC2,
+      a = PC1_error,
+      b = PC2_error,
+      fill = BodySite,
+      color = BodySite,
+      linetype = "Sample",
+      linewidth = "Sample",
+      angle = 0
+    ),
+    alpha = 0.05
+    # color = "transparent"
+  ) +
+  # geom_ellipse(data = centroid_data, alpha = 0.1) +
+  coord_cartesian(ratio = 1) +
+  labs(color = "Body Site", fill = "Body Site") +
+  scale_size_manual(name = "Which", values = c("Sample" = 1, "Centroid" = 4)) +
+  scale_linetype_manual(
+    name = "Which",
+    values = c("Sample" = "15", "Centroid" = "solid")
+  ) +
+  scale_linewidth_manual(
+    name = "Which",
+    values = c("Sample" = 0.5, "Centroid" = 1)
+  ) +
+  theme_classic()
+```

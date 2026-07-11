@@ -1,0 +1,141 @@
+describe("group_by", {
+  it("works if one of the levels only has a single row in the data", {
+    data <- matrix(
+      # fmt: skip
+      c(
+        # sample 1
+        1, 10,
+        # sample 2
+        2, 20,
+        # sample 3
+        3, 30
+      ),
+      nrow = 3,
+      ncol = 2,
+      byrow = TRUE,
+      dimnames = list(
+        Sample = c("Sample_1", "Sample_2", "Sample_3"),
+        Feature = c("Feature_1", "Feature_2")
+      )
+    )
+
+    metadata <- data.frame(
+      group = c("A", "B", "B"),
+      row.names = c("Sample_1", "Sample_2", "Sample_3")
+    )
+
+    result <- group_by(data, metadata, "group")
+
+    expect_equal(length(result), 2)
+    # It doesn't collapse anything down to a vector
+    expect_s3_class(result[[1]], "data.frame")
+    expect_s3_class(result[[2]], "data.frame")
+
+    expect_equal(
+      result[[1]],
+      data.frame(
+        Feature_1 = 1,
+        Feature_2 = 10,
+        row.names = "Sample_1"
+      )
+    )
+
+    expect_equal(
+      result[[2]],
+      data.frame(
+        Feature_1 = c(2, 3),
+        Feature_2 = c(20, 30),
+        row.names = c("Sample_2", "Sample_3")
+      )
+    )
+  })
+
+  describe("when there are more samples and groups in metadata than in data", {
+    it("only includes samples and levels in the actual data", {
+      data <- matrix(
+        # fmt: skip
+        c(
+          # sample 1
+          1, 10,
+          # sample 2
+          2, 20,
+          # sample 3
+          3, 30
+        ),
+        nrow = 3,
+        ncol = 2,
+        byrow = TRUE,
+        dimnames = list(
+          Sample = c("Sample_1", "Sample_2", "Sample_3"),
+          Feature = c("Feature_1", "Feature_2")
+        )
+      )
+
+      metadata <- data.frame(
+        group = c("A", "B", "B", "C"),
+        row.names = c("Sample_1", "Sample_2", "Sample_3", "Sample_4")
+      )
+
+      result <- group_by(data, metadata, "group")
+
+      expect_equal(length(result), 2)
+
+      expect_equal(
+        result[[1]],
+        data.frame(
+          Feature_1 = 1,
+          Feature_2 = 10,
+          row.names = "Sample_1"
+        )
+      )
+
+      expect_equal(
+        result[[2]],
+        data.frame(
+          Feature_1 = c(2, 3),
+          Feature_2 = c(20, 30),
+          row.names = c("Sample_2", "Sample_3")
+        )
+      )
+
+      it("only includes present levels in the names", {
+        expect_equal(names(result), c("A", "B"))
+      })
+    })
+  })
+
+  describe("when there are samples in the data not present in the metadata", {
+    it("throws", {
+      data <- matrix(
+        # fmt: skip
+        c(
+          # sample 1
+          1, 10,
+          # sample 2
+          2, 20,
+          # sample 3
+          3, 30,
+          # sample 4
+          4, 40
+        ),
+        nrow = 4,
+        ncol = 2,
+        byrow = TRUE,
+        dimnames = list(
+          Sample = c("Sample_1", "Sample_2", "Sample_3", "Sample_4"),
+          Feature = c("Feature_1", "Feature_2")
+        )
+      )
+
+      metadata <- data.frame(
+        group = c("A", "B", "B"),
+        row.names = c("Sample_1", "Sample_2", "Sample_3")
+      )
+
+      expect_error(
+        group_by(data, metadata, "group"),
+        class = "micropraxis_internal_error"
+      )
+    })
+  })
+})
