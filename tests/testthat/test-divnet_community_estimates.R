@@ -72,6 +72,14 @@ test_that("it stores the data type", {})
 test_that("it stores the sample IDs", {})
 test_that("it stores the feature IDs", {})
 
+test_that("it stores the sample data", {
+  x <- basic_divnet_start_data()
+
+  result <- x |> run_divnet_community_estimates(~group)
+
+  expect_equal(sample_data(result), sample_data(x))
+})
+
 
 # Provenance
 

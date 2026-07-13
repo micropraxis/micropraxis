@@ -55,3 +55,12 @@ test_that("it fails gracefully with bogus inputs", {})
 test_that("it stores the data type", {})
 test_that("it stores the sample IDs", {})
 test_that("it stores the feature IDs", {})
+
+test_that("it stores the sample data", {
+  x <- example_data()
+
+  result <- x |>
+    dirichlet_community_estimates(replicates = 3, pseudocount = 0.5)
+
+  expect_equal(sample_data(result), sample_data(x))
+})

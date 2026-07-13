@@ -191,6 +191,7 @@ test_that("clr works", {
         data_type = "proportions",
         sample_ids = rownames(counts),
         feature_ids = colnames(counts),
+        sample_data = NULL,
         provenance = list()
       )
     }

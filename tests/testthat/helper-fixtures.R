@@ -134,6 +134,7 @@ make_clr_community_estimates <- function(method) {
     data_type = "clr",
     sample_ids = sample_ids,
     feature_ids = feature_ids,
+    sample_data = NULL,
     provenance = list()
   )
 }

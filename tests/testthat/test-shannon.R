@@ -19,6 +19,7 @@ make_ce <- function() {
     data_type = "proportions",
     sample_ids = rownames(counts),
     feature_ids = colnames(counts),
+    sample_data = NULL,
     provenance = list()
   )
 }
@@ -91,6 +92,7 @@ test_that("shannon extends the source community_estimates provenance chain", {
     data_type = "proportions",
     sample_ids = rownames(counts),
     feature_ids = colnames(counts),
+    sample_data = NULL,
     provenance = list(list(step = "prior_step", args = list()))
   )
 
@@ -135,6 +137,7 @@ test_that("shannon is correct", {
       data_type = "proportions",
       sample_ids = rownames(counts),
       feature_ids = colnames(counts),
+      sample_data = NULL,
       provenance = list()
     )
   }
@@ -215,6 +218,7 @@ test_that("shannon excludes zeros from entropy calculation", {
     data_type = "proportions",
     sample_ids = "sample_1",
     feature_ids = c("asv_1", "asv_2", "asv_3"),
+    sample_data = NULL,
     provenance = list()
   )
 

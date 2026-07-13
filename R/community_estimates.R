@@ -9,6 +9,7 @@ new_community_estimates <- function(
   data_type,
   sample_ids,
   feature_ids,
+  sample_data,
   provenance
 ) {
   structure(
@@ -19,6 +20,7 @@ new_community_estimates <- function(
       data_type = data_type,
       sample_ids = sample_ids,
       feature_ids = feature_ids,
+      sample_data = sample_data,
       provenance = provenance
     ),
     class = c("micropraxis_community_estimates", "micropraxis")
@@ -103,6 +105,19 @@ replicates.micropraxis_community_estimates <- function(x) {
   x
 }
 
+#' @rdname sample_data
+#' @export
+sample_data.micropraxis_community_estimates <- function(x) {
+  x$sample_data
+}
+
+#' @rdname sample_data
+#' @export
+`sample_data<-.micropraxis_community_estimates` <- function(x, value) {
+  x$sample_data <- value
+  x
+}
+
 #' @rdname sample_ids
 #' @export
 sample_ids.micropraxis_community_estimates <- function(x) {
@@ -123,6 +138,7 @@ sample_ids.micropraxis_community_estimates <- function(x) {
 # context in which the error occurs.
 check_community_estimates_fields <- function(x, stop_fn) {
   # TODO: check type of x
+  # TODO: check the sample_data field
 
   # TODO: actually check these
   community_estimate <- x$community_estimate
