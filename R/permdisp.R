@@ -53,85 +53,12 @@ permdisp.micropraxis_community_estimates <- function(
   # pkg will calculate replicates on demand rather than all at once.
 
   replicate_info <- lapply(replicates(x), function(counts) {
-    # These will be CLR transformed, so euclidean distance gives Aitchison
-    # distance
-    distance <- stats::dist(counts, method = "euclidean")
-
-    ordination <- do_cmdscale(
-      distance,
-      max_dimensions = ordination_max_dimensions
-    )
-
-    grouped_points <- ordination$points |>
-      group_by(metadata = sample_data(x), variable = grouping_variable)
-
-    group_centroids <- lapply(grouped_points, centroid)
-
-    if (!all.equal(names(grouped_points), names(group_centroids))) {
-      stop_internal(
-        "names don't match between grouped_points and group_centroids"
-      )
-    }
-
-    # Returns the points, centroids, distances, and a table of all points to that centroid for each level of the grouping variable
-
-    group_data <- sapply(
-      names(grouped_points),
-      function(name) {
-        points <- grouped_points[[name]]
-        centroid <- group_centroids[[name]]
-
-        distances <- apply(points, 1, function(point) {
-          stats::dist(rbind(point, centroid), method = "euclidean")
-        })
-
-        list(
-          points = points,
-          centroid = centroid,
-          distances = distances,
-          group = name,
-          anova_data = data.frame(
-            group = name,
-            sample = names(distances),
-            distance = distances
-          )
-        )
-      },
-      simplify = FALSE,
-      USE.NAMES = TRUE
-    )
-
-    anova_data <- Reduce(
-      rbind,
-      lapply(group_data, function(x) {
-        x$anova_data
-      })
-    )
-    anova_formula <- stats::reformulate(
-      intercept = TRUE,
-      response = "distance",
-      termlabels = "group"
-    )
-    anova_f_value <- stats::anova(stats::lm(
-      anova_formula,
-      data = anova_data
-    ))$`F value`[[1]]
-
-    f_value_null_distribution <- sapply(
-      seq_len(permutation_count),
-      function(i) {
-        stats::anova(stats::lm(
-          anova_formula,
-          data = permute_column(anova_data, "group")
-        ))$`F value`[[1]]
-      }
-    )
-
-    list(
-      ordination = ordination,
-      group_data = group_data,
-      f_value = anova_f_value,
-      f_value_null_distribution = f_value_null_distribution
+    do_permdisp(
+      counts = counts,
+      sample_data = sample_data(x),
+      grouping_variable = grouping_variable,
+      permutation_count = permutation_count,
+      ordination_max_dimensions = ordination_max_dimensions
     )
   })
 
@@ -146,19 +73,6 @@ permdisp.micropraxis_community_estimates <- function(
   points_variance <- points |>
     simplify2array() |>
     apply(c(1, 2), stats::var)
-
-  tmp <- lapply(points, function(pts) {
-    group_by(
-      points_mean,
-      metadata = sample_data(x),
-      variable = grouping_variable
-    ) |>
-      lapply(centroid)
-  }) |>
-    simplify2array() |>
-    apply(1, function(z) {
-      z |> simplify2array() |> apply(1, mean)
-    })
 
   # We have to do it like this because we need to fix the signs of the ordination on all the points before taking mean and variance.
   centroids_mean <- lapply(points, function(pts) {
@@ -351,4 +265,92 @@ centroid <- function(data) {
 
 `%not_in` <- function(x, y) {
   !(x %in% y)
+}
+
+
+do_permdisp <- function(
+  counts,
+  sample_data,
+  grouping_variable,
+  permutation_count,
+  ordination_max_dimensions
+) {
+  distance <- stats::dist(counts, method = "euclidean")
+
+  ordination <- do_cmdscale(
+    distance,
+    max_dimensions = ordination_max_dimensions
+  )
+
+  grouped_points <- ordination$points |>
+    group_by(metadata = sample_data, variable = grouping_variable)
+
+  group_centroids <- lapply(grouped_points, centroid)
+
+  if (!all.equal(names(grouped_points), names(group_centroids))) {
+    stop_internal(
+      "names don't match between grouped_points and group_centroids"
+    )
+  }
+
+  # Returns the points, centroids, distances, and a table of all points to that centroid for each level of the grouping variable
+
+  group_data <- sapply(
+    names(grouped_points),
+    function(name) {
+      points <- grouped_points[[name]]
+      centroid <- group_centroids[[name]]
+
+      distances <- apply(points, 1, function(point) {
+        stats::dist(rbind(point, centroid), method = "euclidean")
+      })
+
+      list(
+        points = points,
+        centroid = centroid,
+        distances = distances,
+        group = name,
+        anova_data = data.frame(
+          group = name,
+          sample = names(distances),
+          distance = distances
+        )
+      )
+    },
+    simplify = FALSE,
+    USE.NAMES = TRUE
+  )
+
+  anova_data <- Reduce(
+    rbind,
+    lapply(group_data, function(x) {
+      x$anova_data
+    })
+  )
+  anova_formula <- stats::reformulate(
+    intercept = TRUE,
+    response = "distance",
+    termlabels = "group"
+  )
+  anova_f_value <- stats::anova(stats::lm(
+    anova_formula,
+    data = anova_data
+  ))$`F value`[[1]]
+
+  f_value_null_distribution <- sapply(
+    seq_len(permutation_count),
+    function(i) {
+      stats::anova(stats::lm(
+        anova_formula,
+        data = permute_column(anova_data, "group")
+      ))$`F value`[[1]]
+    }
+  )
+
+  list(
+    ordination = ordination,
+    group_data = group_data,
+    f_value = anova_f_value,
+    f_value_null_distribution = f_value_null_distribution
+  )
 }

@@ -47,6 +47,48 @@ permanova.micropraxis_community_estimates <- function(
     row.names = rownames(sample_data(x))
   )
 
+  replicate_result <- lapply(replicates(x), function(replicate) {
+    sample_distances <- stats::dist(replicate, method = "euclidean")
+
+    replicate_permanova <- do_permanova(
+      sample_distances = sample_distances,
+      metadata = metadata,
+      grouping_variable = grouping_variable
+    )
+
+    replicate_f_null <- sapply(
+      seq_len(permutation_count),
+      function(i) {
+        permuted_metadata <- permute_column(
+          metadata,
+          column = grouping_variable
+        )
+        result <- do_permanova(
+          sample_distances,
+          permuted_metadata,
+          grouping_variable
+        )
+        result$f_value
+      }
+    )
+
+    list(
+      replicate_permanova = replicate_permanova,
+      replicate_f_null = replicate_f_null
+    )
+  })
+
+  f_null <- replicate_result |>
+    sapply(function(result) {
+      result$replicate_f_null
+    }) |>
+    as.vector()
+
+  replicate_f_values <- replicate_result |>
+    sapply(function(result) {
+      result$replicate_permanova$f_value
+    })
+
   if (method(x) == "divnet") {
     main_permanova_result <- do_permanova(
       sample_distances = stats::dist(
@@ -57,96 +99,28 @@ permanova.micropraxis_community_estimates <- function(
       grouping_variable = grouping_variable
     )
 
-    # These are the f_null values aggregated across all replicates
-    f_null <- replicates(x) |>
-      lapply(function(replicate) {
-        sample_distances <- replicate |>
-          stats::dist(method = "euclidean")
+    f_value <- main_permanova_result$f_value
 
-        sapply(
-          seq_len(permutation_count),
-          function(i) {
-            permuted_metadata <- permute_column(
-              metadata,
-              column = grouping_variable
-            )
-            result <- do_permanova(
-              sample_distances,
-              permuted_metadata,
-              grouping_variable
-            )
-            result$f_value
-          }
-        )
-      })
-
-    p_value <- (sum(f_null >= main_permanova_result$f_value) + 1) /
-      (permutation_count + 1)
-
-    # TODO: some of these fields only make sense in the Dirichlet version.
     list(
-      f_value = main_permanova_result$f_value,
-      # TODO: this field will disappear once divnet and dirichlet are their own classes
-      f_value_variance = NULL,
+      f_value = f_value,
+      f_value_variance = stats::var(replicate_f_values),
       # TODO: this field will disappear once divnet and dirichlet are their own classes
       replicate_f_values = NULL,
       f_values_null_distribution = f_null,
-      p_value = p_value
+      p_value = do_p_value(f_value, f_null)
     )
   } else if (method(x) == "dirichlet") {
     # In this setting, we ignore the community estimate and only work on the
     # replicates.
 
-    replicate_result <- lapply(replicates(x), function(replicate) {
-      sample_distances <- stats::dist(replicate, method = "euclidean")
-
-      replicate_permanova <- do_permanova(
-        sample_distances = sample_distances,
-        metadata = metadata,
-        grouping_variable = grouping_variable
-      )
-
-      replicate_f_null <- sapply(
-        seq_len(permutation_count),
-        function(i) {
-          permuted_metadata <- permute_column(
-            metadata,
-            column = grouping_variable
-          )
-          result <- do_permanova(
-            sample_distances,
-            permuted_metadata,
-            grouping_variable
-          )
-          result$f_value
-        }
-      )
-
-      list(
-        replicate_permanova = replicate_permanova,
-        replicate_f_null = replicate_f_null
-      )
-    })
-
-    f_null <- replicate_result |>
-      sapply(function(result) {
-        result$replicate_f_null
-      }) |>
-      as.vector()
-
-    replicate_f_values <- replicate_result |>
-      sapply(function(result) {
-        result$replicate_permanova$f_value
-      })
-
-    f_value_mean <- mean(replicate_f_values)
+    f_value <- mean(replicate_f_values)
 
     list(
-      f_value = f_value_mean,
+      f_value = f_value,
       f_value_variance = stats::var(replicate_f_values),
       replicate_f_values = replicate_f_values,
       f_values_null_distribution = f_null,
-      p_value = sum(f_null >= f_value_mean) / length(f_null)
+      p_value = do_p_value(f_value, f_null)
     )
   } else {
     stop_assertion(
@@ -159,6 +133,9 @@ permanova.micropraxis_community_estimates <- function(
   }
 }
 
+do_p_value <- function(f_value, f_null) {
+  (sum(f_null >= f_value) + 1) / (length(f_null) + 1)
+}
 
 do_permanova <- function(sample_distances, metadata, grouping_variable) {
   ss_total <- sum_of_squares(sample_distances)
