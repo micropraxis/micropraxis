@@ -4,11 +4,18 @@
 #'
 #' @param grouping_variable TODO
 #'
+#' @param permutation_count The number of permutations to use
+#'
 #' @param ordination_max_dimensions TODO
 #'
 #' @export
 #'
-permdisp <- function(x, grouping_variable, ordination_max_dimensions) {
+permdisp <- function(
+  x,
+  grouping_variable,
+  permutation_count,
+  ordination_max_dimensions
+) {
   UseMethod("permdisp")
 }
 
@@ -17,7 +24,12 @@ permdisp <- function(x, grouping_variable, ordination_max_dimensions) {
 #' @rdname permdisp
 #' @export
 #'
-permdisp.default <- function(x, grouping_variable, ordination_max_dimensions) {
+permdisp.default <- function(
+  x,
+  grouping_variable,
+  permutation_count,
+  ordination_max_dimensions
+) {
   stop_dispatch(
     generic = "permdisp",
     actual_class = class(x),
@@ -30,6 +42,7 @@ permdisp.default <- function(x, grouping_variable, ordination_max_dimensions) {
 permdisp.micropraxis_community_estimates <- function(
   x,
   grouping_variable,
+  permutation_count,
   ordination_max_dimensions
 ) {
   validate_community_estimates(x)
@@ -104,12 +117,15 @@ permdisp.micropraxis_community_estimates <- function(
       data = anova_data
     ))$`F value`[[1]]
 
-    f_value_null_distribution <- sapply(seq_len(250), function(i) {
-      stats::anova(stats::lm(
-        anova_formula,
-        data = permute_column(anova_data, "group")
-      ))$`F value`[[1]]
-    })
+    f_value_null_distribution <- sapply(
+      seq_len(permutation_count),
+      function(i) {
+        stats::anova(stats::lm(
+          anova_formula,
+          data = permute_column(anova_data, "group")
+        ))$`F value`[[1]]
+      }
+    )
 
     list(
       ordination = ordination,

@@ -155,6 +155,7 @@ describe("permdisp", {
       testthat::expect_no_error(permdisp(
         x,
         grouping_variable = "BodySite",
+        permutation_count = 10,
         ordination_max_dimensions = 10
       ))
     })

@@ -17,7 +17,6 @@ knitr::opts_chunk$set(
 ```{r setup}
 library(ggplot2)
 library(ggforce)
-
 library(micropraxis)
 ```
 
@@ -37,7 +36,12 @@ x <- micropraxis(
 ## PERMDISP
 
 ```{r}
-y <- permdisp(x, grouping_variable = "BodySite", ordination_max_dimensions = 10)
+y <- permdisp(
+  x,
+  grouping_variable = "BodySite",
+  permutation_count = 250,
+  ordination_max_dimensions = 10
+)
 ```
 
 Plots!
@@ -213,7 +217,7 @@ ordination_data |>
 
 ```{r}
 timer$start("PERMANOVA")
-z <- x |> permanova(grouping_variable = "BodySite", permutation_count = 1000)
+z <- x |> permanova(grouping_variable = "BodySite", permutation_count = 250)
 timer$stop()
 ```
 

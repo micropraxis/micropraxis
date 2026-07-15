@@ -6,16 +6,18 @@
 \alias{permdisp.micropraxis_community_estimates}
 \title{PERMDISP: Test for Homogeneity of Multivariate Groups Disperisons}
 \usage{
-permdisp(x, grouping_variable, ordination_max_dimensions)
+permdisp(x, grouping_variable, permutation_count, ordination_max_dimensions)
 
-\method{permdisp}{default}(x, grouping_variable, ordination_max_dimensions)
+\method{permdisp}{default}(x, grouping_variable, permutation_count, ordination_max_dimensions)
 
-\method{permdisp}{micropraxis_community_estimates}(x, grouping_variable, ordination_max_dimensions)
+\method{permdisp}{micropraxis_community_estimates}(x, grouping_variable, permutation_count, ordination_max_dimensions)
 }
 \arguments{
 \item{x}{An object}
 
 \item{grouping_variable}{TODO}
+
+\item{permutation_count}{The number of permutations to use}
 
 \item{ordination_max_dimensions}{TODO}
 }
