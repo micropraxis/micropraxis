@@ -12,6 +12,8 @@ permdisp <- function(x, grouping_variable, ordination_max_dimensions) {
   UseMethod("permdisp")
 }
 
+# TODO: add permutation count as a param
+
 #' @rdname permdisp
 #' @export
 #'

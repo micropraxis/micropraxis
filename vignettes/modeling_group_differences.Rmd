@@ -15,11 +15,16 @@ knitr::opts_chunk$set(
 ```
 
 ```{r setup}
+library(ggplot2)
+library(ggforce)
+
 library(micropraxis)
 ```
 
 ```{r}
 set.seed(324987)
+
+timer <- new_timer()
 
 x <- micropraxis(
   counts = moving_pictures$counts,
@@ -27,17 +32,16 @@ x <- micropraxis(
 ) |>
   dirichlet_community_estimates(replicates = 12, pseudocount = 0.5) |>
   clr(base = exp(1))
+```
 
+## PERMDISP
+
+```{r}
 y <- permdisp(x, grouping_variable = "BodySite", ordination_max_dimensions = 10)
 ```
 
 Plots!
 
-```{r}
-library(ggplot2)
-# library(RColorBrewer)
-library(ggforce)
-```
 
 You may want to visually compare the dinstances to group centroids within each group.  If they look a lot different, then the permdisp test will probably indicate a significant difference between group dispersions.
 
@@ -202,4 +206,28 @@ ordination_data |>
     values = c("Sample" = 0.5, "Centroid" = 1)
   ) +
   theme_classic()
+```
+
+
+## PERMANOVA
+
+```{r}
+timer$start("PERMANOVA")
+z <- x |> permanova(grouping_variable = "BodySite", permutation_count = 1000)
+timer$stop()
+```
+
+Like permdisp, we could view the F-values and the null distribution of F-values if you want to get an idea of how it looks:
+
+```{r}
+data.frame(f_null = z$f_values_null_distribution) |>
+  ggplot(aes(x = f_null)) +
+  geom_histogram() +
+  geom_vline(
+    xintercept = z$f_value,
+    linetype = "dashed",
+    color = "#666"
+  ) +
+  xlab("F-value") +
+  ylab("Count")
 ```
