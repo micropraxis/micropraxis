@@ -1,3 +1,4 @@
+# Run the R package check suite with local build flags.
 check:
     #!/usr/bin/env -S Rscript --vanilla
     # Disable the "checking for future file timestamps" check. Doesn't work on
@@ -9,14 +10,16 @@ check:
     options(pkgbuild.compile.flags = FALSE)
     devtools::check(cran = FALSE)
 
+# Remove the installed shared library so it will be rebuilt.
 clean_dll:
     #!/usr/bin/env -S Rscript --vanilla
     devtools::clean_dll()
 
+# Delete stale C++ test build directories.
 clean_test_cpp_builds:
     rm -rf tests/cpp/build-*
 
-# When you need to compile for tests, but still need code to be fast
+# Compile the package with optimized native flags for testing.
 compile_O2_debug_native:
     #!/usr/bin/env bash
     set -euxo pipefail
@@ -28,6 +31,7 @@ compile_O2_debug_native:
     pkgbuild::compile_dll(debug = FALSE)
     '
 
+# Clean the DLL first, then compile it with optimized native flags.
 compile_O2_debug_native_and_clean: clean_dll
     #!/usr/bin/env bash
     set -euxo pipefail
@@ -39,49 +43,61 @@ compile_O2_debug_native_and_clean: clean_dll
     pkgbuild::compile_dll(debug = FALSE)
     '
 
+# Generate package documentation.
 document:
     #!/usr/bin/env -S Rscript --vanilla
     devtools::document()
 
+# Regenerate all bundled Lee package data.
 generate_lee_pkg_data:
     #!/usr/bin/env bash
     set -euxo pipefail
 
     Rscript --vanilla ./data-raw/lee/generate_lee_pkg_data.R
 
+# Regenerate Lee phylum test data.
 generate_lee_phylum_test_data:
     #!/usr/bin/env bash
     set -euxo pipefail
 
     Rscript --vanilla ./data-raw/lee/generate_lee_phylum_test_data.R
 
+# Regenerate the moving pictures dataset.
 generate_moving_pictures_data:
     #!/usr/bin/env bash
     set -euxo pipefail
 
     Rscript --vanilla ./data-raw/moving_pictures/create_data.R
 
+# Regenerate the probiotics dataset.
 generate_probiotics_data:
     #!/usr/bin/env bash
     set -euxo pipefail
 
     Rscript --vanilla ./data-raw/probiotics.R
 
+# Regenerate every generated data source in one pass.
 generate_all_data: generate_lee_pkg_data generate_lee_phylum_test_data generate_moving_pictures_data generate_probiotics_data
     #!/usr/bin/env bash
     set -euo pipefail
 
     printf "done!"
 
+# Lint the package source after loading and documenting it.
 lint:
     #!/usr/bin/env -S Rscript --vanilla
-    pkgload::load_all()
+    devtools::load_all(recompile = FALSE)
+    devtools::document()
     lintr::lint_package(path = ".")
 
-load_all:
+# Lint a single file after loading and documenting the package.
+lint_file file:
     #!/usr/bin/env -S Rscript --vanilla
-    devtools::load_all()
+    devtools::load_all(recompile = FALSE)
+    devtools::document()
+    lintr::lint(filename = "{{ file }}")
 
+# Generate the HTML coverage report.
 coverage:
     #!/usr/bin/env -S Rscript --vanilla
     covr::report(
@@ -90,6 +106,7 @@ coverage:
       browse = FALSE
     )
 
+# Build the C++ test binaries with CMake.
 build_tests_cpp:
     #!/usr/bin/env bash
     set -euxo pipefail
@@ -98,11 +115,12 @@ build_tests_cpp:
     cmake -B build-debug -DMICROPRAXIS_DEBUG=ON -DCMAKE_EXPORT_COMPILE_COMMANDS=ON
     cmake --build build-debug
 
-# Basic test, with document first. VERY SLOW, unless compiled with O2 first.
+# Run the R test suite, documenting first. You should almost never run this command instead prefer one that ensures the C++ code is built with optimizations.
 test: document
     #!/usr/bin/env -S Rscript --vanilla
     devtools::test()
 
+# Print lldb setup notes for debugging R test failures.
 test_lldb:
     #!/usr/bin/env bash
     set -euo pipefail
@@ -115,27 +133,31 @@ test_lldb:
     printf "Then use devtools::test() to run the tests."
     printf "\n\n"
 
-# Ensures C++ code is compiled to be fast before tests
+# Recompile optimized native code, document, then run R tests.
 test_O2_debug_native_clean_and_recompile: clean_dll compile_O2_debug_native document
     #!/usr/bin/env -S Rscript --vanilla
     devtools::test()
 
+# Compile optimized native code, document, then run R tests.
 test_O2_debug_native: compile_O2_debug_native document
     #!/usr/bin/env -S Rscript --vanilla
     devtools::test()
 
+# Build the C++ test binary and run the CTest suite.
 test_cpp: build_tests_cpp
     #!/usr/bin/env bash
     set -euxo pipefail
 
     cd tests/cpp/build-debug && ctest --output-on-failure
 
+# Launch lldb against the main C++ test executable.
 test_cpp_lldb: build_tests_cpp
     #!/usr/bin/env bash
     set -euxo pipefail
 
     lldb -- tests/cpp/build-debug/test_core
 
+# Build and run C++ tests with Eigen malloc checks enabled.
 test_cpp_malloc:
     #!/usr/bin/env bash
     set -euxo pipefail
@@ -145,6 +167,7 @@ test_cpp_malloc:
     cmake --build build-malloc
     cd build-malloc && ctest --output-on-failure
 
+# Build and run C++ tests with signpost instrumentation enabled.
 test_cpp_signposts:
     #!/usr/bin/env bash
     set -euxo pipefail
@@ -154,12 +177,14 @@ test_cpp_signposts:
     cmake --build build-signposts
     cd build-signposts && ctest --output-on-failure
 
+# Run a single testthat file by id.
 test_file file_id:
     #!/usr/bin/env -S Rscript --vanilla
     pkgload::load_all()
     devtools::document()
     testthat::test_file("tests/testthat/test-{{ file_id }}.R")
 
+# Generate .clangd for editor support and C++ test headers.
 setup_dev:
     #!/usr/bin/env bash
     set -euo pipefail
