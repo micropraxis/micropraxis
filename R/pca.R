@@ -27,6 +27,45 @@ pca.default <- function(x) {
   )
 }
 
+#' @rdname pca
+#' @export
+pca.micropraxis_dirichlet_community_estimates <- function(x) {
+  validate_community_estimates(x)
+  assert_data_type(x, allowed = "clr", call = "pca")
+
+  replicate_pc_scores <- replicate_pc_scores(x)
+
+  main_pc_scores <- replicate_pc_scores |>
+    apply(c(1, 2), mean, na.rm = TRUE)
+
+  assemble_pca(
+    x = x,
+    main_pc_scores = main_pc_scores,
+    replicate_pc_scores = replicate_pc_scores
+  )
+}
+
+#' @rdname pca
+#' @export
+pca.micropraxis_divnet_community_estimates <- function(x) {
+  validate_community_estimates(x)
+  assert_data_type(x, allowed = "clr", call = "pca")
+
+  replicate_pc_scores <- replicate_pc_scores(x)
+
+  main_pc_scores <- do_pca(
+    community_estimate(x),
+    scale_data = FALSE,
+    max_pc = Inf
+  )
+
+  assemble_pca(
+    x = x,
+    main_pc_scores = main_pc_scores,
+    replicate_pc_scores = replicate_pc_scores
+  )
+}
+
 # Rows are points/observations/samples, columns are the new axes (eg PCs for PCA)
 fix_ordination_signs <- function(ordinations) {
   stopifnot(length(ordinations) > 1)
@@ -75,16 +114,8 @@ fix_ordination_signs <- function(ordinations) {
   ordinations
 }
 
-#' @rdname pca
-#' @export
-pca.micropraxis_community_estimates <- function(x) {
-  validate_community_estimates(x)
-
-  assert_data_type(x, allowed = "clr", call = "pca")
-
-  replicate_ordinations <- replicates(x)
-
-  replicate_pc_scores <- replicate_ordinations |>
+replicate_pc_scores <- function(x) {
+  replicates(x) |>
     lapply(function(sample_by_feature_matrix) {
       result <- do_pca(
         sample_by_feature_matrix,
@@ -96,34 +127,15 @@ pca.micropraxis_community_estimates <- function(x) {
     }) |>
     fix_ordination_signs() |>
     simplify2array()
+}
 
+
+assemble_pca <- function(x, main_pc_scores, replicate_pc_scores) {
   # Stack the list of n_samples X n_axes matrices into a single n_samples X
   # n_axes X n_replicates 3D array, then apply var() over MARGIN = c(1, 2) to
   # compute the variance at each [i, j] position across all replicates.
   variance_of_pc_scores <- replicate_pc_scores |>
     apply(c(1, 2), stats::var, na.rm = TRUE)
-
-  # How to calculate the "estimate" depends on the method. DivNet uses the
-  # modeled community for the main values, while Dirichlet needs to use the mean
-  # of the measure calculated on each replicate.
-  if (method(x) == "divnet") {
-    main_pc_scores <- do_pca(
-      community_estimate(x),
-      scale_data = FALSE,
-      max_pc = Inf
-    )
-  } else if (method(x) == "dirichlet") {
-    main_pc_scores <- replicate_pc_scores |>
-      apply(c(1, 2), mean, na.rm = TRUE)
-  } else {
-    stop_assertion(
-      message = paste0(
-        "pca only works on community_estimates objects with methods divnet or dirichlet. Got: ",
-        method(x)
-      ),
-      call = "pca.micropraxis_community_estimates"
-    )
-  }
 
   new_pca(
     values = main_pc_scores,

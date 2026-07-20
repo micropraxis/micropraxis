@@ -3,14 +3,46 @@
 
 describe("PCA", {
   describe("running on CLR-tranformed community estimates objects", {
-    it("doesn't crash at least", {
-      # TODO: actually fill out tests and check for correctness this one is
-      # actually a good test for all the weird stuff that can happen in SVD when
+    describe("smoke test", {
+      # TODO: actually fill out tests and check for correctness this one (make_clr_community_estimates("dirichlet")) is
+      # actually a good test for some of the weird stuff that can happen in SVD when
       # your data is weird.
-      #
-      # expect_no_error({
-      #   make_clr_community_estimates("dirichlet") |> pca()
-      # })
+
+      x <- micropraxis(
+        counts = moving_pictures$counts[, 1:10],
+        sample_data = moving_pictures$sample_data[
+          rownames(moving_pictures$counts),
+        ]
+      )
+
+      it("works with dirichlet community estimates", {
+        x <- x |>
+          divnet_community_estimates(
+            formula = ~BodySite,
+            base_taxa_index = 1,
+            em_iterations = 10,
+            em_burn = 5,
+            mc_iterations = 10,
+            mc_burn = 5,
+            step_size = 0.01,
+            zero_replacement_value = 0.5,
+            bootstrap_replicates = 2
+          ) |>
+          clr(base = exp(1))
+
+        expect_no_error(pca(x))
+      })
+
+      it("works with divnet community estimates", {
+        x <- x |>
+          dirichlet_community_estimates(
+            replicates = 12,
+            pseudocount = 0.5
+          ) |>
+          clr(base = exp(1))
+
+        expect_no_error(pca(x))
+      })
     })
   })
 })

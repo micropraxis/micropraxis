@@ -3,14 +3,17 @@
 \name{pca}
 \alias{pca}
 \alias{pca.default}
-\alias{pca.micropraxis_community_estimates}
+\alias{pca.micropraxis_dirichlet_community_estimates}
+\alias{pca.micropraxis_divnet_community_estimates}
 \title{PCA}
 \usage{
 pca(x)
 
 \method{pca}{default}(x)
 
-\method{pca}{micropraxis_community_estimates}(x)
+\method{pca}{micropraxis_dirichlet_community_estimates}(x)
+
+\method{pca}{micropraxis_divnet_community_estimates}(x)
 }
 \arguments{
 \item{x}{An object}
