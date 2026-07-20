@@ -36,59 +36,79 @@ phis.default <- function(
 #' @rdname phis
 #' @export
 #'
-phis.micropraxis_community_estimates <- function(
+phis.micropraxis_dirichlet_community_estimates <- function(
   x,
   cutoffs,
   permutation_count,
   target_false_discovery_rate
 ) {
   validate_community_estimates(x)
-
   assert_data_type(x, allowed = "clr", call = "phis")
 
-  if (method(x) == "divnet") {
-    main_result <- x |>
-      community_estimate() |>
-      estimate_phis_no_replicates(
-        cutoffs = cutoffs,
-        permutation_count = permutation_count,
-        target_false_discovery_rate = target_false_discovery_rate
-      )
-
-    variance_result <- x |>
-      replicates() |>
-      # This does the FDR calculation as well as mean, but don't worry about it.
-      # 1) There are few replicates with DivNet method, and 2) mean is free if
-      # you need variance.
-      estimate_phis(
-        cutoffs = cutoffs,
-        permutation_count = permutation_count,
-        target_false_discovery_rate = target_false_discovery_rate
-      )
-
-    result <- list(
-      values = main_result$values,
-      variances = variance_result$variances,
-      false_discovery_rates = main_result$false_discovery_rates,
-      cutoff = main_result$cutoff
+  result <- x |>
+    replicates() |>
+    estimate_phis(
+      cutoffs = cutoffs,
+      permutation_count = permutation_count,
+      target_false_discovery_rate = target_false_discovery_rate
     )
-  } else if (method(x) == "dirichlet") {
-    result <- x |>
-      replicates() |>
-      estimate_phis(
-        cutoffs = cutoffs,
-        permutation_count = permutation_count,
-        target_false_discovery_rate = target_false_discovery_rate
+
+  new_phis_proportionality(
+    values = result$values,
+    variances = result$variances,
+    false_discovery_rates = result$false_discovery_rates,
+    cutoff = result$cutoff,
+    provenance = x |>
+      provenance() |>
+      append_step(
+        step = "phis",
+        args = list(
+          cutoffs = cutoffs,
+          permutation_count = permutation_count,
+          target_false_discovery_rate = target_false_discovery_rate
+        )
       )
-  } else {
-    stop_assertion(
-      message = paste0(
-        "phis only works on community_estimates objects with methods divnet or dirichlet. Got: ",
-        method(x)
-      ),
-      call = "phis.micropraxis_community_estimates"
+  )
+}
+
+#' @rdname phis
+#' @export
+#'
+phis.micropraxis_divnet_community_estimates <- function(
+  x,
+  cutoffs,
+  permutation_count,
+  target_false_discovery_rate
+) {
+  validate_community_estimates(x)
+  assert_data_type(x, allowed = "clr", call = "phis")
+
+  tmp <- community_estimate(x)
+
+  main_result <- tmp |>
+    estimate_phis_no_replicates(
+      cutoffs = cutoffs,
+      permutation_count = permutation_count,
+      target_false_discovery_rate = target_false_discovery_rate
     )
-  }
+
+  variance_result <- x |>
+    replicates() |>
+    # This does the FDR calculation as well as mean, but don't worry about it.
+    # 1) There are few replicates with DivNet method, and 2) mean is free if
+    # you need variance.
+    estimate_phis(
+      cutoffs = cutoffs,
+      permutation_count = permutation_count,
+      target_false_discovery_rate = target_false_discovery_rate
+    )
+
+  result <- list(
+    values = main_result$values,
+    variances = variance_result$variances,
+    false_discovery_rates = main_result$false_discovery_rates,
+    cutoff = main_result$cutoff
+  )
 
   new_phis_proportionality(
     values = result$values,
@@ -229,6 +249,9 @@ estimate_phis_no_replicates <- function(
   permutation_count,
   target_false_discovery_rate
 ) {
+  # TODO: figure out which micropraxis error to use
+  stopifnot(!is.null(names(cutoffs)))
+
   result <- glue_estimate_phis_no_replicates(
     sample_x_feature_clr,
     cutoffs,

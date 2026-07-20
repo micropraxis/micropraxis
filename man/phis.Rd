@@ -3,14 +3,17 @@
 \name{phis}
 \alias{phis}
 \alias{phis.default}
-\alias{phis.micropraxis_community_estimates}
+\alias{phis.micropraxis_dirichlet_community_estimates}
+\alias{phis.micropraxis_divnet_community_estimates}
 \title{Phi_s proportionality measure}
 \usage{
 phis(x, cutoffs, permutation_count, target_false_discovery_rate)
 
 \method{phis}{default}(x, cutoffs, permutation_count, target_false_discovery_rate)
 
-\method{phis}{micropraxis_community_estimates}(x, cutoffs, permutation_count, target_false_discovery_rate)
+\method{phis}{micropraxis_dirichlet_community_estimates}(x, cutoffs, permutation_count, target_false_discovery_rate)
+
+\method{phis}{micropraxis_divnet_community_estimates}(x, cutoffs, permutation_count, target_false_discovery_rate)
 }
 \arguments{
 \item{x}{An object}
