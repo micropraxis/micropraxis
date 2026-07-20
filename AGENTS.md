@@ -55,3 +55,16 @@ describe("scalar multiplication", {
 - Internal functions do not need roxygen2 documentation. A plain comment above the function is sufficient if the purpose isn't obvious from the name and signature.
 - Wrap roxygen2 comments at 80 characters.
 - Use sentence case for headings and US English spelling.
+
+## Workflow Instructions
+
+Always check the `justfile` first before running commands. Only use ad-hoc `Rscript --vanilla -e` if no `just` recipe fits. Do not create temporary `.R` files.
+
+### Preferred Commands
+
+- Test R: `just test_O2_debug_native` (_Avoid_ `just test`—lacks C++ optimizations)
+- Test single R file: `just test_file <id>` (e.g., `just test_file transform`)
+- Test C++: `just test_cpp`
+- Document: `just document`
+- Lint: `just lint` or `just lint_file <file>`
+- Package check: `just check`
