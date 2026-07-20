@@ -3,14 +3,14 @@
 \name{permanova}
 \alias{permanova}
 \alias{permanova.default}
-\alias{permanova.micropraxis_community_estimates}
+\alias{permanova.micropraxis_dirichlet_community_estimates}
 \title{PERMANOVA: Permutational Multivariate Analysis of Variance}
 \usage{
 permanova(x, grouping_variable, permutation_count)
 
 \method{permanova}{default}(x, grouping_variable, permutation_count)
 
-\method{permanova}{micropraxis_community_estimates}(x, grouping_variable, permutation_count)
+\method{permanova}{micropraxis_dirichlet_community_estimates}(x, grouping_variable, permutation_count)
 }
 \arguments{
 \item{x}{An object}

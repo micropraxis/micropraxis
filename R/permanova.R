@@ -27,7 +27,7 @@ permanova.default <- function(x, grouping_variable, permutation_count) {
 #' @rdname permanova
 #' @export
 #'
-permanova.micropraxis_community_estimates <- function(
+permanova.micropraxis_dirichlet_community_estimates <- function(
   x,
   grouping_variable,
   permutation_count
@@ -89,48 +89,15 @@ permanova.micropraxis_community_estimates <- function(
       result$replicate_permanova$f_value
     })
 
-  if (method(x) == "divnet") {
-    main_permanova_result <- do_permanova(
-      sample_distances = stats::dist(
-        community_estimate(x),
-        method = "euclidean"
-      ),
-      metadata = metadata,
-      grouping_variable = grouping_variable
-    )
+  f_value <- mean(replicate_f_values)
 
-    f_value <- main_permanova_result$f_value
-
-    list(
-      f_value = f_value,
-      f_value_variance = stats::var(replicate_f_values),
-      # TODO: this field will disappear once divnet and dirichlet are their own classes
-      replicate_f_values = NULL,
-      f_values_null_distribution = f_null,
-      p_value = do_p_value(f_value, f_null)
-    )
-  } else if (method(x) == "dirichlet") {
-    # In this setting, we ignore the community estimate and only work on the
-    # replicates.
-
-    f_value <- mean(replicate_f_values)
-
-    list(
-      f_value = f_value,
-      f_value_variance = stats::var(replicate_f_values),
-      replicate_f_values = replicate_f_values,
-      f_values_null_distribution = f_null,
-      p_value = do_p_value(f_value, f_null)
-    )
-  } else {
-    stop_assertion(
-      message = paste0(
-        "permanova only works on community_estimates objects with methods divnet or dirichlet. Got: ",
-        method(x)
-      ),
-      call = "permanova.micropraxis_community_estimates"
-    )
-  }
+  list(
+    f_value = f_value,
+    f_value_variance = stats::var(replicate_f_values),
+    replicate_f_values = replicate_f_values,
+    f_values_null_distribution = f_null,
+    p_value = do_p_value(f_value, f_null)
+  )
 }
 
 do_p_value <- function(f_value, f_null) {
