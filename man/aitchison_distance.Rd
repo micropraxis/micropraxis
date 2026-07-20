@@ -3,14 +3,17 @@
 \name{aitchison_distance}
 \alias{aitchison_distance}
 \alias{aitchison_distance.default}
-\alias{aitchison_distance.micropraxis_community_estimates}
+\alias{aitchison_distance.micropraxis_dirichlet_community_estimates}
+\alias{aitchison_distance.micropraxis_divnet_community_estimates}
 \title{Aitchison distance}
 \usage{
 aitchison_distance(x)
 
 \method{aitchison_distance}{default}(x)
 
-\method{aitchison_distance}{micropraxis_community_estimates}(x)
+\method{aitchison_distance}{micropraxis_dirichlet_community_estimates}(x)
+
+\method{aitchison_distance}{micropraxis_divnet_community_estimates}(x)
 }
 \arguments{
 \item{x}{An object with \code{data_type} \code{"clr"}.}

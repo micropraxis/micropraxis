@@ -33,37 +33,56 @@ aitchison_distance.default <- function(x) {
 
 #' @rdname aitchison_distance
 #' @export
-aitchison_distance.micropraxis_community_estimates <- function(x) {
+aitchison_distance.micropraxis_dirichlet_community_estimates <- function(x) {
   validate_community_estimates(x)
 
   assert_data_type(x, allowed = "clr", call = "aitchison_distance")
 
-  replicate_distances <- replicates(x) |>
-    lapply(function(sample_by_feature_matrix) {
-      as.matrix(stats::dist(sample_by_feature_matrix, method = "euclidean"))
-    })
+  replicate_distances <- replicate_distances(x)
 
-  # How to calculate the "estimate" depends on the method. DivNet uses the
-  # modeled community for the main values, while Dirichlet needs to use the mean
-  # of the measure calculated on each replicate.
-  if (method(x) == "divnet") {
-    main_distances <- as.matrix(stats::dist(
-      community_estimate(x),
-      method = "euclidean"
-    ))
-  } else if (method(x) == "dirichlet") {
-    main_distances <- Reduce("+", replicate_distances) /
-      length(replicate_distances)
-  } else {
-    stop_assertion(
-      message = paste0(
-        "aitchison_distance only works on community_estimates objects with methods divnet or dirichlet. Got: ",
-        method(x)
-      ),
-      call = "aitchison_distance.micropraxis_community_estimates"
-    )
-  }
+  main_distances <- Reduce("+", replicate_distances) /
+    length(replicate_distances)
 
+  assemble_aitchison_distance(x, main_distances, replicate_distances)
+}
+
+#' @rdname aitchison_distance
+#' @export
+aitchison_distance.micropraxis_divnet_community_estimates <- function(x) {
+  validate_community_estimates(x)
+
+  assert_data_type(x, allowed = "clr", call = "aitchison_distance")
+
+  replicate_distances <- replicate_distances(x)
+
+  main_distances <- as.matrix(stats::dist(
+    community_estimate(x),
+    method = "euclidean"
+  ))
+
+  assemble_aitchison_distance(x, main_distances, replicate_distances)
+}
+
+# Raw pairwise Aitchison distance calculation for a single sample-by-feature
+# matrix of CLR-transformed values. Ignores mpd machinery entirely.
+do_aitchison_distance <- function(sample_by_feature_matrix) {
+  as.matrix(stats::dist(sample_by_feature_matrix, method = "euclidean"))
+}
+
+# Computes do_aitchison_distance() for each replicate in x, returning a list
+# of n_samples x n_samples matrices, one per replicate.
+replicate_distances <- function(x) {
+  replicates(x) |> lapply(do_aitchison_distance)
+}
+
+# Assembles the final symmetric_dissimilarity object from precomputed main
+# and per-replicate distance matrices, handling variance, naming, and
+# provenance -- the mpd-aware machinery shared by both dispatch methods.
+assemble_aitchison_distance <- function(
+  x,
+  main_distances,
+  replicate_distances
+) {
   # Stack the list of n_samples X n_samples matrices into a single n_samples X
   # n_samples X n_replicates 3D array, then apply var() over MARGIN = c(1, 2) to
   # compute the variance at each [i, j] position across all replicates.
@@ -73,6 +92,7 @@ aitchison_distance.micropraxis_community_estimates <- function(x) {
   # dist() should preserve the row names in Labels attr, and as.matrix, should
   # preserve those too. Given that, this should be redundant, but let's be
   # explicit about it anyway.
+
   rownames(main_distances) <- sample_ids(x)
   colnames(main_distances) <- sample_ids(x)
 
