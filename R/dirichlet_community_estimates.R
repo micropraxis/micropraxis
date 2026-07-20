@@ -20,10 +20,9 @@ dirichlet_community_estimates <- function(x, replicates, pseudocount) {
     simulate(x$counts, pseudocount)
   })
 
-  result <- new_community_estimates(
+  result <- new_dirichlet_community_estimates(
     community_estimate = community_estimate,
     replicates = replicates,
-    method = "dirichlet",
     data_type = "proportions",
     sample_ids = sample_ids(x),
     feature_ids = feature_ids(x),

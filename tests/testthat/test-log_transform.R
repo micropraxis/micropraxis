@@ -130,7 +130,7 @@ test_that("clr works", {
       )
     )
 
-    make_community_estimates <- function() {
+    make_divnet_community_estimates <- function() {
       # Each replicate uses counts where CLR(base=2) is easy to verify by eye.
       # CLR is scale-invariant, so converting to proportions first gives the same result.
       replicate_counts <- list(
@@ -184,10 +184,9 @@ test_that("clr works", {
         )
       )
 
-      new_community_estimates(
+      new_divnet_community_estimates(
         community_estimate = counts_to_proportions(counts),
         replicates = lapply(replicate_counts, counts_to_proportions),
-        method = "divnet",
         data_type = "proportions",
         sample_ids = rownames(counts),
         feature_ids = colnames(counts),
@@ -197,7 +196,7 @@ test_that("clr works", {
     }
 
     test_that("clr gives the correct answer", {
-      ce <- make_community_estimates()
+      ce <- make_divnet_community_estimates()
       result <- ce |> clr(base = 2)
 
       # community_estimate: sample_1 = (1,2,4), sample_2 = (4,2,1) as proportions

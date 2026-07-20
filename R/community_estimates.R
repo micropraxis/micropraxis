@@ -2,10 +2,10 @@
 # SPDX-FileCopyrightText: 2026 micropraxis authors
 
 # Internal `community_estimates` object constructor. Does no validation.
-new_community_estimates <- function(
+
+new_dirichlet_community_estimates <- function(
   community_estimate,
   replicates,
-  method,
   data_type,
   sample_ids,
   feature_ids,
@@ -16,16 +16,47 @@ new_community_estimates <- function(
     list(
       community_estimate = community_estimate,
       replicates = replicates,
-      method = method,
       data_type = data_type,
       sample_ids = sample_ids,
       feature_ids = feature_ids,
       sample_data = sample_data,
       provenance = provenance
     ),
-    class = c("micropraxis_community_estimates", "micropraxis")
+    class = c(
+      "micropraxis_dirichlet_community_estimates",
+      "micropraxis_community_estimates",
+      "micropraxis"
+    )
   )
 }
+
+new_divnet_community_estimates <- function(
+  community_estimate,
+  replicates,
+  data_type,
+  sample_ids,
+  feature_ids,
+  sample_data,
+  provenance
+) {
+  structure(
+    list(
+      community_estimate = community_estimate,
+      replicates = replicates,
+      data_type = data_type,
+      sample_ids = sample_ids,
+      feature_ids = feature_ids,
+      sample_data = sample_data,
+      provenance = provenance
+    ),
+    class = c(
+      "micropraxis_divnet_community_estimates",
+      "micropraxis_community_estimates",
+      "micropraxis"
+    )
+  )
+}
+
 
 #' @rdname community_estimate
 #' @export
@@ -63,19 +94,6 @@ feature_ids.micropraxis_community_estimates <- function(x) {
 #' @export
 `feature_ids<-.micropraxis_community_estimates` <- function(x, value) {
   x$feature_ids <- value
-  x
-}
-
-#' @rdname method
-#' @export
-method.micropraxis_community_estimates <- function(x) {
-  x$method
-}
-
-#' @rdname method
-#' @export
-`method<-.micropraxis_community_estimates` <- function(x, value) {
-  x$method <- value
   x
 }
 
@@ -144,7 +162,6 @@ check_community_estimates_fields <- function(x, stop_fn) {
   community_estimate <- x$community_estimate
   # replicates <- x$replicates
 
-  method <- x$method
   sample_ids <- x$sample_ids
   feature_ids <- x$feature_ids
   provenance <- x$provenance
@@ -156,10 +173,6 @@ check_community_estimates_fields <- function(x, stop_fn) {
   if (anyNA(community_estimate)) {
     # TODO: add test for this
     stop_fn("community_estimate must not contain NA values")
-  }
-
-  if (!is.character(method) || length(method) != 1 || is.na(method)) {
-    stop_fn("method must be a single non-NA character string")
   }
 
   if (!is.character(sample_ids) || anyNA(sample_ids)) {

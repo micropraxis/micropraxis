@@ -62,12 +62,6 @@ test_that("divnet_community_estimates returns an object with correct class hiera
   expect_s3_class(result, "micropraxis")
 })
 
-test_that("divnet_community_estimates sets method to 'divnet'", {
-  result <- basic_divnet_start_data() |> run_divnet_community_estimates(~group)
-
-  expect_identical(result$method, "divnet")
-})
-
 test_that("it stores the data type", {})
 test_that("it stores the sample IDs", {})
 test_that("it stores the feature IDs", {})

@@ -111,11 +111,9 @@ divnet_community_estimates <- function(
   rownames(community_estimate) <- x$sample_ids
   colnames(community_estimate) <- x$feature_ids
 
-  # TODO: need to figure out what these types should be saved as
-  new_community_estimates(
+  new_divnet_community_estimates(
     community_estimate = community_estimate,
     replicates = bootstrap_result,
-    method = "divnet",
     data_type = "proportions",
     sample_ids = sample_ids(x),
     feature_ids = feature_ids(x),

@@ -136,11 +136,13 @@ test_lldb:
 # Recompile optimized native code, document, then run R tests.
 test_O2_debug_native_clean_and_recompile: clean_dll compile_O2_debug_native document
     #!/usr/bin/env -S Rscript --vanilla
+    testthat::set_max_fails(Inf)
     devtools::test()
 
 # Compile optimized native code, document, then run R tests.
 test_O2_debug_native: compile_O2_debug_native document
     #!/usr/bin/env -S Rscript --vanilla
+    testthat::set_max_fails(Inf)
     devtools::test()
 
 # Build the C++ test binary and run the CTest suite.

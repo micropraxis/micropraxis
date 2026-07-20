@@ -12,10 +12,9 @@ make_ce <- function() {
       c("asv_1", "asv_2", "asv_3")
     )
   )
-  new_community_estimates(
+  new_divnet_community_estimates(
     community_estimate = counts_to_proportions(counts),
     replicates = lapply(1:4, function(x) counts_to_proportions(counts + x)),
-    method = "divnet",
     data_type = "proportions",
     sample_ids = rownames(counts),
     feature_ids = colnames(counts),
@@ -85,10 +84,9 @@ test_that("shannon extends the source community_estimates provenance chain", {
       c("asv_1", "asv_2", "asv_3")
     )
   )
-  ce <- new_community_estimates(
+  ce <- new_divnet_community_estimates(
     community_estimate = counts_to_proportions(counts),
     replicates = lapply(1:4, function(x) counts_to_proportions(counts + x)),
-    method = "divnet",
     data_type = "proportions",
     sample_ids = rownames(counts),
     feature_ids = colnames(counts),
@@ -126,14 +124,28 @@ test_that("shannon is correct", {
     )
   )
 
-  make_community_estimates <- function() {
+  make_divnet_community_estimates <- function() {
     # Use internal function to directly construct data how we want it for the test
-    new_community_estimates(
+    new_divnet_community_estimates(
       community_estimate = counts_to_proportions(counts),
       replicates = lapply(1:4, function(x) {
         counts_to_proportions(counts + x)
       }),
-      method = "divnet",
+      data_type = "proportions",
+      sample_ids = rownames(counts),
+      feature_ids = colnames(counts),
+      sample_data = NULL,
+      provenance = list()
+    )
+  }
+
+  make_dirichlet_community_estimates <- function() {
+    # Use internal function to directly construct data how we want it for the test
+    new_dirichlet_community_estimates(
+      community_estimate = counts_to_proportions(counts),
+      replicates = lapply(1:4, function(x) {
+        counts_to_proportions(counts + x)
+      }),
       data_type = "proportions",
       sample_ids = rownames(counts),
       feature_ids = colnames(counts),
@@ -143,8 +155,7 @@ test_that("shannon is correct", {
   }
 
   test_that("shannon computes entropy correctly (base 2) for divnet style estimates", {
-    ce <- make_community_estimates()
-    ce$method <- "divnet"
+    ce <- make_divnet_community_estimates()
 
     result <- shannon(ce, base = 2)
 
@@ -167,8 +178,7 @@ test_that("shannon is correct", {
   })
 
   test_that("shannon computes entropy correctly (base 2) for dirichlet style estimates", {
-    ce <- make_community_estimates()
-    ce$method <- "dirichlet"
+    ce <- make_dirichlet_community_estimates()
 
     result <- shannon(ce, base = 2)
 
@@ -209,12 +219,11 @@ test_that("shannon excludes zeros from entropy calculation", {
     nrow = 1,
     dimnames = list("sample_1", c("asv_1", "asv_2", "asv_3"))
   )
-  ce <- new_community_estimates(
+  ce <- new_divnet_community_estimates(
     community_estimate = counts_to_proportions(zero_counts),
     replicates = lapply(1:4, function(x) {
       counts_to_proportions(zero_counts + x)
     }),
-    method = "divnet",
     data_type = "proportions",
     sample_ids = "sample_1",
     feature_ids = c("asv_1", "asv_2", "asv_3"),

@@ -122,19 +122,40 @@ make_clr_community_estimates <- function(method) {
     )
   }
 
-  new_community_estimates(
-    community_estimate = clr_mat(c(-1, 0, 1, 1, 0, -1)),
-    replicates = list(
-      clr_mat(c(-1, 0, 1, 1, 0, -1)), # rep1: same as main -> 2*sqrt(2)
-      clr_mat(c(0, 0, 0, 0, 0, 0)), #   rep2: uniform      -> 0
-      clr_mat(c(-4, 0, 4, 4, 0, -4)), # rep3: wider spread -> 8*sqrt(2)
-      clr_mat(c(1, 0, -1, -1, 0, 1)) #  rep4: swapped      -> 2*sqrt(2)
-    ),
-    method = method,
-    data_type = "clr",
-    sample_ids = sample_ids,
-    feature_ids = feature_ids,
-    sample_data = NULL,
-    provenance = list()
+  community_estimate <- clr_mat(c(-1, 0, 1, 1, 0, -1))
+
+  replicates <- list(
+    clr_mat(c(-1, 0, 1, 1, 0, -1)), # rep1: same as main -> 2*sqrt(2)
+    clr_mat(c(0, 0, 0, 0, 0, 0)), #   rep2: uniform      -> 0
+    clr_mat(c(-4, 0, 4, 4, 0, -4)), # rep3: wider spread -> 8*sqrt(2)
+    clr_mat(c(1, 0, -1, -1, 0, 1)) #  rep4: swapped      -> 2*sqrt(2)
   )
+
+  data_type <- "clr"
+  sample_data <- NULL
+  provenance <- list()
+
+  if (method == "divnet") {
+    new_divnet_community_estimates(
+      community_estimate = community_estimate,
+      replicates = replicates,
+      data_type = data_type,
+      sample_ids = sample_ids,
+      feature_ids = feature_ids,
+      sample_data = sample_data,
+      provenance = provenance
+    )
+  } else if (method == "dirichlet") {
+    new_dirichlet_community_estimates(
+      community_estimate = community_estimate,
+      replicates = replicates,
+      data_type = data_type,
+      sample_ids = sample_ids,
+      feature_ids = feature_ids,
+      sample_data = sample_data,
+      provenance = provenance
+    )
+  } else {
+    stop("Unknown method: ", method)
+  }
 }
