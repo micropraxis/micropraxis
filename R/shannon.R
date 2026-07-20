@@ -20,39 +20,87 @@
 #'
 #' @export
 #'
-shannon <- function(x, base) {
-  validate_community_estimates(x)
+shannon <- function(x, base) UseMethod("shannon")
 
+#' @rdname shannon
+#' @export
+shannon.default <- function(x, base) {
+  stop_dispatch(
+    generic = "shannon",
+    actual_class = class(x),
+    call = sys.call(-1L)
+  )
+}
+
+#' @rdname shannon
+#' @export
+shannon.micropraxis_dirichlet_community_estimates <- function(x, base) {
+  validate_community_estimates(x)
   assert_data_type(x, allowed = "proportions", call = "shannon")
 
-  rep_entropies <- sapply(x$replicates, do_shannon, base = 2)
+  replicate_shannon_values <- replicate_shannon_values(x, base)
+
+  main_shannon_values <- apply(replicate_shannon_values, 1, mean, na.rm = TRUE)
+
+  assemble_shannon(
+    x = x,
+    base = base,
+    main_shannon_values = main_shannon_values,
+    replicate_shannon_values = replicate_shannon_values
+  )
+}
+
+#' @rdname shannon
+#' @export
+shannon.micropraxis_divnet_community_estimates <- function(x, base) {
+  validate_community_estimates(x)
+  assert_data_type(x, allowed = "proportions", call = "shannon")
+
+  replicate_shannon_values <- replicate_shannon_values(x, base)
+
+  main_shannon_values <- do_shannon(community_estimate(x), base)
+
+  assemble_shannon(
+    x = x,
+    base = base,
+    main_shannon_values = main_shannon_values,
+    replicate_shannon_values = replicate_shannon_values
+  )
+}
+
+replicate_shannon_values <- function(x, base) {
+  replicate_shannon_values <- sapply(replicates(x), do_shannon, base = 2)
   # When x has only one sample, sapply returns a vector instead of a matrix.
   # Force it to a matrix so that apply() works correctly in both cases.
-  if (!is.matrix(rep_entropies)) {
+  if (!is.matrix(replicate_shannon_values)) {
     # TODO: make sure there's a test for this
-    rep_entropies <- matrix(
-      rep_entropies,
+    replicate_shannon_values <- matrix(
+      replicate_shannon_values,
       nrow = 1,
       dimnames = list(x$sample_ids, NULL)
     )
   }
 
-  if (x$method == "dirichlet") {
-    values <- apply(rep_entropies, 1, mean, na.rm = TRUE)
-  } else {
-    values <- do_shannon(x$community_estimate, base)
-  }
+  replicate_shannon_values
+}
 
-  variances <- apply(rep_entropies, 1, stats::var, na.rm = TRUE)
+
+assemble_shannon <- function(
+  x,
+  base,
+  main_shannon_values,
+  replicate_shannon_values
+) {
+  variances <- apply(replicate_shannon_values, 1, stats::var, na.rm = TRUE)
 
   # TODO: use our normal assert error
-  stopifnot(length(values) == length(variances))
+  stopifnot(length(main_shannon_values) == length(variances))
 
   provenance <- x$provenance |>
     append_step(step = "shannon", args = list(base = base))
 
   new_alpha(
-    values = values,
+    values = main_shannon_values,
     variances = variances,
     method = "shannon",
     community_estimates = x,

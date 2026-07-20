@@ -2,9 +2,18 @@
 % Please edit documentation in R/shannon.R
 \name{shannon}
 \alias{shannon}
+\alias{shannon.default}
+\alias{shannon.micropraxis_dirichlet_community_estimates}
+\alias{shannon.micropraxis_divnet_community_estimates}
 \title{Shannon diversity index}
 \usage{
 shannon(x, base)
+
+\method{shannon}{default}(x, base)
+
+\method{shannon}{micropraxis_dirichlet_community_estimates}(x, base)
+
+\method{shannon}{micropraxis_divnet_community_estimates}(x, base)
 }
 \arguments{
 \item{x}{A \code{community_estimates} object with \code{data_type} \code{"proportions"}.}
