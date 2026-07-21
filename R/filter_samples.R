@@ -29,6 +29,23 @@ filter_samples.micropraxis_mpd <- function(x, where) {
   # TODO: assert data type, and other restrictions
 
   where_expression <- substitute(where)
+
+  filtered_x <- do_filter_samples(x, where)
+
+  # TODO: provenance
+
+  filtered_x |> audit_mpd()
+}
+
+# Core sample-filtering machinery, shared by filter_samples() and
+# select_samples(). Owns all the shape/edge-case checking (bad types, wrong
+# length, all-TRUE/all-FALSE, zero-count stuff) and the actual subsetting.
+#
+# Does *not* call validate_mpd()/audit_mpd() or touch
+# provenance. Those stay the responsibility of whichever public generic
+# calls this, since only the caller knows the "real" user-facing argument
+# (e.g. `keep` vs `where`) that should be recorded.
+do_filter_samples <- function(x, where) {
   nsamples <- nrow(counts(x))
 
   if (is.function(where)) {
@@ -52,13 +69,13 @@ filter_samples.micropraxis_mpd <- function(x, where) {
 
   if (all(where == FALSE)) {
     stop_assertion(
-      "'where' must not be all FALSE (you're not allowed to filter out all samples)"
+      "This operation would remove all samples, which is not allowed."
     )
   }
 
   if (all(where == TRUE)) {
     warn_micropraxis(
-      "'where' should not be all TRUE (you wanted to filter samples, but didn't actually filter any)"
+      "This operation would keep all samples. Is that what you intended?"
     )
   }
 
@@ -95,7 +112,5 @@ filter_samples.micropraxis_mpd <- function(x, where) {
 
   filtered_x$sample_ids <- rownames(filtered_counts)
 
-  # TODO: provenance
-
-  filtered_x |> audit_mpd()
+  filtered_x
 }

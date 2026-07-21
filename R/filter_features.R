@@ -29,6 +29,23 @@ filter_features.micropraxis_mpd <- function(x, where) {
   # TODO: assert data type, and other restrictions
 
   where_expression <- substitute(where)
+
+  filtered_x <- do_filter_features(x, where)
+
+  # TODO: provenance
+
+  filtered_x |> audit_mpd()
+}
+
+# Core feature-filtering machinery, shared by filter_features() and
+# select_features(). Owns all the shape/edge-case checking (bad types, wrong
+# length, all-TRUE/all-FALSE, zero-count stuff) and the actual subsetting.
+#
+# Does *not* call validate_mpd()/audit_mpd() or touch
+# provenance. Those stay the responsibility of whichever public generic
+# calls this, since only the caller knows the "real" user-facing argument
+# (e.g. `keep` vs `where`) that should be recorded.
+do_filter_features <- function(x, where) {
   nfeatures <- ncol(counts(x))
 
   if (is.function(where)) {
@@ -52,13 +69,13 @@ filter_features.micropraxis_mpd <- function(x, where) {
 
   if (all(where == FALSE)) {
     stop_assertion(
-      "'where' must not be all FALSE (you're not allowed to filter out all features)"
+      "This operation would remove all features, which is not allowed."
     )
   }
 
   if (all(where == TRUE)) {
     warn_micropraxis(
-      "'where' should not be all TRUE (you wanted to filter features, but didn't actually filter any)"
+      "This operation would keep all features. Is that what you intended?"
     )
   }
 
@@ -96,7 +113,5 @@ filter_features.micropraxis_mpd <- function(x, where) {
 
   filtered_x$feature_ids <- colnames(filtered_counts)
 
-  # TODO: provenance
-
-  filtered_x |> audit_mpd()
+  filtered_x
 }
