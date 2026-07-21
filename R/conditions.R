@@ -118,3 +118,22 @@ warn_micropraxis <- function(message, context = NULL, call = NULL) {
     call = call
   ))
 }
+
+# Message constructors -------------------------------------------------------
+
+new_micropraxis_message <- function(message, context = NULL, call = NULL) {
+  structure(
+    class = c("micropraxis_message", "message", "condition", "micropraxis"),
+    list(message = message, context = context, call = call)
+  )
+}
+
+# message_* wrappers ---------------------------------------------------------
+
+message_micropraxis <- function(message, context = NULL, call = NULL) {
+  message(new_micropraxis_message(
+    message = message,
+    context = context,
+    call = call
+  ))
+}

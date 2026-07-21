@@ -1,6 +1,51 @@
 # SPDX-License-Identifier: GPL-3.0
 # SPDX-FileCopyrightText: 2026 micropraxis authors
 
+describe("messages", {
+  test_that("message_micropraxis signals micropraxis_message", {
+    expect_message(
+      message_micropraxis("heads up"),
+      class = "micropraxis_message"
+    )
+  })
+
+  test_that("micropraxis_message is catchable as message", {
+    expect_message(message_micropraxis("heads up"), class = "message")
+  })
+
+  describe("class hierarchy", {
+    test_that("new_micropraxis_message produces correct class hierarchy", {
+      w <- new_micropraxis_message("something looks off")
+
+      expect_s3_class(w, "micropraxis_message")
+      expect_s3_class(w, "message")
+      expect_s3_class(w, "condition")
+      expect_s3_class(w, "micropraxis")
+    })
+  })
+
+  describe("structured fields", {
+    test_that("new_micropraxis_message carries context field", {
+      ctx <- list(fn = "replace_zeros", slot = "counts")
+      w <- new_micropraxis_message("something looks off", context = ctx)
+
+      expect_identical(w$context, ctx)
+    })
+
+    test_that("new_micropraxis_message context defaults to NULL", {
+      w <- new_micropraxis_message("something looks off")
+
+      expect_null(w$context)
+    })
+
+    test_that("new_micropraxis_message carries message field", {
+      w <- new_micropraxis_message("something looks off")
+
+      expect_identical(w$message, "something looks off")
+    })
+  })
+})
+
 describe("warnings", {
   test_that("warn_micropraxis signals micropraxis_warning", {
     expect_warning(warn_micropraxis("heads up"), class = "micropraxis_warning")
