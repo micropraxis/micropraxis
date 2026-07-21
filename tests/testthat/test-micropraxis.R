@@ -305,9 +305,10 @@ test_that("sample data is resolved correctly", {
   test_that("out-of-order sample_data is reordered with a warning", {
     m <- matrix(1:4, nrow = 2, dimnames = list(c("s1", "s2"), c("f1", "f2")))
     md <- data.frame(group = c("b", "a"), row.names = c("s2", "s1"))
-    expect_warning(
+    expect_message(
       obj <- micropraxis(m, sample_data = md),
-      "sample_data rows have been reordered to match counts"
+      "sample_data rows have been reordered to match counts",
+      class = "micropraxis_message"
     )
     expect_identical(rownames(obj$sample_data), c("s1", "s2"))
     expect_identical(obj$sample_data$group, c("a", "b"))

@@ -254,7 +254,9 @@ micropraxis <- function(counts, sample_data = NULL, taxonomy = NULL) {
     }
 
     if (!identical(rownames(sample_data), sample_ids)) {
-      warning("sample_data rows have been reordered to match counts")
+      message_micropraxis(
+        "sample_data rows have been reordered to match counts"
+      )
       sample_data <- sample_data[sample_ids, , drop = FALSE]
     }
   }
