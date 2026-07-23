@@ -51,7 +51,8 @@ describe("filtering", {
         "Genus_4",
         "Genus_5"
       ),
-      Species = paste0("Species_", 1:6)
+      Species = paste0("Species_", 1:6),
+      row.names = paste0("Feature_", 1:6)
     )
   }
 
@@ -128,7 +129,7 @@ describe("filtering", {
             expect_equal(
               object = filter_features(
                 x,
-                where = taxonomy(x)$Phylum == "Phylum_1"
+                where = taxonomy(x)[, "Phylum"] == "Phylum_1"
               ),
               expected = micropraxis(
                 counts = test_count_table()[, 1:3],
@@ -140,7 +141,7 @@ describe("filtering", {
             expect_equal(
               object = filter_features(
                 x,
-                where = taxonomy(x)$Phylum == "Phylum_2"
+                where = taxonomy(x)[, "Phylum"] == "Phylum_2"
               ),
               expected = micropraxis(
                 counts = test_count_table()[, 4:5],
@@ -152,7 +153,7 @@ describe("filtering", {
             expect_equal(
               object = filter_features(
                 x,
-                where = taxonomy(x)$Phylum == "Phylum_3"
+                where = taxonomy(x)[, "Phylum"] == "Phylum_3"
               ),
               expected = micropraxis(
                 counts = test_count_table()[, 6, drop = FALSE],
@@ -168,7 +169,7 @@ describe("filtering", {
             expect_equal(
               object = filter_features(
                 x,
-                where = taxonomy(x)$Genus == "Genus_1"
+                where = taxonomy(x)[, "Genus"] == "Genus_1"
               ),
               expected = micropraxis(
                 counts = test_count_table()[, 1:2],
@@ -180,7 +181,7 @@ describe("filtering", {
             expect_equal(
               object = filter_features(
                 x,
-                where = taxonomy(x)$Genus == "Genus_3"
+                where = taxonomy(x)[, "Genus"] == "Genus_3"
               ),
               expected = micropraxis(
                 counts = test_count_table()[, 4, drop = FALSE],
@@ -196,7 +197,7 @@ describe("filtering", {
             expect_equal(
               object = filter_features(
                 x,
-                where = taxonomy(x)$Species == "Species_1"
+                where = taxonomy(x)[, "Species"] == "Species_1"
               ),
               expected = micropraxis(
                 counts = test_count_table()[, 1, drop = FALSE],
@@ -208,7 +209,7 @@ describe("filtering", {
             expect_equal(
               object = filter_features(
                 x,
-                where = taxonomy(x)$Species == "Species_3"
+                where = taxonomy(x)[, "Species"] == "Species_3"
               ),
               expected = micropraxis(
                 counts = test_count_table()[, 3, drop = FALSE],
@@ -270,7 +271,10 @@ describe("filtering", {
 
             x <- micropraxis(counts = counts, taxonomy = taxonomy)
 
-            actual <- filter_features(x, where = taxonomy(x)$Genus == "Genus_1")
+            actual <- filter_features(
+              x,
+              where = taxonomy(x)[, "Genus"] == "Genus_1"
+            )
 
             expected <- micropraxis(
               counts = counts[, 1:3],

@@ -60,6 +60,32 @@ data_type.micropraxis_mpd <- function(x) x$state$data_type
   x
 }
 
+check_taxonomy_table <- function(taxonomy, stop_fn) {
+  if (is.null(taxonomy)) {
+    # Taxonomy is allowed to be null. Don't check anything else in this case.
+    taxonomy
+  } else {
+    if (is.null(colnames(taxonomy))) {
+      stop_fn("taxonomy levels must be named")
+    }
+
+    if (is.null(rownames(taxonomy))) {
+      stop_fn("features in the taxonomy must be named")
+    }
+
+    if (anyDuplicated(colnames(taxonomy))) {
+      stop_fn("taxonomy levels must be unique")
+    }
+
+    if (!is.character(taxonomy)) {
+      stop_fn("taxonomy must contain only character data")
+    }
+
+    # All good
+    taxonomy
+  }
+}
+
 
 # Shared invariant checks for mpd objects. stop_fn is called with a single
 # message string; callers pass stop_assertion (user context) or stop_internal
@@ -125,6 +151,17 @@ check_mpd_fields <- function(x, stop_fn) {
     stop_fn("sample_data must have at least one column")
   }
 
+  # Taxonomy checks ----------------------------------------------------------
+
+  # Users are allowed to pass taxonomy info as a data frame. It's convenient for
+  # the user to do so. So we convert to matrix first and then check it.
+
+  if (!is.null(x$taxonomy)) {
+    x$taxonomy <- as.matrix(x$taxonomy)
+  }
+
+  check_taxonomy_table(x$taxonomy, stop_fn)
+
   # Cross-field consistency checks -------------------------------------------
 
   if (length(sample_ids) != nrow(counts)) {
@@ -149,6 +186,10 @@ check_mpd_fields <- function(x, stop_fn) {
 
   if (!identical(colnames(counts), feature_ids)) {
     stop_fn("colnames(counts) must be identical to feature_ids")
+  }
+
+  if (!is.null(x$taxonomy) && !identical(rownames(x$taxonomy), feature_ids)) {
+    stop_fn("rownames(x$taxonomy) must be identical to feature_ids")
   }
 
   # State checks -------------------------------------------------------------
@@ -287,7 +328,7 @@ micropraxis <- function(counts, sample_data = NULL, taxonomy = NULL) {
   ) |>
     audit_state()
 
-  new_mpd(
+  result <- new_mpd(
     counts = counts,
     sample_data = sample_data,
     taxonomy = taxonomy,
@@ -298,6 +339,7 @@ micropraxis <- function(counts, sample_data = NULL, taxonomy = NULL) {
     # relative abundances, proportions, etc.
     state = state,
     provenance = list()
-  ) |>
-    validate_mpd()
+  )
+
+  result |> validate_mpd()
 }

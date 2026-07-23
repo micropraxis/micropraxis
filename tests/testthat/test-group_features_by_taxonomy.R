@@ -44,7 +44,8 @@ test_that("group features by taxonomy works", {
         "Genus_4",
         "Genus_5"
       ),
-      Species = paste0("Species_", 1:6)
+      Species = paste0("Species_", 1:6),
+      row.names = paste0("Feature_", 1:6)
     )
 
     sample_data <- data.frame(
@@ -68,9 +69,9 @@ test_that("group features by taxonomy works", {
   })
 
   test_that("grouping works", {
-    mpd <- example_data()
-
     test_that("grouping by phylum", {
+      mpd <- example_data()
+
       expected <- micropraxis(
         counts = matrix(
           # fmt: skip
@@ -92,7 +93,10 @@ test_that("group features by taxonomy works", {
         ),
         # These two stay the same
         sample_data = mpd$sample_data,
-        taxonomy = mpd$taxonomy
+        taxonomy = data.frame(
+          Phylum = paste0("Phylum_", 1:3),
+          row.names = paste0("Phylum_", 1:3)
+        )
       )
       expected$state$features_grouped_by_taxonomy_level <- "Phylum"
       expected$provenance <- mpd$provenance |>
@@ -107,6 +111,8 @@ test_that("group features by taxonomy works", {
     })
 
     test_that("grouping by genus", {
+      mpd <- example_data()
+
       expected <- micropraxis(
         counts = matrix(
           # fmt: skip
@@ -138,7 +144,29 @@ test_that("group features by taxonomy works", {
         ),
         # These two stay the same
         sample_data = mpd$sample_data,
-        taxonomy = mpd$taxonomy
+        taxonomy = data.frame(
+          Phylum = c(
+            "Phylum_1",
+            "Phylum_1",
+            "Phylum_2",
+            "Phylum_2",
+            "Phylum_3"
+          ),
+          Genus = c(
+            "Genus_1",
+            "Genus_2",
+            "Genus_3",
+            "Genus_4",
+            "Genus_5"
+          ),
+          row.names = c(
+            "Phylum_1;Genus_1",
+            "Phylum_1;Genus_2",
+            "Phylum_2;Genus_3",
+            "Phylum_2;Genus_4",
+            "Phylum_3;Genus_5"
+          )
+        )
       )
       expected$state$features_grouped_by_taxonomy_level <- "Genus"
       expected$provenance <- mpd$provenance |>
@@ -153,6 +181,10 @@ test_that("group features by taxonomy works", {
     })
 
     test_that("grouping by species", {
+      mpd <- example_data()
+
+      result <- group_features_by_taxonomy(mpd, level = "Species")
+
       expected <- micropraxis(
         counts = matrix(
           # fmt: skip
@@ -187,7 +219,15 @@ test_that("group features by taxonomy works", {
         ),
         # These two stay the same
         sample_data = mpd$sample_data,
-        taxonomy = mpd$taxonomy
+        taxonomy = mpd$taxonomy |>
+          `rownames<-`(c(
+            "Phylum_1;Genus_1;Species_1",
+            "Phylum_1;Genus_1;Species_2",
+            "Phylum_1;Genus_2;Species_3",
+            "Phylum_2;Genus_3;Species_4",
+            "Phylum_2;Genus_4;Species_5",
+            "Phylum_3;Genus_5;Species_6"
+          ))
       )
       expected$state$features_grouped_by_taxonomy_level <- "Species"
       expected$provenance <- mpd$provenance |>
@@ -195,8 +235,6 @@ test_that("group features by taxonomy works", {
           step = "group_features_by_taxonomy",
           args = list(level = "Species")
         )
-
-      result <- group_features_by_taxonomy(mpd, level = "Species")
 
       expect_equal(result, expected)
     })
@@ -268,7 +306,15 @@ test_that("group features by taxonomy works", {
           c("Phylum_1;Genus_1", "Phylum_2;Genus_1", "Phylum_1;Genus_2")
         )
       ),
-      taxonomy = mpd$taxonomy
+      taxonomy = data.frame(
+        Phylum = c("Phylum_1", "Phylum_2", "Phylum_1"),
+        Genus = c("Genus_1", "Genus_1", "Genus_2"),
+        row.names = c(
+          "Phylum_1;Genus_1",
+          "Phylum_2;Genus_1",
+          "Phylum_1;Genus_2"
+        )
+      )
     )
     expected$state$features_grouped_by_taxonomy_level <- "Genus"
     expected$provenance <- mpd$provenance |>
@@ -366,9 +412,12 @@ test_that("taxonomy rank names that include the separator don't break", {
         ),
         taxonomy = data.frame(
           apple = c("apple;1", "apple 2"),
-          pie = c("piee_1", "pi;e2")
+          pie = c("piee_1", "pi;e2"),
+          row.names = paste0("Feature_", 1:2)
         )
       )
+
+      actual <- group_features_by_taxonomy(mpd, "apple")
 
       expected <- micropraxis(
         counts = matrix(
@@ -389,7 +438,7 @@ test_that("taxonomy rank names that include the separator don't break", {
         ),
         taxonomy = data.frame(
           apple = c("apple;1", "apple 2"),
-          pie = c("piee_1", "pi;e2")
+          row.names = c("apple;1", "apple 2")
         )
       )
       expected$state$features_grouped_by_taxonomy_level <- "apple"
@@ -398,8 +447,6 @@ test_that("taxonomy rank names that include the separator don't break", {
           step = "group_features_by_taxonomy",
           args = list(level = "apple")
         )
-
-      actual <- group_features_by_taxonomy(mpd, "apple")
 
       expect_equal(actual, expected)
     })
@@ -424,9 +471,12 @@ test_that("taxonomy rank names that include the separator don't break", {
         ),
         taxonomy = data.frame(
           apple = c("apple;1", "apple 2"),
-          pie = c("piee_1", "pi;e2")
+          pie = c("piee_1", "pi;e2"),
+          row.names = paste0("Feature_", 1:2)
         )
       )
+
+      actual <- group_features_by_taxonomy(mpd, "pie")
 
       expected <- micropraxis(
         counts = matrix(
@@ -447,7 +497,8 @@ test_that("taxonomy rank names that include the separator don't break", {
         ),
         taxonomy = data.frame(
           apple = c("apple;1", "apple 2"),
-          pie = c("piee_1", "pi;e2")
+          pie = c("piee_1", "pi;e2"),
+          row.names = c("apple;1;;piee_1", "apple 2;;pi;e2")
         )
       )
       expected$state$features_grouped_by_taxonomy_level <- "pie"
@@ -456,8 +507,6 @@ test_that("taxonomy rank names that include the separator don't break", {
           step = "group_features_by_taxonomy",
           args = list(level = "pie")
         )
-
-      actual <- group_features_by_taxonomy(mpd, "pie")
 
       expect_equal(actual, expected)
     })
@@ -484,9 +533,12 @@ test_that("taxonomy rank names that include the separator don't break", {
         ),
         taxonomy = data.frame(
           apple = c("apple;;1", "apple 2"),
-          pie = c("piee_1", "pi;;e2")
+          pie = c("piee_1", "pi;;e2"),
+          row.names = paste0("Feature_", 1:2)
         )
       )
+
+      actual <- group_features_by_taxonomy(mpd, "apple")
 
       expected <- micropraxis(
         counts = matrix(
@@ -507,7 +559,7 @@ test_that("taxonomy rank names that include the separator don't break", {
         ),
         taxonomy = data.frame(
           apple = c("apple;;1", "apple 2"),
-          pie = c("piee_1", "pi;;e2")
+          row.names = c("apple;;1", "apple 2")
         )
       )
       expected$state$features_grouped_by_taxonomy_level <- "apple"
@@ -516,8 +568,6 @@ test_that("taxonomy rank names that include the separator don't break", {
           step = "group_features_by_taxonomy",
           args = list(level = "apple")
         )
-
-      actual <- group_features_by_taxonomy(mpd, "apple")
 
       expect_equal(actual, expected)
     })
@@ -542,7 +592,8 @@ test_that("taxonomy rank names that include the separator don't break", {
         ),
         taxonomy = data.frame(
           apple = c("apple;;1", "apple 2"),
-          pie = c("piee_1", "pi;;e2")
+          pie = c("piee_1", "pi;;e2"),
+          row.names = paste0("Feature_", 1:2)
         )
       )
 
@@ -565,7 +616,8 @@ test_that("taxonomy rank names that include the separator don't break", {
         ),
         taxonomy = data.frame(
           apple = c("apple;;1", "apple 2"),
-          pie = c("piee_1", "pi;;e2")
+          pie = c("piee_1", "pi;;e2"),
+          row.names = c("apple;;1;;;piee_1", "apple 2;;;pi;;e2")
         )
       )
       expected$state$features_grouped_by_taxonomy_level <- "pie"

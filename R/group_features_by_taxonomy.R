@@ -1,3 +1,5 @@
+# TODO: this function should use the getters/setters for the `x` data structure
+
 group_features_by_taxonomy <- function(x, level) {
   assert_data_type(x, allowed = "counts", call = "group_features_by_taxonomy")
 
@@ -86,15 +88,31 @@ group_features_by_taxonomy <- function(x, level) {
     stop_internal("grouped count rownames should be the sample IDs")
   }
 
+  new_feature_ids <- colnames(grouped_counts)
+
   # Should we use the user-facing micropraxis function here to ensure things are
   # consistent?
   new_x <- x
   new_x$counts <- grouped_counts
-  new_x$feature_ids <- colnames(grouped_counts)
+  new_x$feature_ids <- new_feature_ids
+
+  # TODO: replace stopifnots with proper assertions
+
+  splits <- strsplit(x = new_feature_ids, split = separator, fixed = TRUE)
+  # Assert all elements have the same length
+  stopifnot(length(unique(lengths(splits))) == 1)
+  # Convert to matrix
+  new_taxonomy <- do.call(rbind, splits)
+  rownames(new_taxonomy) <- new_feature_ids
+  stopifnot(ncol(new_taxonomy) == ncol(reduced_taxonomy))
+  colnames(new_taxonomy) <- colnames(reduced_taxonomy)
+
+  new_x$taxonomy <- new_taxonomy
+
   new_x$provenance <- x$provenance |>
     append_step(step = "group_features_by_taxonomy", args = list(level = level))
   # TODO: This is a good example of why it would be nice to have setters....
   new_x$state$features_grouped_by_taxonomy_level <- level
 
-  new_x
+  new_x |> audit_mpd()
 }

@@ -49,7 +49,8 @@ describe("selecting", {
         "Genus_4",
         "Genus_5"
       ),
-      Species = paste0("Species_", 1:6)
+      Species = paste0("Species_", 1:6),
+      row.names = paste0("Feature_", seq_len(6))
     )
   }
 
