@@ -52,6 +52,8 @@ mpd <- micropraxis(
 )
 ```
 
+## DivNet Community Estimates
+
 Use the DivNet algorithm to generate community estimates.  This will give an estimate of the true community as well as replicates, which can be used in downstream functions to calculate variance in diversity measures.
 
 _Note: We can use the "careful" settings from the original DivNet R package since this implementation is much faster than the original._
@@ -88,7 +90,7 @@ See how a bunch of the samples now have the same estimate and error bars? That's
 
 A better visualization for this would show the estimated diversity for only those four sites.
 
-TODO: actually replace the DivNet estimates output with the group version
+## Dirichlet Community Estimates
 
 Let's try a different style of estimating the community. This time we can use the Dirichlet estimates.
 
