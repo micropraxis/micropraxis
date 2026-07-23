@@ -139,13 +139,12 @@ test_that("invalid inputs throw assertion errors", {
 
     test_that("counts with duplicate row names raises an error", {
       m <- matrix(1:4, nrow = 2, dimnames = list(c("s1", "s1"), c("f1", "f2")))
-      # TODO: this will be an actual R error
-      expect_error(micropraxis(m))
+      expect_error(micropraxis(m), class = "micropraxis_assertion_error")
     })
 
     test_that("counts with duplicate column names raises an error", {
       m <- matrix(1:4, nrow = 2, dimnames = list(c("s1", "s2"), c("f1", "f1")))
-      expect_error(micropraxis(m), "feature_ids must be unique")
+      expect_error(micropraxis(m), class = "micropraxis_assertion_error")
     })
 
     test_that("counts with Inf values raises an error", {
@@ -416,5 +415,18 @@ test_that("data field accessors", {
       expect_identical(mpd$counts[1, 1], original_count_1_1)
       expect_identical(count_data[1, 1], new_count_1_1)
     })
+  })
+})
+
+describe("check_mpd_fields", {
+  it("throws if user tries to manually corrupt a micropraxis object", {
+    mpd <- micropraxis(counts = test_counts(), sample_data = test_sample_data())
+
+    rownames(mpd$counts) <- rep("AAA", times = nrow(mpd$counts))
+
+    expect_error(
+      check_mpd_fields(mpd, stop_fn = stop_assertion),
+      class = "micropraxis_assertion_error"
+    )
   })
 })

@@ -224,6 +224,14 @@ micropraxis <- function(counts, sample_data = NULL, taxonomy = NULL) {
     stop_assertion("counts must have column names (feature IDs)")
   }
 
+  if (anyDuplicated(rownames(counts))) {
+    stop_assertion("counts must have unique sample IDs (rownames)")
+  }
+
+  if (anyDuplicated(colnames(counts))) {
+    stop_assertion("counts must have unique feature IDs (colnames)")
+  }
+
   # Setup canonical IDs ------------------------------------------------------
 
   # These will be the "source of truth" to ensure names don't get dropped or
