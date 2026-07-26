@@ -176,6 +176,7 @@ find_program(RSCRIPT_EXECUTABLE Rscript REQUIRED)
 execute_process(
     COMMAND
         ${RSCRIPT_EXECUTABLE}
+        --vanilla
         -e "p <- system.file('include', package = 'RcppEigen'); if (!nzchar(p)) quit(status = 1); cat(p)"
     OUTPUT_VARIABLE RCPPEIGEN_INCLUDE_DIR
     OUTPUT_STRIP_TRAILING_WHITESPACE

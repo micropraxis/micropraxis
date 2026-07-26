@@ -6,7 +6,7 @@ basic_divnet_start_data <- function() {
 }
 
 run_divnet_community_estimates <- function(x, formula) {
-  divnet_community_estimates(
+  suppressMessages(divnet_community_estimates(
     x,
     formula,
     base_taxa_index = 1,
@@ -17,7 +17,7 @@ run_divnet_community_estimates <- function(x, formula) {
     step_size = 0.01,
     zero_replacement_value = 0.5,
     bootstrap_replicates = 5
-  )
+  ))
 }
 
 # State Guards
@@ -82,8 +82,10 @@ test_that("divnet_community_estimates extends the source mpd provenance chain", 
   # result's provenance must have length 1 and be only the aitchison_distance
   # step.
 
-  result <- basic_divnet_start_data() |>
+  x <- basic_divnet_start_data()
+  result <- suppressMessages(
     divnet_community_estimates(
+      x,
       formula = ~group,
       base_taxa_index = 1,
       em_iterations = 6,
@@ -94,6 +96,7 @@ test_that("divnet_community_estimates extends the source mpd provenance chain", 
       zero_replacement_value = 0.5,
       bootstrap_replicates = 5
     )
+  )
 
   expect_length(result$provenance, 1)
   expect_provenance_step(

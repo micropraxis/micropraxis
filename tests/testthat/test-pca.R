@@ -16,8 +16,9 @@ describe("PCA", {
       )
 
       it("works with dirichlet community estimates", {
-        x <- x |>
+        x <- suppressMessages(
           divnet_community_estimates(
+            x,
             formula = ~BodySite,
             base_taxa_index = 1,
             em_iterations = 10,
@@ -27,7 +28,8 @@ describe("PCA", {
             step_size = 0.01,
             zero_replacement_value = 0.5,
             bootstrap_replicates = 2
-          ) |>
+          )
+        ) |>
           clr(base = exp(1))
 
         expect_no_error(pca(x))

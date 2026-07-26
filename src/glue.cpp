@@ -1,3 +1,4 @@
+#include "logger_r.h"
 #include "micropraxis/data.h"
 #include "micropraxis/error.h"
 #include "micropraxis/fit_aitchison.h"
@@ -68,6 +69,7 @@ Rcpp::List glue_fit_aitchison(const Eigen::MatrixXd &counts,
 
   RngNormalR rng_normal;
   RngUniformR rng_uniform;
+  LoggerR logger;
 
   // TODO: fix this error handling
   try {
@@ -79,7 +81,7 @@ Rcpp::List glue_fit_aitchison(const Eigen::MatrixXd &counts,
             // Should copy
             micropraxis::data::Covariates(covariates), em_iterations, em_burn,
             step_size, mc_iterations, mc_burn, zero_replacement_value,
-            rng_normal, rng_uniform);
+            rng_normal, rng_uniform, logger);
 
     // TODO: change these names, for now this is what all the test code expects.
     return Rcpp::List::create(

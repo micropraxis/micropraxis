@@ -1,3 +1,4 @@
+#include "micropraxis/logger_mock.h"
 #include "test_helpers.h"
 #include <Eigen/Dense>
 #include <catch2/catch_test_macros.hpp>
@@ -124,25 +125,26 @@ TEST_CASE("fit aitchison at least doesn't break when you call it") {
   const double zero_replacement_value = 0.5;
   const micropraxis::RngNormal rng_normal;
   const micropraxis::RngUniform rng_uniform;
+  const micropraxis::LoggerMock logger;
 
   SECTION("it doesn't throw or anything") {
     REQUIRE_NOTHROW(micropraxis::fit_aitchison::fit_aitchison(
         counts, base_taxa_index, covariates, em_iterations, em_burn, step_size,
-        mc_iterations, mc_burn, zero_replacement_value, rng_normal,
-        rng_uniform));
+        mc_iterations, mc_burn, zero_replacement_value, rng_normal, rng_uniform,
+        logger));
   }
 
   // I had a use after free bug that this should pick up.
   SECTION("call it again and again, with the same inputs") {
     micropraxis::fit_aitchison::fit_aitchison(
         counts, base_taxa_index, covariates, em_iterations, em_burn, step_size,
-        mc_iterations, mc_burn, zero_replacement_value, rng_normal,
-        rng_uniform);
+        mc_iterations, mc_burn, zero_replacement_value, rng_normal, rng_uniform,
+        logger);
 
     micropraxis::fit_aitchison::fit_aitchison(
         counts, base_taxa_index, covariates, em_iterations, em_burn, step_size,
-        mc_iterations, mc_burn, zero_replacement_value, rng_normal,
-        rng_uniform);
+        mc_iterations, mc_burn, zero_replacement_value, rng_normal, rng_uniform,
+        logger);
   }
 }
 

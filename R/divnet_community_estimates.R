@@ -70,6 +70,15 @@ divnet_community_estimates <- function(
     lapply(
       seq_len(bootstrap_replicates),
       function(bootstrap_index) {
+        message_micropraxis(
+          paste0(
+            "Bootstrap replicate ",
+            bootstrap_index,
+            " of ",
+            bootstrap_replicates,
+            "\n"
+          )
+        )
         result <- parametric_bootstrap(
           em_fitted_y = fit_aitchison_result$em_fitted_y,
           em_sigma = fit_aitchison_result$sigma_mean,

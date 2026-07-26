@@ -14,17 +14,20 @@ describe("phis", {
     names(cutoffs) <- cutoffs
 
     it("works with dirichlet community estimates", {
-      x <- x |>
-        divnet_community_estimates(
-          formula = ~BodySite,
-          base_taxa_index = 1,
-          em_iterations = 10,
-          em_burn = 5,
-          mc_iterations = 10,
-          mc_burn = 5,
-          step_size = 0.01,
-          zero_replacement_value = 0.5,
-          bootstrap_replicates = 2
+      x <-
+        suppressMessages(
+          divnet_community_estimates(
+            x,
+            formula = ~BodySite,
+            base_taxa_index = 1,
+            em_iterations = 10,
+            em_burn = 5,
+            mc_iterations = 10,
+            mc_burn = 5,
+            step_size = 0.01,
+            zero_replacement_value = 0.5,
+            bootstrap_replicates = 2
+          )
         ) |>
         clr(base = exp(1))
 

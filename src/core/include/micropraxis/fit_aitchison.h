@@ -214,14 +214,15 @@ struct FitAitchisonResult {
  * @param covariates Covariates (X) (rows = samples, cols = variables)
  *
  */
-template <typename RngNormal, typename RngUniform>
+template <typename RngNormal, typename RngUniform, typename Logger>
 FitAitchisonResult
 fit_aitchison(const data::Counts &counts, const Eigen::Index base_taxa_index,
               const data::Covariates &covariates, const int em_iterations,
               const int em_burn, const double step_size,
               const int mc_iterations, const int mc_burn,
               const double zero_replacement_value, const RngNormal &rng_normal,
-              const RngUniform &rng_uniform) {
+              const RngUniform &rng_uniform, const Logger &logger) {
+  logger("Starting fit_aitchison...\n");
 
   if (base_taxa_index < 0 || base_taxa_index >= counts.taxa_count()) {
     throw Error("base_taxa_index out of bounds");
@@ -307,7 +308,9 @@ fit_aitchison(const data::Counts &counts, const Eigen::Index base_taxa_index,
 
   // Expectation Maximization
   for (int em_index = 0; em_index < em_iterations; ++em_index) {
-    // SIGNPOST_SCOPE("EM ITER!");
+    std::string msg = "EM iteration " + std::to_string(em_index) + " of " +
+                      std::to_string(em_iterations) + "\n";
+    logger(msg);
 
     // Y is logrations, i is this one, MH: Metropolis-Hastings
     //

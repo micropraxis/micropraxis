@@ -77,6 +77,8 @@ community_estimates <- divnet_community_estimates(
 elapsed_time(ts)
 ```
 
+_Note: If you want to suppress those log messages, you can wrap the `divnet_community_estimates` call in `suppressMessages`. Something like this: `suppressMessages(divnet_community_estimates(...))`._
+
 Finally, calculate the Shannon index of the modeled community and use the replicates to calculate variance in those values.
 
 ```{r calculate_shannon}
@@ -115,4 +117,4 @@ Couple things to notice:
 
 - Each sample has its own diversity and variance estimates.
 - The Dirichlet method doesn't leverage across-sample info; it treats samples individually.
-- This means it's model is not as powerful as DivNet, but also, it doesn't make as many assumptions about your samples either. 
+- This means it's model is not as powerful as DivNet, but also, it doesn't make as many assumptions about your samples either.

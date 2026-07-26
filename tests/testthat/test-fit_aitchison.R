@@ -18,7 +18,7 @@ test_that("fit_aitchison matches original DivNet", {
     seed <- oracle$data$seeds[[seed_index]]
     set.seed(seed)
 
-    fit_aitchison_result <- fit_aitchison(
+    fit_aitchison_result <- suppressMessages(fit_aitchison(
       counts = oracle$data$count_data,
       covariates = oracle$data$sample_data,
       base_taxa_index = oracle$config$BASE_TAXA_INDEX,
@@ -28,13 +28,13 @@ test_that("fit_aitchison matches original DivNet", {
       mc_iterations = oracle$config$MC_ITER,
       mc_burn = oracle$config$MC_BURN,
       zero_replacement_value = oracle$config$ZERO_REPLACEMENT_VALUE
-    )
+    ))
 
     bootstrap_result <-
       lapply(
         seq_len(oracle$config$BOOTSTRAP_REPLICATES),
         function(bootstrap_index) {
-          result <- parametric_bootstrap(
+          result <- suppressMessages(parametric_bootstrap(
             em_fitted_y = fit_aitchison_result$em_fitted_y,
             em_sigma = fit_aitchison_result$sigma_mean,
             counts = oracle$data$count_data,
@@ -46,7 +46,7 @@ test_that("fit_aitchison matches original DivNet", {
             mc_iterations = oracle$config$MC_ITER,
             mc_burn = oracle$config$MC_BURN,
             zero_replacement_value = oracle$config$ZERO_REPLACEMENT_VALUE
-          )
+          ))
         }
       )
 
