@@ -58,7 +58,8 @@ describe("scalar multiplication", {
 
 ## Workflow Instructions
 
-Always check the `justfile` first before running commands. Only use ad-hoc `Rscript --vanilla -e` if no `just` recipe fits. Do not create temporary `.R` files.
+- If file editing tools are disabled or unavailable, provide the full code or documentation snippet(s) directly in the chat along with clear instructions on where to insert them.
+- Always check the `justfile` first before running commands. Only use ad-hoc `Rscript --vanilla -e` if no `just` recipe fits. Do not create temporary `.R` files.
 
 ### Preferred Commands
 
