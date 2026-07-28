@@ -51,8 +51,6 @@ permdisp <- function(
   UseMethod("permdisp")
 }
 
-# TODO: add permutation count as a param
-
 #' @rdname permdisp
 #' @export
 #'
@@ -199,17 +197,17 @@ permdisp.micropraxis_community_estimates <- function(
   group_distances_variance <- sapply(group_distances, function(group) {
     group |> apply(1, stats::var)
   })
-  stopifnot(all.equal(
+  stopifnot(isTRUE(all.equal(
     names(group_distances_mean),
     names(group_distances_variance)
-  ))
+  )))
 
   group_distances_table <- Reduce(
     rbind,
     lapply(names(group_distances_mean), function(name) {
       distances <- group_distances_mean[[name]]
       variances <- group_distances_variance[[name]]
-      stopifnot(all.equal(names(distances), names(variances)))
+      stopifnot(isTRUE(all.equal(names(distances), names(variances))))
 
       data.frame(
         group = name,
@@ -262,8 +260,6 @@ permdisp.micropraxis_community_estimates <- function(
 }
 
 do_cmdscale <- function(distances, max_dimensions) {
-  result <- stats::cmdscale(distances, k = max_dimensions, eig = TRUE)
-
   observation_count <- attr(distances, "Size")
 
   if (max_dimensions > observation_count) {
@@ -274,9 +270,12 @@ do_cmdscale <- function(distances, max_dimensions) {
     stop_internal("max_dimensions must be >= 1")
   }
 
+  result <- stats::cmdscale(distances, k = max_dimensions, eig = TRUE)
+
   eigen_values <- result$eig[seq_len(max_dimensions)]
 
-  if (!all.equal(sort(eigen_values, decreasing = TRUE), eigen_values)) {
+  # This is our assumption of how cmdscale should treat the eigenvalues
+  if (!isTRUE(all.equal(sort(eigen_values, decreasing = TRUE), eigen_values))) {
     stop_internal("expected eigen values to be sorted")
   }
 
@@ -368,7 +367,8 @@ do_permdisp <- function(
 
   group_centroids <- lapply(grouped_points, centroid)
 
-  if (!all.equal(names(grouped_points), names(group_centroids))) {
+  # If these don't match then we've messed something up
+  if (!isTRUE(all.equal(names(grouped_points), names(group_centroids)))) {
     stop_internal(
       "names don't match between grouped_points and group_centroids"
     )
