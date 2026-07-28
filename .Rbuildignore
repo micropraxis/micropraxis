@@ -3,6 +3,7 @@
 \.o$
 \.so$
 ^.*\.Rproj$
+^\.cache$
 ^\.clangd$
 ^\.DS_Store$
 ^\.github$
