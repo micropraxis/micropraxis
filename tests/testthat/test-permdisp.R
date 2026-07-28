@@ -190,4 +190,134 @@ describe("permdisp", {
       )
     )
   })
+
+  describe("edge cases with the grouping variable", {
+    starting_data <- function(take_these_samples) {
+      micropraxis(
+        counts = moving_pictures$counts[take_these_samples, , drop = FALSE],
+        sample_data = moving_pictures$sample_data[
+          take_these_samples,
+          ,
+          drop = FALSE
+        ]
+      ) |>
+        dirichlet_community_estimates(replicates = 12, pseudocount = 0.5) |>
+        clr(base = exp(1))
+    }
+
+    describe("the grouping variable has only one level", {
+      it("fails if there is a single sample", {
+        # One gut sample
+        x <- starting_data(take_these_samples = "L1S8")
+
+        testthat::expect_error(
+          permdisp(
+            x,
+            grouping_variable = "BodySite",
+            permutation_count = 10,
+            ordination_max_dimensions = 10
+          ),
+          class = "micropraxis_assertion_error"
+        )
+      })
+
+      it("fails if there are multiple samples", {
+        # Two gut samples, still only one level in the grouping variable
+        x <- starting_data(take_these_samples = c("L1S8", "L1S57"))
+
+        testthat::expect_error(
+          permdisp(
+            x,
+            grouping_variable = "BodySite",
+            permutation_count = 10,
+            ordination_max_dimensions = 10
+          ),
+          class = "micropraxis_assertion_error"
+        )
+      })
+    })
+
+    describe("when the grouping variable has two levels", {
+      it("fails if each level has only one sample", {
+        # One gut, one left palm
+        x <- starting_data(c("L1S8", "L2S155"))
+        lvls <- sample_data(x)[, "BodySite"] |>
+          unique() |>
+          sort()
+        stopifnot(all.equal(lvls, c("gut", "left palm")))
+
+        expect_error(
+          permdisp(
+            x,
+            grouping_variable = "BodySite",
+            permutation_count = 10,
+            ordination_max_dimensions = 10
+          ),
+          class = "micropraxis_assertion_error"
+        )
+
+        # It mentions the bad level
+        expect_error(
+          permdisp(
+            x,
+            grouping_variable = "BodySite",
+            permutation_count = 10,
+            ordination_max_dimensions = 10
+          ),
+          regexp = "gut, left palm"
+        )
+      })
+
+      it("fails even if only one level has a single sample", {
+        # Two gut, one left palm
+        x <- starting_data(c("L1S8", "L1S57", "L2S155"))
+        level_counts <- sample_data(x)[, "BodySite"] |> table()
+        stopifnot(all.equal(level_counts, table(c("gut", "gut", "left palm"))))
+
+        expect_error(
+          permdisp(
+            x,
+            grouping_variable = "BodySite",
+            permutation_count = 10,
+            ordination_max_dimensions = 10
+          ),
+          class = "micropraxis_assertion_error"
+        )
+
+        # It mentions the bad level
+        expect_error(
+          permdisp(
+            x,
+            grouping_variable = "BodySite",
+            permutation_count = 10,
+            ordination_max_dimensions = 10
+          ),
+          regexp = "left palm"
+        )
+      })
+
+      it("works okay as long as each level has at least 2 samples", {
+        # Two gut, two left palm
+
+        # TODO: why does three guts work?
+
+        x <- starting_data(c("L1S8", "L1S57", "L2S155", "L2S175"))
+        level_counts <- sample_data(x)[, "BodySite"] |> table()
+        stopifnot(all.equal(
+          level_counts,
+          table(c("gut", "gut", "left palm", "left palm"))
+        ))
+
+        expect_no_error({
+          # suppress warnings because the ANOVA will give tons of them for this data set
+          suppressWarnings(permdisp(
+            x,
+            grouping_variable = "BodySite",
+            permutation_count = 10,
+            ordination_max_dimensions = 10
+          ))
+        })
+      })
+    })
+  })
 })

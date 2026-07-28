@@ -81,6 +81,39 @@ permdisp.micropraxis_community_estimates <- function(
 
   assert_data_type(x, allowed = "clr", call = "permdisp")
 
+  sample_count <- nrow(community_estimate(x))
+
+  # There must be at least two levels in the grouping variable
+  unique_levels_in_grouping_variable <- sample_data(x)[, grouping_variable] |>
+    unique()
+  if (length(unique_levels_in_grouping_variable) < 2) {
+    stop_assertion("permdisp needs at least 2 levels in the grouping variable")
+  }
+
+  # There must be at least two samples with each level of the grouping variable
+  sample_count_per_grouping_level <- sample_data(x)[, grouping_variable] |>
+    table()
+  if (any(sample_count_per_grouping_level < 2)) {
+    bad_levels <- names(sample_count_per_grouping_level[
+      sample_count_per_grouping_level < 2
+    ]) |>
+      paste(collapse = ", ")
+
+    msg <- paste0(
+      "Each level of the grouping variable must have at least two samples. These didn't: ",
+      bad_levels,
+      collapse = ""
+    )
+    stop_assertion(msg)
+  }
+
+  if (sample_count < 2) {
+    stop_assertion("permdisp needs at least 2 samples")
+  }
+
+  # Adjust the `k` param for cmdscale
+  ordination_max_dimensions <- min(ordination_max_dimensions, sample_count - 1)
+
   # NOTE: do everything with a replicate in one go, as a future version of the
   # pkg will calculate replicates on demand rather than all at once.
 
@@ -135,22 +168,30 @@ permdisp.micropraxis_community_estimates <- function(
     }) |>
     t()
 
-  # Tricky looking pipeline that creates a list whose length is the number of
-  # unique levels of the grouping variable present in the data.
+  # The names of the groups are extracted from the first replicate. These should
+  # be the same across all replicates. (If they aren't, then we have bigger
+  # problems upstream.)
+  group_names <- names(replicate_info[[1]]$group_data)
+
+  # lapply on the group names forces a list to be output, one entry per group
+  # name.
   #
-  # Each value is a matrix whose rows are the samples with that given level, and
-  # each column is one of the replicates
+  # for each group name, we get an entry in the list that holds the
+  # samples-in-group X replicates matrix
   #
   # You can take the mean and variance of these to get posterior mean and
   # variance for the sample distances
-  group_distances <- lapply(replicate_info, function(info) {
-    info$group_data |>
-      sapply(function(gd) {
-        gd$distances
-      })
-  }) |>
-    simplify2array() |>
-    apply(1, simplify2array)
+  group_distances <- lapply(group_names, function(group_name) {
+    # we go through each replicate and pull the distances for that group name.
+    #
+    # this will be a samples-in-group X replicates matrix
+    sapply(replicate_info, function(info) {
+      info$group_data[[group_name]]$distances
+    })
+  })
+
+  # make sure the names in the list are the group names
+  names(group_distances) <- group_names
 
   group_distances_mean <- sapply(group_distances, function(group) {
     group |> apply(1, mean)
