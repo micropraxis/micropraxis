@@ -30,11 +30,10 @@ filter_samples.micropraxis_mpd <- function(x, where) {
 
   where_expression <- substitute(where)
 
-  filtered_x <- do_filter_samples(x, where)
-
-  # TODO: provenance
-
-  filtered_x |> audit_mpd()
+  x |>
+    do_filter_samples(where) |>
+    add_step(step = "filter_samples", args = list(where = where)) |>
+    audit_mpd()
 }
 
 # Core sample-filtering machinery, shared by filter_samples() and

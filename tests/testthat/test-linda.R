@@ -304,3 +304,38 @@ test_that("NA in sample data are handled correctly", {
     )
   })
 })
+
+test_that("linda objects have the correct class hierarchy", {
+  result <- test_linda__make_mpd() |>
+    clr(base = 2) |>
+    linda(
+      fixed_effects = "~ Group",
+      random_effects = NULL,
+      p_adjustment_method = "BH"
+    )
+
+  expect_s3_class(result, "micropraxis_linda")
+  expect_s3_class(result, "micropraxis")
+})
+
+test_that("linda extends the provenance chain", {
+  result <- test_linda__make_mpd() |>
+    clr(base = 2) |>
+    linda(
+      fixed_effects = "~ Group",
+      random_effects = NULL,
+      p_adjustment_method = "BH"
+    )
+
+  expect_length(provenance(result), 3)
+
+  expect_provenance_step(
+    result,
+    step = "linda",
+    args = list(
+      fixed_effects = "~ Group",
+      random_effects = NULL,
+      p_adjustment_method = "BH"
+    )
+  )
+})

@@ -100,7 +100,7 @@ divnet_community_estimates <- function(
       }
     )
 
-  provenance <- x$provenance |>
+  provenance <- provenance(x) |>
     append_step(
       step = "divnet_community_estimates",
       args = list(

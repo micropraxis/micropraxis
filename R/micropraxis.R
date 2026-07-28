@@ -60,6 +60,10 @@ data_type.micropraxis_mpd <- function(x) x$state$data_type
   x
 }
 
+#' @rdname provenance
+#' @export
+provenance.micropraxis_mpd <- function(x) x$provenance
+
 check_taxonomy_table <- function(taxonomy, stop_fn) {
   if (is.null(taxonomy)) {
     # Taxonomy is allowed to be null. Don't check anything else in this case.
@@ -338,7 +342,15 @@ micropraxis <- function(counts, sample_data = NULL, taxonomy = NULL) {
     # In theory, a user might try and provide log ratio transformed values, or
     # relative abundances, proportions, etc.
     state = state,
-    provenance = list()
+    provenance = new_provenance() |>
+      append_step(
+        step = "micropraxis",
+        args = list(
+          counts = counts,
+          sample_data = sample_data,
+          taxonomy = taxonomy
+        )
+      )
   )
 
   result |> validate_mpd()

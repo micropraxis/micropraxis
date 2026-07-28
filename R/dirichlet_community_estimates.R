@@ -9,6 +9,14 @@
 #' @export
 #'
 dirichlet_community_estimates <- function(x, replicates, pseudocount) {
+  # TODO: check args, and all the other usual checks
+
+  new_provenance <- provenance(x) |>
+    append_step(
+      "dirichlet_community_estimates",
+      list(replicates = replicates, pseudocount = pseudocount)
+    )
+
   # Posterior mean composition: expected value of posterior distribution.
   community_estimate <- relative_abundance(x$counts + pseudocount)
 
@@ -27,8 +35,7 @@ dirichlet_community_estimates <- function(x, replicates, pseudocount) {
     sample_ids = sample_ids(x),
     feature_ids = feature_ids(x),
     sample_data = sample_data(x),
-    # TODO: real provenance
-    provenance = list()
+    provenance = new_provenance
   )
 
   result

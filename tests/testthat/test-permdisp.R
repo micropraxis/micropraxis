@@ -141,23 +141,53 @@ describe("group_by", {
 })
 
 describe("permdisp", {
-  describe("smoke test", {
-    it("runs without error", {
-      x <- micropraxis(
-        counts = moving_pictures$counts,
-        sample_data = moving_pictures$sample_data[
-          rownames(moving_pictures$counts),
-        ]
-      ) |>
-        dirichlet_community_estimates(replicates = 12, pseudocount = 0.5) |>
-        clr(base = exp(1))
+  x <- micropraxis(
+    counts = moving_pictures$counts,
+    sample_data = moving_pictures$sample_data[
+      rownames(moving_pictures$counts),
+    ]
+  ) |>
+    dirichlet_community_estimates(replicates = 12, pseudocount = 0.5) |>
+    clr(base = exp(1))
 
-      testthat::expect_no_error(permdisp(
-        x,
+  it("runs without error", {
+    testthat::expect_no_error(permdisp(
+      x,
+      grouping_variable = "BodySite",
+      permutation_count = 10,
+      ordination_max_dimensions = 10
+    ))
+  })
+
+  it("has the correct class hierarchy", {
+    result <- permdisp(
+      x,
+      grouping_variable = "BodySite",
+      permutation_count = 10,
+      ordination_max_dimensions = 10
+    )
+
+    expect_s3_class(result, "micropraxis_permdisp")
+    expect_s3_class(result, "micropraxis")
+  })
+
+  it("extends the provenance chain", {
+    result <- permdisp(
+      x,
+      grouping_variable = "BodySite",
+      permutation_count = 10,
+      ordination_max_dimensions = 10
+    )
+
+    expect_length(provenance(result), 4)
+    expect_provenance_step(
+      result,
+      step = "permdisp",
+      args = list(
         grouping_variable = "BodySite",
         permutation_count = 10,
         ordination_max_dimensions = 10
-      ))
-    })
+      )
+    )
   })
 })

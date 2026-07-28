@@ -30,11 +30,10 @@ filter_features.micropraxis_mpd <- function(x, where) {
 
   where_expression <- substitute(where)
 
-  filtered_x <- do_filter_features(x, where)
-
-  # TODO: provenance
-
-  filtered_x |> audit_mpd()
+  x |>
+    do_filter_features(where) |>
+    add_step(step = "filter_features", args = list(where = where)) |>
+    audit_mpd()
 }
 
 # Core feature-filtering machinery, shared by filter_features() and

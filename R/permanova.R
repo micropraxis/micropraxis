@@ -1,3 +1,25 @@
+# Internal `permanova` object constructor. Does no validation.
+new_permanova <- function(
+  f_value,
+  f_value_variance,
+  replicate_f_values,
+  f_values_null_distribution,
+  p_value,
+  provenance
+) {
+  structure(
+    list(
+      f_value = f_value,
+      f_value_variance = f_value_variance,
+      replicate_f_values = replicate_f_values,
+      f_values_null_distribution = f_values_null_distribution,
+      p_value = p_value,
+      provenance = provenance
+    ),
+    class = c("micropraxis_permanova", "micropraxis")
+  )
+}
+
 #' PERMANOVA: Permutational Multivariate Analysis of Variance
 #'
 #' @param x An object
@@ -91,12 +113,20 @@ permanova.micropraxis_dirichlet_community_estimates <- function(
 
   f_value <- mean(replicate_f_values)
 
-  list(
+  new_permanova(
     f_value = f_value,
     f_value_variance = stats::var(replicate_f_values),
     replicate_f_values = replicate_f_values,
     f_values_null_distribution = f_null,
-    p_value = do_p_value(f_value, f_null)
+    p_value = do_p_value(f_value, f_null),
+    provenance = provenance(x) |>
+      append_step(
+        step = "permanova",
+        args = list(
+          grouping_variable = grouping_variable,
+          permutation_count = permutation_count
+        )
+      )
   )
 }
 

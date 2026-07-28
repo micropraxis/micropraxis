@@ -133,7 +133,7 @@ make_clr_community_estimates <- function(method) {
 
   data_type <- "clr"
   sample_data <- NULL
-  provenance <- list()
+  provenance <- new_provenance()
 
   if (method == "divnet") {
     new_divnet_community_estimates(

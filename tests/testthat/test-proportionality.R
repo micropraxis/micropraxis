@@ -13,7 +13,7 @@ describe("phis", {
     cutoffs <- seq(from = 0.01, to = 1, by = 0.01)
     names(cutoffs) <- cutoffs
 
-    it("works with dirichlet community estimates", {
+    it("works with divnet community estimates", {
       x <-
         suppressMessages(
           divnet_community_estimates(
@@ -39,7 +39,7 @@ describe("phis", {
       ))
     })
 
-    it("works with divnet community estimates", {
+    it("works with dirichlet community estimates", {
       x <- x |>
         dirichlet_community_estimates(
           replicates = 12,
@@ -53,6 +53,41 @@ describe("phis", {
         permutation_count = 10,
         target_false_discovery_rate = 0.1
       ))
+    })
+  })
+
+  describe("provenance", {
+    it("extends the provenance chain", {
+      cutoffs <- seq(from = 0.01, to = 1, by = 0.01)
+      names(cutoffs) <- cutoffs
+
+      x <- micropraxis(
+        counts = moving_pictures$counts[, 1:10],
+        sample_data = moving_pictures$sample_data[
+          rownames(moving_pictures$counts),
+        ]
+      ) |>
+        dirichlet_community_estimates(
+          replicates = 12,
+          pseudocount = 0.5
+        ) |>
+        clr(base = exp(1)) |>
+        phis(
+          cutoffs = cutoffs,
+          permutation_count = 10,
+          target_false_discovery_rate = 0.1
+        )
+
+      expect_length(provenance(x), 4)
+      expect_provenance_step(
+        x,
+        step = "phis",
+        args = list(
+          cutoffs = cutoffs,
+          permutation_count = 10,
+          target_false_discovery_rate = 0.1
+        )
+      )
     })
   })
 })

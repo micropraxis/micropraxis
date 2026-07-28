@@ -1,3 +1,28 @@
+# Internal `linda` object constructor. Does no validation.
+new_linda <- function(
+  # TODO: rename these to match how the rest of our pkg likes to name stuff
+  variables,
+  bias,
+  output,
+  feature.dat.use,
+  meta.dat.use,
+  fit.diagnostics,
+  provenance
+) {
+  structure(
+    list(
+      variables = variables,
+      bias = bias,
+      output = output,
+      feature.dat.use = feature.dat.use,
+      meta.dat.use = meta.dat.use,
+      fit.diagnostics = fit.diagnostics,
+      provenance = provenance
+    ),
+    class = c("micropraxis_linda", "micropraxis")
+  )
+}
+
 # SPDX-License-Identifier: GPL-3.0
 # SPDX-FileCopyrightText: 2026 micropraxis authors
 #
@@ -87,6 +112,7 @@ check_all_variables <- function(allvars, sample_data_names) {
 linda <- function(
   x,
   fixed_effects,
+  # TODO: default args.....
   random_effects = NULL,
   p_adjustment_method = "BH"
 ) {
@@ -353,13 +379,21 @@ linda <- function(
     fit_diag$warning.messages <- unique(unlist(fit_warnings))
   }
 
-  # Return the results
-  return(list(
+  new_linda(
     variables = variables,
     bias = bias,
     output = output,
     feature.dat.use = Y,
     meta.dat.use = Z,
-    fit.diagnostics = fit_diag
-  ))
+    fit.diagnostics = fit_diag,
+    provenance = provenance(x) |>
+      append_step(
+        step = "linda",
+        args = list(
+          fixed_effects = fixed_effects,
+          random_effects = random_effects,
+          p_adjustment_method = p_adjustment_method
+        )
+      )
+  )
 }

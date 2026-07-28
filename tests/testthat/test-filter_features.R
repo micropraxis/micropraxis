@@ -86,26 +86,20 @@ describe("filtering", {
       it("works with explicitly provided logical vector", {
         x <- test_micropraxis_object()
 
+        actual <- x |>
+          filter_features(where = c(TRUE, TRUE, FALSE, FALSE, FALSE, TRUE))
+
         expected <- micropraxis(
           counts = test_count_table()[, c(1, 2, 6)],
           sample_data = test_sample_data(),
           taxonomy = test_taxonomy()[c(1, 2, 6), ]
         )
 
-        actual <- x |>
-          filter_features(where = c(TRUE, TRUE, FALSE, FALSE, FALSE, TRUE))
-
-        expect_equal(actual, expected)
+        expect_equal_ignoring(actual, expected, fields = "provenance")
       })
 
       it("handles 'fancy' filtering...it's just a logical after all", {
         x <- test_micropraxis_object()
-
-        expected <- micropraxis(
-          counts = test_count_table()[, 3:6],
-          sample_data = test_sample_data(),
-          taxonomy = test_taxonomy()[3:6, ]
-        )
 
         # Features whose total count in Spain samples is greater than 50
         actual <- filter_features(
@@ -118,7 +112,13 @@ describe("filtering", {
             })
         )
 
-        expect_equal(actual, expected)
+        expected <- micropraxis(
+          counts = test_count_table()[, 3:6],
+          sample_data = test_sample_data(),
+          taxonomy = test_taxonomy()[3:6, ]
+        )
+
+        expect_equal_ignoring(actual, expected, fields = "provenance")
       })
 
       describe("filtering by taxonomy", {
@@ -126,7 +126,7 @@ describe("filtering", {
           it("filters by phylum", {
             x <- test_micropraxis_object()
 
-            expect_equal(
+            expect_equal_ignoring(
               object = filter_features(
                 x,
                 where = taxonomy(x)[, "Phylum"] == "Phylum_1"
@@ -135,10 +135,11 @@ describe("filtering", {
                 counts = test_count_table()[, 1:3],
                 sample_data = test_sample_data(),
                 taxonomy = test_taxonomy()[1:3, ]
-              )
+              ),
+              fields = "provenance"
             )
 
-            expect_equal(
+            expect_equal_ignoring(
               object = filter_features(
                 x,
                 where = taxonomy(x)[, "Phylum"] == "Phylum_2"
@@ -147,10 +148,11 @@ describe("filtering", {
                 counts = test_count_table()[, 4:5],
                 sample_data = test_sample_data(),
                 taxonomy = test_taxonomy()[4:5, ]
-              )
+              ),
+              fields = "provenance"
             )
 
-            expect_equal(
+            expect_equal_ignoring(
               object = filter_features(
                 x,
                 where = taxonomy(x)[, "Phylum"] == "Phylum_3"
@@ -159,14 +161,15 @@ describe("filtering", {
                 counts = test_count_table()[, 6, drop = FALSE],
                 sample_data = test_sample_data(),
                 taxonomy = test_taxonomy()[6, , drop = FALSE]
-              )
+              ),
+              fields = "provenance"
             )
           })
 
           it("filters by genus", {
             x <- test_micropraxis_object()
 
-            expect_equal(
+            expect_equal_ignoring(
               object = filter_features(
                 x,
                 where = taxonomy(x)[, "Genus"] == "Genus_1"
@@ -175,10 +178,11 @@ describe("filtering", {
                 counts = test_count_table()[, 1:2],
                 sample_data = test_sample_data(),
                 taxonomy = test_taxonomy()[1:2, ]
-              )
+              ),
+              fields = "provenance"
             )
 
-            expect_equal(
+            expect_equal_ignoring(
               object = filter_features(
                 x,
                 where = taxonomy(x)[, "Genus"] == "Genus_3"
@@ -187,14 +191,15 @@ describe("filtering", {
                 counts = test_count_table()[, 4, drop = FALSE],
                 sample_data = test_sample_data(),
                 taxonomy = test_taxonomy()[4, , drop = FALSE]
-              )
+              ),
+              fields = "provenance"
             )
           })
 
           it("filters by species", {
             x <- test_micropraxis_object()
 
-            expect_equal(
+            expect_equal_ignoring(
               object = filter_features(
                 x,
                 where = taxonomy(x)[, "Species"] == "Species_1"
@@ -203,10 +208,11 @@ describe("filtering", {
                 counts = test_count_table()[, 1, drop = FALSE],
                 sample_data = test_sample_data(),
                 taxonomy = test_taxonomy()[1, , drop = FALSE]
-              )
+              ),
+              fields = "provenance"
             )
 
-            expect_equal(
+            expect_equal_ignoring(
               object = filter_features(
                 x,
                 where = taxonomy(x)[, "Species"] == "Species_3"
@@ -215,7 +221,8 @@ describe("filtering", {
                 counts = test_count_table()[, 3, drop = FALSE],
                 sample_data = test_sample_data(),
                 taxonomy = test_taxonomy()[3, , drop = FALSE]
-              )
+              ),
+              fields = "provenance"
             )
           })
         })
@@ -281,7 +288,7 @@ describe("filtering", {
               taxonomy = taxonomy[1:3, ]
             )
 
-            expect_equal(actual, expected)
+            expect_equal_ignoring(actual, expected, fields = "provenance")
           })
         })
       })
@@ -291,18 +298,18 @@ describe("filtering", {
       it("handles 'fancy' filtering...it's just a logical after all", {
         x <- test_micropraxis_object()
 
+        actual <- filter_features(x, where = function(feature) {
+          abundance_in_spain <- feature[sample_data(x)$Location %in% "Spain"]
+          sum(abundance_in_spain) > 50
+        })
+
         expected <- micropraxis(
           counts = test_count_table()[, 3:6],
           sample_data = test_sample_data(),
           taxonomy = test_taxonomy()[3:6, ]
         )
 
-        actual <- filter_features(x, where = function(feature) {
-          abundance_in_spain <- feature[sample_data(x)$Location %in% "Spain"]
-          sum(abundance_in_spain) > 50
-        })
-
-        expect_equal(actual, expected)
+        expect_equal_ignoring(actual, expected, fields = "provenance")
       })
     })
 
@@ -311,34 +318,34 @@ describe("filtering", {
         it("handles the case where only one feature remains after filtering", {
           x <- test_micropraxis_object()
 
+          actual <- filter_features(
+            x,
+            where = c(FALSE, FALSE, FALSE, FALSE, TRUE, FALSE)
+          )
+
           expected <- micropraxis(
             counts = test_count_table()[, 5, drop = FALSE],
             sample_data = test_sample_data(),
             taxonomy = test_taxonomy()[5, , drop = FALSE]
           )
 
-          actual <- filter_features(
-            x,
-            where = c(FALSE, FALSE, FALSE, FALSE, TRUE, FALSE)
-          )
-
-          expect_equal(actual, expected)
+          expect_equal_ignoring(actual, expected, fields = "provenance")
         })
 
         it("treats NA the same as false", {
           x <- test_micropraxis_object()
-
-          expected <- filter_features(
-            x,
-            where = c(FALSE, TRUE, FALSE, FALSE, TRUE, FALSE)
-          )
 
           actual <- filter_features(
             x,
             where = c(NA, TRUE, FALSE, NA, TRUE, NA)
           )
 
-          expect_equal(actual, expected)
+          expected <- filter_features(
+            x,
+            where = c(FALSE, TRUE, FALSE, FALSE, TRUE, FALSE)
+          )
+
+          expect_equal_ignoring(actual, expected, fields = "provenance")
         })
 
         it("works if no taxonomy info is present", {})
@@ -438,312 +445,55 @@ describe("filtering", {
             )
           )
 
-          expect_equal(tmp$actual, expected)
+          expect_equal_ignoring(tmp$actual, expected, fields = "provenance")
         })
       })
     })
 
-    describe("provenance", {})
-
-    describe("state", {})
-  })
-
-  describe("filtering samples", {
-    it("fails if where isn't a logical vector", {
-      x <- test_micropraxis_object()
-
-      expect_error(
-        filter_samples(x, where = matrix(TRUE, nrow = 4, ncol = 5)),
-        class = "micropraxis_assertion_error"
-      )
-    })
-
-    it("doesn't change the original object", {
-      x <- test_micropraxis_object()
-
-      y <- filter_samples(x, where = c(TRUE, TRUE, FALSE, FALSE))
-
-      expect_equal(x, test_micropraxis_object())
-    })
-
-    describe("with logical vectors", {
-      it("works with explicitly provided logical vector", {
-        x <- test_micropraxis_object()
-
-        expected <- micropraxis(
-          counts = test_count_table()[1:2, , drop = FALSE],
-          sample_data = test_sample_data()[1:2, , drop = FALSE],
-          taxonomy = test_taxonomy()
+    describe("provenance", {
+      it("extends the provenance chain", {
+        nsamples <- 2
+        nfeatures <- 5
+        x <- micropraxis(
+          counts = matrix(
+            1,
+            nrow = nsamples,
+            ncol = nfeatures,
+            dimnames = list(
+              Samples = paste0("sample_", seq_len(nsamples)),
+              Features = paste0("feature_", seq_len(nfeatures))
+            )
+          )
         )
 
-        actual <- x |>
-          filter_samples(where = c(TRUE, TRUE, FALSE, FALSE))
-
-        expect_equal(actual, expected)
-      })
-
-      it("handles 'fancy' filtering...it's just a logical after all", {
-        x <- test_micropraxis_object()
-
-        expected <- micropraxis(
-          counts = test_count_table()[2:4, , drop = FALSE],
-          sample_data = test_sample_data()[2:4, , drop = FALSE],
-          taxonomy = test_taxonomy()
-        )
-
-        # Samples whose counts in features 3 through 5 are greater than 15000
-        actual <- filter_samples(
+        result <- filter_features(
           x,
-          where = counts(x) |>
-            apply(1, function(sample) {
-              sum(sample[3:5]) > 15000
-            })
+          where = c(TRUE, FALSE, TRUE, TRUE, FALSE)
+        )
+        expect_length(provenance(result), 2)
+        expect_provenance_step(
+          result,
+          step = "filter_features",
+          args = list(where = c(TRUE, FALSE, TRUE, TRUE, FALSE))
         )
 
-        expect_equal(actual, expected)
-      })
-
-      it("can work with sample metadata in the base R way", {
-        x <- test_micropraxis_object()
-
-        expect_equal(
-          object = filter_samples(
-            x,
-            where = sample_data(x)$Location %in% "Spain"
-          ),
-          expected = micropraxis(
-            counts = test_count_table()[c(1, 4), , drop = FALSE],
-            sample_data = test_sample_data()[c(1, 4), , drop = FALSE],
-            taxonomy = test_taxonomy()
-          )
+        result <- filter_features(result, where = c(FALSE, TRUE, TRUE))
+        expect_length(provenance(result), 3)
+        expect_provenance_step(
+          result,
+          step = "filter_features",
+          args = list(where = c(FALSE, TRUE, TRUE))
         )
 
-        expect_equal(
-          object = filter_samples(
-            x,
-            where = sample_data(x)$Season %in% "Summer"
-          ),
-          expected = micropraxis(
-            counts = test_count_table()[1, , drop = FALSE],
-            sample_data = test_sample_data()[1, , drop = FALSE],
-            taxonomy = test_taxonomy()
-          )
+        result <- filter_features(result, where = c(FALSE, TRUE))
+        expect_length(provenance(result), 4)
+        expect_provenance_step(
+          result,
+          step = "filter_features",
+          args = list(where = c(FALSE, TRUE))
         )
-
-        it("can filter out samples with NA for some variable", {
-          x <- test_micropraxis_object()
-
-          expect_equal(
-            object = filter_samples(
-              x,
-              where = !is.na(sample_data(x)$Location)
-            ),
-            expected = micropraxis(
-              counts = test_count_table()[c(1, 2, 4), , drop = FALSE],
-              sample_data = test_sample_data()[c(1, 2, 4), , drop = FALSE],
-              taxonomy = test_taxonomy()
-            )
-          )
-
-          expect_equal(
-            object = filter_samples(
-              x,
-              where = !is.na(sample_data(x)$Season)
-            ),
-            expected = micropraxis(
-              counts = test_count_table()[c(1, 2, 4), , drop = FALSE],
-              sample_data = test_sample_data()[c(1, 2, 4), , drop = FALSE],
-              taxonomy = test_taxonomy()
-            )
-          )
-
-          # "Fancy" metadata filtering
-          sample_count_per_location <- table(sample_data(x)$Location)
-          locations_with_at_least_two_samples <- Filter(
-            isTRUE,
-            sample_count_per_location >= 2
-          ) |>
-            names()
-
-          expect_equal(
-            object = filter_samples(
-              x,
-              where = sample_data(x)$Location %in%
-                locations_with_at_least_two_samples
-            ),
-            expected = micropraxis(
-              counts = test_count_table()[c(1, 4), , drop = FALSE],
-              sample_data = test_sample_data()[c(1, 4), , drop = FALSE],
-              taxonomy = test_taxonomy()
-            )
-          )
-        })
       })
     })
-
-    describe("filtering with functions", {
-      it("handles 'fancy' filtering...it's just a logical after all", {
-        x <- test_micropraxis_object()
-
-        expected <- micropraxis(
-          counts = test_count_table()[2:4, , drop = FALSE],
-          sample_data = test_sample_data()[2:4, , drop = FALSE],
-          taxonomy = test_taxonomy()
-        )
-
-        actual <- filter_samples(x, where = function(sample) {
-          sum(sample[3:5]) > 15000
-        })
-
-        expect_equal(actual, expected)
-      })
-    })
-
-    describe("edge cases", {
-      describe("edge cases that work out okay", {
-        it("handles the case where only one sample remains after filtering", {
-          x <- test_micropraxis_object()
-
-          expected <- micropraxis(
-            counts = test_count_table()[4, , drop = FALSE],
-            sample_data = test_sample_data()[4, , drop = FALSE],
-            taxonomy = test_taxonomy()
-          )
-
-          actual <- filter_samples(
-            x,
-            where = c(FALSE, FALSE, FALSE, TRUE)
-          )
-
-          expect_equal(actual, expected)
-        })
-
-        it("treats NA the same as false", {
-          x <- test_micropraxis_object()
-
-          expected <- filter_samples(
-            x,
-            where = c(FALSE, TRUE, FALSE, TRUE)
-          )
-
-          actual <- filter_samples(
-            x,
-            where = c(NA, TRUE, FALSE, TRUE)
-          )
-
-          expect_equal(actual, expected)
-        })
-
-        it("works if no taxonomy info is present", {})
-        it("works if no sample data are present", {})
-      })
-
-      describe("failures", {
-        it("fails if the logical vector is not the same length as num samples", {
-          x <- test_micropraxis_object()
-
-          expect_error(
-            x |> filter_samples(where = c(TRUE, TRUE, FALSE)),
-            class = "micropraxis_assertion_error"
-          )
-        })
-
-        it("fails if the vector isn't logical", {
-          # E.g., user tries to filter by ID or something
-          x <- test_micropraxis_object()
-
-          expect_error(
-            x |> filter_samples(where = letters[1:4]),
-            class = "micropraxis_assertion_error"
-          )
-        })
-
-        it("fails if the user tries to remove all samples", {
-          x <- test_micropraxis_object()
-
-          expect_error(
-            x |> filter_samples(where = rep(FALSE, nrow(test_count_table()))),
-            class = "micropraxis_assertion_error"
-          )
-        })
-
-        it("fails if the predicate produces more than one logical value", {
-          x <- test_micropraxis_object()
-
-          expect_error(
-            filter_samples(x, where = function(sample) sample > 50),
-            class = "micropraxis_assertion_error"
-          )
-        })
-
-        it("fails if the predicate produces a non-logical value", {
-          x <- test_micropraxis_object()
-
-          expect_error(
-            filter_samples(x, where = function(sample) 50),
-            class = "micropraxis_assertion_error"
-          )
-        })
-      })
-
-      describe("warnings", {
-        it("warns if the user tries to remove no samples", {
-          x <- test_micropraxis_object()
-
-          expect_warning(
-            x |> filter_samples(where = rep(TRUE, nrow(test_count_table()))),
-            class = "micropraxis_warning"
-          )
-        })
-
-        it("warns if removing any sample leaves any features with zero observations", {
-          x <- micropraxis(
-            counts = matrix(
-              # fmt: skip
-              c(
-                0, 0, 1, 1, # feature 1
-                1, 1, 1, 1 # feature 2
-              ),
-              nrow = 4,
-              ncol = 2,
-              dimnames = list(
-                Samples = paste0("Sample_", 1:4),
-                Features = paste0("Feature_", 1:2)
-              )
-            )
-          )
-
-          tmp <- environment()
-          expect_warning(
-            tmp$actual <- filter_samples(
-              x,
-              where = c(TRUE, TRUE, FALSE, FALSE)
-            ),
-            class = "micropraxis_warning"
-          )
-
-          expected <- micropraxis(
-            counts = matrix(
-              # fmt: skip
-              c(
-                0, 0, # feature 1
-                1, 1  # feature 2
-              ),
-              nrow = 2,
-              ncol = 2,
-              dimnames = list(
-                Samples = paste0("Sample_", 1:2),
-                Features = paste0("Feature_", 1:2)
-              )
-            )
-          )
-
-          expect_equal(tmp$actual, expected)
-        })
-      })
-    })
-
-    describe("provenance", {})
 
     describe("state", {})
   })

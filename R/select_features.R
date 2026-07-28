@@ -73,7 +73,8 @@ select_features.micropraxis_mpd <- function(x, keep) {
     stop_assertion("'features' must be a character or numeric vector")
   }
 
-  # TODO: provenance
-
-  do_filter_features(x, where) |> validate_mpd()
+  x |>
+    do_filter_features(where) |>
+    add_step(step = "select_features", args = list(keep = keep)) |>
+    audit_mpd()
 }

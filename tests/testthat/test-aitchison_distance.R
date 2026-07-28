@@ -23,7 +23,18 @@ describe("aitchison distance", {
   })
 
   describe("provenance tracking", {
-    it("extends the provenance chain")
+    it("extends the provenance chain", {
+      result <- micropraxis(
+        counts = test_counts(),
+        sample_data = test_sample_data()
+      ) |>
+        dirichlet_community_estimates(replicates = 2, pseudocount = 0.5) |>
+        clr(base = 2) |>
+        aitchison_distance()
+
+      expect_length(provenance(result), 4)
+      expect_provenance_step(result, step = "aitchison_distance", args = list())
+    })
   })
 
   describe("correctness", {

@@ -96,7 +96,7 @@ assemble_shannon <- function(
   # TODO: use our normal assert error
   stopifnot(length(main_shannon_values) == length(variances))
 
-  provenance <- x$provenance |>
+  provenance <- provenance(x) |>
     append_step(step = "shannon", args = list(base = base))
 
   new_alpha(

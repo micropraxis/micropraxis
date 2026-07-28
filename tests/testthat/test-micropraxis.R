@@ -17,9 +17,20 @@ test_that("mpd stores fields correctly", {
   expect_identical(x$sample_data, sample_data)
 })
 
-test_that("mpd provenance defaults to empty list", {
+test_that("it starts the provenance chain", {
   x <- micropraxis(counts = test_counts(), sample_data = test_sample_data())
-  expect_identical(x$provenance, list())
+  expect_identical(
+    provenance(x),
+    new_provenance() |>
+      append_step(
+        step = "micropraxis",
+        args = list(
+          counts = test_counts(),
+          sample_data = test_sample_data(),
+          taxonomy = NULL
+        )
+      )
+  )
 })
 
 # State initialisation -------------------------------------------------------

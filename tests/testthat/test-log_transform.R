@@ -191,7 +191,7 @@ test_that("clr works", {
         sample_ids = rownames(counts),
         feature_ids = colnames(counts),
         sample_data = NULL,
-        provenance = list()
+        provenance = new_provenance()
       )
     }
 

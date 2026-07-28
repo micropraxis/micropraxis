@@ -380,7 +380,7 @@ test_that("group features by taxonomy works", {
       replace_zeros_pseudocount(value = 0.5) |>
       group_features_by_taxonomy(level = "Genus")
 
-    expect_length(x$provenance, 2)
+    expect_length(x$provenance, 3)
 
     expect_provenance_step(
       x,

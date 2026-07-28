@@ -19,7 +19,7 @@ make_ce <- function() {
     sample_ids = rownames(counts),
     feature_ids = colnames(counts),
     sample_data = NULL,
-    provenance = list()
+    provenance = new_provenance()
   )
 }
 
@@ -91,7 +91,8 @@ test_that("shannon extends the source community_estimates provenance chain", {
     sample_ids = rownames(counts),
     feature_ids = colnames(counts),
     sample_data = NULL,
-    provenance = list(list(step = "prior_step", args = list()))
+    provenance = new_provenance() |>
+      append_step(step = "prior_step", args = list())
   )
 
   result <- shannon(ce, base = 2)
@@ -135,7 +136,7 @@ test_that("shannon is correct", {
       sample_ids = rownames(counts),
       feature_ids = colnames(counts),
       sample_data = NULL,
-      provenance = list()
+      provenance = new_provenance()
     )
   }
 
@@ -150,7 +151,7 @@ test_that("shannon is correct", {
       sample_ids = rownames(counts),
       feature_ids = colnames(counts),
       sample_data = NULL,
-      provenance = list()
+      provenance = new_provenance()
     )
   }
 
@@ -228,7 +229,7 @@ test_that("shannon excludes zeros from entropy calculation", {
     sample_ids = "sample_1",
     feature_ids = c("asv_1", "asv_2", "asv_3"),
     sample_data = NULL,
-    provenance = list()
+    provenance = new_provenance()
   )
 
   result <- shannon(ce, base = 2)

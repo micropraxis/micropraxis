@@ -122,37 +122,6 @@ method.default <- function(x) {
   )
 }
 
-#' Extract or replace provenance metadata
-#' @param x An object from which to extract provenance.
-#' @return A list of provenance metadata.
-#' @export
-provenance <- function(x) UseMethod("provenance")
-
-#' @rdname provenance
-#' @export
-provenance.default <- function(x) {
-  stop_dispatch(
-    generic = "provenance",
-    actual_class = class(x),
-    call = sys.call(-1L)
-  )
-}
-
-#' @rdname provenance
-#' @param value A replacement provenance list.
-#' @export
-`provenance<-` <- function(x, value) UseMethod("provenance<-")
-
-#' @rdname provenance
-#' @export
-`provenance<-.default` <- function(x, value) {
-  stop_dispatch(
-    generic = "provenance<-",
-    actual_class = class(x),
-    call = sys.call(-1L)
-  )
-}
-
 #' Extract or replace replicates
 #' @param x An object from which to extract replicates.
 #' @return A list or matrix of replicate draws.

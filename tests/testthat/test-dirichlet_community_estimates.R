@@ -47,7 +47,21 @@ test_that("it returns object with correct class hierarchy", {})
 test_that("it sets method to 'dirichlet'", {})
 
 test_that("provenance", {
-  test_that("it extends the source mpd provenance chain", {})
+  test_that("it extends the source mpd provenance chain", {
+    x <- example_data() |>
+      select_samples(2:4) |>
+      dirichlet_community_estimates(replicates = 3, pseudocount = 0.5)
+
+    expect_length(provenance(x), 3)
+    expect_provenance_step(
+      x,
+      step = "dirichlet_community_estimates",
+      args = list(
+        replicates = 3,
+        pseudocount = 0.5
+      )
+    )
+  })
 })
 
 test_that("it fails gracefully with bogus inputs", {})

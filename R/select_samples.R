@@ -75,7 +75,8 @@ select_samples.micropraxis_mpd <- function(x, keep) {
     stop_assertion("'samples' must be a character or numeric vector")
   }
 
-  # TODO: provenance
-
-  do_filter_samples(x, where) |> audit_mpd()
+  x |>
+    do_filter_samples(where) |>
+    add_step(step = "select_samples", args = list(keep = keep)) |>
+    audit_mpd()
 }

@@ -1,3 +1,35 @@
+# Internal `permdisp` object constructor. Does no validation.
+new_permdisp <- function(
+  ordination,
+  ordination_variance,
+  centroids,
+  centroids_variance,
+  group_distances,
+  f_value_mean,
+  f_value_variance,
+  replicate_f_values,
+  f_values_null_distribution,
+  p_value,
+  provenance
+) {
+  structure(
+    list(
+      ordination = ordination,
+      ordination_variance = ordination_variance,
+      centroids = centroids,
+      centroids_variance = centroids_variance,
+      group_distances = group_distances,
+      f_value_mean = f_value_mean,
+      f_value_variance = f_value_variance,
+      replicate_f_values = replicate_f_values,
+      f_values_null_distribution = f_values_null_distribution,
+      p_value = p_value,
+      provenance = provenance
+    ),
+    class = c("micropraxis_permdisp", "micropraxis")
+  )
+}
+
 #' PERMDISP: Test for Homogeneity of Multivariate Groups Disperisons
 #'
 #' @param x An object
@@ -164,8 +196,7 @@ permdisp.micropraxis_community_estimates <- function(
 
   p_value <- sum(f_null >= f_value_mean) / length(f_null)
 
-  # TODO: output correct s3 object
-  list(
+  new_permdisp(
     # TODO: assert that all the dimensions are the same
     ordination = points_mean |> `colnames<-`(dimension_names),
     ordination_variance = points_variance |> `colnames<-`(dimension_names),
@@ -176,7 +207,16 @@ permdisp.micropraxis_community_estimates <- function(
     f_value_variance = f_value_variance,
     replicate_f_values = replicate_f_values,
     f_values_null_distribution = f_null,
-    p_value = p_value
+    p_value = p_value,
+    provenance = provenance(x) |>
+      append_step(
+        step = "permdisp",
+        args = list(
+          grouping_variable = grouping_variable,
+          permutation_count = permutation_count,
+          ordination_max_dimensions = ordination_max_dimensions
+        )
+      )
   )
 }
 

@@ -53,6 +53,7 @@ check_alpha_fields <- function(x, stop_fn) {
     )
   }
 
+  # TODO: needs to check if its a provenance object
   if (!is.list(provenance)) {
     stop_fn("provenance must be a list")
   }
