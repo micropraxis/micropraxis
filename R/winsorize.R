@@ -76,7 +76,8 @@ winsorize <- function(x, outlier_percentage) {
   x <- add_step(
     x,
     step = "winsorize",
-    args = list(outlier_percentage = outlier_percentage)
+    args = list(outlier_percentage = outlier_percentage),
+    call = match.call()
   )
 
   audit_mpd(x)

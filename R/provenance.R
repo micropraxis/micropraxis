@@ -81,45 +81,66 @@ provenance.micropraxis_symmetric_dissimilarity <- function(x) {
 #' @param x An object with a `provenance` field.
 #' @param step A character string representing the step name.
 #' @param args A list of arguments for the step.
+#' @param call The call that generated this step.
 #'
 #' @export
 #'
-add_step <- function(x, step, args) UseMethod("add_step")
+add_step <- function(x, step, args, call) UseMethod("add_step")
 
 #' @rdname add_step
 #' @export
-add_step.default <- function(x, step, args) {
+add_step.default <- function(x, step, args, call) {
   stop_dispatch(
     generic = "add_step",
     actual_class = class(x),
-    call = sys.call(-1L)
+    call = call
   )
 }
 
 #' @rdname add_step
 #' @export
-add_step.micropraxis_mpd <- function(x, step, args) {
-  do_add_step(x, step, args)
+add_step.micropraxis_mpd <- function(x, step, args, call) {
+  do_add_step(x, step, args, call)
 }
 
 #' @rdname add_step
 #' @export
-add_step.micropraxis_dirichlet_community_estimates <- function(x, step, args) {
-  do_add_step(x, step, args)
+add_step.micropraxis_dirichlet_community_estimates <- function(
+  x,
+  step,
+  args,
+  call
+) {
+  do_add_step(x, step, args, call)
 }
 
 #' @rdname add_step
 #' @export
-add_step.micropraxis_divnet_community_estimates <- function(x, step, args) {
-  do_add_step(x, step, args)
+add_step.micropraxis_divnet_community_estimates <- function(
+  x,
+  step,
+  args,
+  call
+) {
+  do_add_step(x, step, args, call)
 }
 
 # Return a copy of `x` with the added step. Doesn't modify x.
-do_add_step <- function(x, step, args) {
+do_add_step <- function(x, step, args, call) {
   if (utils::hasName(x, name = "provenance")) {
-    x$provenance <- append_step(x$provenance, step = step, args = args)
+    x$provenance <- append_step(
+      x$provenance,
+      step = step,
+      args = args,
+      call = call
+    )
   } else {
-    x$provenance <- append_step(new_provenance(), step = step, args = args)
+    x$provenance <- append_step(
+      new_provenance(),
+      step = step,
+      args = args,
+      call = call
+    )
   }
 
   x
@@ -130,29 +151,30 @@ do_add_step <- function(x, step, args) {
 #' @param provenance A `micropraxis_provenance` object.
 #' @param step A character string representing the step name.
 #' @param args A list of arguments for the step.
+#' @param call The call that generated this step.
 #'
 #' @rdname append_step
 #' @export
-append_step <- function(provenance, step, args) {
+append_step <- function(provenance, step, args, call) {
   UseMethod("append_step")
 }
 
 
 #' @rdname append_step
 #' @export
-append_step.default <- function(provenance, step, args) {
+append_step.default <- function(provenance, step, args, call) {
   stop_dispatch(
     generic = "append_step",
     actual_class = class(provenance),
-    call = sys.call(-1L)
+    call = call
   )
 }
 
 #' @rdname append_step
 #' @export
-append_step.micropraxis_provenance <- function(provenance, step, args) {
+append_step.micropraxis_provenance <- function(provenance, step, args, call) {
   structure(
-    append(provenance, list(list(step = step, args = args))),
+    append(provenance, list(list(step = step, args = args, call = call))),
     class = class(provenance)
   )
 }

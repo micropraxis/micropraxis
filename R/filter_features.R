@@ -32,7 +32,11 @@ filter_features.micropraxis_mpd <- function(x, where) {
 
   x |>
     do_filter_features(where) |>
-    add_step(step = "filter_features", args = list(where = where)) |>
+    add_step(
+      step = "filter_features",
+      args = list(where = where),
+      call = match.call()
+    ) |>
     audit_mpd()
 }
 

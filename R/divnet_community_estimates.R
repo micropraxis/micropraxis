@@ -113,7 +113,8 @@ divnet_community_estimates <- function(
         step_size = step_size,
         zero_replacement_value = zero_replacement_value,
         bootstrap_replicates = bootstrap_replicates
-      )
+      ),
+      call = match.call()
     )
 
   community_estimate <- t(fit_aitchison_result$em_fitted_z)

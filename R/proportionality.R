@@ -66,7 +66,8 @@ phis.micropraxis_dirichlet_community_estimates <- function(
           cutoffs = cutoffs,
           permutation_count = permutation_count,
           target_false_discovery_rate = target_false_discovery_rate
-        )
+        ),
+        call = match.call()
       )
   )
 }
@@ -123,7 +124,8 @@ phis.micropraxis_divnet_community_estimates <- function(
           cutoffs = cutoffs,
           permutation_count = permutation_count,
           target_false_discovery_rate = target_false_discovery_rate
-        )
+        ),
+        call = match.call()
       )
   )
 }

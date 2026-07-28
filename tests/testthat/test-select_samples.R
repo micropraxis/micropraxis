@@ -225,11 +225,7 @@ describe("selecting", {
           class = "micropraxis_warning"
         )
 
-        expected <- select_samples(x, c("Sample_1", "Sample_3")) |>
-          add_step(
-            step = "select_samples",
-            args = list(keep = c("Sample_1", "Sample_3"))
-          )
+        expected <- select_samples(x, c("Sample_1", "Sample_3"))
 
         expect_equal_ignoring(tmp$actual, expected, fields = "provenance")
       })

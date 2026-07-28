@@ -254,7 +254,8 @@ permdisp.micropraxis_community_estimates <- function(
           grouping_variable = grouping_variable,
           permutation_count = permutation_count,
           ordination_max_dimensions = ordination_max_dimensions
-        )
+        ),
+        call = match.call()
       )
   )
 }

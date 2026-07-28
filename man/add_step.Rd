@@ -8,15 +8,15 @@
 \alias{add_step.micropraxis_divnet_community_estimates}
 \title{Add a step to the provenance}
 \usage{
-add_step(x, step, args)
+add_step(x, step, args, call)
 
-\method{add_step}{default}(x, step, args)
+\method{add_step}{default}(x, step, args, call)
 
-\method{add_step}{micropraxis_mpd}(x, step, args)
+\method{add_step}{micropraxis_mpd}(x, step, args, call)
 
-\method{add_step}{micropraxis_dirichlet_community_estimates}(x, step, args)
+\method{add_step}{micropraxis_dirichlet_community_estimates}(x, step, args, call)
 
-\method{add_step}{micropraxis_divnet_community_estimates}(x, step, args)
+\method{add_step}{micropraxis_divnet_community_estimates}(x, step, args, call)
 }
 \arguments{
 \item{x}{An object with a \code{provenance} field.}
@@ -24,6 +24,8 @@ add_step(x, step, args)
 \item{step}{A character string representing the step name.}
 
 \item{args}{A list of arguments for the step.}
+
+\item{call}{The call that generated this step.}
 }
 \description{
 Add a step to the provenance

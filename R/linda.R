@@ -393,7 +393,8 @@ linda <- function(
           fixed_effects = fixed_effects,
           random_effects = random_effects,
           p_adjustment_method = p_adjustment_method
-        )
+        ),
+        call = match.call()
       )
   )
 }

@@ -32,7 +32,11 @@ filter_samples.micropraxis_mpd <- function(x, where) {
 
   x |>
     do_filter_samples(where) |>
-    add_step(step = "filter_samples", args = list(where = where)) |>
+    add_step(
+      step = "filter_samples",
+      args = list(where = where),
+      call = match.call()
+    ) |>
     audit_mpd()
 }
 

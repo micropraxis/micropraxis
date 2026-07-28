@@ -75,6 +75,10 @@ select_features.micropraxis_mpd <- function(x, keep) {
 
   x |>
     do_filter_features(where) |>
-    add_step(step = "select_features", args = list(keep = keep)) |>
+    add_step(
+      step = "select_features",
+      args = list(keep = keep),
+      call = match.call()
+    ) |>
     audit_mpd()
 }

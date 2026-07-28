@@ -143,7 +143,7 @@ assemble_pca <- function(x, main_pc_scores, replicate_pc_scores) {
     # TODO!
     pc_variance = c(),
     provenance = provenance(x) |>
-      append_step(step = "pca", args = list())
+      append_step(step = "pca", args = list(), call = match.call())
   )
 }
 

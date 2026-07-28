@@ -100,7 +100,7 @@ assemble_aitchison_distance <- function(
   colnames(variance_distances) <- sample_ids(x)
 
   provenance <- provenance(x) |>
-    append_step(step = "aitchison_distance", args = list())
+    append_step(step = "aitchison_distance", args = list(), call = match.call())
 
   new_symmetric_dissimilarity(
     values = main_distances,

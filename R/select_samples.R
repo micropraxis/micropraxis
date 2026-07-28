@@ -77,6 +77,10 @@ select_samples.micropraxis_mpd <- function(x, keep) {
 
   x |>
     do_filter_samples(where) |>
-    add_step(step = "select_samples", args = list(keep = keep)) |>
+    add_step(
+      step = "select_samples",
+      args = list(keep = keep),
+      call = match.call()
+    ) |>
     audit_mpd()
 }

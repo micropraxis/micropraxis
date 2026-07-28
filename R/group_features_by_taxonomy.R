@@ -110,7 +110,11 @@ group_features_by_taxonomy <- function(x, level) {
   new_x$taxonomy <- new_taxonomy
 
   new_x$provenance <- provenance(x) |>
-    append_step(step = "group_features_by_taxonomy", args = list(level = level))
+    append_step(
+      step = "group_features_by_taxonomy",
+      args = list(level = level),
+      call = match.call()
+    )
   # TODO: This is a good example of why it would be nice to have setters....
   new_x$state$features_grouped_by_taxonomy_level <- level
 

@@ -13,8 +13,9 @@ dirichlet_community_estimates <- function(x, replicates, pseudocount) {
 
   new_provenance <- provenance(x) |>
     append_step(
-      "dirichlet_community_estimates",
-      list(replicates = replicates, pseudocount = pseudocount)
+      step = "dirichlet_community_estimates",
+      args = list(replicates = replicates, pseudocount = pseudocount),
+      call = match.call()
     )
 
   # Posterior mean composition: expected value of posterior distribution.

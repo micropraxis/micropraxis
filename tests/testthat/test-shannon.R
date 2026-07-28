@@ -92,7 +92,7 @@ test_that("shannon extends the source community_estimates provenance chain", {
     feature_ids = colnames(counts),
     sample_data = NULL,
     provenance = new_provenance() |>
-      append_step(step = "prior_step", args = list())
+      append_step(step = "prior_step", args = list(), call = NULL)
   )
 
   result <- shannon(ce, base = 2)

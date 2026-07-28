@@ -125,7 +125,8 @@ permanova.micropraxis_dirichlet_community_estimates <- function(
         args = list(
           grouping_variable = grouping_variable,
           permutation_count = permutation_count
-        )
+        ),
+        call = match.call()
       )
   )
 }

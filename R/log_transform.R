@@ -45,7 +45,7 @@ clr.micropraxis_mpd <- function(x, base) {
 
   data_type(x) <- "clr"
 
-  x <- add_step(x, step = "clr", args = list(base = base))
+  x <- add_step(x, step = "clr", args = list(base = base), call = match.call())
 
   audit_mpd(x)
 }
@@ -71,7 +71,7 @@ clr.micropraxis_community_estimates <- function(x, base) {
 
   data_type(x) <- "clr"
 
-  x <- add_step(x, step = "clr", args = list(base = base))
+  x <- add_step(x, step = "clr", args = list(base = base), call = match.call())
 
   audit_community_estimates(x)
 }

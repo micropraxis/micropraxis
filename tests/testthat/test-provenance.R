@@ -29,7 +29,7 @@ test_that("provenance accumulates", {
 test_that("add step works", {
   test_that("add_step appends a step record to provenance", {
     obj <- micropraxis(counts = test_counts(), sample_data = test_sample_data())
-    obj2 <- add_step(obj, step = "my_step", args = list(a = 1))
+    obj2 <- add_step(obj, step = "my_step", args = list(a = 1), call = NULL)
     expect_length(obj2$provenance, 2L)
     expect_identical(obj2$provenance[[2]]$step, "my_step")
     expect_identical(obj2$provenance[[2]]$args, list(a = 1))
@@ -37,14 +37,14 @@ test_that("add step works", {
 
   test_that("add_step with no args defaults to an empty list", {
     obj <- micropraxis(counts = test_counts(), sample_data = test_sample_data())
-    obj2 <- add_step(obj, step = "my_step", args = list())
+    obj2 <- add_step(obj, step = "my_step", args = list(), call = NULL)
     expect_identical(obj2$provenance[[2]]$args, list())
   })
 
   test_that("add_step does not mutate the original object", {
     obj <- micropraxis(counts = test_counts(), sample_data = test_sample_data())
     provenance_before <- obj$provenance
-    add_step(obj, step = "my_step", args = list())
+    add_step(obj, step = "my_step", args = list(), call = NULL)
 
     expect_length(obj$provenance, 1L)
     expect_identical(obj$provenance, provenance_before)
@@ -56,7 +56,8 @@ describe("append_step", {
     result <- append_step(
       new_provenance(),
       step = "my_step",
-      args = list(a = 1)
+      args = list(a = 1),
+      call = NULL
     )
 
     expect_length(object = result, n = 1L)
@@ -65,7 +66,12 @@ describe("append_step", {
   })
 
   it("preserves the micropraxis_provenance class", {
-    result <- append_step(new_provenance(), step = "my_step", args = list())
+    result <- append_step(
+      new_provenance(),
+      step = "my_step",
+      args = list(),
+      call = NULL
+    )
 
     # regression test: append() strips class attributes because it calls c()
     # under the hood, silently downgrading the result to a bare list
@@ -73,15 +79,20 @@ describe("append_step", {
   })
 
   it("preserves the micropraxis class", {
-    result <- append_step(new_provenance(), step = "my_step", args = list())
+    result <- append_step(
+      new_provenance(),
+      step = "my_step",
+      args = list(),
+      call = NULL
+    )
 
     expect_s3_class(object = result, class = "micropraxis")
   })
 
   it("accumulates steps in call order", {
     result <- new_provenance() |>
-      append_step(step = "first_step", args = list()) |>
-      append_step(step = "second_step", args = list())
+      append_step(step = "first_step", args = list(), call = NULL) |>
+      append_step(step = "second_step", args = list(), call = NULL)
 
     expect_length(object = result, n = 2L)
     expect_identical(object = result[[1]]$step, expected = "first_step")
@@ -90,7 +101,7 @@ describe("append_step", {
 
   it("does not mutate the original provenance object", {
     original <- new_provenance()
-    append_step(original, step = "my_step", args = list())
+    append_step(original, step = "my_step", args = list(), call = NULL)
 
     expect_length(object = original, n = 0L)
   })

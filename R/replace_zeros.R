@@ -23,7 +23,8 @@ replace_zeros_pseudocount <- function(x, value) {
   x <- add_step(
     x,
     step = "replace_zeros_pseudocount",
-    args = list(value = value)
+    args = list(value = value),
+    call = match.call()
   )
 
   # TRUE: go through the access functions
@@ -63,7 +64,8 @@ replace_zeros_cmult_gbm <- function(x) {
   x <- add_step(
     x,
     step = "replace_zeros_cmult_gbm",
-    args = list()
+    args = list(),
+    call = match.call()
   )
 
   # TRUE: go through the access functions
@@ -120,7 +122,8 @@ replace_zeros_linda <- function(x) {
   x <- add_step(
     x,
     step = "replace_zeros_linda",
-    args = list()
+    args = list(),
+    call = match.call()
   )
 
   # TRUE: go through the access functions

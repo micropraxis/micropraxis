@@ -6,11 +6,11 @@
 \alias{append_step.micropraxis_provenance}
 \title{Append a step to the provenance}
 \usage{
-append_step(provenance, step, args)
+append_step(provenance, step, args, call)
 
-\method{append_step}{default}(provenance, step, args)
+\method{append_step}{default}(provenance, step, args, call)
 
-\method{append_step}{micropraxis_provenance}(provenance, step, args)
+\method{append_step}{micropraxis_provenance}(provenance, step, args, call)
 }
 \arguments{
 \item{provenance}{A \code{micropraxis_provenance} object.}
@@ -18,6 +18,8 @@ append_step(provenance, step, args)
 \item{step}{A character string representing the step name.}
 
 \item{args}{A list of arguments for the step.}
+
+\item{call}{The call that generated this step.}
 }
 \description{
 Append a step to the provenance

@@ -99,15 +99,10 @@ test_that("group features by taxonomy works", {
         )
       )
       expected$state$features_grouped_by_taxonomy_level <- "Phylum"
-      expected$provenance <- mpd$provenance |>
-        append_step(
-          step = "group_features_by_taxonomy",
-          args = list(level = "Phylum")
-        )
 
       result <- group_features_by_taxonomy(mpd, level = "Phylum")
 
-      expect_equal(result, expected)
+      expect_equal_ignoring(result, expected, fields = "provenance")
     })
 
     test_that("grouping by genus", {
@@ -169,15 +164,9 @@ test_that("group features by taxonomy works", {
         )
       )
       expected$state$features_grouped_by_taxonomy_level <- "Genus"
-      expected$provenance <- mpd$provenance |>
-        append_step(
-          step = "group_features_by_taxonomy",
-          args = list(level = "Genus")
-        )
-
       result <- group_features_by_taxonomy(mpd, level = "Genus")
 
-      expect_equal(result, expected)
+      expect_equal_ignoring(result, expected, fields = "provenance")
     })
 
     test_that("grouping by species", {
@@ -230,13 +219,8 @@ test_that("group features by taxonomy works", {
           ))
       )
       expected$state$features_grouped_by_taxonomy_level <- "Species"
-      expected$provenance <- mpd$provenance |>
-        append_step(
-          step = "group_features_by_taxonomy",
-          args = list(level = "Species")
-        )
 
-      expect_equal(result, expected)
+      expect_equal_ignoring(result, expected, fields = "provenance")
     })
   })
 
@@ -317,13 +301,8 @@ test_that("group features by taxonomy works", {
       )
     )
     expected$state$features_grouped_by_taxonomy_level <- "Genus"
-    expected$provenance <- mpd$provenance |>
-      append_step(
-        step = "group_features_by_taxonomy",
-        args = list(level = "Genus")
-      )
 
-    expect_equal(actual, expected)
+    expect_equal_ignoring(actual, expected, fields = "provenance")
   })
 
   test_that("it raises if 'level' isn't valid", {
@@ -442,13 +421,8 @@ test_that("taxonomy rank names that include the separator don't break", {
         )
       )
       expected$state$features_grouped_by_taxonomy_level <- "apple"
-      expected$provenance <- mpd$provenance |>
-        append_step(
-          step = "group_features_by_taxonomy",
-          args = list(level = "apple")
-        )
 
-      expect_equal(actual, expected)
+      expect_equal_ignoring(actual, expected, fields = "provenance")
     })
 
     test_that("group by bottom level", {
@@ -502,13 +476,8 @@ test_that("taxonomy rank names that include the separator don't break", {
         )
       )
       expected$state$features_grouped_by_taxonomy_level <- "pie"
-      expected$provenance <- mpd$provenance |>
-        append_step(
-          step = "group_features_by_taxonomy",
-          args = list(level = "pie")
-        )
 
-      expect_equal(actual, expected)
+      expect_equal_ignoring(actual, expected, fields = "provenance")
     })
   })
 
@@ -563,13 +532,8 @@ test_that("taxonomy rank names that include the separator don't break", {
         )
       )
       expected$state$features_grouped_by_taxonomy_level <- "apple"
-      expected$provenance <- mpd$provenance |>
-        append_step(
-          step = "group_features_by_taxonomy",
-          args = list(level = "apple")
-        )
 
-      expect_equal(actual, expected)
+      expect_equal_ignoring(actual, expected, fields = "provenance")
     })
 
     test_that("group by bottom level", {
@@ -621,15 +585,10 @@ test_that("taxonomy rank names that include the separator don't break", {
         )
       )
       expected$state$features_grouped_by_taxonomy_level <- "pie"
-      expected$provenance <- mpd$provenance |>
-        append_step(
-          step = "group_features_by_taxonomy",
-          args = list(level = "pie")
-        )
 
       actual <- group_features_by_taxonomy(mpd, "pie")
 
-      expect_equal(actual, expected)
+      expect_equal_ignoring(actual, expected, fields = "provenance")
     })
   })
 })

@@ -349,7 +349,8 @@ micropraxis <- function(counts, sample_data = NULL, taxonomy = NULL) {
           counts = counts,
           sample_data = sample_data,
           taxonomy = taxonomy
-        )
+        ),
+        call = match.call()
       )
   )
 

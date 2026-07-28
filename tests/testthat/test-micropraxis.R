@@ -28,7 +28,11 @@ test_that("it starts the provenance chain", {
           counts = test_counts(),
           sample_data = test_sample_data(),
           taxonomy = NULL
-        )
+        ),
+        call = quote(micropraxis(
+          counts = test_counts(),
+          sample_data = test_sample_data()
+        ))
       )
   )
 })
