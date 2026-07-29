@@ -11,9 +11,12 @@ new_provenance <- function() {
 
 
 #' Extract or replace provenance metadata
+#'
 #' @param x An object from which to extract provenance.
 #' @return A list of provenance metadata.
+#'
 #' @export
+#'
 provenance <- function(x) UseMethod("provenance")
 
 #' @rdname provenance
@@ -211,16 +214,40 @@ step_call <- function(entry, first_call) {
   call
 }
 
+format_argument_compact <- function(x) {
+  if (is.null(x)) {
+    return("NULL")
+  }
+
+  if (is.matrix(x)) {
+    return(sprintf("<%d x %d matrix>", nrow(x), ncol(x)))
+  }
+
+  if (is.data.frame(x)) {
+    return(sprintf("<%d x %d data.frame>", nrow(x), ncol(x)))
+  }
+
+  if (inherits(x, "micropraxis")) {
+    return(sprintf("<%s>", class(x)[1]))
+  }
+
+  if (length(x) == 1) {
+    return(deparse(x))
+  }
+
+  sprintf("<%s>", class(x)[1])
+}
+
 # Render a full (untruncated) deparse of an evaluated argument value. Used by
 # argument_style = "full", as opposed to format_arg()'s summarized form.
-format_arg_full <- function(x) {
+format_argument_full <- function(x) {
   paste(deparse(x), collapse = "\n")
 }
 
 # Render a list of evaluated arguments (entry$args) as "name = value, ..."
 # text, using `format_fn` to render each individual value. Shared by both the
 # pipeline and steps layouts for argument_style %in% c("compact", "full").
-format_step_args <- function(args, format_fn) {
+format_step_arguments <- function(args, format_fn) {
   if (length(args) == 0) {
     return("")
   }
@@ -252,11 +279,11 @@ format_step_entry <- function(entry, first_call, argument_style) {
 
   format_fn <- switch(
     argument_style,
-    compact = format_arg,
-    full = format_arg_full
+    compact = format_argument_compact,
+    full = format_argument_full
   )
 
-  sprintf("%s(%s)", entry$step, format_step_args(entry$args, format_fn))
+  sprintf("%s(%s)", entry$step, format_step_arguments(entry$args, format_fn))
 }
 
 format_provenance <- function(
@@ -337,29 +364,4 @@ print.micropraxis_provenance <- function(
 
   cat(text, "\n")
   invisible(x)
-}
-
-
-format_arg <- function(x) {
-  if (is.null(x)) {
-    return("NULL")
-  }
-
-  if (is.matrix(x)) {
-    return(sprintf("<%d x %d matrix>", nrow(x), ncol(x)))
-  }
-
-  if (is.data.frame(x)) {
-    return(sprintf("<%d x %d data.frame>", nrow(x), ncol(x)))
-  }
-
-  if (inherits(x, "micropraxis")) {
-    return(sprintf("<%s>", class(x)[1]))
-  }
-
-  if (length(x) == 1) {
-    return(deparse(x))
-  }
-
-  sprintf("<%s>", class(x)[1])
 }
