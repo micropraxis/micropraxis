@@ -24,3 +24,39 @@
     - We could add another field for the grouped stuff, but that does make it more complex.
     - And what about complicated formulas?
   - Downstream micropraxis functions can handle it properly, so in practice it shouldn't be too much of an issue.
+
+### 2026-07-28
+
+- `print.micropraxis_provenance()` gained two orthogonal arguments instead of
+  a single combined "mode" enum: `method` (`"pipeline"` vs `"steps"`) picks the
+  overall layout, and `argument_style` (`"call"`, `"compact"`, `"full"`) picks
+  how each step's arguments are rendered.
+  - Users want different levels of detail depending on context: "what code
+    produced this" (arguments shown as originally written, e.g. a matrix
+    shown as the variable name `counts`), "what did I actually pass" as a
+    quick glance (each argument summarized, e.g. `<10 x 5 matrix>`), or the
+    full evaluated values (e.g. actually seeing the matrix contents).
+  - These two axes are independent of each other (any layout can be combined
+    with any argument rendering), so a single combined enum would have forced
+    a combinatorial set of magic strings (`"steps_full"`,
+    `"pipeline_compact"`, ...) that would only grow as more combinations were
+    added. Two `match.arg()`-validated arguments keep each axis independently
+    documented, tested, and extensible.
+  - `argument_style = "call"` renders from the recorded (unevaluated) call
+    object, while `"compact"` and `"full"` render from the recorded
+    (evaluated) argument values instead. These are two different fields on
+    each provenance entry (`entry$call` vs `entry$args`); `"call"` is the only
+    style that can show original variable names, since evaluated values have
+    already lost that information.
+  - `argument_style = "full"` performs no truncation of large values (e.g. a
+    large count matrix will be dumped in full). This can produce very long
+    console output, which is an accepted tradeoff for now; a "write
+    provenance to file" helper may be worth adding later for that case rather
+    than trying to truncate `"full"` output.
+  - The numbered `"steps"` layout is implemented as its own function
+    (`format_provenance_steps()`) rather than a branch inside
+    `format_provenance()`'s pipeline renderer, specifically so that per-step
+    metadata (e.g. citations for algorithms like `linda` or `permanova`) can
+    be appended to each numbered block later without reworking the pipeline
+    layout or this function's signature. That citation mechanism itself is
+    not yet implemented.

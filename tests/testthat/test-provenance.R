@@ -51,6 +51,123 @@ test_that("add step works", {
   })
 })
 
+describe("print.micropraxis_provenance", {
+  provenance_chain <- function() {
+    micropraxis(counts = test_counts()) |>
+      replace_zeros_pseudocount(value = 0.5) |>
+      clr(base = 2)
+  }
+
+  it("defaults to a pipeline of the original calls", {
+    x <- provenance_chain()
+
+    output <- capture.output(print(provenance(x)))
+
+    expect_identical(
+      object = output,
+      expected = c(
+        "micropraxis(counts = test_counts()) |>",
+        "  replace_zeros_pseudocount(value = 0.5) |>",
+        "  clr(base = 2) "
+      )
+    )
+  })
+
+  it("returns the provenance object invisibly", {
+    x <- provenance_chain()
+
+    capture.output(expect_invisible(print(provenance(x))))
+  })
+
+  it("errors on an unrecognized method", {
+    x <- provenance_chain()
+
+    # TODO: microproxis error
+    expect_error(print(provenance(x), method = "bogus"))
+  })
+
+  it("errors on an unrecognized argument_style", {
+    x <- provenance_chain()
+
+    # TODO: microproxis error
+    expect_error(print(provenance(x), argument_style = "bogus"))
+  })
+
+  describe("argument_style", {
+    it("'call' shows the arguments as they were written by the caller", {
+      x <- provenance_chain()
+
+      output <- capture.output(
+        print(provenance(x), argument_style = "call")
+      )
+
+      expect_match(
+        object = paste(output, collapse = "\n"),
+        regexp = "micropraxis(counts = test_counts())",
+        fixed = TRUE
+      )
+    })
+
+    it("'compact' summarizes evaluated argument values", {
+      x <- provenance_chain()
+
+      output <- capture.output(
+        print(provenance(x), argument_style = "compact")
+      )
+      text <- paste(output, collapse = "\n")
+
+      # The counts matrix should be summarized rather than shown by name or
+      # dumped in full.
+      expect_match(object = text, regexp = "2 . 3 matrix")
+      expect_no_match(object = text, regexp = "test_counts")
+      expect_match(object = text, regexp = "value = 0.5", fixed = TRUE)
+    })
+
+    it("'full' deparses the full evaluated argument values", {
+      x <- provenance_chain()
+
+      output <- capture.output(
+        print(provenance(x), argument_style = "full")
+      )
+      text <- paste(output, collapse = "\n")
+
+      # The actual matrix contents should show up, not just a summary or the
+      # variable name used to construct it.
+      expect_match(object = text, regexp = "sample_1", fixed = TRUE)
+      expect_no_match(object = text, regexp = "test_counts")
+    })
+  })
+
+  describe("method = 'steps'", {
+    it("renders a numbered list, one step per line", {
+      x <- provenance_chain()
+
+      output <- capture.output(print(provenance(x), method = "steps"))
+
+      expect_identical(
+        object = output,
+        expected = c(
+          "1. micropraxis(counts = test_counts())",
+          "2. replace_zeros_pseudocount(value = 0.5)",
+          "3. clr(base = 2) "
+        )
+      )
+    })
+
+    it("combines with argument_style = 'compact'", {
+      x <- provenance_chain()
+
+      output <- capture.output(
+        print(provenance(x), method = "steps", argument_style = "compact")
+      )
+      text <- paste(output, collapse = "\n")
+
+      expect_match(object = text, regexp = "^1\\. micropraxis")
+      expect_match(object = text, regexp = "2 . 3 matrix")
+    })
+  })
+})
+
 describe("append_step", {
   it("appends a list containing the step and args", {
     result <- append_step(

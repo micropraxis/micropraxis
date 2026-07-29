@@ -178,3 +178,188 @@ append_step.micropraxis_provenance <- function(provenance, step, args, call) {
     class = class(provenance)
   )
 }
+
+
+# Build the displayable call for a single provenance step: rename the
+# dispatched method to its generic name (recorded in `step`), and, for every
+# entry but the first, drop the leading dispatch argument since it is always
+# just "whatever came out of the previous step" and isn't informative to show.
+# The first call should always be micropraxis, so we show all of its
+# arguments.
+step_call <- function(entry, first_call) {
+  call <- entry$call
+
+  # Replace dispatched method name with generic name.
+  # E.g., blah.micropraxis_thing -> blah
+  call[[1]] <- as.name(entry$step)
+
+  if (isTRUE(first_call) && entry$step != "micropraxis") {
+    stop_internal("first call should always be micropraxis")
+  }
+
+  if (!first_call) {
+    call <- as.call(c(
+      # The function name
+      call[[1]],
+      # All the parts of the call other than the function name, and the
+      # first argument to the function, which is always the "main" type
+      # being dispatched upon.
+      as.list(call)[-(1:2)]
+    ))
+  }
+
+  call
+}
+
+# Render a full (untruncated) deparse of an evaluated argument value. Used by
+# argument_style = "full", as opposed to format_arg()'s summarized form.
+format_arg_full <- function(x) {
+  paste(deparse(x), collapse = "\n")
+}
+
+# Render a list of evaluated arguments (entry$args) as "name = value, ..."
+# text, using `format_fn` to render each individual value. Shared by both the
+# pipeline and steps layouts for argument_style %in% c("compact", "full").
+format_step_args <- function(args, format_fn) {
+  if (length(args) == 0) {
+    return("")
+  }
+
+  values <- vapply(args, format_fn, character(1))
+  arg_names <- names(args)
+
+  if (is.null(arg_names)) {
+    arg_names <- rep("", length(args))
+  }
+
+  paste(
+    ifelse(nzchar(arg_names), paste0(arg_names, " = ", values), values),
+    collapse = ", "
+  )
+}
+
+# Render a single provenance entry's arguments as text, according to
+# argument_style:
+#   "call"    - the original unevaluated call expression (variable names as
+#               written, via step_call())
+#   "compact" - each evaluated argument summarized with format_arg()
+#   "full"    - each evaluated argument fully deparsed, untruncated
+# Returns a single string of the form "step_name(args...)".
+format_step_entry <- function(entry, first_call, argument_style) {
+  if (argument_style == "call") {
+    return(deparse1(step_call(entry, first_call)))
+  }
+
+  format_fn <- switch(
+    argument_style,
+    compact = format_arg,
+    full = format_arg_full
+  )
+
+  sprintf("%s(%s)", entry$step, format_step_args(entry$args, format_fn))
+}
+
+format_provenance <- function(
+  x,
+  argument_style = c("call", "compact", "full")
+) {
+  stopifnot(inherits(x, "micropraxis_provenance"))
+  argument_style <- match.arg(argument_style)
+
+  calls <- Map(
+    function(entry, first_call) {
+      format_step_entry(entry, first_call, argument_style)
+    },
+    x,
+    # TRUE only for the first element in the list x
+    seq_along(x) == 1
+  )
+
+  # Print it is a pretty pipeline
+  paste(unlist(calls), collapse = " |>\n  ")
+}
+
+# Render each provenance entry as a numbered list item, e.g. "1. step(args)".
+# Kept as a distinct function (rather than a mode of format_provenance()) so
+# that per-step metadata such as citations (see step_citation(), not yet
+# implemented) can be appended to each numbered block later without changing
+# this function's signature or format_provenance()'s pipeline layout.
+format_provenance_steps <- function(
+  x,
+  argument_style = c("call", "compact", "full")
+) {
+  stopifnot(inherits(x, "micropraxis_provenance"))
+  argument_style <- match.arg(argument_style)
+
+  entries <- Map(
+    function(entry, i, first_call) {
+      sprintf("%d. %s", i, format_step_entry(entry, first_call, argument_style))
+    },
+    x,
+    seq_along(x),
+    seq_along(x) == 1
+  )
+
+  paste(unlist(entries), collapse = "\n")
+}
+
+#' Print micropraxis provenance objects
+#'
+#' @rdname print
+#'
+#' @param x A `micropraxis_provenance` object to print.
+#' @param method Which layout to use when printing provenance. `"pipeline"`
+#'   (the default) renders the steps as a single `|>` chain. `"steps"` renders
+#'   them as a numbered list, one step per line.
+#' @param argument_style How to render each step's arguments. `"call"` (the
+#'   default) shows the original unevaluated call, e.g. variable names as
+#'   written in the user's code. `"compact"` summarizes each evaluated
+#'   argument value with an internal summarizer (e.g. `<10 x 5 matrix>`).
+#'   `"full"` deparses the full evaluated argument value, with no truncation;
+#'   this can produce very long output for large objects.
+#' @param ... optional arguments to print methods
+#'
+#' @export
+print.micropraxis_provenance <- function(
+  x,
+  method = c("pipeline", "steps"),
+  argument_style = c("call", "compact", "full"),
+  ...
+) {
+  method <- match.arg(method)
+  argument_style <- match.arg(argument_style)
+
+  text <- switch(
+    method,
+    pipeline = format_provenance(x, argument_style = argument_style),
+    steps = format_provenance_steps(x, argument_style = argument_style)
+  )
+
+  cat(text, "\n")
+  invisible(x)
+}
+
+
+format_arg <- function(x) {
+  if (is.null(x)) {
+    return("NULL")
+  }
+
+  if (is.matrix(x)) {
+    return(sprintf("<%d x %d matrix>", nrow(x), ncol(x)))
+  }
+
+  if (is.data.frame(x)) {
+    return(sprintf("<%d x %d data.frame>", nrow(x), ncol(x)))
+  }
+
+  if (inherits(x, "micropraxis")) {
+    return(sprintf("<%s>", class(x)[1]))
+  }
+
+  if (length(x) == 1) {
+    return(deparse(x))
+  }
+
+  sprintf("<%s>", class(x)[1])
+}
