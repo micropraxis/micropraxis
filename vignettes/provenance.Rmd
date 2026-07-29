@@ -18,20 +18,89 @@ knitr::opts_chunk$set(
 library(micropraxis)
 ```
 
+## Basics
+
+First, let's do a tiny little analysis pipeline:
 
 ```{r}
 result <- micropraxis(
-  counts = moving_pictures$counts[, 1:100],
-  sample_data = moving_pictures$sample_data[
-    rownames(moving_pictures$counts),
-  ]
+  counts = moving_pictures$counts,
+  sample_data = moving_pictures$sample_data
 ) |>
   dirichlet_community_estimates(replicates = 12, pseudocount = 0.5) |>
   clr(base = exp(1)) |>
-  permanova(
+  permdisp(
     grouping_variable = "BodySite",
-    permutation_count = 3
+    permutation_count = 10,
+    ordination_max_dimensions = 2
   )
+```
 
+Let's try the basic provenance printing:
+
+```{r}
 provenance(result)
+```
+
+You don't have to do anything special to get an okay looking provenance chain since there is a printer for micropraxis `provenance` objects.
+
+But you can see it written out using print:
+
+```{r}
+result |> provenance() |> print(method = "pipeline", argument_style = "call")
+```
+
+As you see, there are a couple of options for printing: `method` and `argument_style`. Check out the `print.micropraxis_provenance` docs for more info.
+
+Let's try one other way to show provenance. This time, we will use the steps, and let's try out the "full" argument style.
+
+```{r}
+result |> provenance() |> print(method = "steps", argument_style = "compact")
+```
+
+This time, you can see a little step-by-step procedure. Also, you can get an idea for what the "big" arguments like matrices and data frames were like in terms of there shapes. Eventually the "steps" method will show other useful info like any relevant citations for each step of the pipeline.
+
+
+## Step-by-Step
+
+Every artifact created by a public-facing micropraxis function knows about its provenance.  Let's go step-by-step through that last example, showing the provenance at each step.
+
+```{r}
+x <- micropraxis(
+  counts = moving_pictures$counts,
+  sample_data = moving_pictures$sample_data
+)
+provenance(x)
+```
+
+```{r}
+x <- dirichlet_community_estimates(x, replicates = 12, pseudocount = 0.5)
+provenance(x)
+```
+
+```{r}
+x <- clr(x, base = exp(1))
+provenance(x)
+```
+
+```{r}
+x <- permdisp(
+  x,
+  grouping_variable = "BodySite",
+  permutation_count = 10,
+  ordination_max_dimensions = 2
+)
+provenance(x)
+```
+
+Isn't that cool?  It means that you could serialize some micropraxis artifact with something like `saveRDS`, send it to your colleague, they could read it with `readRDS`, and check out the provenance for themselves.
+
+```{r}
+rds_file <- "x.rds"
+saveRDS(x, file = rds_file)
+y <- readRDS(file = rds_file)
+provenance(y)
+
+# Remove the rds file
+suppressWarnings(invisible(file.remove(rds_file)))
 ```
