@@ -58,8 +58,9 @@ Let's try one other way to show provenance. This time, we will use the steps, an
 result |> provenance() |> print(method = "steps", argument_style = "compact")
 ```
 
-This time, you can see a little step-by-step procedure. Also, you can get an idea for what the "big" arguments like matrices and data frames were like in terms of there shapes. Eventually the "steps" method will show other useful info like any relevant citations for each step of the pipeline.
+This time, you can see a step-by-step procedure. It uses a bit different format for the arguments, so that you can get an idea for what the "big" arguments like matrices and data frames were like in terms of there shapes. Also, it shows any relevant citations for each step of the pipeline.  
 
+_Note: the "steps" style output is a little messy at the moment. But we will clean it up soon!_
 
 ## Step-by-Step
 
