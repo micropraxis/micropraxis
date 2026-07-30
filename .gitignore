@@ -12,6 +12,7 @@
 /.Rprofile
 /.rules
 /.zed
+/citations/README.md
 /data-raw/**/.lib
 _*
 inst/doc
