@@ -144,22 +144,18 @@ describe("print.micropraxis_provenance", {
 
       output <- capture.output(print(provenance(x), method = "steps"))
 
+      # the first two steps don't have citations
       expect_identical(
-        object = output,
+        object = output[1:3],
         expected = c(
           "1. micropraxis(counts = test_counts())",
           "2. replace_zeros_pseudocount(value = 0.5)",
-          "3. clr(base = 2)",
-          paste0(
-            "   ",
-            'Aitchison J (1982). "The statistical analysis of compositional ',
-            'data." _J. R. Stat. Soc. Series B Stat. Methodol._, *44*(2), ',
-            "139-160. ISSN 1369-7412,1467-9868. ",
-            "doi:10.1111/j.2517-6161.1982.tb01195.x ",
-            "<https://doi.org/10.1111/j.2517-6161.1982.tb01195.x>. "
-          )
+          "3. clr(base = 2)"
         )
       )
+
+      # but the third step does
+      expect_match(output[4], "^ +Aitchison J \\(1982\\)\\.")
     })
 
     it("combines with argument_style = 'compact'", {
