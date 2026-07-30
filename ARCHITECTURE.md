@@ -28,35 +28,44 @@
 ### 2026-07-28
 
 - `print.micropraxis_provenance()` gained two orthogonal arguments instead of
-  a single combined "mode" enum: `method` (`"pipeline"` vs `"steps"`) picks the
-  overall layout, and `argument_style` (`"call"`, `"compact"`, `"full"`) picks
-  how each step's arguments are rendered.
-  - Users want different levels of detail depending on context: "what code
-    produced this" (arguments shown as originally written, e.g. a matrix
-    shown as the variable name `counts`), "what did I actually pass" as a
-    quick glance (each argument summarized, e.g. `<10 x 5 matrix>`), or the
-    full evaluated values (e.g. actually seeing the matrix contents).
-  - These two axes are independent of each other (any layout can be combined
-    with any argument rendering), so a single combined enum would have forced
-    a combinatorial set of magic strings (`"steps_full"`,
-    `"pipeline_compact"`, ...) that would only grow as more combinations were
-    added. Two `match.arg()`-validated arguments keep each axis independently
-    documented, tested, and extensible.
-  - `argument_style = "call"` renders from the recorded (unevaluated) call
-    object, while `"compact"` and `"full"` render from the recorded
-    (evaluated) argument values instead. These are two different fields on
-    each provenance entry (`entry$call` vs `entry$args`); `"call"` is the only
-    style that can show original variable names, since evaluated values have
-    already lost that information.
-  - `argument_style = "full"` performs no truncation of large values (e.g. a
-    large count matrix will be dumped in full). This can produce very long
-    console output, which is an accepted tradeoff for now; a "write
-    provenance to file" helper may be worth adding later for that case rather
-    than trying to truncate `"full"` output.
-  - The numbered `"steps"` layout is implemented as its own function
-    (`format_provenance_steps()`) rather than a branch inside
-    `format_provenance()`'s pipeline renderer, specifically so that per-step
-    metadata (e.g. citations for algorithms like `linda` or `permanova`) can
-    be appended to each numbered block later without reworking the pipeline
-    layout or this function's signature. That citation mechanism itself is
-    not yet implemented.
+  a single combined "mode" enum: `method` (`"pipeline"` vs `"steps"`) picks
+  the overall layout, and `argument_style` (`"call"`, `"compact"`, `"full"`)
+  picks how each step's arguments are rendered.
+  - These two axes are independent (any layout can combine with any
+    argument rendering), so a single enum would have forced a combinatorial
+    set of magic strings (`"steps_full"`, `"pipeline_compact"`, ...) that
+    would only grow as more combinations were added.
+  - `argument_style = "call"` is the only style that can show original
+    variable names (e.g. `counts` instead of `<10 x 5 matrix>`), since it
+    renders from the recorded but unevaluated call rather than the
+    evaluated argument values.
+  - `argument_style = "full"` performs no truncation, so large values (e.g.
+    a big count matrix) are dumped in full. Accepted tradeoff for now; a
+    "write provenance to file" helper may be worth adding later instead of
+    truncating `"full"` output.
+
+### 2026-07-29
+
+- Added a citation-lookup mechanism so `print(provenance(x), method =
+"steps")` annotates each step with the literature it relies on.
+  - `citations/*.bib` is the authoritative source: one file per provenance
+    step, named after the step (e.g. `citations/linda.bib` matches
+    `step = "linda"`), mirroring the existing 1:1 correspondence between
+    step names and their implementing functions.
+  - Citations are parsed at dev time (`data-raw/citations.R`, using
+    `bibtex::read.bib()`) into lookup tables baked into `R/sysdata.rda`,
+    rather than parsed at package load or written by hand as `bibentry`
+    literals. This keeps `bibtex` out of the package's runtime
+    dependencies (`data-raw/` is `.Rbuildignore`d) and makes annotating a
+    provenance chain just a couple of lookups plus `format.bibentry()`.
+  - `R/citations.R` exposes small unexported helpers rather than a public
+    S3 generic; there's no user-facing object to dispatch on (the input is
+    just a step name string), and the only current consumer is
+    `format_provenance_steps()`. A public "give me all citations for this
+    object" API was deferred until there's a concrete second use case.
+  - There's no `show_citations` toggle: `method = "steps"` always shows
+    citations for steps that have them, since there's no clear use case for
+    wanting the numbered step layout without also seeing the literature
+    each step relies on. The `"pipeline"` layout stays a bare `|>` chain and
+    never shows citations, since it's meant as a compact, code-like
+    rendering of the chain.

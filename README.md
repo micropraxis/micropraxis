@@ -20,6 +20,10 @@ Requires R >= 4.1 (released May 2021). This is for the pipe (`|>`) operator, and
 
 ## Hacking
 
+### Citations
+
+If you update the citations bibtex files, be sure to re-run the `just generate_citations_data` recipe.
+
 ### S3 Classes
 
 All package classes are prefixed with `micropraxis_` and all package classes have `micropraxis` as their most granular class label. This gives:

@@ -149,7 +149,15 @@ describe("print.micropraxis_provenance", {
         expected = c(
           "1. micropraxis(counts = test_counts())",
           "2. replace_zeros_pseudocount(value = 0.5)",
-          "3. clr(base = 2) "
+          "3. clr(base = 2)",
+          paste0(
+            "   ",
+            'Aitchison J (1982). "The statistical analysis of compositional ',
+            'data." _J. R. Stat. Soc. Series B Stat. Methodol._, *44*(2), ',
+            "139-160. ISSN 1369-7412,1467-9868. ",
+            "doi:10.1111/j.2517-6161.1982.tb01195.x ",
+            "<https://doi.org/10.1111/j.2517-6161.1982.tb01195.x>. "
+          )
         )
       )
     })
@@ -164,6 +172,39 @@ describe("print.micropraxis_provenance", {
 
       expect_match(object = text, regexp = "^1\\. micropraxis")
       expect_match(object = text, regexp = "2 . 3 matrix")
+    })
+
+    describe("citations", {
+      it("annotates steps that have known citations", {
+        x <- provenance_chain()
+
+        output <- capture.output(print(provenance(x), method = "steps"))
+        text <- paste(output, collapse = "\n")
+
+        # "clr" (step 3) has a citations/clr.bib entry.
+        expect_match(object = text, regexp = "Aitchison")
+      })
+
+      it("leaves steps without known citations unannotated", {
+        x <- provenance_chain()
+
+        output <- capture.output(print(provenance(x), method = "steps"))
+
+        # "replace_zeros_pseudocount" (step 2) has no citations/*.bib file.
+        expect_identical(
+          object = output[2],
+          expected = "2. replace_zeros_pseudocount(value = 0.5)"
+        )
+      })
+
+      it("is not shown when method = 'pipeline'", {
+        x <- provenance_chain()
+
+        output <- capture.output(print(provenance(x), method = "pipeline"))
+        text <- paste(output, collapse = "\n")
+
+        expect_no_match(object = text, regexp = "Aitchison")
+      })
     })
   })
 })

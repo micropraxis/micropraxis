@@ -308,9 +308,12 @@ format_provenance <- function(
 
 # Render each provenance entry as a numbered list item, e.g. "1. step(args)".
 # Kept as a distinct function (rather than a mode of format_provenance()) so
-# that per-step metadata such as citations (see step_citation(), not yet
-# implemented) can be appended to each numbered block later without changing
-# this function's signature or format_provenance()'s pipeline layout.
+# that per-step metadata such as citations can be appended to each numbered
+# block without changing format_provenance()'s pipeline layout.
+#
+# Each step that has one or more entries in citations/*.bib (see
+# R/citations.R) gets its formatted citation text appended as indented lines
+# underneath that step's numbered entry.
 format_provenance_steps <- function(
   x,
   argument_style = c("call", "compact", "full")
@@ -320,7 +323,22 @@ format_provenance_steps <- function(
 
   entries <- Map(
     function(entry, i, first_call) {
-      sprintf("%d. %s", i, format_step_entry(entry, first_call, argument_style))
+      header <- sprintf(
+        "%d. %s",
+        i,
+        format_step_entry(entry, first_call, argument_style)
+      )
+
+      citation_lines <- step_citation_text(entry$step)
+
+      if (length(citation_lines) == 0) {
+        return(header)
+      }
+
+      paste(
+        c(header, paste0("   ", citation_lines)),
+        collapse = "\n"
+      )
     },
     x,
     seq_along(x),
@@ -359,7 +377,10 @@ print.micropraxis_provenance <- function(
   text <- switch(
     method,
     pipeline = format_provenance(x, argument_style = argument_style),
-    steps = format_provenance_steps(x, argument_style = argument_style)
+    steps = format_provenance_steps(
+      x,
+      argument_style = argument_style
+    )
   )
 
   cat(text, "\n")
