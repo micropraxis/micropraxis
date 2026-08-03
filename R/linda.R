@@ -1,3 +1,18 @@
+# SPDX-License-Identifier: GPL-3.0
+# SPDX-FileCopyrightText: 2026 micropraxis authors
+#
+# This code is based on the implementation presented MicrobiomeStat
+# (https://github.com/cafferychen777/MicrobiomeStat), file R/linda.R, git
+# commit: 7d68c1790b49661291e450ad5f73557b485b0f43 (2026-02-03), which is
+# licensed under GPL-3, and the manuscript "LinDA: linear models for
+# differential abundance analysis of microbiome compositional data" (Zhou et
+# al., 2022) (doi: 10.1186/s13059-022-02655-5).
+#
+# The main changes include getting it to work with `mpd` objects, vendoring
+# modeest functionality, switching from lmerTest to nlme package to reduce
+# dependencies, and removing the parallel option, removing a bunch of the
+# pre-processing stuff (as they become explicit steps in our pkg).
+
 # Internal `linda` object constructor. Does no validation.
 new_linda <- function(
   # TODO: rename these to match how the rest of our pkg likes to name stuff
@@ -23,20 +38,6 @@ new_linda <- function(
   )
 }
 
-# SPDX-License-Identifier: GPL-3.0
-# SPDX-FileCopyrightText: 2026 micropraxis authors
-#
-# This code is based on the implementation presented MicrobiomeStat
-# (https://github.com/cafferychen777/MicrobiomeStat), file R/linda.R, git
-# commit: 7d68c1790b49661291e450ad5f73557b485b0f43 (2026-02-03), which is
-# licensed under GPL-3, and the manuscript "LinDA: linear models for
-# differential abundance analysis of microbiome compositional data" (Zhou et
-# al., 2022) (doi: 10.1186/s13059-022-02655-5).
-#
-# The main changes include getting it to work with `mpd` objects, vendoring
-# modeest functionality, switching from lmerTest to nlme package to reduce
-# dependencies, and removing the parallel option, removing a bunch of the
-# pre-processing stuff (as they become explicit steps in our pkg).
 
 # Given how the current linda code works, this _should_ be all we need to
 # process the output from lme such that it behaves like the output from
@@ -87,6 +88,22 @@ check_all_variables <- function(allvars, sample_data_names) {
       "The following variables are not present in the sample data: ",
       paste(missing_vars, collapse = ", ")
     )
+  }
+}
+
+# coef(summary(fit)) returns a list of per-taxon coefficient matrices when fit
+# is a multivariate lm (i.e. more than one taxon fit at once), but a single
+# plain matrix when there is only one taxon (m == 1), since lm() then treats
+# the response as univariate. do.call(rbind, .) errors on the latter case, so
+# branch on whether we actually have a list to rbind.
+#
+# (This is one of the patches to linda since we vendored it.)
+bind_lm_summary_coefs <- function(fit) {
+  coef_summary <- stats::coef(summary(fit))
+  if (is.list(coef_summary)) {
+    do.call(rbind, coef_summary)
+  } else {
+    coef_summary
   }
 }
 
@@ -160,13 +177,21 @@ linda <- function(
   }
 
   # TODO: this Z data frame will have weird colnames. Not sure if it's important to fix or not.
-  # TODO: the original linda code doesn't use the drop = FALSE thing, so single variable formulas will make vectors here. Is that an issue?
-  Z <- as.data.frame(meta.dat[, allvars])
+  #
+  # drop = FALSE guards against single-variable formulas (allvars of length 1)
+  # collapsing meta.dat[, allvars] to a vector instead of a data frame.
+  Z <- as.data.frame(meta.dat[, allvars, drop = FALSE])
 
+  # TODO: linda should not be doing its own sample filtering, if there are NA
+  # values here, it should stop and the user should deal with them.
+  #
   # Filter samples: remove samples with NA values in any of the variables
   keep.sam <- which(rowSums(is.na(Z)) == 0)
-  Y <- feature.dat[, keep.sam]
-  Z <- as.data.frame(Z[keep.sam, ])
+  # drop = FALSE guards against a single surviving sample collapsing Y/Z to
+  # vectors, which would break downstream matrix operations (t(Y), ncol(Y),
+  # etc.).
+  Y <- feature.dat[, keep.sam, drop = FALSE]
+  Z <- as.data.frame(Z[keep.sam, , drop = FALSE])
   names(Z) <- allvars
 
   n <- ncol(Y)
@@ -185,7 +210,7 @@ linda <- function(
   W <- t(Y)
 
   # Scale numerical variables in the sample_data
-  ind <- sapply(1:ncol(Z), function(i) is.numeric(Z[, i]))
+  ind <- sapply(seq_len(ncol(Z)), function(i) is.numeric(Z[, i]))
   Z[, ind] <- scale(Z[, ind])
 
   # TODO: clean this up now that we provide both
@@ -200,12 +225,12 @@ linda <- function(
   #
   # Assign names to taxa and samples
   if (is.null(rownames(feature.dat))) {
-    taxa.name <- (1:nrow(feature.dat))[keep.tax]
+    taxa.name <- seq_len(nrow(feature.dat))[keep.tax]
   } else {
     taxa.name <- rownames(feature.dat)[keep.tax]
   }
   if (is.null(rownames(meta.dat))) {
-    samp.name <- (1:nrow(meta.dat))[keep.sam]
+    samp.name <- seq_len(nrow(meta.dat))[keep.sam]
   } else {
     samp.name <- rownames(meta.dat)[keep.sam]
   }
@@ -227,7 +252,7 @@ linda <- function(
       stats::lm(stats::as.formula(paste0("W", fixed_effects)), Z),
       message = function(cond) invokeRestart("muffleMessage")
     )
-    res <- do.call(rbind, stats::coef(summary(fit)))
+    res <- bind_lm_summary_coefs(fit)
     df <- rep(n - ncol(stats::model.matrix(fit)), m)
   } else {
     fun <- function(i) {
@@ -265,7 +290,7 @@ linda <- function(
         warnings = warns
       )
     }
-    res_raw <- lapply(1:m, fun)
+    res_raw <- lapply(seq_len(m), fun)
     fit_warnings <- lapply(res_raw, `[[`, "warnings")
     res <- do.call(rbind, lapply(res_raw, `[[`, "coefs"))
 
@@ -294,14 +319,18 @@ linda <- function(
   }
 
   # Extract and process results
-  res.intc <- res[which(rownames(res) == "(Intercept)"), ]
+  # drop = FALSE guards against a single taxon (m == 1) collapsing res.intc
+  # to a vector, which would break the res.intc[, 1] indexing below.
+  res.intc <- res[which(rownames(res) == "(Intercept)"), , drop = FALSE]
   rownames(res.intc) <- NULL
   baseMean <- 2^res.intc[, 1]
   baseMean <- baseMean / sum(baseMean) * 1e6
 
   # Function to process output for each variable
   output.fun <- function(x) {
-    res.voi <- res[which(rownames(res) == x), ]
+    # drop = FALSE guards against a single taxon (m == 1) collapsing res.voi
+    # to a vector, which would break the column indexing below.
+    res.voi <- res[which(rownames(res) == x), , drop = FALSE]
     rownames(res.voi) <- NULL
 
     if (random.effect) {
@@ -356,7 +385,7 @@ linda <- function(
   variables.n <- length(variables)
   bias <- rep(NA, variables.n)
   output <- list()
-  for (i in 1:variables.n) {
+  for (i in seq_len(variables.n)) {
     tmp <- output.fun(variables[i])
     output[[i]] <- tmp[[2]]
     bias[i] <- tmp[[1]]

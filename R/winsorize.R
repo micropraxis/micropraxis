@@ -61,6 +61,8 @@ winsorize <- function(x, outlier_percentage) {
 
   refute_user_replaced_zeros(x$state, "winsorize")
 
+  # TODO: check the outlier_percentage argument
+
   # TODO: check if counts or proportions. For now, pretend all are counts.
   y <- winsorize_counts(
     # Internal count table for mpd is samples X features. So it must be
