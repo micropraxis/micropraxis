@@ -10,15 +10,19 @@ In source files (R, C++, headers), restrict all code, identifiers, and comments 
 
 - Base R only. No tidyverse, no rlang, no magrittr. Use the base pipe (`|>`) and base R idioms throughout.
 - Mandatory S3 generics. All public accessors and object operations must be S3 generics, even if they currently have only a single default or class method.
+- No abbreviations in public-facing names. Functions, S3 generics, methods, and arguments that are exported or otherwise part of the public API must use full words (`sample_count`, not `nsamples`; `feature_count`, not `nfeat`). Abbreviations are acceptable only in test code, local variables, or other code
+  that never crosses the package boundary.
 - Explicitness over abstraction. Prefer clear, direct code over clever generalization. Use `match.arg()` and `switch()` for dispatch. Always use `drop = FALSE` when subsetting matrices or data frames.
 - No unsolicited changes. Do not modify lines or files unrelated to the task. Do not refactor or restyle code that isn't broken.
 - Preserve existing comments. Do not remove, rewrite, relocate, or shorten existing comments unless the task explicitly requires updating the documented behaviour or the comment is demonstrably incorrect.
 - Inline rationale, don't append it. If you would include "Notes", "Design Decisions", "Caveats", or similar sections in your response, place that content as comments adjacent to the relevant code or tests instead. Comments should explain why something is implemented a particular way, documenting assumptions, invariants, edge cases, and non-obvious testing rationale, not restate what the code already does.
 - No placeholders. All generated code must be complete and functional. Do not emit `# TODO: implement` stubs.
 
-## File Organisation
+## File Organization
 
-Co-locate all implementations of an algorithm in a single file (`R/clr.R`, `R/aitchison_distance.R`). Structural accessors and setters go in the class file, with the generic defined in `R/generics.R`. Rule of thumb: if understanding one implementation requires reading the others, keep them together; if the implementation is just `x$field`, it belongs with the class.
+- Every generic that expresses an operation shared across two or more classes (accessors like `feature_count()`, algorithms like `shannon()`) is co-located in a single file named after the generic: the generic definition, `.default`, and all class methods live together (e.g. `R/feature_count.R` contains `feature_count`, `feature_count.default`, `feature_count.wibble`, `feature_count.wobble`). This applies from the first implementation, even before a second class method exists, so file placement never depends on a judgment call.
+- Generics that describe a single class's own representation or validity (`print.*`, `format.*`, `summary.*`, `is.*`, constructors, validators) stay in that class's file, since there is nothing cross-class to keep consistent.
+- Rule of thumb: if understanding one method requires reading the others to keep behaviour consistent, they belong in one file. If a method only describes its own class, it belongs with the class.
 
 ## Dependencies
 

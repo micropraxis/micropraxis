@@ -27,45 +27,23 @@
 
 ### 2026-07-28
 
-- `print.micropraxis_provenance()` gained two orthogonal arguments instead of
-  a single combined "mode" enum: `method` (`"pipeline"` vs `"steps"`) picks
-  the overall layout, and `argument_style` (`"call"`, `"compact"`, `"full"`)
-  picks how each step's arguments are rendered.
-  - These two axes are independent (any layout can combine with any
-    argument rendering), so a single enum would have forced a combinatorial
-    set of magic strings (`"steps_full"`, `"pipeline_compact"`, ...) that
-    would only grow as more combinations were added.
-  - `argument_style = "call"` is the only style that can show original
-    variable names (e.g. `counts` instead of `<10 x 5 matrix>`), since it
-    renders from the recorded but unevaluated call rather than the
-    evaluated argument values.
-  - `argument_style = "full"` performs no truncation, so large values (e.g.
-    a big count matrix) are dumped in full. Accepted tradeoff for now; a
-    "write provenance to file" helper may be worth adding later instead of
-    truncating `"full"` output.
+- `print.micropraxis_provenance()` gained two orthogonal arguments instead of a single combined "mode" enum: `method` (`"pipeline"` vs `"steps"`) picks the overall layout, and `argument_style` (`"call"`, `"compact"`, `"full"`) picks how each step's arguments are rendered.
+  - These two axes are independent (any layout can combine with any argument rendering), so a single enum would have forced a combinatorial set of magic strings (`"steps_full"`, `"pipeline_compact"`, ...) that would only grow as more combinations were added.
+  - `argument_style = "call"` is the only style that can show original variable names (e.g. `counts` instead of `<10 x 5 matrix>`), since it renders from the recorded but unevaluated call rather than the evaluated argument values.
+  - `argument_style = "full"` performs no truncation, so large values (e.g. a big count matrix) are dumped in full. Accepted tradeoff for now; a "write provenance to file" helper may be worth adding later instead of truncating `"full"` output.
 
 ### 2026-07-29
 
-- Added a citation-lookup mechanism so `print(provenance(x), method =
-"steps")` annotates each step with the literature it relies on.
-  - `citations/*.bib` is the authoritative source: one file per provenance
-    step, named after the step (e.g. `citations/linda.bib` matches
-    `step = "linda"`), mirroring the existing 1:1 correspondence between
-    step names and their implementing functions.
-  - Citations are parsed at dev time (`data-raw/citations.R`, using
-    `bibtex::read.bib()`) into lookup tables baked into `R/sysdata.rda`,
-    rather than parsed at package load or written by hand as `bibentry`
-    literals. This keeps `bibtex` out of the package's runtime
-    dependencies (`data-raw/` is `.Rbuildignore`d) and makes annotating a
-    provenance chain just a couple of lookups plus `format.bibentry()`.
-  - `R/citations.R` exposes small unexported helpers rather than a public
-    S3 generic; there's no user-facing object to dispatch on (the input is
-    just a step name string), and the only current consumer is
-    `format_provenance_steps()`. A public "give me all citations for this
-    object" API was deferred until there's a concrete second use case.
-  - There's no `show_citations` toggle: `method = "steps"` always shows
-    citations for steps that have them, since there's no clear use case for
-    wanting the numbered step layout without also seeing the literature
-    each step relies on. The `"pipeline"` layout stays a bare `|>` chain and
-    never shows citations, since it's meant as a compact, code-like
-    rendering of the chain.
+- Added a citation-lookup mechanism so `print(provenance(x), method = "steps")` annotates each step with the literature it relies on.
+  - `citations/*.bib` is the authoritative source: one file per provenance step, named after the step (e.g. `citations/linda.bib` matches `step = "linda"`), mirroring the existing 1:1 correspondence between step names and their implementing functions.
+  - Citations are parsed at dev time (`data-raw/citations.R`, using `bibtex::read.bib()`) into lookup tables baked into `R/sysdata.rda`, rather than parsed at package load or written by hand as `bibentry` literals. This keeps `bibtex` out of the package's runtime dependencies (`data-raw/` is `.Rbuildignore`d) and makes annotating a provenance chain just a couple of lookups plus `format.bibentry()`.
+  - `R/citations.R` exposes small unexported helpers rather than a public S3 generic; there's no user-facing object to dispatch on (the input is just a step name string), and the only current consumer is `format_provenance_steps()`. A public "give me all citations for this object" API was deferred until there's a concrete second use case.
+  - There's no `show_citations` toggle: `method = "steps"` always shows citations for steps that have them, since there's no clear use case for wanting the numbered step layout without also seeing the literature each step relies on. The `"pipeline"` layout stays a bare `|>` chain and never shows citations, since it's meant as a compact, code-like rendering of the chain.
+
+### 2026-08-03
+
+- Remove `R/generics.R`.
+  - Cross-class generics (accessors like `feature_count()`, algorithms like `shannon()`) are now one-file-per-generic: the generic definition, `.default`, and every class method live together (e.g. `R/feature_count.R` holds `feature_count`, `feature_count.default`, `feature_count.wibble`, `feature_count.wobble`).
+  - Originally, accessor generics lived in `R/generics.R` with their implementations scattered across each class's own file. This matched the file-organization rule of thumb ("if understanding one implementation requires reading the others, keep them together") for accessors with a single implementer, but broke down once accessors and algorithms gained multiple class methods that need to stay behaviourally consistent (same edge-case handling, same return type, same NA policy). At that point understanding one method requires reading the others, which by the same rule of thumb means they belong together, not split across a generics file and multiple class files.
+  - Class-intrinsic generics (`print.*`, `format.*`, `summary.*`, `is.*`, constructors, validators) are the one exception and stay in the class file, since there's nothing cross-class to keep consistent. A `micropraxis` object's `print` method has no consistency relationship to a `community_estimates` object's `print` method.
+  - Applies from the first implementation of a cross-class generic, even before a second class method exists, so file placement never depends on a judgment call about "is this worth its own file yet."
