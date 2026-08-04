@@ -279,3 +279,61 @@ test_that("clr works", {
     test_that("clr throws if the input is bad", {})
   })
 })
+
+
+describe("handling count tables of all dimensions", {
+  describe("count tables with a single feature", {
+    counts <- matrix(
+      1:10,
+      nrow = 10,
+      ncol = 1,
+      dimnames = list(
+        paste0("sample_", 1:10),
+        "feature_1"
+      )
+    )
+
+    it("throws an assertion error when working on mpd objects", {
+      x <- micropraxis(counts)
+
+      expect_error(clr(x, base = 2), class = "micropraxis_assertion_error")
+    })
+
+    it("throws an assertion error when working on community estimates objects", {
+      x <- micropraxis(counts) |>
+        dirichlet_community_estimates(replicates = 3, pseudocount = 0.5)
+
+      expect_error(clr(x, base = 2), class = "micropraxis_assertion_error")
+    })
+  })
+
+  describe("count tables with two features", {
+    counts <- matrix(
+      1:10,
+      nrow = 5,
+      ncol = 2,
+      dimnames = list(
+        paste0("sample_", 1:5),
+        c("feature_1", "feature_2")
+      )
+    )
+
+    it("works okay with clr on mpd objects", {
+      result <- micropraxis(counts) |> clr(base = 2)
+
+      expect_equal(dim(counts(result)), c(5, 2))
+      expect_equal(rownames(counts(result)), rownames(counts))
+      expect_equal(colnames(counts(result)), colnames(counts))
+    })
+
+    it("works okay with clr on community estimates objects", {
+      result <- micropraxis(counts) |>
+        dirichlet_community_estimates(replicates = 3, pseudocount = 0.5) |>
+        clr(base = 2)
+
+      expect_equal(dim(counts(result)), c(5, 2))
+      expect_equal(rownames(counts(result)), rownames(counts))
+      expect_equal(colnames(counts(result)), colnames(counts))
+    })
+  })
+})

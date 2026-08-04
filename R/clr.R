@@ -1,6 +1,8 @@
 # SPDX-License-Identifier: GPL-3.0
 # SPDX-FileCopyrightText: 2026 micropraxis authors
 
+# START HERE: NEED THE NFEATURES NSAMPLES NVARIABLES AND OTHER GETTERS, SO THAT WE CAN DO CONSISTENCY CHECKS THAT WORK ACROSS IMPLS OF CLR
+
 #' CLR transform
 #'
 #' Applies the centered log-ratio (CLR) transform to the data. Each sample is
@@ -39,8 +41,6 @@ clr.micropraxis_mpd <- function(x, base) {
   )
   assert_zeros_absent(x, call = "clr")
 
-  # apply over rows returns a features x samples matrix; transpose restores
-  # the expected samples x features layout.
   x$counts <- do_clr(x$counts, base)
 
   data_type(x) <- "clr"
@@ -63,8 +63,6 @@ clr.micropraxis_community_estimates <- function(x, base) {
   )
   assert_zeros_absent(x, call = "clr")
 
-  # apply over rows returns a features x samples matrix; transpose restores
-  # the expected samples x features layout.
   x$community_estimate <- do_clr(x$community_estimate, base = 2)
 
   x$replicates <- lapply(x$replicates, do_clr, base = base)
@@ -77,7 +75,21 @@ clr.micropraxis_community_estimates <- function(x, base) {
 }
 
 do_clr <- function(counts, base) {
+  # apply over rows returns a features x samples matrix; transpose restores
+  # the expected samples x features layout.
+
   t(apply(counts, 1, function(row) {
     log(row, base = base) - mean(log(row, base = base))
   }))
+}
+
+do_clr_check_x <- function(x) {
+  nfeatures <- ncol(counts(x))
+
+  if (nfeatures < 2) {
+    stop_assertion(
+      "the count table must have at least two features",
+      call = "clr"
+    )
+  }
 }
