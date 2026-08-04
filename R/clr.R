@@ -41,6 +41,8 @@ clr.micropraxis_mpd <- function(x, base) {
   )
   assert_zeros_absent(x, call = "clr")
 
+  clr_check_x(x)
+
   x$counts <- do_clr(x$counts, base)
 
   data_type(x) <- "clr"
@@ -63,6 +65,8 @@ clr.micropraxis_community_estimates <- function(x, base) {
   )
   assert_zeros_absent(x, call = "clr")
 
+  clr_check_x(x)
+
   x$community_estimate <- do_clr(x$community_estimate, base = 2)
 
   x$replicates <- lapply(x$replicates, do_clr, base = base)
@@ -83,10 +87,8 @@ do_clr <- function(counts, base) {
   }))
 }
 
-do_clr_check_x <- function(x) {
-  nfeatures <- ncol(counts(x))
-
-  if (nfeatures < 2) {
+clr_check_x <- function(x) {
+  if (feature_count(x) < 2) {
     stop_assertion(
       "the count table must have at least two features",
       call = "clr"

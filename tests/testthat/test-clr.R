@@ -321,7 +321,8 @@ describe("handling count tables of all dimensions", {
     it("works okay with clr on mpd objects", {
       result <- micropraxis(counts) |> clr(base = 2)
 
-      expect_equal(dim(counts(result)), c(5, 2))
+      expect_equal(sample_count(result), 5)
+      expect_equal(feature_count(result), 2)
       expect_equal(rownames(counts(result)), rownames(counts))
       expect_equal(colnames(counts(result)), colnames(counts))
     })
@@ -331,7 +332,8 @@ describe("handling count tables of all dimensions", {
         dirichlet_community_estimates(replicates = 3, pseudocount = 0.5) |>
         clr(base = 2)
 
-      expect_equal(dim(counts(result)), c(5, 2))
+      expect_equal(sample_count(result), 5)
+      expect_equal(feature_count(result), 2)
       expect_equal(rownames(counts(result)), rownames(counts))
       expect_equal(colnames(counts(result)), colnames(counts))
     })
