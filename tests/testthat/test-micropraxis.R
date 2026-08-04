@@ -149,7 +149,7 @@ test_that("invalid inputs throw assertion errors", {
 
     test_that("empty counts matrix raises an error", {
       m <- matrix(numeric(0), nrow = 0, ncol = 0)
-      expect_error(micropraxis(m), "counts must have row names")
+      expect_error(micropraxis(m), class = "micropraxis_assertion_error")
     })
 
     test_that("counts with duplicate row names raises an error", {
@@ -487,6 +487,13 @@ describe("check_mpd_fields", {
       class = "micropraxis_assertion_error"
     )
   })
+
+  it("throws if the count table has only one feature", {
+    # TODO: this is quite hard to test since corrupting an existing mpd will
+    # trigger a few different consistency errors.
+  })
+
+  # TODO: would be nice to ensure the check_mpd hits every invariant that we care about...
 })
 
 test_that("taxonomy data can be provided as a matrix", {
@@ -507,4 +514,25 @@ test_that("taxonomy data can be provided as a matrix", {
     ),
     class = "micropraxis_assertion_error"
   )
+})
+
+describe("handling count tables with weird dimensions", {
+  it("throws if the count table has only one feature", {
+    counts <- matrix(
+      1:10,
+      nrow = 10,
+      ncol = 1,
+      dimnames = list(
+        paste0("sample_", 1:10),
+        "feature_1"
+      )
+    )
+
+    expect_error(
+      micropraxis(counts = counts),
+      class = "micropraxis_assertion_error"
+    )
+  })
+
+  it("TODO: does something if the count table has only one sample", {})
 })

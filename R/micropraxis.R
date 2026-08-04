@@ -98,6 +98,8 @@ check_taxonomy_table <- function(taxonomy, stop_fn) {
 # The whole point of this indirection is to ensure that the user is presented
 # with clear and actionable error messages. That is, we don't want the user to
 # think they did something wrong if it is an internal error.
+#
+# TODO: we want to collect all errors and show them all to the user
 check_mpd_fields <- function(x, stop_fn) {
   # TODO: need to check the taxonomy table
 
@@ -132,6 +134,10 @@ check_mpd_fields <- function(x, stop_fn) {
 
   if (nrow(counts) == 0 || ncol(counts) == 0) {
     stop_fn("counts must be non-empty")
+  }
+
+  if (ncol(counts) < 2) {
+    stop_assertion("counts must contain at least two features")
   }
 
   if (storage.mode(counts) != "double") {
@@ -251,6 +257,14 @@ micropraxis <- function(counts, sample_data = NULL, taxonomy = NULL) {
 
   if (is.data.frame(counts)) {
     counts <- as.matrix(counts)
+  }
+
+  if (!is.matrix(counts)) {
+    stop_assertion("counts must be a matrix")
+  }
+
+  if (ncol(counts) < 2) {
+    stop_assertion("counts must contain at least two features")
   }
 
   if (!is.numeric(counts)) {
