@@ -43,7 +43,7 @@ dirichlet_community_estimates <- function(x, replicates, pseudocount) {
 }
 
 relative_abundance <- function(counts) {
-  t(apply(counts, 1, function(x) x / sum(x)))
+  counts / rowSums(counts)
 }
 
 # Counts is sample X feature count table
