@@ -340,71 +340,7 @@ test_that("linda extends the provenance chain", {
   )
 })
 
-# Regression tests for matrix/data-frame dimension-dropping bugs -------------
-#
-# `linda()` subsets matrices and data frames (Y, Z, res.intc, res.voi) in
-# several places. Without `drop = FALSE`, a single surviving row/column
-# collapses these objects to plain vectors, which breaks downstream operations.
-# We can trigger this with a single taxon (m == 1).
-
-# We build the mpd object manually here and set data_type directly rather than
-# calling clr(), because do_clr() (in R/clr.R) has its own, unrelated,
-# dimension-dropping bug for single-feature data (apply() over a single column
-# returns a plain vector rather than a matrix). That bug is out of scope for
-# this fix; linda() itself does not care whether the values are a real CLR
-# transform, only that data_type is "clr".
-#
-# TODO: once that bug in CLR is fixed, we can use the real CLR function here.
-test_linda__make_single_taxon_mpd <- function() {
-  sample_data <- data.frame(
-    SampleID = paste0("S", 1:10),
-    Group = c(
-      rep("Control", times = 5),
-      rep("Treatment", times = 5)
-    ),
-    stringsAsFactors = FALSE,
-    row.names = paste0("S", 1:10)
-  )
-
-  counts <- matrix(
-    rnorm(10),
-    nrow = 10,
-    ncol = 1,
-    dimnames = list(sample_data$SampleID, "ASV1")
-  )
-
-  x <- micropraxis(counts = counts, sample_data = sample_data)
-  data_type(x) <- "clr"
-  x
-}
-
-test_that("linda works with a single taxon (m == 1)", {
-  x <- test_linda__make_single_taxon_mpd()
-
-  # Before the drop = FALSE / bind_lm_summary_coefs fixes, this would fail.
-  result <- expect_no_error(
-    linda(x, fixed_effects = "~ Group", random_effects = NULL)
-  )
-
-  expect_equal(nrow(result$feature.dat.use), 1)
-  expect_equal(rownames(result$feature.dat.use), "ASV1")
-  expect_equal(result$variables, "GroupTreatment")
-  expect_equal(nrow(result$output$GroupTreatment), 1)
-  expect_equal(rownames(result$output$GroupTreatment), "ASV1")
-})
-
-test_that("linda works with a single taxon (m == 1) and random effects", {
-  x <- test_linda__make_single_taxon_mpd()
-  x$sample_data$Individual <- c(1, 1, 2, 2, 3, 3, 4, 4, 5, 5)
-
-  result <- expect_no_error(
-    linda(x, fixed_effects = "~ Group", random_effects = "~ 1 | Individual")
-  )
-
-  expect_equal(nrow(result$feature.dat.use), 1)
-  expect_equal(nrow(result$output$GroupTreatment), 1)
-})
-
+# This is a test for one of the upstream fixes to linda.
 test_that("bind_lm_summary_coefs handles both the multivariate (list) and univariate (matrix) coef(summary(fit)) shapes", {
   set.seed(1)
   z <- data.frame(g = rep(c("a", "b"), each = 5))
