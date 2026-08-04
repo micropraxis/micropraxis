@@ -354,5 +354,9 @@ micropraxis <- function(counts, sample_data = NULL, taxonomy = NULL) {
       )
   )
 
+  # Normally we call audit_blah at the end of pipelines, but since this one is
+  # the "original" construction of the mpd object, it is taking all user data,
+  # so any errors (other than bugs) are ones that come from bad user data. And
+  # so, we use the validate rather than the audit.
   result |> validate_mpd()
 }
