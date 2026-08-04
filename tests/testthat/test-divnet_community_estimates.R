@@ -119,3 +119,7 @@ test_that("divnet_community_estimates extends the source mpd provenance chain", 
 # TODO: start here: enumerate the things that the result should have and then make the class.
 
 # TODO: make sure that passing in a variable that doesn't exist fails gracefully
+
+describe("bad arguments", {
+  it("fails if the formula isn't an actual formula", {})
+})
