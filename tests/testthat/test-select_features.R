@@ -114,18 +114,24 @@ describe("selecting", {
       )
     })
 
-    it("works when only one feature is selected", {
+    it("fails when only one feature ID is selected", {
       x <- test_micropraxis_object()
 
-      actual <- select_features(x, "Feature_5")
-
-      expected <- micropraxis(
-        counts = test_count_table()[, 5, drop = FALSE],
-        sample_data = test_sample_data(),
-        taxonomy = test_taxonomy()[5, , drop = FALSE]
+      expect_error(
+        select_features(x, "Feature_5"),
+        regexp = "at least two features are required",
+        class = "micropraxis_assertion_error"
       )
+    })
 
-      expect_equal_ignoring(actual, expected, fields = "provenance")
+    it("fails when only one feature index is selected", {
+      x <- test_micropraxis_object()
+
+      expect_error(
+        select_features(x, 5),
+        regexp = "at least two features are required",
+        class = "micropraxis_assertion_error"
+      )
     })
 
     it("works if no taxonomy info is present", {})
@@ -276,32 +282,42 @@ describe("selecting", {
           counts = matrix(
             # fmt: skip
             c(
-              0, 1, 1, 1, # feature 1 (sum 10)
-              1, 1, 1, 1 # feature 2 (sum 100)
+              0, 1, 1, 1, # feature 1
+              0, 1, 1, 1, # feature 2
+              1, 1, 1, 1 # feature 3
             ),
             nrow = 4,
-            ncol = 2,
+            ncol = 3,
             dimnames = list(
               Samples = paste0("Sample_", 1:4),
-              Features = paste0("Feature_", 1:2)
+              Features = paste0("Feature_", 1:3)
             )
           )
         )
 
         tmp <- environment()
         expect_warning(
-          tmp$actual <- select_features(x, 1),
+          tmp$actual <- select_features(x, c(1, 2)),
           class = "micropraxis_warning"
         )
 
         expected <- micropraxis(
           counts = matrix(
-            c(0, 1, 1, 1),
+            c(
+              0,
+              1,
+              1,
+              1,
+              0,
+              1,
+              1,
+              1
+            ),
             nrow = 4,
-            ncol = 1,
+            ncol = 2,
             dimnames = list(
               Samples = paste0("Sample_", 1:4),
-              Features = paste0("Feature_", 1)
+              Features = paste0("Feature_", 1:2)
             )
           )
         )
@@ -313,7 +329,7 @@ describe("selecting", {
     describe("provenance", {
       it("extends the provenance chain", {
         nsamples <- 2
-        nfeatures <- 5
+        nfeatures <- 6
         x <- micropraxis(
           counts = matrix(
             1,
@@ -328,29 +344,34 @@ describe("selecting", {
 
         result <- select_features(
           x,
-          keep = c("feature_1", "feature_3", "feature_4")
+          keep = c("feature_1", "feature_3", "feature_4", "feature_6")
         )
         expect_length(provenance(result), 2)
         expect_provenance_step(
           result,
           step = "select_features",
-          args = list(keep = c("feature_1", "feature_3", "feature_4"))
+          args = list(
+            keep = c("feature_1", "feature_3", "feature_4", "feature_6")
+          )
         )
 
-        result <- select_features(result, keep = 2:3)
+        result <- select_features(result, keep = 2:4)
         expect_length(provenance(result), 3)
         expect_provenance_step(
           result,
           step = "select_features",
-          args = list(keep = 2:3)
+          args = list(keep = 2:4)
         )
 
-        result <- select_features(result, keep = "feature_3")
+        result <- select_features(
+          result,
+          keep = c("feature_4", "feature_6")
+        )
         expect_length(provenance(result), 4)
         expect_provenance_step(
           result,
           step = "select_features",
-          args = list(keep = "feature_3")
+          args = list(keep = c("feature_4", "feature_6"))
         )
       })
     })

@@ -151,19 +151,6 @@ describe("filtering", {
               ),
               fields = "provenance"
             )
-
-            expect_equal_ignoring(
-              object = filter_features(
-                x,
-                where = taxonomy(x)[, "Phylum"] == "Phylum_3"
-              ),
-              expected = micropraxis(
-                counts = test_count_table()[, 6, drop = FALSE],
-                sample_data = test_sample_data(),
-                taxonomy = test_taxonomy()[6, , drop = FALSE]
-              ),
-              fields = "provenance"
-            )
           })
 
           it("filters by genus", {
@@ -185,12 +172,13 @@ describe("filtering", {
             expect_equal_ignoring(
               object = filter_features(
                 x,
-                where = taxonomy(x)[, "Genus"] == "Genus_3"
+                where = taxonomy(x)[, "Genus"] %in%
+                  c("Genus_3", "Genus_4")
               ),
               expected = micropraxis(
-                counts = test_count_table()[, 4, drop = FALSE],
+                counts = test_count_table()[, 4:5],
                 sample_data = test_sample_data(),
-                taxonomy = test_taxonomy()[4, , drop = FALSE]
+                taxonomy = test_taxonomy()[4:5, ]
               ),
               fields = "provenance"
             )
@@ -202,12 +190,13 @@ describe("filtering", {
             expect_equal_ignoring(
               object = filter_features(
                 x,
-                where = taxonomy(x)[, "Species"] == "Species_1"
+                where = taxonomy(x)[, "Species"] %in%
+                  c("Species_1", "Species_2")
               ),
               expected = micropraxis(
-                counts = test_count_table()[, 1, drop = FALSE],
+                counts = test_count_table()[, 1:2],
                 sample_data = test_sample_data(),
-                taxonomy = test_taxonomy()[1, , drop = FALSE]
+                taxonomy = test_taxonomy()[1:2, ]
               ),
               fields = "provenance"
             )
@@ -215,12 +204,13 @@ describe("filtering", {
             expect_equal_ignoring(
               object = filter_features(
                 x,
-                where = taxonomy(x)[, "Species"] == "Species_3"
+                where = taxonomy(x)[, "Species"] %in%
+                  c("Species_3", "Species_4")
               ),
               expected = micropraxis(
-                counts = test_count_table()[, 3, drop = FALSE],
+                counts = test_count_table()[, 3:4],
                 sample_data = test_sample_data(),
-                taxonomy = test_taxonomy()[3, , drop = FALSE]
+                taxonomy = test_taxonomy()[3:4, ]
               ),
               fields = "provenance"
             )
@@ -315,23 +305,6 @@ describe("filtering", {
 
     describe("edge cases", {
       describe("edge cases that work out okay", {
-        it("handles the case where only one feature remains after filtering", {
-          x <- test_micropraxis_object()
-
-          actual <- filter_features(
-            x,
-            where = c(FALSE, FALSE, FALSE, FALSE, TRUE, FALSE)
-          )
-
-          expected <- micropraxis(
-            counts = test_count_table()[, 5, drop = FALSE],
-            sample_data = test_sample_data(),
-            taxonomy = test_taxonomy()[5, , drop = FALSE]
-          )
-
-          expect_equal_ignoring(actual, expected, fields = "provenance")
-        })
-
         it("treats NA the same as false", {
           x <- test_micropraxis_object()
 
@@ -381,6 +354,19 @@ describe("filtering", {
           )
         })
 
+        it("fails if only one feature would remain", {
+          x <- test_micropraxis_object()
+
+          expect_error(
+            filter_features(
+              x,
+              where = c(FALSE, FALSE, FALSE, FALSE, TRUE, FALSE)
+            ),
+            regexp = "at least two features are required",
+            class = "micropraxis_assertion_error"
+          )
+        })
+
         it("fails if the predicate produces more than one logical value", {
           x <- test_micropraxis_object()
 
@@ -415,32 +401,42 @@ describe("filtering", {
             counts = matrix(
               # fmt: skip
               c(
-                0, 1, 1, 1, # feature 1 (sum 10)
-                1, 1, 1, 1 # feature 2 (sum 100)
+                0, 1, 1, 1, # feature 1
+                0, 1, 1, 1, # feature 2
+                1, 1, 1, 1 # feature 3
               ),
               nrow = 4,
-              ncol = 2,
+              ncol = 3,
               dimnames = list(
                 Samples = paste0("Sample_", 1:4),
-                Features = paste0("Feature_", 1:2)
+                Features = paste0("Feature_", 1:3)
               )
             )
           )
 
           tmp <- environment()
           expect_warning(
-            tmp$actual <- filter_features(x, where = c(TRUE, FALSE)),
+            tmp$actual <- filter_features(x, where = c(TRUE, TRUE, FALSE)),
             class = "micropraxis_warning"
           )
 
           expected <- micropraxis(
             counts = matrix(
-              c(0, 1, 1, 1),
+              c(
+                0,
+                1,
+                1,
+                1,
+                0,
+                1,
+                1,
+                1
+              ),
               nrow = 4,
-              ncol = 1,
+              ncol = 2,
               dimnames = list(
                 Samples = paste0("Sample_", 1:4),
-                Features = paste0("Feature_", 1)
+                Features = paste0("Feature_", 1:2)
               )
             )
           )
@@ -453,7 +449,7 @@ describe("filtering", {
     describe("provenance", {
       it("extends the provenance chain", {
         nsamples <- 2
-        nfeatures <- 5
+        nfeatures <- 6
         x <- micropraxis(
           counts = matrix(
             1,
@@ -468,29 +464,29 @@ describe("filtering", {
 
         result <- filter_features(
           x,
-          where = c(TRUE, FALSE, TRUE, TRUE, FALSE)
+          where = c(TRUE, FALSE, TRUE, TRUE, FALSE, TRUE)
         )
         expect_length(provenance(result), 2)
         expect_provenance_step(
           result,
           step = "filter_features",
-          args = list(where = c(TRUE, FALSE, TRUE, TRUE, FALSE))
+          args = list(where = c(TRUE, FALSE, TRUE, TRUE, FALSE, TRUE))
         )
 
-        result <- filter_features(result, where = c(FALSE, TRUE, TRUE))
+        result <- filter_features(result, where = c(FALSE, TRUE, TRUE, TRUE))
         expect_length(provenance(result), 3)
         expect_provenance_step(
           result,
           step = "filter_features",
-          args = list(where = c(FALSE, TRUE, TRUE))
+          args = list(where = c(FALSE, TRUE, TRUE, TRUE))
         )
 
-        result <- filter_features(result, where = c(FALSE, TRUE))
+        result <- filter_features(result, where = c(FALSE, TRUE, TRUE))
         expect_length(provenance(result), 4)
         expect_provenance_step(
           result,
           step = "filter_features",
-          args = list(where = c(FALSE, TRUE))
+          args = list(where = c(FALSE, TRUE, TRUE))
         )
       })
     })

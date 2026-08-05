@@ -2,7 +2,8 @@
 #'
 #' @param x An object
 #'
-#' @param where A logical vector or predicate function used to filter features
+#' @param where A logical vector or predicate function used to filter features.
+#'   The result must retain at least two features.
 #'
 #' @export
 #'
@@ -73,6 +74,15 @@ do_filter_features <- function(x, where) {
   if (all(where == FALSE)) {
     stop_assertion(
       "This operation would remove all features, which is not allowed."
+    )
+  }
+
+  if (sum(where) == 1) {
+    stop_assertion(
+      paste(
+        "This operation would leave only one feature,",
+        "but at least two features are required."
+      )
     )
   }
 

@@ -15,7 +15,8 @@ filter_features(x, where)
 \arguments{
 \item{x}{An object}
 
-\item{where}{A logical vector or predicate function used to filter features}
+\item{where}{A logical vector or predicate function used to filter features.
+The result must retain at least two features.}
 }
 \description{
 Filter Features

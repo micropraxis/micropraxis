@@ -2,7 +2,8 @@
 #'
 #' @param x An object
 #'
-#' @param keep TODO
+#' @param keep A character vector of feature IDs or numeric vector of feature
+#'   indices to retain. At least two features must be selected.
 #'
 #' @export
 #'

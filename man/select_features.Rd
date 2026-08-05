@@ -15,7 +15,8 @@ select_features(x, keep)
 \arguments{
 \item{x}{An object}
 
-\item{keep}{TODO}
+\item{keep}{A character vector of feature IDs or numeric vector of feature
+indices to retain. At least two features must be selected.}
 }
 \description{
 Select features
