@@ -40,15 +40,6 @@ sample_data.micropraxis_mpd <- function(x) x$sample_data
 taxonomy.micropraxis_mpd <- function(x) x$taxonomy
 
 
-#' @rdname sample_ids
-#' @export
-sample_ids.micropraxis_mpd <- function(x) x$sample_ids
-
-
-#' @rdname feature_ids
-#' @export
-feature_ids.micropraxis_mpd <- function(x) x$feature_ids
-
 #' @rdname data_type
 #' @export
 data_type.micropraxis_mpd <- function(x) x$state$data_type

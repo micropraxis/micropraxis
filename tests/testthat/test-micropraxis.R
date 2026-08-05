@@ -289,13 +289,13 @@ test_that("Canonical IDs are set up correctly", {
   test_that("sample_ids equals rownames of counts", {
     m <- matrix(1:4, nrow = 2, dimnames = list(c("s1", "s2"), c("f1", "f2")))
     obj <- micropraxis(m)
-    expect_identical(obj$sample_ids, c("s1", "s2"))
+    expect_identical(sample_ids(obj), c("s1", "s2"))
   })
 
   test_that("feature_ids equals colnames of counts", {
     m <- matrix(1:4, nrow = 2, dimnames = list(c("s1", "s2"), c("f1", "f2")))
     obj <- micropraxis(m)
-    expect_identical(obj$feature_ids, c("f1", "f2"))
+    expect_identical(feature_ids(obj), c("f1", "f2"))
   })
 })
 
@@ -381,17 +381,17 @@ test_that("sample data is resolved correctly", {
 test_that("Rownames are synchronised properly", {
   test_that("rownames(counts) identical to sample_ids after construction", {
     obj <- micropraxis(counts = test_counts(), sample_data = test_sample_data())
-    expect_identical(rownames(obj$counts), obj$sample_ids)
+    expect_identical(rownames(obj$counts), sample_ids(obj))
   })
 
   test_that("rownames(sample_data) identical to sample_ids after construction", {
     obj <- micropraxis(counts = test_counts(), sample_data = test_sample_data())
-    expect_identical(rownames(obj$sample_data), obj$sample_ids)
+    expect_identical(rownames(obj$sample_data), sample_ids(obj))
   })
 
   test_that("colnames(counts) identical to feature_ids after construction", {
     obj <- micropraxis(counts = test_counts(), sample_data = test_sample_data())
-    expect_identical(colnames(obj$counts), obj$feature_ids)
+    expect_identical(colnames(obj$counts), feature_ids(obj))
   })
 })
 

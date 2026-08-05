@@ -60,36 +60,6 @@ counts.default <- function(x) {
   )
 }
 
-#' Extract or replace feature IDs
-#' @param x An object from which to extract feature IDs.
-#' @return A character vector of feature IDs.
-#' @export
-feature_ids <- function(x) UseMethod("feature_ids")
-
-#' @rdname feature_ids
-#' @export
-feature_ids.default <- function(x) {
-  stop_dispatch(
-    generic = "feature_ids",
-    actual_class = class(x),
-    call = sys.call(-1L)
-  )
-}
-
-#' @rdname feature_ids
-#' @param value A replacement character vector of feature IDs.
-#' @export
-`feature_ids<-` <- function(x, value) UseMethod("feature_ids<-")
-
-#' @rdname feature_ids
-#' @export
-`feature_ids<-.default` <- function(x, value) {
-  stop_dispatch(
-    generic = "feature_ids<-",
-    actual_class = class(x),
-    call = sys.call(-1L)
-  )
-}
 
 #' Extract or replace the method name
 #' @param x An object from which to extract a method name.
@@ -179,37 +149,6 @@ sample_data.default <- function(x) {
 `sample_data<-.default` <- function(x, value) {
   stop_dispatch(
     generic = "sample_data<-",
-    actual_class = class(x),
-    call = sys.call(-1L)
-  )
-}
-
-#' Extract or replace sample IDs
-#' @param x An object from which to extract sample IDs.
-#' @return A character vector of sample IDs.
-#' @export
-sample_ids <- function(x) UseMethod("sample_ids")
-
-#' @rdname sample_ids
-#' @export
-sample_ids.default <- function(x) {
-  stop_dispatch(
-    generic = "sample_ids",
-    actual_class = class(x),
-    call = sys.call(-1L)
-  )
-}
-
-#' @rdname sample_ids
-#' @param value A replacement character vector of sample IDs.
-#' @export
-`sample_ids<-` <- function(x, value) UseMethod("sample_ids<-")
-
-#' @rdname sample_ids
-#' @export
-`sample_ids<-.default` <- function(x, value) {
-  stop_dispatch(
-    generic = "sample_ids<-",
     actual_class = class(x),
     call = sys.call(-1L)
   )

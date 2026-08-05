@@ -84,18 +84,6 @@ data_type.micropraxis_community_estimates <- function(x) {
   x
 }
 
-#' @rdname feature_ids
-#' @export
-feature_ids.micropraxis_community_estimates <- function(x) {
-  x$feature_ids
-}
-
-#' @rdname feature_ids
-#' @export
-`feature_ids<-.micropraxis_community_estimates` <- function(x, value) {
-  x$feature_ids <- value
-  x
-}
 
 #' @rdname provenance
 #' @export
@@ -133,19 +121,6 @@ sample_data.micropraxis_community_estimates <- function(x) {
 #' @export
 `sample_data<-.micropraxis_community_estimates` <- function(x, value) {
   x$sample_data <- value
-  x
-}
-
-#' @rdname sample_ids
-#' @export
-sample_ids.micropraxis_community_estimates <- function(x) {
-  x$sample_ids
-}
-
-#' @rdname sample_ids
-#' @export
-`sample_ids<-.micropraxis_community_estimates` <- function(x, value) {
-  x$sample_ids <- value
   x
 }
 

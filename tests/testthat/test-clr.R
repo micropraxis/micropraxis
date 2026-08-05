@@ -293,15 +293,13 @@ describe("handling count tables of all dimensions", {
       )
     )
 
-    # TODO: switch to using the feature_ids and sample_ids for the names checks
-
     it("works okay with clr on mpd objects", {
       result <- micropraxis(counts) |> clr(base = 2)
 
       expect_equal(sample_count(result), 5)
       expect_equal(feature_count(result), 2)
-      expect_equal(rownames(counts(result)), rownames(counts))
-      expect_equal(colnames(counts(result)), colnames(counts))
+      expect_equal(sample_ids(result), rownames(counts))
+      expect_equal(feature_ids(result), colnames(counts))
     })
 
     it("works okay with clr on community estimates objects", {
@@ -311,8 +309,8 @@ describe("handling count tables of all dimensions", {
 
       expect_equal(sample_count(result), 5)
       expect_equal(feature_count(result), 2)
-      expect_equal(rownames(community_estimate(result)), rownames(counts))
-      expect_equal(colnames(community_estimate(result)), colnames(counts))
+      expect_equal(sample_ids(result), rownames(counts))
+      expect_equal(feature_ids(result), colnames(counts))
     })
   })
 })
