@@ -28,16 +28,40 @@ test_that("this linda impl matches original", {
   # Variables should be the same
   expect_equal(result$variables, linda_00_output$variables)
 
-  # Fit diagnostics should be the same
-  expect_equal(result$fit.diagnostics, linda_00_output$fit.diagnostics)
+  # Fit diagnostics should be the "same", taking into account our changes
+  expect_equal(
+    result$fit_diagnostics$model_type,
+    "linear mixed-effects model"
+  )
+  expect_equal(
+    linda_00_output$fit.diagnostics$model.type,
+    "lmer"
+  )
+  expect_equal(
+    result$fit_diagnostics$feature_count,
+    linda_00_output$fit.diagnostics$n.taxa
+  )
+  expect_equal(
+    result$fit_diagnostics$singular_count,
+    linda_00_output$fit.diagnostics$n.singular
+  )
+  expect_equal(
+    result$fit_diagnostics$convergence_count,
+    linda_00_output$fit.diagnostics$n.convergence
+  )
+  expect_equal(
+    result$fit_diagnostics$warning_messages,
+    linda_00_output$fit.diagnostics$warning.messages
+  )
 
   # Bias estimates should be quite close
+  names(result$bias) <- NULL # ignore names, as original linda doesn't have them
   expect_equal(result$bias, linda_00_output$bias, tolerance = 1e-5)
 
   # Smokey output
 
   # Whether to reject or not should be the same
-  smokey_reject <- result$output$Smokey$padj <= alpha_cutoff
+  smokey_reject <- result$output$Smokey$AdjustedPValue <= alpha_cutoff
   expect_equal(
     smokey_reject,
     linda_00_output$output$Smokey$reject
@@ -46,29 +70,29 @@ test_that("this linda impl matches original", {
   # Some aspects of the results should be very similar regardless of the
   # difference in df estimation.
   expect_equal(
-    result$output$Smokey$baseMean,
+    result$output$Smokey$BaseMean,
     linda_00_output$output$Smokey$baseMean,
     tolerance = 1e-5
   )
   expect_equal(
-    result$output$Smokey$log2FoldChange,
+    result$output$Smokey$LogFoldChange,
     linda_00_output$output$Smokey$log2FoldChange,
     tolerance = 1e-5
   )
   expect_equal(
-    result$output$Smokey$lfcSE,
+    result$output$Smokey$LogFoldChangeStandardError,
     linda_00_output$output$Smokey$lfcSE,
     tolerance = 1e-5
   )
   expect_equal(
-    result$output$Smokey$stat,
+    result$output$Smokey$Statistic,
     linda_00_output$output$Smokey$stat,
     tolerance = 1e-5
   )
 
   # p-values will be less similar, though still pretty similar!
   expect_equal(
-    result$output$Smokey$pvalue,
+    result$output$Smokey$PValue,
     linda_00_output$output$Smokey$pvalue,
     tolerance = 1e-3
   )
@@ -76,7 +100,7 @@ test_that("this linda impl matches original", {
   # The adjusted p-values are a bit further apart, because of the df estimation
   # used in lmerTest.
   expect_equal(
-    result$output$Smokey$padj,
+    result$output$Smokey$AdjustedPValue,
     linda_00_output$output$Smokey$padj,
     tolerance = 1e-2
   )
@@ -84,7 +108,7 @@ test_that("this linda impl matches original", {
   # Sexmale output (same tests as for Smokey)
 
   # Whether to reject or not sure be the same
-  sexmale_reject <- result$output$Sexmale$padj <= alpha_cutoff
+  sexmale_reject <- result$output$Sexmale$AdjustedPValue <= alpha_cutoff
   expect_equal(
     sexmale_reject,
     linda_00_output$output$Sexmale$reject
@@ -93,29 +117,29 @@ test_that("this linda impl matches original", {
   # Some aspects of the results should be very similar regardless of the
   # difference in df estimation.
   expect_equal(
-    result$output$Sexmale$baseMean,
+    result$output$Sexmale$BaseMean,
     linda_00_output$output$Sexmale$baseMean,
     tolerance = 1e-5
   )
   expect_equal(
-    result$output$Sexmale$log2FoldChange,
+    result$output$Sexmale$LogFoldChange,
     linda_00_output$output$Sexmale$log2FoldChange,
     tolerance = 1e-5
   )
   expect_equal(
-    result$output$Sexmale$lfcSE,
+    result$output$Sexmale$LogFoldChangeStandardError,
     linda_00_output$output$Sexmale$lfcSE,
     tolerance = 1e-5
   )
   expect_equal(
-    result$output$Sexmale$stat,
+    result$output$Sexmale$Statistic,
     linda_00_output$output$Sexmale$stat,
     tolerance = 1e-5
   )
 
   # p-values will be less similar, though still pretty similar!
   expect_equal(
-    result$output$Sexmale$pvalue,
+    result$output$Sexmale$PValue,
     linda_00_output$output$Sexmale$pvalue,
     tolerance = 1e-3
   )
@@ -123,7 +147,7 @@ test_that("this linda impl matches original", {
   # The adjusted p-values are a bit further apart, because of the df estimation
   # used in lmerTest.
   expect_equal(
-    result$output$Sexmale$padj,
+    result$output$Sexmale$AdjustedPValue,
     linda_00_output$output$Sexmale$padj,
     tolerance = 1e-2
   )
@@ -360,4 +384,69 @@ test_that("bind_lm_summary_coefs handles both the multivariate (list) and univar
   res_uni <- bind_lm_summary_coefs(fit_uni)
   expect_true(is.matrix(res_uni))
   expect_equal(nrow(res_uni), 2) # 2 coefs x 1 response
+})
+
+
+describe("output format", {
+  nsamples <- 27
+  nfeatures <- 4
+
+  x <- micropraxis(
+    counts = matrix(
+      runif(1, 100, n = nsamples * nfeatures),
+      nrow = nsamples,
+      ncol = nfeatures,
+      dimnames = list(
+        paste0("sample_", seq_len(nsamples)),
+        paste0("feature_", seq_len(nfeatures))
+      )
+    ),
+    sample_data = data.frame(
+      day = rep(c(0, 7, 14), each = 9),
+      dose = rep(rep(c("Low", "Medium", "High"), each = 3), times = 3),
+      subject = rep(paste0("Subj_", seq_len(9)), times = 3),
+      row.names = paste0("sample_", seq_len(27))
+    )
+  ) |>
+    clr(base = 2)
+
+  describe("without random effects", {
+    it("formats a single fixed-effect coefficient", {
+      y <- x |> linda(fixed_effects = "~ day")
+
+      expect_snapshot(y)
+    })
+
+    it("formats multiple coefficients from one categorical predictor", {
+      y <- x |> linda(fixed_effects = "~ dose")
+
+      expect_snapshot(y)
+    })
+
+    it("formats coefficients from multiple fixed-effect predictors", {
+      y <- x |> linda(fixed_effects = "~ day + dose")
+
+      expect_snapshot(y)
+    })
+  })
+
+  describe("with random effects", {
+    it("formats mixed-model results consistently with fixed-effect results", {
+      y <- x |>
+        linda(fixed_effects = "~ day + dose", random_effects = "~ 1 | subject")
+
+      expect_snapshot(y)
+    })
+  })
+
+  describe("as.data.frame", {
+    it("outputs tidy data frame, e.g., for ggplot2", {
+      y <- x |>
+        linda(fixed_effects = "~ day + dose", random_effects = "~ 1 | subject")
+
+      y |>
+        as.data.frame() |>
+        expect_snapshot()
+    })
+  })
 })

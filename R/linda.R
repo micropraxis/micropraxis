@@ -19,9 +19,7 @@ new_linda <- function(
   variables,
   bias,
   output,
-  feature.dat.use,
-  meta.dat.use,
-  fit.diagnostics,
+  fit_diagnostics,
   provenance
 ) {
   structure(
@@ -29,9 +27,7 @@ new_linda <- function(
       variables = variables,
       bias = bias,
       output = output,
-      feature.dat.use = feature.dat.use,
-      meta.dat.use = meta.dat.use,
-      fit.diagnostics = fit.diagnostics,
+      fit_diagnostics = fit_diagnostics,
       provenance = provenance
     ),
     class = c("micropraxis_linda", "micropraxis")
@@ -338,14 +334,14 @@ linda <- function(
     }
 
     # Slope estimate in the model
-    log2FoldChange <- res.voi[, 1]
+    logFoldChange <- res.voi[, 1]
     lfcSE <- res.voi[, 2]
 
     # Estimate and correct for bias using the mode of the regression coefficients
     bias <- tryCatch(
       withCallingHandlers(
         mlv(
-          sqrt(n) * log2FoldChange,
+          sqrt(n) * logFoldChange,
           method = "meanshift",
           kernel = "gaussian"
         ) /
@@ -358,23 +354,23 @@ linda <- function(
           x,
           "'; using median for bias correction."
         )
-        stats::median(log2FoldChange)
+        stats::median(logFoldChange)
       }
     )
-    log2FoldChange <- log2FoldChange - bias
-    stat <- log2FoldChange / lfcSE
+    logFoldChange <- logFoldChange - bias
+    stat <- logFoldChange / lfcSE
 
     # Calculate p-values and adjust for multiple testing
     pvalue <- 2 * stats::pt(-abs(stat), df)
     padj <- stats::p.adjust(pvalue, method = p_adjustment_method)
     output <- cbind.data.frame(
-      baseMean,
-      log2FoldChange,
-      lfcSE,
-      stat,
-      pvalue,
-      padj,
-      df
+      BaseMean = baseMean,
+      LogFoldChange = logFoldChange,
+      LogFoldChangeStandardError = lfcSE,
+      Statistic = stat,
+      PValue = pvalue,
+      AdjustedPValue = padj,
+      DegreesOfFreedom = df
     )
     rownames(output) <- taxa.name
     return(list(bias = bias, output = output))
@@ -384,6 +380,7 @@ linda <- function(
   variables <- unique(rownames(res))[-1]
   variables.n <- length(variables)
   bias <- rep(NA, variables.n)
+  names(bias) <- variables
   output <- list()
   for (i in seq_len(variables.n)) {
     tmp <- output.fun(variables[i])
@@ -399,22 +396,24 @@ linda <- function(
 
   # Build diagnostics
   fit_diag <- list(
-    model.type = if (random.effect) "lmer" else "stats::lm",
-    n.taxa = m
+    model_type = if (random.effect) {
+      "linear mixed-effects model"
+    } else {
+      "linear fixed-effects model"
+    },
+    feature_count = m
   )
   if (random.effect) {
-    fit_diag$n.singular <- n_singular
-    fit_diag$n.convergence <- n_convergence
-    fit_diag$warning.messages <- unique(unlist(fit_warnings))
+    fit_diag$singular_count <- n_singular
+    fit_diag$convergence_count <- n_convergence
+    fit_diag$warning_messages <- unique(unlist(fit_warnings))
   }
 
   new_linda(
     variables = variables,
     bias = bias,
     output = output,
-    feature.dat.use = Y,
-    meta.dat.use = Z,
-    fit.diagnostics = fit_diag,
+    fit_diagnostics = fit_diag,
     provenance = provenance(x) |>
       append_step(
         step = "linda",
@@ -426,4 +425,34 @@ linda <- function(
         call = match.call()
       )
   )
+}
+
+#' Convert a linda object to a data frame
+#'
+#' @param x A `micropraxis_linda` object.
+#' @param row.names Provide row names for the output data frame.
+#' @param ... Any additional arguments to this function are ignored.
+#'
+#' @export
+#'
+as.data.frame.micropraxis_linda <- function(x, row.names = NULL, ...) {
+  variable_levels <- names(x$output)
+
+  col.names <- colnames(x$output[[1]])
+
+  tables <- lapply(variable_levels, function(variable_level) {
+    dat <- x$output[[variable_level]]
+
+    dat$Feature <- rownames(dat)
+
+    dat$Variable <- variable_level
+    dat
+  })
+
+  result <- do.call(rbind, tables)
+  rownames(result) <- row.names
+
+  # TODO: check that Feature and Variable aren't already colnames...
+  # Reorder so the Feature and variable are on the left
+  result[, c("Feature", "Variable", col.names)]
 }
