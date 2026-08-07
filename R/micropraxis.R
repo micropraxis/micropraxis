@@ -27,6 +27,35 @@ new_mpd <- function(
   )
 }
 
+#' Print method for `micropraxis_mpd` objects.
+#'
+#' @param x A `micropraxis_mpd` object.
+#' @param ... Additional arguments passed to `print()`.
+#'
+#' @rdname print
+#' @export
+#'
+print.micropraxis_mpd <- function(x, ...) {
+  cat(
+    "A micropraxis_mpd object:\n",
+    # Data message
+    "     count data -- ",
+    sample_count(x),
+    " samples, ",
+    feature_count(x),
+    " features\n",
+    # Sample data message
+    "    sample data -- ",
+    variable_count(x),
+    " variables\n",
+    # Taxonomy data message
+    "  taxonomy data -- ",
+    ifelse(is.null(taxonomy(x)), "none", "present"),
+    "\n",
+    sep = ""
+  )
+}
+
 #' @rdname counts
 #' @export
 counts.micropraxis_mpd <- function(x) x$counts

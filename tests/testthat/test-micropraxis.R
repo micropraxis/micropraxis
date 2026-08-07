@@ -536,3 +536,31 @@ describe("handling count tables with weird dimensions", {
 
   it("TODO: does something if the count table has only one sample", {})
 })
+
+describe("printing", {
+  it("prints a summary of the mpd", {
+    x <- micropraxis(
+      counts = matrix(
+        c(10.0, 0.0, 5.0, 3.0, 8.0, 1.0),
+        nrow = 2,
+        ncol = 3,
+        dimnames = list(
+          c("sample_1", "sample_2"),
+          c("asv_1", "asv_2", "asv_3")
+        )
+      ),
+      sample_data = data.frame(
+        sample = c("sample_1", "sample_2"),
+        group = c("control", "treatment"),
+        row.names = c("sample_1", "sample_2")
+      ),
+      taxonomy = data.frame(
+        Phylum = c("phylum_1", "phylum_1", "phylum_2"),
+        Genus = c("genus_1", "genus_2", "genus_3"),
+        row.names = c("asv_1", "asv_2", "asv_3")
+      )
+    )
+
+    expect_snapshot(print(x))
+  })
+})
