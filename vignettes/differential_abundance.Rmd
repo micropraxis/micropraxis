@@ -18,28 +18,55 @@ knitr::opts_chunk$set(
 library(micropraxis)
 ```
 
-TODO: `testthat::test_path` in a vignette feels weird
-
-Basic example:
+## Setup Data
 
 ```{r}
-# linda_00_input <- readRDS(testthat::test_path(
-#   "test_data",
-#   "linda_00_input.rds"
-# ))
+moving_pictures_sample_data <- moving_pictures$sample_data
+moving_pictures_sample_data$BodySite[
+  moving_pictures_sample_data$BodySite == "gut"
+] <- "Gut"
+moving_pictures_sample_data$BodySite[
+  moving_pictures_sample_data$BodySite == "left palm"
+] <- "LeftPalm"
+moving_pictures_sample_data$BodySite[
+  moving_pictures_sample_data$BodySite == "right palm"
+] <- "RightPalm"
+moving_pictures_sample_data$BodySite[
+  moving_pictures_sample_data$BodySite == "tongue"
+] <- "Tongue"
 
-# result <- micropraxis(
-#   counts = t(linda_00_input$otus),
-#   sample_data = linda_00_input$metadata
-# ) |>
-#   winsorize(outlier_percentage = 0.03) |>
-#   replace_zeros_linda() |>
-#   clr(base = 2) |>
-#   linda(
-#     fixed_effects = "~ Smoke + Sex",
-#     random_effects = "~ 1 | SubjectID",
-#     p_adjustment_method = "BH"
-#   )
+
+x <- micropraxis(
+  counts = moving_pictures$counts[, 1:100],
+  sample_data = moving_pictures_sample_data
+)
 ```
 
-(TODO: Uncomment this out when you're ready to write the vignette)
+## Run LinDA
+
+```{r}
+y <- x |>
+  replace_zeros_linda() |>
+  clr(base = 2) |>
+  linda(
+    fixed_effects = "~ BodySite + DaysSinceExperimentStart",
+    random_effects = "~ 1 | Subject"
+  )
+lapply(y$output, head)
+```
+
+## Volcano Plot
+
+```{r}
+library(ggplot2)
+
+as.data.frame(y) |>
+  ggplot(aes(x = LogFoldChange, y = -log10(AdjustedPValue))) +
+  geom_point(aes(color = Variable, shape = Variable), alpha = 0.5) +
+  geom_hline(yintercept = -log10(0.1), linetype = "dashed", color = "#666666") +
+  geom_vline(xintercept = c(-1, 1), linetype = "dashed", color = "#666666") +
+  labs(
+    x = expression(Log[2] ~ "Fold Change"),
+    y = expression(-log[10](italic(p) * "-adj"))
+  )
+```
