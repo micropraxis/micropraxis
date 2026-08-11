@@ -69,6 +69,13 @@ generate_moving_pictures_data:
 
     Rscript --vanilla ./data-raw/moving_pictures/create_data.R
 
+# Regenerate the moving pictures (full) dataset.
+generate_moving_pictures_full_data:
+    #!/usr/bin/env bash
+    set -euxo pipefail
+
+    Rscript --vanilla ./data-raw/moving_pictures_full/create_data.R
+
 # Regenerate the probiotics dataset.
 generate_probiotics_data:
     #!/usr/bin/env bash
@@ -86,7 +93,7 @@ generate_citations_data:
     Rscript --vanilla ./data-raw/citations.R
 
 # Regenerate every generated data source in one pass.
-generate_all_data: generate_lee_pkg_data generate_lee_phylum_test_data generate_moving_pictures_data generate_probiotics_data generate_citations_data
+generate_all_data: generate_lee_pkg_data generate_lee_phylum_test_data generate_moving_pictures_data generate_probiotics_data generate_citations_data generate_moving_pictures_full_data
     #!/usr/bin/env bash
     set -euo pipefail
 
