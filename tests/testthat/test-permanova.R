@@ -46,7 +46,7 @@ describe("permanova", {
     ))
   })
 
-  it("has the correct class hierarchy", {
+  it("has the correct class hierarchy when run on dirichlet community estimates", {
     result <- micropraxis(
       counts = moving_pictures$counts,
       sample_data = moving_pictures$sample_data[
@@ -61,6 +61,25 @@ describe("permanova", {
       )
 
     expect_s3_class(result, "micropraxis_quantified_permanova")
+    expect_s3_class(result, "micropraxis_permanova")
+    expect_s3_class(result, "micropraxis")
+  })
+
+  it("has the correct class hierarchy when run on micropraxis objects", {
+    result <- micropraxis(
+      counts = moving_pictures$counts,
+      sample_data = moving_pictures$sample_data[
+        rownames(moving_pictures$counts),
+      ]
+    ) |>
+      replace_zeros_pseudocount(0.5) |>
+      clr(base = exp(1)) |>
+      permanova(
+        grouping_variable = "BodySite",
+        permutation_count = 3
+      )
+
+    expect_s3_class(result, "micropraxis_permanova")
     expect_s3_class(result, "micropraxis")
   })
 
