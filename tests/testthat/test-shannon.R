@@ -25,19 +25,68 @@ make_ce <- function() {
 
 # State guards ---------------------------------------------------------------
 
-test_that("shannon throws state_error when data is CLR-transformed", {
-  x <- make_clr_community_estimates("divnet")
+describe("handling good and bad state", {
+  it("throws state_error when community estimates are CLR-transformed", {
+    x <- make_clr_community_estimates("divnet")
 
-  expect_error(shannon(x, base = 2), class = "micropraxis_state_error")
+    expect_error(
+      object = shannon(x, base = 2),
+      class = "micropraxis_state_error"
+    )
+  })
+
+  it("throws state_error when a micropraxis object is CLR-transformed", {
+    x <- micropraxis(counts = test_counts()) |>
+      replace_zeros_pseudocount(value = 0.5) |>
+      clr(base = 2)
+
+    expect_error(
+      object = shannon(x, base = 2),
+      class = "micropraxis_state_error"
+    )
+  })
+
+  it("throws if a micropraxis object is invalid", {
+    x <- micropraxis(counts = test_counts())
+    x$counts[1, 1] <- NA_real_
+
+    expect_error(
+      object = shannon(x, base = 2),
+      class = "micropraxis_assertion_error"
+    )
+  })
 })
 
 # Output structure -----------------------------------------------------------
 
-test_that("shannon returns an object with correct class hierarchy", {
-  result <- shannon(make_ce(), base = 2)
+describe("output structure", {
+  describe("when run on micropraxis objects", {
+    x <- micropraxis(counts = test_counts())
+    result <- shannon(x, base = 2)
 
-  expect_s3_class(result, "micropraxis_quantified_alpha")
-  expect_s3_class(result, "micropraxis")
+    it("returns an alpha object", {
+      expect_s3_class(result, "micropraxis_alpha")
+      expect_s3_class(result, "micropraxis")
+    })
+
+    it("sets method to shannon", {
+      expect_identical(object = result$method, expected = "shannon")
+    })
+
+    it("names values with sample IDs", {
+      expect_identical(object = names(result$values), expected = sample_ids(x))
+    })
+  })
+
+  describe("when run on quantified community estimates", {
+    result <- shannon(make_ce(), base = 2)
+
+    it("returns a quantified alpha subtype", {
+      expect_s3_class(result, "micropraxis_quantified_alpha")
+      expect_s3_class(result, "micropraxis_alpha")
+      expect_s3_class(result, "micropraxis")
+    })
+  })
 })
 
 test_that("shannon sets method to 'shannon'", {
@@ -68,6 +117,17 @@ test_that("shannon variances are named with sample IDs", {
 })
 
 # Provenance -----------------------------------------------------------------
+
+describe("provenance tracking for micropraxis objects", {
+  it("extends the source provenance chain", {
+    x <- micropraxis(counts = test_counts())
+
+    result <- shannon(x, base = 2)
+
+    expect_length(result$provenance, 2)
+    expect_provenance_step(result, step = "shannon", args = list(base = 2))
+  })
+})
 
 test_that("shannon extends the source community_estimates provenance chain", {
   # One prior step is recorded in the community_estimates before calling
@@ -102,6 +162,38 @@ test_that("shannon extends the source community_estimates provenance chain", {
 })
 
 # Correctness ----------------------------------------------------------------
+
+describe("working with micropraxis objects", {
+  it("computes entropy from counts", {
+    counts <- matrix(
+      c(2, 2, 0, 4, 2, 2),
+      byrow = TRUE,
+      nrow = 2,
+      dimnames = list(
+        c("sample_1", "sample_2"),
+        c("asv_1", "asv_2", "asv_3")
+      )
+    )
+    result <- micropraxis(counts = counts) |>
+      shannon(base = 2)
+
+    expect_equal(object = result$values[["sample_1"]], expected = 1)
+    expect_equal(object = result$values[["sample_2"]], expected = 1.5)
+  })
+
+  it("honors the logarithm base", {
+    counts <- matrix(
+      c(1, 1, 1),
+      nrow = 1,
+      dimnames = list("sample_1", c("asv_1", "asv_2", "asv_3"))
+    )
+
+    result <- micropraxis(counts = counts) |>
+      shannon(base = exp(1))
+
+    expect_equal(object = result$values[["sample_1"]], expected = log(3))
+  })
+})
 
 test_that("shannon is correct", {
   # sample_1: counts [2, 2, 0] -> proportions [0.5, 0.5] -> H = 1 bit

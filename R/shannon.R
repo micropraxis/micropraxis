@@ -3,8 +3,8 @@
 
 #' Shannon diversity index
 #'
-#' Computes the Shannon diversity index for each sample in a
-#' `community_estimates` object. Shannon entropy is calculated as:
+#' Computes the Shannon diversity index for each sample in a micropraxis object.
+#' Shannon entropy is calculated as:
 #'
 #' `H = -sum(p * log(p, base))`
 #'
@@ -12,7 +12,7 @@
 #' excluded before calculation, consistent with the convention that
 #' `0 * log(0) = 0`.
 #'
-#' @param x A `community_estimates` object with `data_type` `"proportions"`.
+#' @param x An object with `data_type` `"counts"` or `"proportions"`.
 #' @param base The base of the logarithm. Common options are `2` for bits,
 #'   `10` for decimal digits, or `exp(1)` for nats.
 #'
@@ -34,6 +34,21 @@ shannon.default <- function(x, base) {
 
 #' @rdname shannon
 #' @export
+shannon.micropraxis_mpd <- function(x, base) {
+  validate_mpd(x)
+  assert_data_type(
+    x,
+    allowed = c("counts", "proportions"),
+    call = "shannon"
+  )
+
+  main_shannon_values <- do_shannon(counts(x), base)
+
+  assemble_shannon(x, base, main_shannon_values)
+}
+
+#' @rdname shannon
+#' @export
 shannon.micropraxis_dirichlet_community_estimates <- function(x, base) {
   validate_community_estimates(x)
   assert_data_type(x, allowed = "proportions", call = "shannon")
@@ -42,7 +57,7 @@ shannon.micropraxis_dirichlet_community_estimates <- function(x, base) {
 
   main_shannon_values <- apply(replicate_shannon_values, 1, mean, na.rm = TRUE)
 
-  assemble_shannon(
+  assemble_quantified_shannon(
     x = x,
     base = base,
     main_shannon_values = main_shannon_values,
@@ -60,7 +75,7 @@ shannon.micropraxis_divnet_community_estimates <- function(x, base) {
 
   main_shannon_values <- do_shannon(community_estimate(x), base)
 
-  assemble_shannon(
+  assemble_quantified_shannon(
     x = x,
     base = base,
     main_shannon_values = main_shannon_values,
@@ -69,7 +84,7 @@ shannon.micropraxis_divnet_community_estimates <- function(x, base) {
 }
 
 replicate_shannon_values <- function(x, base) {
-  replicate_shannon_values <- sapply(replicates(x), do_shannon, base = 2)
+  replicate_shannon_values <- sapply(replicates(x), do_shannon, base = base)
   # When x has only one sample, sapply returns a vector instead of a matrix.
   # Force it to a matrix so that apply() works correctly in both cases.
   if (!is.matrix(replicate_shannon_values)) {
@@ -85,7 +100,21 @@ replicate_shannon_values <- function(x, base) {
 }
 
 
-assemble_shannon <- function(
+assemble_shannon <- function(x, base, main_shannon_values) {
+  names(main_shannon_values) <- sample_ids(x)
+
+  provenance <- provenance(x) |>
+    append_step(step = "shannon", args = list(base = base), call = match.call())
+
+  new_alpha(
+    values = main_shannon_values,
+    method = "shannon",
+    provenance = provenance
+  ) |>
+    audit_alpha()
+}
+
+assemble_quantified_shannon <- function(
   x,
   base,
   main_shannon_values,
@@ -99,14 +128,14 @@ assemble_shannon <- function(
   provenance <- provenance(x) |>
     append_step(step = "shannon", args = list(base = base), call = match.call())
 
-  new_alpha(
+  new_quantified_alpha(
     values = main_shannon_values,
     variances = variances,
     method = "shannon",
     community_estimates = x,
     provenance = provenance
   ) |>
-    audit_alpha()
+    audit_quantified_alpha()
 }
 
 do_shannon <- function(sample_x_feature_data, base) {

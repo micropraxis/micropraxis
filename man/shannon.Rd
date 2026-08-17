@@ -3,6 +3,7 @@
 \name{shannon}
 \alias{shannon}
 \alias{shannon.default}
+\alias{shannon.micropraxis_mpd}
 \alias{shannon.micropraxis_dirichlet_community_estimates}
 \alias{shannon.micropraxis_divnet_community_estimates}
 \title{Shannon diversity index}
@@ -11,12 +12,14 @@ shannon(x, base)
 
 \method{shannon}{default}(x, base)
 
+\method{shannon}{micropraxis_mpd}(x, base)
+
 \method{shannon}{micropraxis_dirichlet_community_estimates}(x, base)
 
 \method{shannon}{micropraxis_divnet_community_estimates}(x, base)
 }
 \arguments{
-\item{x}{A \code{community_estimates} object with \code{data_type} \code{"proportions"}.}
+\item{x}{An object with \code{data_type} \code{"counts"} or \code{"proportions"}.}
 
 \item{base}{The base of the logarithm. Common options are \code{2} for bits,
 \code{10} for decimal digits, or \code{exp(1)} for nats.}
@@ -25,8 +28,8 @@ shannon(x, base)
 An \code{alpha} object.
 }
 \description{
-Computes the Shannon diversity index for each sample in a
-\code{community_estimates} object. Shannon entropy is calculated as:
+Computes the Shannon diversity index for each sample in a micropraxis object.
+Shannon entropy is calculated as:
 }
 \details{
 \code{H = -sum(p * log(p, base))}

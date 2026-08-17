@@ -4,33 +4,42 @@
 # Internal `alpha` object constructor. Does no validation.
 new_alpha <- function(
   values,
-  variances,
   method,
-  community_estimates,
   provenance
 ) {
   structure(
     list(
       values = values,
-      variances = variances,
       method = method,
-      community_estimates = community_estimates,
       provenance = provenance
     ),
-    class = c("micropraxis_quantified_alpha", "micropraxis")
+    class = c("micropraxis_alpha", "micropraxis")
   )
 }
 
-# Shared invariant checks for alpha objects. stop_fn controls which error
+# Internal `quantified_alpha` object constructor. Does no validation.
+new_quantified_alpha <- function(
+  values,
+  variances,
+  method,
+  community_estimates,
+  provenance
+) {
+  base <- new_alpha(values, method, provenance)
+  base$variances <- variances
+  base$community_estimates <- community_estimates
+  class(base) <- c("micropraxis_quantified_alpha", class(base))
+  base
+}
+
+# Shared invariant checks for all alpha objects. stop_fn controls which error
 # class is thrown: stop_assertion (user context) or stop_internal (audit).
 #
 # This indirection is so we can show better error messages to users depending on
 # context in which the error occurs.
 check_alpha_fields <- function(x, stop_fn) {
   values <- x$values
-  variances <- x$variances
   method <- x$method
-  community_estimates <- x$community_estimates
   provenance <- x$provenance
 
   # Type checks --------------------------------------------------------------
@@ -39,18 +48,8 @@ check_alpha_fields <- function(x, stop_fn) {
     stop_fn("values must be a numeric vector")
   }
 
-  if (!is.numeric(variances)) {
-    stop_fn("variances must be a numeric vector")
-  }
-
   if (!is.character(method) || length(method) != 1 || is.na(method)) {
     stop_fn("method must be a single non-NA character string")
-  }
-
-  if (!inherits(community_estimates, "micropraxis_community_estimates")) {
-    stop_fn(
-      "community_estimates must be an micropraxis_community_estimates object"
-    )
   }
 
   # TODO: needs to check if its a provenance object
@@ -64,12 +63,37 @@ check_alpha_fields <- function(x, stop_fn) {
     stop_fn("values must be non-empty")
   }
 
-  if (length(variances) == 0) {
-    stop_fn("variances must be non-empty")
-  }
-
   if (is.null(names(values))) {
     stop_fn("values must be a named vector")
+  }
+
+  x
+}
+
+# Shared invariant checks for all quantified alpha objects. stop_fn controls
+# which error class is thrown.
+check_quantified_alpha_fields <- function(x, stop_fn) {
+  check_alpha_fields(x, stop_fn)
+
+  variances <- x$variances
+  community_estimates <- x$community_estimates
+
+  # Type checks --------------------------------------------------------------
+
+  if (!is.numeric(variances)) {
+    stop_fn("variances must be a numeric vector")
+  }
+
+  if (!inherits(community_estimates, "micropraxis_community_estimates")) {
+    stop_fn(
+      "community_estimates must be an micropraxis_community_estimates object"
+    )
+  }
+
+  # Structure checks ---------------------------------------------------------
+
+  if (length(variances) == 0) {
+    stop_fn("variances must be non-empty")
   }
 
   if (is.null(names(variances))) {
@@ -78,27 +102,35 @@ check_alpha_fields <- function(x, stop_fn) {
 
   # Cross-field consistency checks -------------------------------------------
 
-  if (length(values) != length(variances)) {
+  if (length(x$values) != length(variances)) {
     stop_fn("values and variances must have the same length")
   }
 
-  if (!identical(names(values), names(variances))) {
+  if (!identical(names(x$values), names(variances))) {
     stop_fn("names(values) must be identical to names(variances)")
   }
 
   x
 }
 
-# Called when constructing an alpha object from user-supplied inputs.
-# Throws assertion_error on failure.
+# validate_* variants throw assertion_error; used when constructing from
+# user-supplied inputs. audit_* variants throw internal_error; used after
+# package functions produce these objects.
+
 validate_alpha <- function(x) {
   check_alpha_fields(x, stop_fn = stop_assertion)
 }
 
-# Called at the end of alpha-producing functions (e.g. shannon) to verify
-# the package produced a well-formed object. Throws internal_error on failure.
+validate_quantified_alpha <- function(x) {
+  check_quantified_alpha_fields(x, stop_fn = stop_assertion)
+}
+
 audit_alpha <- function(x) {
   check_alpha_fields(x, stop_fn = stop_internal)
+}
+
+audit_quantified_alpha <- function(x) {
+  check_quantified_alpha_fields(x, stop_fn = stop_internal)
 }
 
 
