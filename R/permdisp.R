@@ -1,6 +1,34 @@
 # Internal `permdisp` object constructor. Does no validation.
 new_permdisp <- function(
   ordination,
+  centroids,
+  group_distances,
+  f_value,
+  f_values_null_distribution,
+  p_value,
+  provenance
+) {
+  structure(
+    list(
+      ordination = ordination,
+      centroids = centroids,
+      group_distances = group_distances,
+      f_value = f_value,
+      f_values_null_distribution = f_values_null_distribution,
+      p_value = p_value,
+      provenance = provenance
+    ),
+    class = c(
+      "micropraxis_permdisp",
+      "micropraxis"
+    )
+  )
+}
+
+
+# Internal `permdisp` object constructor. Does no validation.
+new_quantified_permdisp <- function(
+  ordination,
   ordination_variance,
   centroids,
   centroids_variance,
@@ -26,7 +54,11 @@ new_permdisp <- function(
       p_value = p_value,
       provenance = provenance
     ),
-    class = c("micropraxis_quantified_permdisp", "micropraxis")
+    class = c(
+      "micropraxis_quantified_permdisp",
+      "micropraxis_permdisp",
+      "micropraxis"
+    )
   )
 }
 
@@ -64,6 +96,123 @@ permdisp.default <- function(
     generic = "permdisp",
     actual_class = class(x),
     call = sys.call(-1L)
+  )
+}
+
+#' @rdname permdisp
+#' @export
+permdisp.micropraxis_mpd <- function(
+  x,
+  grouping_variable,
+  permutation_count,
+  ordination_max_dimensions
+) {
+  validate_mpd(x)
+
+  assert_data_type(x, allowed = "clr", call = "permdisp")
+
+  sample_count <- nrow(counts(x))
+
+  # There must be at least two levels in the grouping variable
+  unique_levels_in_grouping_variable <- sample_data(x)[, grouping_variable] |>
+    unique()
+  if (length(unique_levels_in_grouping_variable) < 2) {
+    stop_assertion("permdisp needs at least 2 levels in the grouping variable")
+  }
+
+  # There must be at least two samples with each level of the grouping variable
+  sample_count_per_grouping_level <- sample_data(x)[, grouping_variable] |>
+    table()
+  if (any(sample_count_per_grouping_level < 2)) {
+    bad_levels <- names(sample_count_per_grouping_level[
+      sample_count_per_grouping_level < 2
+    ]) |>
+      paste(collapse = ", ")
+
+    msg <- paste0(
+      "Each level of the grouping variable must have at least two samples. These didn't: ",
+      bad_levels,
+      collapse = ""
+    )
+    stop_assertion(msg)
+  }
+
+  if (sample_count < 2) {
+    stop_assertion("permdisp needs at least 2 samples")
+  }
+
+  # Adjust the `k` param for cmdscale
+  ordination_max_dimensions <- min(ordination_max_dimensions, sample_count - 1)
+
+  permdisp_info <- do_permdisp(
+    counts = counts(x),
+    sample_data = sample_data(x),
+    grouping_variable = grouping_variable,
+    permutation_count = permutation_count,
+    ordination_max_dimensions = ordination_max_dimensions
+  )
+
+  points <- permdisp_info$ordination$points
+
+  # Gives group levels as rows and the "point" axes as columns
+  centroids <- group_by(
+    points,
+    metadata = sample_data(x),
+    variable = grouping_variable
+  ) |>
+    lapply(centroid) |>
+    simplify2array() |>
+    t()
+
+  group_names <- names(permdisp_info$group_data)
+
+  group_distances <- lapply(group_names, function(group_name) {
+    permdisp_info$group_data[[group_name]]$distances
+  })
+
+  # make sure the names in the list are the group names
+  names(group_distances) <- group_names
+
+  group_distances_table <- Reduce(
+    rbind,
+    lapply(names(group_distances), function(name) {
+      distances <- group_distances[[name]]
+
+      data.frame(
+        group = name,
+        sample = names(distances),
+        distance = distances
+      )
+    })
+  )
+
+  dimension_names <- paste0("PC", seq_len(ncol(points)))
+
+  f_null <- permdisp_info$f_value_null_distribution
+
+  f_value <- permdisp_info$f_value
+
+  # TODO: shouldn't this be using correction: (sum(f_null >= f_value) + 1) / (length(f_null) + 1)
+  p_value <- sum(f_null >= f_value) / length(f_null)
+
+  new_permdisp(
+    # TODO: assert that all the dimensions are the same
+    ordination = points |> `colnames<-`(dimension_names),
+    centroids = centroids |> `colnames<-`(dimension_names),
+    group_distances = group_distances_table,
+    f_value = f_value,
+    f_values_null_distribution = f_null,
+    p_value = p_value,
+    provenance = provenance(x) |>
+      append_step(
+        step = "permdisp",
+        args = list(
+          grouping_variable = grouping_variable,
+          permutation_count = permutation_count,
+          ordination_max_dimensions = ordination_max_dimensions
+        ),
+        call = match.call()
+      )
   )
 }
 
@@ -233,9 +382,10 @@ permdisp.micropraxis_community_estimates <- function(
   f_value_mean <- mean(replicate_f_values)
   f_value_variance <- stats::var(replicate_f_values)
 
+  # TODO: shouldn't this be using correction: (sum(f_null >= f_value) + 1) / (length(f_null) + 1)
   p_value <- sum(f_null >= f_value_mean) / length(f_null)
 
-  new_permdisp(
+  new_quantified_permdisp(
     # TODO: assert that all the dimensions are the same
     ordination = points_mean |> `colnames<-`(dimension_names),
     ordination_variance = points_variance |> `colnames<-`(dimension_names),
