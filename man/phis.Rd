@@ -3,6 +3,7 @@
 \name{phis}
 \alias{phis}
 \alias{phis.default}
+\alias{phis.micropraxis_mpd}
 \alias{phis.micropraxis_dirichlet_community_estimates}
 \alias{phis.micropraxis_divnet_community_estimates}
 \title{Phi_s proportionality measure}
@@ -10,6 +11,8 @@
 phis(x, cutoffs, permutation_count, target_false_discovery_rate)
 
 \method{phis}{default}(x, cutoffs, permutation_count, target_false_discovery_rate)
+
+\method{phis}{micropraxis_mpd}(x, cutoffs, permutation_count, target_false_discovery_rate)
 
 \method{phis}{micropraxis_dirichlet_community_estimates}(x, cutoffs, permutation_count, target_false_discovery_rate)
 

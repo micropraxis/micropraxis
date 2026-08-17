@@ -36,6 +36,52 @@ phis.default <- function(
   )
 }
 
+
+#' @rdname phis
+#' @export
+#'
+phis.micropraxis_mpd <- function(
+  x,
+  cutoffs,
+  permutation_count,
+  target_false_discovery_rate
+) {
+  validate_mpd(x)
+  assert_data_type(x, allowed = "clr", call = "phis")
+
+  tmp <- counts(x)
+
+  main_result <- tmp |>
+    estimate_phis_no_replicates(
+      cutoffs = cutoffs,
+      permutation_count = permutation_count,
+      target_false_discovery_rate = target_false_discovery_rate
+    )
+
+  result <- list(
+    values = main_result$values,
+    false_discovery_rates = main_result$false_discovery_rates,
+    cutoff = main_result$cutoff
+  )
+
+  new_proportionality(
+    values = result$values,
+    false_discovery_rates = result$false_discovery_rates,
+    cutoff = result$cutoff,
+    provenance = x |>
+      provenance() |>
+      append_step(
+        step = "phis",
+        args = list(
+          cutoffs = cutoffs,
+          permutation_count = permutation_count,
+          target_false_discovery_rate = target_false_discovery_rate
+        ),
+        call = match.call()
+      )
+  )
+}
+
 #' @rdname phis
 #' @export
 #'
@@ -133,7 +179,27 @@ phis.micropraxis_divnet_community_estimates <- function(
   )
 }
 
-# TODO: rename
+new_proportionality <- function(
+  values,
+  false_discovery_rates,
+  cutoff,
+  provenance
+) {
+  structure(
+    list(
+      values = values,
+      false_discovery_rates = false_discovery_rates,
+      cutoff = cutoff,
+      method = "phis",
+      provenance = provenance
+    ),
+    class = c(
+      "micropraxis_proportionality",
+      "micropraxis"
+    )
+  )
+}
+
 new_quantified_proportionality <- function(
   values,
   variances,
@@ -152,10 +218,13 @@ new_quantified_proportionality <- function(
     ),
     class = c(
       "micropraxis_quantified_proportionality",
+      "micropraxis_proportionality",
       "micropraxis"
     )
   )
 }
+
+# TODO: update the print method
 
 #' Printing phis classes
 #'

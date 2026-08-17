@@ -13,6 +13,16 @@ describe("phis", {
     cutoffs <- seq(from = 0.01, to = 1, by = 0.01)
     names(cutoffs) <- cutoffs
 
+    it("gives correct class when running on micropraxis mpd objects", {
+      x <- x |>
+        replace_zeros_pseudocount(0.5) |>
+        clr(base = exp(1)) |>
+        phis(cutoffs, permutation_count = 10, target_false_discovery_rate = 0.1)
+
+      expect_s3_class(x, "micropraxis_proportionality")
+      expect_s3_class(x, "micropraxis")
+    })
+
     it("works with divnet community estimates", {
       x <-
         suppressMessages(
@@ -92,6 +102,7 @@ describe("phis", {
 
     it("has the correct class hierarchy", {
       expect_s3_class(x, "micropraxis_quantified_proportionality")
+      expect_s3_class(x, "micropraxis_proportionality")
       expect_s3_class(x, "micropraxis")
     })
   })
