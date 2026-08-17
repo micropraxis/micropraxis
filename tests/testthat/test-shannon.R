@@ -36,7 +36,7 @@ test_that("shannon throws state_error when data is CLR-transformed", {
 test_that("shannon returns an object with correct class hierarchy", {
   result <- shannon(make_ce(), base = 2)
 
-  expect_s3_class(result, "micropraxis_alpha")
+  expect_s3_class(result, "micropraxis_alpha_estimate")
   expect_s3_class(result, "micropraxis")
 })
 
@@ -246,4 +246,15 @@ test_that("shannon fails if user has corrupted the community_estimates object", 
 
   # Shannon errors out because we have invalidated the community_estimates object
   expect_error(shannon(ce, base = 2), class = "micropraxis_assertion_error")
+})
+
+describe("plotting", {
+  it("can be plotted", {
+    result <- make_ce() |> shannon(base = 2)
+
+    expect_no_error(plot(result))
+
+    plot_file <- file.path(test_path(), "Rplots.pdf")
+    file.remove(plot_file)
+  })
 })

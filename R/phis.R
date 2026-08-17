@@ -150,7 +150,7 @@ new_phis_proportionality <- function(
       provenance = provenance
     ),
     class = c(
-      "micropraxis_phis_proportionality",
+      "micropraxis_proportionality_estimate",
       "micropraxis"
     )
   )

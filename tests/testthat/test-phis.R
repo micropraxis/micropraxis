@@ -56,28 +56,28 @@ describe("phis", {
     })
   })
 
-  describe("provenance", {
-    it("extends the provenance chain", {
-      cutoffs <- seq(from = 0.01, to = 1, by = 0.01)
-      names(cutoffs) <- cutoffs
+  describe("output structure", {
+    cutoffs <- seq(from = 0.01, to = 1, by = 0.01)
+    names(cutoffs) <- cutoffs
 
-      x <- micropraxis(
-        counts = moving_pictures$counts[, 1:10],
-        sample_data = moving_pictures$sample_data[
-          rownames(moving_pictures$counts),
-        ]
+    x <- micropraxis(
+      counts = moving_pictures$counts[, 1:10],
+      sample_data = moving_pictures$sample_data[
+        rownames(moving_pictures$counts),
+      ]
+    ) |>
+      dirichlet_community_estimates(
+        replicates = 12,
+        pseudocount = 0.5
       ) |>
-        dirichlet_community_estimates(
-          replicates = 12,
-          pseudocount = 0.5
-        ) |>
-        clr(base = exp(1)) |>
-        phis(
-          cutoffs = cutoffs,
-          permutation_count = 10,
-          target_false_discovery_rate = 0.1
-        )
+      clr(base = exp(1)) |>
+      phis(
+        cutoffs = cutoffs,
+        permutation_count = 10,
+        target_false_discovery_rate = 0.1
+      )
 
+    it("extends the provenance chain", {
       expect_length(provenance(x), 4)
       expect_provenance_step(
         x,
@@ -88,6 +88,11 @@ describe("phis", {
           target_false_discovery_rate = 0.1
         )
       )
+    })
+
+    it("has the correct class hierarchy", {
+      expect_s3_class(x, "micropraxis_proportionality_estimate")
+      expect_s3_class(x, "micropraxis")
     })
   })
 })

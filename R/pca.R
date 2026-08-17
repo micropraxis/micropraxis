@@ -6,7 +6,10 @@ new_pca <- function(values, variances, pc_variance, provenance) {
       pc_variance = pc_variance,
       provenance = provenance
     ),
-    class = c("micropraxis_pca", "micropraxis_ordination", "micropraxis")
+    class = c(
+      "micropraxis_pca_estimate",
+      "micropraxis"
+    )
   )
 }
 

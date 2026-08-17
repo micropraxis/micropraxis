@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: GPL-3.0
 # SPDX-FileCopyrightText: 2026 micropraxis authors
 
-# Internal `symmetric_dissimilarity` constructor. Does no validation.
+# Internal `dissimilarity` constructor. Does no validation.
 new_symmetric_dissimilarity <- function(
   values,
   variances,
@@ -17,8 +17,7 @@ new_symmetric_dissimilarity <- function(
       provenance = provenance
     ),
     class = c(
-      "micropraxis_symmetric_dissimilarity",
-      "micropraxis_dissimilarity",
+      "micropraxis_dissimilarity_estimate",
       "micropraxis"
     )
   )

@@ -17,9 +17,21 @@ describe("aitchison distance", {
   })
 
   describe("return value output structure", {
-    it("returns an object with correct class hierarchy")
-    it("sets method to aitchison")
-    it("names distances matrix rows and columns are named by sample IDs")
+    x <- make_clr_community_estimates(method = "divnet")
+    result <- aitchison_distance(x)
+
+    it("returns an object with correct class hierarchy", {
+      expect_s3_class(result, "micropraxis_dissimilarity_estimate")
+    })
+
+    it("sets method to aitchison", {
+      expect_equal(result$method, "aitchison")
+    })
+
+    it("names distances matrix rows and columns are named by sample IDs", {
+      expect_equal(rownames(result$values), sample_ids(x))
+      expect_equal(colnames(result$values), sample_ids(x))
+    })
   })
 
   describe("provenance tracking", {

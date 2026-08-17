@@ -16,3 +16,5 @@
 /data-raw/**/.lib
 _*
 inst/doc
+
+Rplots.pdf
