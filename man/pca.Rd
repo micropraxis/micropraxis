@@ -3,6 +3,7 @@
 \name{pca}
 \alias{pca}
 \alias{pca.default}
+\alias{pca.micropraxis_mpd}
 \alias{pca.micropraxis_dirichlet_community_estimates}
 \alias{pca.micropraxis_divnet_community_estimates}
 \title{PCA}
@@ -10,6 +11,8 @@
 pca(x)
 
 \method{pca}{default}(x)
+
+\method{pca}{micropraxis_mpd}(x)
 
 \method{pca}{micropraxis_dirichlet_community_estimates}(x)
 

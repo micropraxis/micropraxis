@@ -1,4 +1,18 @@
-new_pca <- function(values, variances, pc_variance, provenance) {
+new_pca <- function(values, pc_variance, provenance) {
+  structure(
+    list(
+      values = values,
+      pc_variance = pc_variance,
+      provenance = provenance
+    ),
+    class = c(
+      "micropraxis_pca",
+      "micropraxis"
+    )
+  )
+}
+
+new_quantified_pca <- function(values, variances, pc_variance, provenance) {
   structure(
     list(
       values = values,
@@ -8,6 +22,7 @@ new_pca <- function(values, variances, pc_variance, provenance) {
     ),
     class = c(
       "micropraxis_quantified_pca",
+      "micropraxis_pca",
       "micropraxis"
     )
   )
@@ -32,6 +47,22 @@ pca.default <- function(x) {
 
 #' @rdname pca
 #' @export
+pca.micropraxis_mpd <- function(x) {
+  validate_mpd(x)
+  assert_data_type(x, allowed = "clr", call = "pca")
+
+  main_pc_scores <- do_pca(
+    counts(x),
+    scale_data = FALSE,
+    max_pc = Inf
+  )
+
+  assemble_pca(x = x, main_pc_scores = main_pc_scores)
+}
+
+
+#' @rdname pca
+#' @export
 pca.micropraxis_dirichlet_community_estimates <- function(x) {
   validate_community_estimates(x)
   assert_data_type(x, allowed = "clr", call = "pca")
@@ -41,7 +72,7 @@ pca.micropraxis_dirichlet_community_estimates <- function(x) {
   main_pc_scores <- replicate_pc_scores |>
     apply(c(1, 2), mean, na.rm = TRUE)
 
-  assemble_pca(
+  assemble_quantified_pca(
     x = x,
     main_pc_scores = main_pc_scores,
     replicate_pc_scores = replicate_pc_scores
@@ -62,7 +93,7 @@ pca.micropraxis_divnet_community_estimates <- function(x) {
     max_pc = Inf
   )
 
-  assemble_pca(
+  assemble_quantified_pca(
     x = x,
     main_pc_scores = main_pc_scores,
     replicate_pc_scores = replicate_pc_scores
@@ -132,15 +163,25 @@ replicate_pc_scores <- function(x) {
     simplify2array()
 }
 
+assemble_pca <- function(x, main_pc_scores) {
+  new_pca(
+    values = main_pc_scores,
+    # TODO!
+    pc_variance = c(),
+    provenance = provenance(x) |>
+      append_step(step = "pca", args = list(), call = match.call())
+  )
+}
 
-assemble_pca <- function(x, main_pc_scores, replicate_pc_scores) {
+
+assemble_quantified_pca <- function(x, main_pc_scores, replicate_pc_scores) {
   # Stack the list of n_samples X n_axes matrices into a single n_samples X
   # n_axes X n_replicates 3D array, then apply var() over MARGIN = c(1, 2) to
   # compute the variance at each [i, j] position across all replicates.
   variance_of_pc_scores <- replicate_pc_scores |>
     apply(c(1, 2), stats::var, na.rm = TRUE)
 
-  new_pca(
+  new_quantified_pca(
     values = main_pc_scores,
     variances = variance_of_pc_scores,
     # TODO!
