@@ -14,7 +14,7 @@
 #'
 #' @param x An object with `data_type` `"clr"`.
 #'
-#' @return A `symmetric_dissimilarity` object whose `distances` matrix
+#' @return A `dissimilarity` object whose `distances` matrix
 #'   has rows and columns corresponding to the samples in `x`.
 #'
 #' @export
@@ -33,6 +33,18 @@ aitchison_distance.default <- function(x) {
 
 #' @rdname aitchison_distance
 #' @export
+aitchison_distance.micropraxis_mpd <- function(x) {
+  validate_mpd(x)
+
+  assert_data_type(x, allowed = "clr", call = "aitchison_distance")
+
+  main_distances <- as.matrix(stats::dist(counts(x), method = "euclidean"))
+
+  assemble_aitchison_distance(x, main_distances)
+}
+
+#' @rdname aitchison_distance
+#' @export
 aitchison_distance.micropraxis_dirichlet_community_estimates <- function(x) {
   validate_community_estimates(x)
 
@@ -43,7 +55,7 @@ aitchison_distance.micropraxis_dirichlet_community_estimates <- function(x) {
   main_distances <- Reduce("+", replicate_distances) /
     length(replicate_distances)
 
-  assemble_aitchison_distance(x, main_distances, replicate_distances)
+  assemble_aitchison_distance_estimate(x, main_distances, replicate_distances)
 }
 
 #' @rdname aitchison_distance
@@ -60,7 +72,7 @@ aitchison_distance.micropraxis_divnet_community_estimates <- function(x) {
     method = "euclidean"
   ))
 
-  assemble_aitchison_distance(x, main_distances, replicate_distances)
+  assemble_aitchison_distance_estimate(x, main_distances, replicate_distances)
 }
 
 # Raw pairwise Aitchison distance calculation for a single sample-by-feature
@@ -75,10 +87,10 @@ replicate_distances <- function(x) {
   replicates(x) |> lapply(do_aitchison_distance)
 }
 
-# Assembles the final symmetric_dissimilarity object from precomputed main
+# Assembles the final dissimilarity object from precomputed main
 # and per-replicate distance matrices, handling variance, naming, and
 # provenance -- the mpd-aware machinery shared by both dispatch methods.
-assemble_aitchison_distance <- function(
+assemble_aitchison_distance_estimate <- function(
   x,
   main_distances,
   replicate_distances
@@ -102,11 +114,33 @@ assemble_aitchison_distance <- function(
   provenance <- provenance(x) |>
     append_step(step = "aitchison_distance", args = list(), call = match.call())
 
-  new_symmetric_dissimilarity(
+  new_dissimilarity_estimate(
     values = main_distances,
     variances = variance_distances,
     method = "aitchison",
     provenance = provenance
   ) |>
-    audit_symmetric_dissimilarity()
+    audit_dissimilarity_estimate()
+}
+
+# Assembles the final dissimilarity object from precomputed main
+# and per-replicate distance matrices, handling variance, naming, and
+# provenance -- the mpd-aware machinery shared by both dispatch methods.
+assemble_aitchison_distance <- function(x, main_distances) {
+  # dist() should preserve the row names in Labels attr, and as.matrix, should
+  # preserve those too. Given that, this should be redundant, but let's be
+  # explicit about it anyway.
+
+  rownames(main_distances) <- sample_ids(x)
+  colnames(main_distances) <- sample_ids(x)
+
+  provenance <- provenance(x) |>
+    append_step(step = "aitchison_distance", args = list(), call = match.call())
+
+  new_dissimilarity(
+    values = main_distances,
+    method = "aitchison",
+    provenance = provenance
+  ) |>
+    audit_dissimilarity()
 }

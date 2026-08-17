@@ -3,6 +3,7 @@
 \name{aitchison_distance}
 \alias{aitchison_distance}
 \alias{aitchison_distance.default}
+\alias{aitchison_distance.micropraxis_mpd}
 \alias{aitchison_distance.micropraxis_dirichlet_community_estimates}
 \alias{aitchison_distance.micropraxis_divnet_community_estimates}
 \title{Aitchison distance}
@@ -10,6 +11,8 @@
 aitchison_distance(x)
 
 \method{aitchison_distance}{default}(x)
+
+\method{aitchison_distance}{micropraxis_mpd}(x)
 
 \method{aitchison_distance}{micropraxis_dirichlet_community_estimates}(x)
 
@@ -19,7 +22,7 @@ aitchison_distance(x)
 \item{x}{An object with \code{data_type} \code{"clr"}.}
 }
 \value{
-A \code{symmetric_dissimilarity} object whose \code{distances} matrix
+A \code{dissimilarity} object whose \code{distances} matrix
 has rows and columns corresponding to the samples in \code{x}.
 }
 \description{

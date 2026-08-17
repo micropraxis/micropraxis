@@ -3,34 +3,93 @@
 
 describe("aitchison distance", {
   describe("handling good and bad state", {
-    it("throws assertion error if data is not a community estimates object", {
-      x <- test_mpd_clr()
-      expect_error(
-        aitchison_distance(x),
-        class = "micropraxis_dispatch_error",
-        regex = "not defined"
-      )
-    })
-
     it("throws state_error if data is not CLR-transformed")
     it("throws if the input is bad")
   })
 
-  describe("return value output structure", {
-    x <- make_clr_community_estimates(method = "divnet")
-    result <- aitchison_distance(x)
+  describe("output structure", {
+    describe("when run on micropraxis objects", {
+      x <- micropraxis(
+        counts = matrix(
+          # fmt: skip
+          c(
+            # sample 1
+            1, 2, 4,
 
-    it("returns an object with correct class hierarchy", {
-      expect_s3_class(result, "micropraxis_dissimilarity_estimate")
+            # sample 2
+            2, 4, 8
+          ),
+          nrow = 2,
+          ncol = 3,
+          byrow = TRUE,
+          dimnames = list(
+            paste0("sample_", 1:2),
+            paste0("feature_", 1:3)
+          )
+        )
+      ) |>
+        clr(base = 2)
+
+      result <- aitchison_distance(x)
+
+      it("gives micropraxis_dissimilarite class", {
+        expect_s3_class(result, "micropraxis_dissimilarity")
+      })
+
+      it("sets method to aitchison", {
+        expect_equal(result$method, "aitchison")
+      })
+
+      it("sets names for values distances matrix rows and columns to sample IDs", {
+        expect_equal(rownames(result$values), sample_ids(x))
+        expect_equal(colnames(result$values), sample_ids(x))
+      })
     })
 
-    it("sets method to aitchison", {
-      expect_equal(result$method, "aitchison")
+    describe("when run on divnet community estimates objects", {
+      x <- make_clr_community_estimates(method = "divnet")
+      result <- aitchison_distance(x)
+
+      it("gives micropraxis_dissimilarite_estimate class", {
+        expect_s3_class(result, "micropraxis_dissimilarity_estimate")
+      })
+
+      it("sets method to aitchison", {
+        expect_equal(result$method, "aitchison")
+      })
+
+      it("sets names for values distances matrix rows and columns to sample IDs", {
+        expect_equal(rownames(result$values), sample_ids(x))
+        expect_equal(colnames(result$values), sample_ids(x))
+      })
+
+      it("sets names for variances distances matrix rows and columns to sample IDs", {
+        expect_equal(rownames(result$variances), sample_ids(x))
+        expect_equal(colnames(result$variances), sample_ids(x))
+      })
     })
 
-    it("names distances matrix rows and columns are named by sample IDs", {
-      expect_equal(rownames(result$values), sample_ids(x))
-      expect_equal(colnames(result$values), sample_ids(x))
+    describe("when run on dirichlet community estimates objects", {
+      x <- make_clr_community_estimates(method = "dirichlet")
+      result <- aitchison_distance(x)
+
+      it("gives micropraxis_dissimilarite_estimate class", {
+        expect_s3_class(result, "micropraxis_dissimilarity_estimate")
+      })
+
+      it("sets method to aitchison", {
+        expect_equal(result$method, "aitchison")
+      })
+
+      it("sets names for values distances matrix rows and columns to sample IDs", {
+        expect_equal(rownames(result$values), sample_ids(x))
+        expect_equal(colnames(result$values), sample_ids(x))
+      })
+
+      it("sets names for variances distances matrix rows and columns to sample IDs", {
+        expect_equal(rownames(result$variances), sample_ids(x))
+        expect_equal(colnames(result$variances), sample_ids(x))
+      })
     })
   })
 
@@ -50,6 +109,36 @@ describe("aitchison distance", {
   })
 
   describe("correctness", {
+    describe("working with micropraxis objects", {
+      result <- micropraxis(
+        counts = matrix(
+          # fmt: skip
+          c(
+            # sample 1
+            1, 2, 4,
+
+            # sample 2
+            8, 4, 2
+          ),
+          nrow = 2,
+          ncol = 3,
+          byrow = TRUE,
+          dimnames = list(
+            paste0("sample_", 1:2),
+            paste0("feature_", 1:3)
+          )
+        )
+      ) |>
+        # will be -1, 0, 1, and 1, 0, -1 (see fixtures)
+        clr(base = 2) |>
+        aitchison_distance()
+
+      expect_equal(
+        result$values["sample_1", "sample_2"],
+        2 * sqrt(2)
+      )
+    })
+
     describe("working with divnet community estimates", {
       ce <- make_clr_community_estimates(method = "divnet")
       result <- aitchison_distance(ce)

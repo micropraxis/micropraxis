@@ -1,33 +1,43 @@
 # SPDX-License-Identifier: GPL-3.0
 # SPDX-FileCopyrightText: 2026 micropraxis authors
 
-# Internal `dissimilarity` constructor. Does no validation.
-new_symmetric_dissimilarity <- function(
+# TODO: many checks needed here
+
+new_dissimilarity <- function(
   values,
-  variances,
   method,
-  mpd,
   provenance
 ) {
   structure(
     list(
       values = values,
-      variances = variances,
       method = method,
       provenance = provenance
     ),
     class = c(
-      "micropraxis_dissimilarity_estimate",
+      "micropraxis_dissimilarity",
       "micropraxis"
     )
   )
+}
+
+# Internal `dissimilarity` constructor. Does no validation.
+new_dissimilarity_estimate <- function(
+  values,
+  variances,
+  method,
+  provenance
+) {
+  base <- new_dissimilarity(values, method, provenance)
+  base$variances <- variances
+  class(base) <- c("micropraxis_dissimilarity_estimate", class(base))
+  base
 }
 
 # Shared invariant checks for all dissimilarity objects. stop_fn controls
 # which error class is thrown.
 check_dissimilarity_fields <- function(x, stop_fn) {
   values <- x$values
-  variances <- x$variances
   method <- x$method
   provenance <- x$provenance
 
@@ -35,10 +45,6 @@ check_dissimilarity_fields <- function(x, stop_fn) {
 
   if (!is.matrix(values) || !is.numeric(values)) {
     stop_fn("values must be a numeric matrix")
-  }
-
-  if (!is.matrix(values) || !is.numeric(variances)) {
-    stop_fn("variances must be a numeric matrix")
   }
 
   if (!is.character(method) || length(method) != 1 || is.na(method)) {
@@ -63,6 +69,28 @@ check_dissimilarity_fields <- function(x, stop_fn) {
     stop_fn("diagonal of values must be zero")
   }
 
+  # Cross-field consistency checks -------------------------------------------
+
+  # TODO
+
+  x
+}
+
+# Shared invariant checks for all dissimilarity_estimate objects. stop_fn controls
+# which error class is thrown.
+check_dissimilarity_estimate_fields <- function(x, stop_fn) {
+  check_dissimilarity_fields(x, stop_fn)
+
+  variances <- x$variances
+
+  # Type checks --------------------------------------------------------------
+
+  if (!is.matrix(variances) || !is.numeric(variances)) {
+    stop_fn("variances must be a numeric matrix")
+  }
+
+  # Structure checks ---------------------------------------------------------
+
   if (nrow(variances) == 0) {
     stop_fn("variances must be non-empty")
   }
@@ -82,24 +110,6 @@ check_dissimilarity_fields <- function(x, stop_fn) {
   x
 }
 
-# Shared invariant checks for symmetric_dissimilarity objects. Calls
-# check_dissimilarity_fields and then additionally enforces symmetry.
-check_symmetric_dissimilarity_fields <- function(x, stop_fn) {
-  x <- check_dissimilarity_fields(x, stop_fn)
-
-  # TODO: will these break on little floating point errors?
-
-  if (!isTRUE(all.equal(x$values, t(x$values)))) {
-    stop_fn("values must be symmetric")
-  }
-
-  if (!isTRUE(all.equal(x$variances, t(x$variances)))) {
-    stop_fn("variances must be symmetric")
-  }
-
-  x
-}
-
 # validate_* variants throw assertion_error; used when constructing from
 # user-supplied inputs. audit_* variants throw internal_error; used after
 # package functions produce these objects.
@@ -108,14 +118,14 @@ validate_dissimilarity <- function(x) {
   check_dissimilarity_fields(x, stop_fn = stop_assertion)
 }
 
+validate_dissimilarity_estimate <- function(x) {
+  check_dissimilarity_estimate_fields(x, stop_fn = stop_assertion)
+}
+
 audit_dissimilarity <- function(x) {
   check_dissimilarity_fields(x, stop_fn = stop_internal)
 }
 
-validate_symmetric_dissimilarity <- function(x) {
-  check_symmetric_dissimilarity_fields(x, stop_fn = stop_assertion)
-}
-
-audit_symmetric_dissimilarity <- function(x) {
-  check_symmetric_dissimilarity_fields(x, stop_fn = stop_internal)
+audit_dissimilarity_estimate <- function(x) {
+  check_dissimilarity_estimate_fields(x, stop_fn = stop_internal)
 }
