@@ -36,7 +36,7 @@ test_that("shannon throws state_error when data is CLR-transformed", {
 test_that("shannon returns an object with correct class hierarchy", {
   result <- shannon(make_ce(), base = 2)
 
-  expect_s3_class(result, "micropraxis_alpha_estimate")
+  expect_s3_class(result, "micropraxis_quantified_alpha")
   expect_s3_class(result, "micropraxis")
 })
 

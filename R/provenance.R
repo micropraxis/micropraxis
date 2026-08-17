@@ -39,26 +39,26 @@ provenance.micropraxis_linda <- function(x) {
 
 #' @rdname provenance
 #' @export
-provenance.micropraxis_permanova_estimate <- function(x) {
+provenance.micropraxis_quantified_permanova <- function(x) {
   x$provenance
 }
 
 #' @rdname provenance
 #' @export
-provenance.micropraxis_permdisp_estimate <- function(x) {
+provenance.micropraxis_quantified_permdisp <- function(x) {
   x$provenance
 }
 
 
 #' @rdname provenance
 #' @export
-provenance.micropraxis_proportionality_estimate <- function(x) {
+provenance.micropraxis_quantified_proportionality <- function(x) {
   x$provenance
 }
 
 #' @rdname provenance
 #' @export
-provenance.micropraxis_dissimilarity_estimate <- function(x) {
+provenance.micropraxis_quantified_dissimilarity <- function(x) {
   x$provenance
 }
 

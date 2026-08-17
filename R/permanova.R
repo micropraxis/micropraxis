@@ -16,7 +16,7 @@ new_permanova <- function(
       p_value = p_value,
       provenance = provenance
     ),
-    class = c("micropraxis_permanova_estimate", "micropraxis")
+    class = c("micropraxis_quantified_permanova", "micropraxis")
   )
 }
 

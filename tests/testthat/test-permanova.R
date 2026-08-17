@@ -60,7 +60,7 @@ describe("permanova", {
         permutation_count = 3
       )
 
-    expect_s3_class(result, "micropraxis_permanova_estimate")
+    expect_s3_class(result, "micropraxis_quantified_permanova")
     expect_s3_class(result, "micropraxis")
   })
 

@@ -56,7 +56,7 @@ phis.micropraxis_dirichlet_community_estimates <- function(
       target_false_discovery_rate = target_false_discovery_rate
     )
 
-  new_phis_proportionality(
+  new_quantified_proportionality(
     values = result$values,
     variances = result$variances,
     false_discovery_rates = result$false_discovery_rates,
@@ -114,7 +114,7 @@ phis.micropraxis_divnet_community_estimates <- function(
     cutoff = main_result$cutoff
   )
 
-  new_phis_proportionality(
+  new_quantified_proportionality(
     values = result$values,
     variances = result$variances,
     false_discovery_rates = result$false_discovery_rates,
@@ -133,7 +133,8 @@ phis.micropraxis_divnet_community_estimates <- function(
   )
 }
 
-new_phis_proportionality <- function(
+# TODO: rename
+new_quantified_proportionality <- function(
   values,
   variances,
   false_discovery_rates,
@@ -150,7 +151,7 @@ new_phis_proportionality <- function(
       provenance = provenance
     ),
     class = c(
-      "micropraxis_proportionality_estimate",
+      "micropraxis_quantified_proportionality",
       "micropraxis"
     )
   )

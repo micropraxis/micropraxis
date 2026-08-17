@@ -8,10 +8,10 @@
 \alias{provenance}
 \alias{provenance.default}
 \alias{provenance.micropraxis_linda}
-\alias{provenance.micropraxis_permanova_estimate}
-\alias{provenance.micropraxis_permdisp_estimate}
-\alias{provenance.micropraxis_proportionality_estimate}
-\alias{provenance.micropraxis_dissimilarity_estimate}
+\alias{provenance.micropraxis_quantified_permanova}
+\alias{provenance.micropraxis_quantified_permdisp}
+\alias{provenance.micropraxis_quantified_proportionality}
+\alias{provenance.micropraxis_quantified_dissimilarity}
 \alias{provenance<-}
 \alias{provenance<-.default}
 \title{Extract or replace provenance metadata}
@@ -28,13 +28,13 @@ provenance(x)
 
 \method{provenance}{micropraxis_linda}(x)
 
-\method{provenance}{micropraxis_permanova_estimate}(x)
+\method{provenance}{micropraxis_quantified_permanova}(x)
 
-\method{provenance}{micropraxis_permdisp_estimate}(x)
+\method{provenance}{micropraxis_quantified_permdisp}(x)
 
-\method{provenance}{micropraxis_proportionality_estimate}(x)
+\method{provenance}{micropraxis_quantified_proportionality}(x)
 
-\method{provenance}{micropraxis_dissimilarity_estimate}(x)
+\method{provenance}{micropraxis_quantified_dissimilarity}(x)
 
 provenance(x) <- value
 

@@ -17,7 +17,7 @@ new_alpha <- function(
       community_estimates = community_estimates,
       provenance = provenance
     ),
-    class = c("micropraxis_alpha_estimate", "micropraxis")
+    class = c("micropraxis_quantified_alpha", "micropraxis")
   )
 }
 
@@ -109,7 +109,7 @@ audit_alpha <- function(x) {
 #'
 #' @export
 #'
-plot.micropraxis_alpha_estimate <- function(x, ...) {
+plot.micropraxis_quantified_alpha <- function(x, ...) {
   base_color <- "#444444"
 
   old_par <- graphics::par(

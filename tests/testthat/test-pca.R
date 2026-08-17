@@ -54,7 +54,7 @@ describe("PCA", {
         clr(base = exp(1)) |>
         pca()
 
-      expect_s3_class(result, "micropraxis_pca_estimate")
+      expect_s3_class(result, "micropraxis_quantified_pca")
       expect_s3_class(result, "micropraxis")
     })
 

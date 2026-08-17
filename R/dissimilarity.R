@@ -22,7 +22,7 @@ new_dissimilarity <- function(
 }
 
 # Internal `dissimilarity` constructor. Does no validation.
-new_dissimilarity_estimate <- function(
+new_quantified_dissimilarity <- function(
   values,
   variances,
   method,
@@ -30,7 +30,7 @@ new_dissimilarity_estimate <- function(
 ) {
   base <- new_dissimilarity(values, method, provenance)
   base$variances <- variances
-  class(base) <- c("micropraxis_dissimilarity_estimate", class(base))
+  class(base) <- c("micropraxis_quantified_dissimilarity", class(base))
   base
 }
 
@@ -76,9 +76,9 @@ check_dissimilarity_fields <- function(x, stop_fn) {
   x
 }
 
-# Shared invariant checks for all dissimilarity_estimate objects. stop_fn controls
+# Shared invariant checks for all quantified_dissimilarity objects. stop_fn controls
 # which error class is thrown.
-check_dissimilarity_estimate_fields <- function(x, stop_fn) {
+check_quantified_dissimilarity_fields <- function(x, stop_fn) {
   check_dissimilarity_fields(x, stop_fn)
 
   variances <- x$variances
@@ -118,14 +118,14 @@ validate_dissimilarity <- function(x) {
   check_dissimilarity_fields(x, stop_fn = stop_assertion)
 }
 
-validate_dissimilarity_estimate <- function(x) {
-  check_dissimilarity_estimate_fields(x, stop_fn = stop_assertion)
+validate_quantified_dissimilarity <- function(x) {
+  check_quantified_dissimilarity_fields(x, stop_fn = stop_assertion)
 }
 
 audit_dissimilarity <- function(x) {
   check_dissimilarity_fields(x, stop_fn = stop_internal)
 }
 
-audit_dissimilarity_estimate <- function(x) {
-  check_dissimilarity_estimate_fields(x, stop_fn = stop_internal)
+audit_quantified_dissimilarity <- function(x) {
+  check_quantified_dissimilarity_fields(x, stop_fn = stop_internal)
 }

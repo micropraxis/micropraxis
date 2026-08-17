@@ -167,7 +167,7 @@ describe("permdisp", {
       ordination_max_dimensions = 10
     )
 
-    expect_s3_class(result, "micropraxis_permdisp_estimate")
+    expect_s3_class(result, "micropraxis_quantified_permdisp")
     expect_s3_class(result, "micropraxis")
   })
 

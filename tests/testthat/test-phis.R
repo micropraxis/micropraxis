@@ -91,7 +91,7 @@ describe("phis", {
     })
 
     it("has the correct class hierarchy", {
-      expect_s3_class(x, "micropraxis_proportionality_estimate")
+      expect_s3_class(x, "micropraxis_quantified_proportionality")
       expect_s3_class(x, "micropraxis")
     })
   })

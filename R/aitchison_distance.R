@@ -114,13 +114,13 @@ assemble_aitchison_distance_estimate <- function(
   provenance <- provenance(x) |>
     append_step(step = "aitchison_distance", args = list(), call = match.call())
 
-  new_dissimilarity_estimate(
+  new_quantified_dissimilarity(
     values = main_distances,
     variances = variance_distances,
     method = "aitchison",
     provenance = provenance
   ) |>
-    audit_dissimilarity_estimate()
+    audit_quantified_dissimilarity()
 }
 
 # Assembles the final dissimilarity object from precomputed main

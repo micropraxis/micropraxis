@@ -26,7 +26,7 @@ new_permdisp <- function(
       p_value = p_value,
       provenance = provenance
     ),
-    class = c("micropraxis_permdisp_estimate", "micropraxis")
+    class = c("micropraxis_quantified_permdisp", "micropraxis")
   )
 }
 

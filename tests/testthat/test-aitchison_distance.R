@@ -51,7 +51,7 @@ describe("aitchison distance", {
       result <- aitchison_distance(x)
 
       it("gives micropraxis_dissimilarite_estimate class", {
-        expect_s3_class(result, "micropraxis_dissimilarity_estimate")
+        expect_s3_class(result, "micropraxis_quantified_dissimilarity")
       })
 
       it("sets method to aitchison", {
@@ -74,7 +74,7 @@ describe("aitchison distance", {
       result <- aitchison_distance(x)
 
       it("gives micropraxis_dissimilarite_estimate class", {
-        expect_s3_class(result, "micropraxis_dissimilarity_estimate")
+        expect_s3_class(result, "micropraxis_quantified_dissimilarity")
       })
 
       it("sets method to aitchison", {
