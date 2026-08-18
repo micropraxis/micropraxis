@@ -21,7 +21,8 @@ phis(x, cutoffs, permutation_count, target_false_discovery_rate)
 \arguments{
 \item{x}{An object}
 
-\item{cutoffs}{A named vector of cutoff values for FDR testing}
+\item{cutoffs}{A named vector of cutoff values for FDR testing. (You can use
+the \code{cutoffs()} function to generate these.)}
 
 \item{permutation_count}{The number of permutations for FDR testing (e.g.,
 100) TODO: describe how it interacts with the replicates of community

@@ -1,11 +1,38 @@
 # SPDX-License-Identifier: GPL-3.0
 # SPDX-FileCopyrightText: 2026 micropraxis authors
 
+#' Generate a named vector of cutoffs
+#'
+#' Proportionality methods like `phis` determine the FDR rate at various
+#' cutoffs. This function can be used to build the `cutoffs` argument to those
+#' functions.
+#'
+#' A decent starting point for `phis` is
+#' `cutoffs(from = 0.01, to = 1, by = 0.01)`.
+#'
+#' @param from The starting value of the sequence
+#' @param to The ending value of the sequence
+#' @param by The step size of the sequence
+#'
+#' @return A named vector of cutoffs
+#'
+#' @examples
+#' cutoffs(from = 0.01, to = 1, by = 0.01)
+#'
+#' @export
+#'
+cutoffs <- function(from, to, by) {
+  result <- seq(from = from, to = to, by = by)
+  names(result) <- result
+  result
+}
+
 #' Phi_s proportionality measure
 #'
 #' @param x An object
 #'
-#' @param cutoffs A named vector of cutoff values for FDR testing
+#' @param cutoffs A named vector of cutoff values for FDR testing. (You can use
+#' the `cutoffs()` function to generate these.)
 #'
 #' @param permutation_count The number of permutations for FDR testing (e.g.,
 #' 100) TODO: describe how it interacts with the replicates of community
