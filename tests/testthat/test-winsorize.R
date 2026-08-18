@@ -67,3 +67,15 @@ describe("working with LinDA", {
     })
   })
 })
+
+describe("s3 method", {
+  it("throws correct error for bad input classes", {
+    x <- micropraxis(counts = test_counts()) |>
+      dirichlet_community_estimates(replicates = 3, pseudocount = 0.5)
+
+    expect_error(
+      winsorize(x, outlier_percentage = 0.03),
+      class = "micropraxis_dispatch_error"
+    )
+  })
+})

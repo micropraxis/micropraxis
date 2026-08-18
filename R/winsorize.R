@@ -48,14 +48,28 @@ winsorize_proportions <- function(proportions, winsorization_quantile) {
 #' function. (This is similar to how LinDA does it internally: Winsorize if the
 #' user requests it, then handle zeros.)
 #'
-#' @param x An mpd object
+#' @param x An object
 #'
 #' @param outlier_percentage The expected percentage of outliers. These outliers
 #' will be winsorized.  For reference, the default used in LinDA is 0.03.
 #'
 #' @export
 #'
-winsorize <- function(x, outlier_percentage) {
+winsorize <- function(x, outlier_percentage) UseMethod("winsorize")
+
+#' @rdname winsorize
+#' @export
+winsorize.default <- function(x, outlier_percentage) {
+  stop_dispatch(
+    generic = "winsorize",
+    actual_class = class(x),
+    call = sys.call(-1L)
+  )
+}
+
+#' @rdname winsorize
+#' @export
+winsorize.micropraxis_mpd <- function(x, outlier_percentage) {
   validate_mpd(x)
 
   assert_data_type(x, allowed = c("counts", "proportions"), call = "winsorize")

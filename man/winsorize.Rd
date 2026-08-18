@@ -2,12 +2,18 @@
 % Please edit documentation in R/winsorize.R
 \name{winsorize}
 \alias{winsorize}
+\alias{winsorize.default}
+\alias{winsorize.micropraxis_mpd}
 \title{Apply Winsorization to the data}
 \usage{
 winsorize(x, outlier_percentage)
+
+\method{winsorize}{default}(x, outlier_percentage)
+
+\method{winsorize}{micropraxis_mpd}(x, outlier_percentage)
 }
 \arguments{
-\item{x}{An mpd object}
+\item{x}{An object}
 
 \item{outlier_percentage}{The expected percentage of outliers. These outliers
 will be winsorized.  For reference, the default used in LinDA is 0.03.}
