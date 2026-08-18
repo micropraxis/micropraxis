@@ -286,7 +286,7 @@ describe("permdisp", {
           lvls <- sample_data(x)[, "BodySite"] |>
             unique() |>
             sort()
-          stopifnot(all.equal(lvls, c("gut", "left palm")))
+          stopifnot(isTRUE(all.equal(lvls, c("gut", "left palm"))))
 
           expect_error(
             permdisp(
@@ -314,10 +314,10 @@ describe("permdisp", {
           # Two gut, one left palm
           x <- starting_data(c("L1S8", "L1S57", "L2S155"))
           level_counts <- sample_data(x)[, "BodySite"] |> table()
-          stopifnot(all.equal(
+          stopifnot(isTRUE(all.equal(
             level_counts,
             table(c("gut", "gut", "left palm"))
-          ))
+          )))
 
           expect_error(
             permdisp(
@@ -348,10 +348,10 @@ describe("permdisp", {
 
           x <- starting_data(c("L1S8", "L1S57", "L2S155", "L2S175"))
           level_counts <- sample_data(x)[, "BodySite"] |> table()
-          stopifnot(all.equal(
+          stopifnot(isTRUE(all.equal(
             level_counts,
             table(c("gut", "gut", "left palm", "left palm"))
-          ))
+          )))
 
           expect_no_error({
             # suppress warnings because the ANOVA will give tons of them for this data set

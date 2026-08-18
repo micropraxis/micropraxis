@@ -47,7 +47,7 @@ new_linda <- function(
 # t-values are close enough.
 lme_coef_to_lmerTest_coef <- function(lme_coef) {
   expected_colnames <- c("Value", "Std.Error", "DF", "t-value", "p-value")
-  if (!all.equal(colnames(lme_coef), expected_colnames)) {
+  if (!isTRUE(all.equal(colnames(lme_coef), expected_colnames))) {
     stop_internal("lme coefficients didn't have the expected colnames")
   }
 
