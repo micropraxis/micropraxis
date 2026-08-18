@@ -22,15 +22,6 @@ run_divnet_community_estimates <- function(x, formula) {
 
 # State Guards
 
-test_that("divnet_community_estimates requires mpd data", {
-  x <- test_counts()
-
-  expect_error(
-    run_divnet_community_estimates(x, ~group),
-    class = "micropraxis_assertion_error"
-  )
-})
-
 test_that("divnet_community_estimates throws state_error when data is not counts", {
   # TODO: there are other types of data than transformed, but use CLR for this
   # one test.
@@ -120,6 +111,26 @@ test_that("divnet_community_estimates extends the source mpd provenance chain", 
 
 # TODO: make sure that passing in a variable that doesn't exist fails gracefully
 
-describe("bad arguments", {
+describe("weird-ish inputs", {
   it("fails if the formula isn't an actual formula", {})
+
+  it("works when there is only one sample", {})
+
+  test_that("divnet_community_estimates requires mpd data", {
+    x <- test_counts()
+
+    expect_error(
+      run_divnet_community_estimates(x, ~group),
+      class = "micropraxis_dispatch_error"
+    )
+  })
+
+  it("throws dispatch error if input data class isn't micropraxis mpd", {
+    x <- basic_divnet_start_data() |> run_divnet_community_estimates(~group)
+
+    expect_error(
+      run_divnet_community_estimates(x, ~group),
+      class = "micropraxis_dispatch_error"
+    )
+  })
 })

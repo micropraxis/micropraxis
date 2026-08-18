@@ -40,6 +40,44 @@ divnet_community_estimates <- function(
   zero_replacement_value,
   bootstrap_replicates
 ) {
+  UseMethod("divnet_community_estimates")
+}
+
+#' @rdname divnet_community_estimates
+#' @export
+divnet_community_estimates.default <- function(
+  x,
+  formula,
+  base_taxa_index,
+  em_iterations,
+  em_burn,
+  mc_iterations,
+  mc_burn,
+  step_size,
+  zero_replacement_value,
+  bootstrap_replicates
+) {
+  stop_dispatch(
+    generic = "divnet_community_estimates",
+    actual_class = class(x),
+    call = sys.call(-1L)
+  )
+}
+
+#' @rdname divnet_community_estimates
+#' @export
+divnet_community_estimates.micropraxis_mpd <- function(
+  x,
+  formula,
+  base_taxa_index,
+  em_iterations,
+  em_burn,
+  mc_iterations,
+  mc_burn,
+  step_size,
+  zero_replacement_value,
+  bootstrap_replicates
+) {
   validate_mpd(x)
 
   assert_data_type(

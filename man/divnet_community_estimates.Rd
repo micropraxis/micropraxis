@@ -2,9 +2,37 @@
 % Please edit documentation in R/divnet_community_estimates.R
 \name{divnet_community_estimates}
 \alias{divnet_community_estimates}
+\alias{divnet_community_estimates.default}
+\alias{divnet_community_estimates.micropraxis_mpd}
 \title{Generate community estimates using DivNet}
 \usage{
 divnet_community_estimates(
+  x,
+  formula,
+  base_taxa_index,
+  em_iterations,
+  em_burn,
+  mc_iterations,
+  mc_burn,
+  step_size,
+  zero_replacement_value,
+  bootstrap_replicates
+)
+
+\method{divnet_community_estimates}{default}(
+  x,
+  formula,
+  base_taxa_index,
+  em_iterations,
+  em_burn,
+  mc_iterations,
+  mc_burn,
+  step_size,
+  zero_replacement_value,
+  bootstrap_replicates
+)
+
+\method{divnet_community_estimates}{micropraxis_mpd}(
   x,
   formula,
   base_taxa_index,
