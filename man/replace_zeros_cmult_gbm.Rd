@@ -2,9 +2,15 @@
 % Please edit documentation in R/replace_zeros_cmult_gbm.R
 \name{replace_zeros_cmult_gbm}
 \alias{replace_zeros_cmult_gbm}
+\alias{replace_zeros_cmult_gbm.default}
+\alias{replace_zeros_cmult_gbm.micropraxis_mpd}
 \title{Compositional multinomial zero replacement}
 \usage{
 replace_zeros_cmult_gbm(x)
+
+\method{replace_zeros_cmult_gbm}{default}(x)
+
+\method{replace_zeros_cmult_gbm}{micropraxis_mpd}(x)
 }
 \arguments{
 \item{x}{An \code{mpd} object.}

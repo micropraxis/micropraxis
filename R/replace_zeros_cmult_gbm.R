@@ -21,7 +21,21 @@
 #'
 #' @export
 #'
-replace_zeros_cmult_gbm <- function(x) {
+replace_zeros_cmult_gbm <- function(x) UseMethod("replace_zeros_cmult_gbm")
+
+#' @rdname replace_zeros_cmult_gbm
+#' @export
+replace_zeros_cmult_gbm.default <- function(x) {
+  stop_dispatch(
+    generic = "replace_zeros_cmult_gbm",
+    actual_class = class(x),
+    call = sys.call(-1L)
+  )
+}
+
+#' @rdname replace_zeros_cmult_gbm
+#' @export
+replace_zeros_cmult_gbm.micropraxis_mpd <- function(x) {
   validate_mpd(x)
 
   assert_data_type(x, allowed = "counts", call = "replace_zeros_pseudocount")

@@ -34,11 +34,24 @@
 #' @references Zhou, Huijuan, Kejun He, Jun Chen, and Xianyang Zhang. 2022.
 #' "LinDA: Linear Models for Differential Abundance Analysis of Microbiome
 #' Compositional Data." Genome Biology 23 (1): 95.
-
 #'
 #' @export
 #'
-replace_zeros_linda <- function(x) {
+replace_zeros_linda <- function(x) UseMethod("replace_zeros_linda")
+
+#' @rdname replace_zeros_linda
+#' @export
+replace_zeros_linda.default <- function(x, outlier_percentage) {
+  stop_dispatch(
+    generic = "replace_zeros_linda",
+    actual_class = class(x),
+    call = sys.call(-1L)
+  )
+}
+
+#' @rdname replace_zeros_linda
+#' @export
+replace_zeros_linda.micropraxis_mpd <- function(x) {
   validate_mpd(x)
 
   assert_data_type(x, allowed = "counts", call = "replace_zeros_pseudocount")

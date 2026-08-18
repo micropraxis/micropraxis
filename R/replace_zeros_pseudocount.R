@@ -13,6 +13,22 @@
 #' @export
 #'
 replace_zeros_pseudocount <- function(x, value) {
+  UseMethod("replace_zeros_pseudocount")
+}
+
+#' @rdname replace_zeros_pseudocount
+#' @export
+replace_zeros_pseudocount.default <- function(x, value) {
+  stop_dispatch(
+    generic = "replace_zeros_pseudocount",
+    actual_class = class(x),
+    call = sys.call(-1L)
+  )
+}
+
+#' @rdname replace_zeros_pseudocount
+#' @export
+replace_zeros_pseudocount.micropraxis_mpd <- function(x, value) {
   validate_mpd(x)
 
   assert_data_type(x, allowed = "counts", call = "replace_zeros_pseudocount")

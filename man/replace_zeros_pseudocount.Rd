@@ -2,9 +2,15 @@
 % Please edit documentation in R/replace_zeros_pseudocount.R
 \name{replace_zeros_pseudocount}
 \alias{replace_zeros_pseudocount}
+\alias{replace_zeros_pseudocount.default}
+\alias{replace_zeros_pseudocount.micropraxis_mpd}
 \title{Replace zeros with the pseudocount specified by \code{value}.}
 \usage{
 replace_zeros_pseudocount(x, value)
+
+\method{replace_zeros_pseudocount}{default}(x, value)
+
+\method{replace_zeros_pseudocount}{micropraxis_mpd}(x, value)
 }
 \arguments{
 \item{x}{An \code{mpd} object.}

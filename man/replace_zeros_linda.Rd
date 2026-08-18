@@ -2,9 +2,15 @@
 % Please edit documentation in R/replace_zeros_linda.R
 \name{replace_zeros_linda}
 \alias{replace_zeros_linda}
+\alias{replace_zeros_linda.default}
+\alias{replace_zeros_linda.micropraxis_mpd}
 \title{Replace zeros using LinDA's imputation method}
 \usage{
 replace_zeros_linda(x)
+
+\method{replace_zeros_linda}{default}(x, outlier_percentage)
+
+\method{replace_zeros_linda}{micropraxis_mpd}(x)
 }
 \arguments{
 \item{x}{An \code{mpd} object with data type \code{"counts"} that contains at
