@@ -123,15 +123,21 @@ group_features_by_taxonomy.micropraxis_mpd <- function(x, level) {
   new_x$counts <- grouped_counts
   new_x$feature_ids <- new_feature_ids
 
-  # TODO: replace stopifnots with proper assertions
-
   splits <- strsplit(x = new_feature_ids, split = separator, fixed = TRUE)
+
   # Assert all elements have the same length
-  stopifnot(length(unique(lengths(splits))) == 1)
+  if (length(unique(lengths(splits))) != 1) {
+    stop_internal("all elements of splits should have the same length")
+  }
+
   # Convert to matrix
   new_taxonomy <- do.call(rbind, splits)
   rownames(new_taxonomy) <- new_feature_ids
-  stopifnot(ncol(new_taxonomy) == ncol(reduced_taxonomy))
+  if (ncol(new_taxonomy) != ncol(reduced_taxonomy)) {
+    stop_internal(
+      "new taxonomy should have the same number of columns as reduced taxonomy"
+    )
+  }
   colnames(new_taxonomy) <- colnames(reduced_taxonomy)
 
   new_x$taxonomy <- new_taxonomy
