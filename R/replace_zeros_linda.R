@@ -41,7 +41,7 @@ replace_zeros_linda <- function(x) UseMethod("replace_zeros_linda")
 
 #' @rdname replace_zeros_linda
 #' @export
-replace_zeros_linda.default <- function(x, outlier_percentage) {
+replace_zeros_linda.default <- function(x) {
   stop_dispatch(
     generic = "replace_zeros_linda",
     actual_class = class(x),

@@ -8,7 +8,7 @@
 \usage{
 replace_zeros_linda(x)
 
-\method{replace_zeros_linda}{default}(x, outlier_percentage)
+\method{replace_zeros_linda}{default}(x)
 
 \method{replace_zeros_linda}{micropraxis_mpd}(x)
 }
