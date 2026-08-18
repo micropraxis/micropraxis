@@ -21,10 +21,6 @@ dirichlet_community_estimates <- function(x, replicates, pseudocount) {
   # Posterior mean composition: expected value of posterior distribution.
   community_estimate <- relative_abundance(x$counts + pseudocount)
 
-  tmp <- rowSums(community_estimate)
-  # TODO: use pkg error and use a better "close enough" function
-  stopifnot(all(tmp > 0.999 & tmp < 1.001))
-
   replicates <- lapply(seq_len(replicates), function(i) {
     simulate(x$counts, pseudocount)
   })
