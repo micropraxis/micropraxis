@@ -89,4 +89,21 @@ describe("weird-ish inputs", {
       pseudocount = 0.5
     ))
   })
+
+  it("throws dispatch error if input data class isn't micropraxis mpd", {
+    x <- example_data() |>
+      dirichlet_community_estimates(
+        replicates = 3,
+        pseudocount = 0.5
+      )
+
+    expect_error(
+      dirichlet_community_estimates(
+        x,
+        replicates = 3,
+        pseudocount = 0.5
+      ),
+      class = "micropraxis_dispatch_error"
+    )
+  })
 })

@@ -9,6 +9,26 @@
 #' @export
 #'
 dirichlet_community_estimates <- function(x, replicates, pseudocount) {
+  UseMethod("dirichlet_community_estimates")
+}
+
+#' @rdname dirichlet_community_estimates
+#' @export
+dirichlet_community_estimates.default <- function(x, replicates, pseudocount) {
+  stop_dispatch(
+    generic = "dirichlet_community_estimates",
+    actual_class = class(x),
+    call = sys.call(-1L)
+  )
+}
+
+#' @rdname dirichlet_community_estimates
+#' @export
+dirichlet_community_estimates.micropraxis_mpd <- function(
+  x,
+  replicates,
+  pseudocount
+) {
   # TODO: check args, and all the other usual checks
 
   new_provenance <- provenance(x) |>

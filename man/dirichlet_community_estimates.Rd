@@ -2,9 +2,15 @@
 % Please edit documentation in R/dirichlet_community_estimates.R
 \name{dirichlet_community_estimates}
 \alias{dirichlet_community_estimates}
+\alias{dirichlet_community_estimates.default}
+\alias{dirichlet_community_estimates.micropraxis_mpd}
 \title{Generate community estimates using Dirichlet distribution}
 \usage{
 dirichlet_community_estimates(x, replicates, pseudocount)
+
+\method{dirichlet_community_estimates}{default}(x, replicates, pseudocount)
+
+\method{dirichlet_community_estimates}{micropraxis_mpd}(x, replicates, pseudocount)
 }
 \arguments{
 \item{x}{An \code{mpd} object}
