@@ -1,6 +1,33 @@
 # TODO: this function should use the getters/setters for the `x` data structure
 
+#' Group features by taxonomy
+#'
+#' @param x A `micropraxis` object.
+#' @param level The taxonomy level to group by.
+#'
+#' @return A `micropraxis` object with features grouped by taxonomy.
+#'
+#' @export
+#'
 group_features_by_taxonomy <- function(x, level) {
+  UseMethod("group_features_by_taxonomy")
+}
+
+#' @rdname group_features_by_taxonomy
+#' @export
+group_features_by_taxonomy.default <- function(x, level) {
+  stop_dispatch(
+    generic = "group_features_by_taxonomy",
+    actual_class = class(x),
+    call = sys.call(-1L)
+  )
+}
+
+#' @rdname group_features_by_taxonomy
+#' @export
+group_features_by_taxonomy.micropraxis_mpd <- function(x, level) {
+  # TODO: this should probably call one of the micropraxis validators.
+
   assert_data_type(x, allowed = "counts", call = "group_features_by_taxonomy")
 
   refute_features_grouped_by_taxonomy(

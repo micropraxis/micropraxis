@@ -604,3 +604,19 @@ test_that("NAs in the taxonomy are handled properly", {})
 test_that("factor data in the taxonomy is handled properly", {
   # TODO: probably only allow character data
 })
+
+describe("s3 method", {
+  it("throws dispatch error for community estimates objects", {
+    x <- micropraxis(
+      counts = test_counts(),
+      sample_data = test_sample_data(),
+      taxonomy = test_taxonomy_data()
+    ) |>
+      dirichlet_community_estimates(replicates = 2, pseudocount = 0.5)
+
+    expect_error(
+      group_features_by_taxonomy(x, level = "Genus"),
+      class = "micropraxis_dispatch_error"
+    )
+  })
+})
