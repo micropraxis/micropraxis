@@ -281,6 +281,37 @@ test_that("clr works", {
 })
 
 
+describe("CLR implementation", {
+  it("matches the previous row-wise implementation for random count tables", {
+    # (A simple property test oracle)
+    previous_do_clr <- function(counts, base) {
+      t(apply(counts, 1, function(row) {
+        log(row, base = base) - mean(log(row, base = base))
+      }))
+    }
+
+    for (iteration in seq_len(20)) {
+      sample_count <- sample(1:20, size = 1)
+      feature_count <- sample(2:20, size = 1)
+      counts <- matrix(
+        runif(
+          n = sample_count * feature_count,
+          min = 0.001,
+          max = 100000
+        ),
+        nrow = sample_count,
+        ncol = feature_count
+      )
+      base <- sample(c(2, exp(1), 10), size = 1)
+
+      expect_equal(
+        object = do_clr(counts, base = base),
+        expected = previous_do_clr(counts, base = base)
+      )
+    }
+  })
+})
+
 describe("handling count tables of all dimensions", {
   describe("count tables with two features", {
     counts <- matrix(

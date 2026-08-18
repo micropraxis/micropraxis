@@ -79,12 +79,8 @@ clr.micropraxis_community_estimates <- function(x, base) {
 }
 
 do_clr <- function(counts, base) {
-  # apply over rows returns a features x samples matrix; transpose restores
-  # the expected samples x features layout.
-
-  t(apply(counts, 1, function(row) {
-    log(row, base = base) - mean(log(row, base = base))
-  }))
+  log_counts <- log(counts, base = base)
+  log_counts - rowMeans(log_counts)
 }
 
 clr_check_x <- function(x) {
