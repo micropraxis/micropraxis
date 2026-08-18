@@ -22,12 +22,10 @@ new_quantified_alpha <- function(
   values,
   variances,
   method,
-  community_estimates,
   provenance
 ) {
   base <- new_alpha(values, method, provenance)
   base$variances <- variances
-  base$community_estimates <- community_estimates
   class(base) <- c("micropraxis_quantified_alpha", class(base))
   base
 }
@@ -76,18 +74,11 @@ check_quantified_alpha_fields <- function(x, stop_fn) {
   check_alpha_fields(x, stop_fn)
 
   variances <- x$variances
-  community_estimates <- x$community_estimates
 
   # Type checks --------------------------------------------------------------
 
   if (!is.numeric(variances)) {
     stop_fn("variances must be a numeric vector")
-  }
-
-  if (!inherits(community_estimates, "micropraxis_community_estimates")) {
-    stop_fn(
-      "community_estimates must be an micropraxis_community_estimates object"
-    )
   }
 
   # Structure checks ---------------------------------------------------------

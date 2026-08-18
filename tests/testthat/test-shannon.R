@@ -95,13 +95,6 @@ test_that("shannon sets method to 'shannon'", {
   expect_identical(result$method, "shannon")
 })
 
-test_that("shannon stores the input community_estimates object faithfully", {
-  ce <- make_ce()
-  result <- shannon(ce, base = 2)
-
-  expect_identical(result$community_estimates, ce)
-})
-
 test_that("shannon values are named with sample IDs", {
   ce <- make_ce()
   result <- shannon(ce, base = 2)

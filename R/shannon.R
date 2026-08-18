@@ -132,7 +132,6 @@ assemble_quantified_shannon <- function(
     values = main_shannon_values,
     variances = variances,
     method = "shannon",
-    community_estimates = x,
     provenance = provenance
   ) |>
     audit_quantified_alpha()
