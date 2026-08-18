@@ -27,3 +27,9 @@ Treat AI-generated output the way you would treat a patch from an unfamiliar con
 ## Vendored Code
 
 - Last update of linda, winsorize, and other MicrobiomeStat functions was against commit 11fb6e01f271c11bd8f6f1a97ad5a13908ab19a0, which was from Jun 6, 2026.
+
+## Parallel Tests
+
+We have parallel tests enabled (see the DESCRIPTION file). If you want to control the number of CPUs, edit your `~/.Renviron` with something like `TESTTHAT_CPUS=4`.
+
+If you're using the justfile, then do `TESTTHAT_CPUS=4 just test_O2_debug_native`, etc.
