@@ -7,6 +7,9 @@
 # licensed under GPL-3, and the manuscript "LinDA: linear models for
 # differential abundance analysis of microbiome compositional data" (Zhou et
 # al., 2022) (doi: 10.1186/s13059-022-02655-5).
+#
+# Last upstream update based on: 11fb6e01f271c11bd8f6f1a97ad5a13908ab19a0
+#                                (2026-06-06)
 
 # These two functions are taken almost exactly from the `winsor.fun` function
 # from the MicrobiomeStat package.

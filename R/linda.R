@@ -8,6 +8,9 @@
 # differential abundance analysis of microbiome compositional data" (Zhou et
 # al., 2022) (doi: 10.1186/s13059-022-02655-5).
 #
+# Last upstream update based on: 11fb6e01f271c11bd8f6f1a97ad5a13908ab19a0
+#                                (2026-06-06)
+#
 # The main changes include getting it to work with `mpd` objects, vendoring
 # modeest functionality, switching from lmerTest to nlme package to reduce
 # dependencies, and removing the parallel option, removing a bunch of the
