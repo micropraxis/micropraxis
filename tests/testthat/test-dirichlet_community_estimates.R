@@ -78,3 +78,15 @@ test_that("it stores the sample data", {
 
   expect_equal(sample_data(result), sample_data(x))
 })
+
+describe("weird-ish inputs", {
+  it("works when there is only one sample", {
+    x <- example_data() |> select_samples("Sample_4")
+
+    expect_no_error(dirichlet_community_estimates(
+      x,
+      replicates = 3,
+      pseudocount = 0.5
+    ))
+  })
+})
