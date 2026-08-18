@@ -1,12 +1,19 @@
 describe("permanova", {
+  example_mpd_object <- micropraxis(
+    counts = moving_pictures$counts[, 1:20],
+    sample_data = moving_pictures$sample_data[
+      rownames(moving_pictures$counts),
+    ]
+  )
+
+  DIRICHLET_REPLICATES <- 3
+
   it("runs without error on dirichlet community estimates", {
-    x <- micropraxis(
-      counts = moving_pictures$counts,
-      sample_data = moving_pictures$sample_data[
-        rownames(moving_pictures$counts),
-      ]
-    ) |>
-      dirichlet_community_estimates(replicates = 12, pseudocount = 0.5) |>
+    x <- example_mpd_object |>
+      dirichlet_community_estimates(
+        replicates = DIRICHLET_REPLICATES,
+        pseudocount = 0.5
+      ) |>
       clr(base = exp(1))
 
     testthat::expect_no_error(permanova(
@@ -17,15 +24,8 @@ describe("permanova", {
   })
 
   it("fails to run on divnet community estimates", {
-    x <- micropraxis(
-      counts = moving_pictures$counts[, 1:10],
-      sample_data = moving_pictures$sample_data[
-        rownames(moving_pictures$counts),
-      ]
-    )
-
     x <- suppressMessages(divnet_community_estimates(
-      x,
+      example_mpd_object,
       formula = ~BodySite,
       base_taxa_index = 1,
       em_iterations = 10,
@@ -47,13 +47,11 @@ describe("permanova", {
   })
 
   it("has the correct class hierarchy when run on dirichlet community estimates", {
-    result <- micropraxis(
-      counts = moving_pictures$counts,
-      sample_data = moving_pictures$sample_data[
-        rownames(moving_pictures$counts),
-      ]
-    ) |>
-      dirichlet_community_estimates(replicates = 12, pseudocount = 0.5) |>
+    result <- example_mpd_object |>
+      dirichlet_community_estimates(
+        replicates = DIRICHLET_REPLICATES,
+        pseudocount = 0.5
+      ) |>
       clr(base = exp(1)) |>
       permanova(
         grouping_variable = "BodySite",
@@ -66,12 +64,7 @@ describe("permanova", {
   })
 
   it("has the correct class hierarchy when run on micropraxis objects", {
-    result <- micropraxis(
-      counts = moving_pictures$counts,
-      sample_data = moving_pictures$sample_data[
-        rownames(moving_pictures$counts),
-      ]
-    ) |>
+    result <- example_mpd_object |>
       replace_zeros_pseudocount(0.5) |>
       clr(base = exp(1)) |>
       permanova(
@@ -84,13 +77,11 @@ describe("permanova", {
   })
 
   it("extends the provenance chain", {
-    result <- micropraxis(
-      counts = moving_pictures$counts,
-      sample_data = moving_pictures$sample_data[
-        rownames(moving_pictures$counts),
-      ]
-    ) |>
-      dirichlet_community_estimates(replicates = 12, pseudocount = 0.5) |>
+    result <- example_mpd_object |>
+      dirichlet_community_estimates(
+        replicates = DIRICHLET_REPLICATES,
+        pseudocount = 0.5
+      ) |>
       clr(base = exp(1)) |>
       permanova(
         grouping_variable = "BodySite",

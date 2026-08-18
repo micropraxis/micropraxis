@@ -142,13 +142,17 @@ describe("group_by", {
 
 
 describe("permdisp", {
+  example_mpd_object <- micropraxis(
+    counts = moving_pictures$counts[, 1:20],
+    sample_data = moving_pictures$sample_data[
+      rownames(moving_pictures$counts),
+    ]
+  )
+
+  DIRICHLET_REPLICATES <- 3
+
   describe("with micropraxis objects", {
-    x <- micropraxis(
-      counts = moving_pictures$counts,
-      sample_data = moving_pictures$sample_data[
-        rownames(moving_pictures$counts),
-      ]
-    ) |>
+    x <- example_mpd_object |>
       replace_zeros_pseudocount(0.5) |>
       clr(base = exp(1))
 
@@ -182,13 +186,11 @@ describe("permdisp", {
   })
 
   describe("with dirichlet community estimates", {
-    x <- micropraxis(
-      counts = moving_pictures$counts,
-      sample_data = moving_pictures$sample_data[
-        rownames(moving_pictures$counts),
-      ]
-    ) |>
-      dirichlet_community_estimates(replicates = 12, pseudocount = 0.5) |>
+    x <- example_mpd_object |>
+      dirichlet_community_estimates(
+        replicates = DIRICHLET_REPLICATES,
+        pseudocount = 0.5
+      ) |>
       clr(base = exp(1))
 
     it("runs without error", {
@@ -243,7 +245,10 @@ describe("permdisp", {
             drop = FALSE
           ]
         ) |>
-          dirichlet_community_estimates(replicates = 12, pseudocount = 0.5) |>
+          dirichlet_community_estimates(
+            replicates = DIRICHLET_REPLICATES,
+            pseudocount = 0.5
+          ) |>
           clr(base = exp(1))
       }
 

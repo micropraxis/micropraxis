@@ -53,7 +53,9 @@ describe("working with LinDA", {
 
     testthat::expect_no_error({
       micropraxis(
-        counts = t(linda_00_input$otus),
+        # Subset the OTUs to speed up the test. It's just a smoke test so not
+        # important to have them all here.
+        counts = t(linda_00_input$otus)[, 1:20],
         sample_data = linda_00_input$metadata
       ) |>
         winsorize(outlier_percentage = 0.03) |>
