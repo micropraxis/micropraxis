@@ -346,17 +346,26 @@ permdisp.micropraxis_dirichlet_community_estimates <- function(
   group_distances_variance <- sapply(group_distances, function(group) {
     group |> apply(1, stats::var)
   })
-  stopifnot(isTRUE(all.equal(
-    names(group_distances_mean),
-    names(group_distances_variance)
-  )))
+
+  if (
+    !isTRUE(all.equal(
+      names(group_distances_mean),
+      names(group_distances_variance)
+    ))
+  ) {
+    stop_internal(
+      "group_distances_mean and group_distances_variance have different names"
+    )
+  }
 
   group_distances_table <- Reduce(
     rbind,
     lapply(names(group_distances_mean), function(name) {
       distances <- group_distances_mean[[name]]
       variances <- group_distances_variance[[name]]
-      stopifnot(isTRUE(all.equal(names(distances), names(variances))))
+      if (!isTRUE(all.equal(names(distances), names(variances)))) {
+        stop_internal("distances and variances have different names")
+      }
 
       data.frame(
         group = name,
