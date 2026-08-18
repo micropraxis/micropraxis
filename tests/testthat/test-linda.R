@@ -472,4 +472,42 @@ describe("linda", {
       })
     })
   })
+
+  describe("s3 methods", {
+    nsamples <- 27
+    nfeatures <- 4
+
+    x <- micropraxis(
+      counts = matrix(
+        runif(1, 100, n = nsamples * nfeatures),
+        nrow = nsamples,
+        ncol = nfeatures,
+        dimnames = list(
+          paste0("sample_", seq_len(nsamples)),
+          paste0("feature_", seq_len(nfeatures))
+        )
+      ),
+      sample_data = data.frame(
+        day = rep(c(0, 7, 14), each = 9),
+        dose = rep(rep(c("Low", "Medium", "High"), each = 3), times = 3),
+        subject = rep(paste0("Subj_", seq_len(9)), times = 3),
+        row.names = paste0("sample_", seq_len(27))
+      )
+    )
+
+    it("only works with micropraxis mpd objects", {
+      y <- x |>
+        dirichlet_community_estimates(replicates = 2, pseudocount = 0.5) |>
+        clr(base = 2)
+
+      expect_error(
+        linda(
+          y,
+          fixed_effects = "~ day + dose",
+          random_effects = "~ 1 | subject"
+        ),
+        class = "micropraxis_dispatch_error"
+      )
+    })
+  })
 })

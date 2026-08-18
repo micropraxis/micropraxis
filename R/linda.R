@@ -132,10 +132,39 @@ linda <- function(
   random_effects = NULL,
   p_adjustment_method = "BH"
 ) {
+  UseMethod("linda")
+}
+
+#' @rdname linda
+#' @export
+linda.default <- function(
+  x,
+  fixed_effects,
+  # TODO: default args.....
+  random_effects = NULL,
+  p_adjustment_method = "BH"
+) {
+  stop_dispatch(
+    generic = "linda",
+    actual_class = class(x),
+    call = sys.call(-1L)
+  )
+}
+
+
+#' @rdname linda
+#' @export
+linda.micropraxis_mpd <- function(
+  x,
+  fixed_effects,
+  # TODO: default args.....
+  random_effects = NULL,
+  p_adjustment_method = "BH"
+) {
   validate_mpd(x)
 
   # TODO: this call should be linda
-  assert_data_type(x, allowed = "clr", call = "aitchison_distance")
+  assert_data_type(x, allowed = "clr", call = "linda")
 
   # Here are a bunch of to dos that the original code does. Many of these will
   # be handled in earier steps in this package, but I'm putting them all down

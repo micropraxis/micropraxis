@@ -2,9 +2,15 @@
 % Please edit documentation in R/linda.R
 \name{linda}
 \alias{linda}
+\alias{linda.default}
+\alias{linda.micropraxis_mpd}
 \title{Linear (Lin) model for differential abundance (DA) analysis}
 \usage{
 linda(x, fixed_effects, random_effects = NULL, p_adjustment_method = "BH")
+
+\method{linda}{default}(x, fixed_effects, random_effects = NULL, p_adjustment_method = "BH")
+
+\method{linda}{micropraxis_mpd}(x, fixed_effects, random_effects = NULL, p_adjustment_method = "BH")
 }
 \arguments{
 \item{x}{An \code{mpd} object}
