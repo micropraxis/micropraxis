@@ -296,7 +296,11 @@ estimate_phis <- function(
     permutation_count
   )
 
-  stopifnot(length(sample_x_feature_clr_replicates) > 1)
+  if (length(sample_x_feature_clr_replicates) <= 1) {
+    stop_internal(
+      "sample_x_feature_clr_replicates must have more than 1 element"
+    )
+  }
 
   rownames(
     result$values
@@ -351,8 +355,9 @@ estimate_phis_no_replicates <- function(
   permutation_count,
   target_false_discovery_rate
 ) {
-  # TODO: figure out which micropraxis error to use
-  stopifnot(!is.null(names(cutoffs)))
+  if (is.null(names(cutoffs))) {
+    stop_internal("cutoffs must have names")
+  }
 
   result <- glue_estimate_phis_no_replicates(
     sample_x_feature_clr,

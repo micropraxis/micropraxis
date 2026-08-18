@@ -122,8 +122,9 @@ assemble_quantified_shannon <- function(
 ) {
   variances <- apply(replicate_shannon_values, 1, stats::var, na.rm = TRUE)
 
-  # TODO: use our normal assert error
-  stopifnot(length(main_shannon_values) == length(variances))
+  if (length(main_shannon_values) != length(variances)) {
+    stop_internal("main_shannon_values and variances must have the same length")
+  }
 
   provenance <- provenance(x) |>
     append_step(step = "shannon", args = list(base = base), call = match.call())

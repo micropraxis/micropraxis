@@ -142,7 +142,9 @@ mlv <-
 #' @noRd
 mlv.default <-
   function(x, bw = NULL, method, na.rm = FALSE, ...) {
-    stopifnot(is.numeric(x))
+    if (!is.numeric(x)) {
+      stop_internal("argument 'x' must be numeric")
+    }
     x <- as.vector(x)
 
     x.na <- is.na(x)

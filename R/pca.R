@@ -102,7 +102,10 @@ pca.micropraxis_divnet_community_estimates <- function(x) {
 
 # Rows are points/observations/samples, columns are the new axes (eg PCs for PCA)
 fix_ordination_signs <- function(ordinations) {
-  stopifnot(length(ordinations) > 1)
+  if (length(ordinations) <= 1) {
+    stop_internal("ordinations must have at least two elements")
+  }
+
   num_axes <- ncol(ordinations[[1]])
 
   for (axis in seq_len(num_axes)) {
@@ -139,8 +142,9 @@ fix_ordination_signs <- function(ordinations) {
         cc_new <- stats::cor(a[, axis], b[, axis]) |> round(4)
         cc_new <- ifelse(is.na(cc_new), 1, cc_new)
 
-        # TODO: pkg condition
-        stopifnot(cc_new >= cc && cc_new > 0)
+        if (!(cc_new >= cc && cc_new > 0)) {
+          stop_internal("correlation check (cc) failed")
+        }
       }
     }
   }
@@ -216,7 +220,11 @@ do_pca <- function(data, scale_data, max_pc) {
 
   singular_values <- decomposition$d
 
-  stopifnot(ncol(decomposition$u) == ncol(decomposition$v))
+  if (ncol(decomposition$u) != ncol(decomposition$v)) {
+    stop_internal(
+      "decomposition$u and decomposition$v must have the same number of columns"
+    )
+  }
 
   # svd() will always calculate all singular values. We may need fewer for
   # matrix multiplication.

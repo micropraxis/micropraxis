@@ -290,7 +290,11 @@ format_provenance <- function(
   x,
   argument_style = c("call", "compact", "full")
 ) {
-  stopifnot(inherits(x, "micropraxis_provenance"))
+  # Not an external function, so we don't bother with real S3 dispatch here.
+  if (!inherits(x, "micropraxis_provenance")) {
+    stop_internal("x must be a micropraxis_provenance object")
+  }
+
   argument_style <- match.arg(argument_style)
 
   calls <- Map(
@@ -318,7 +322,11 @@ format_provenance_steps <- function(
   x,
   argument_style = c("call", "compact", "full")
 ) {
-  stopifnot(inherits(x, "micropraxis_provenance"))
+  # Not an external function, so we don't bother with real S3 dispatch here.
+  if (!inherits(x, "micropraxis_provenance")) {
+    stop_internal("x must be a micropraxis_provenance object")
+  }
+
   argument_style <- match.arg(argument_style)
 
   entries <- Map(
