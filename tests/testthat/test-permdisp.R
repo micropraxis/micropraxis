@@ -165,6 +165,22 @@ describe("permdisp", {
     })
   })
 
+  describe("with divnet community estimates", {
+    it("throws a dispatch error", {
+      x <- make_clr_community_estimates(method = "divnet")
+
+      expect_error(
+        permdisp(
+          x,
+          grouping_variable = "BodySite",
+          permutation_count = 10,
+          ordination_max_dimensions = 10
+        ),
+        class = "micropraxis_dispatch_error"
+      )
+    })
+  })
+
   describe("with dirichlet community estimates", {
     x <- micropraxis(
       counts = moving_pictures$counts,

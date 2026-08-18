@@ -218,7 +218,7 @@ permdisp.micropraxis_mpd <- function(
 
 #' @rdname permdisp
 #' @export
-permdisp.micropraxis_community_estimates <- function(
+permdisp.micropraxis_dirichlet_community_estimates <- function(
   x,
   grouping_variable,
   permutation_count,
