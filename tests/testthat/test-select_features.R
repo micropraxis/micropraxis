@@ -68,6 +68,32 @@ describe("selecting", {
   # TODO: fails if user passes in more values than samples/features
 
   describe("selecting features", {
+    it("updates feature IDs, doesn't touch sample and tax IDs", {
+      x <- test_micropraxis_object()
+
+      result <- select_features(
+        x,
+        keep = c("Feature_2", "Feature_5")
+      )
+
+      expect_identical(
+        object = feature_ids(result),
+        expected = c("Feature_2", "Feature_5")
+      )
+      expect_identical(
+        object = sample_ids(result),
+        expected = paste0("Sample_", 1:4)
+      )
+      expect_identical(
+        object = rownames(taxonomy(result)),
+        expected = c("Feature_2", "Feature_5")
+      )
+      expect_identical(
+        object = colnames(taxonomy(result)),
+        expected = c("Phylum", "Genus", "Species")
+      )
+    })
+
     it("doesn't change the original object", {
       x <- test_micropraxis_object()
 

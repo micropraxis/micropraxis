@@ -103,6 +103,22 @@ test_that("group features by taxonomy works", {
       result <- group_features_by_taxonomy(mpd, level = "Phylum")
 
       expect_equal_ignoring(result, expected, fields = "provenance")
+      expect_identical(
+        object = feature_ids(result),
+        expected = paste0("Phylum_", 1:3)
+      )
+      expect_identical(
+        object = sample_ids(result),
+        expected = paste0("Sample_", 1:4)
+      )
+      expect_identical(
+        object = rownames(taxonomy(result)),
+        expected = paste0("Phylum_", 1:3)
+      )
+      expect_identical(
+        object = colnames(taxonomy(result)),
+        expected = "Phylum"
+      )
     })
 
     test_that("grouping by genus", {
@@ -167,6 +183,28 @@ test_that("group features by taxonomy works", {
       result <- group_features_by_taxonomy(mpd, level = "Genus")
 
       expect_equal_ignoring(result, expected, fields = "provenance")
+      expect_identical(
+        object = feature_ids(result),
+        expected = c(
+          "Phylum_1;Genus_1",
+          "Phylum_1;Genus_2",
+          "Phylum_2;Genus_3",
+          "Phylum_2;Genus_4",
+          "Phylum_3;Genus_5"
+        )
+      )
+      expect_identical(
+        object = sample_ids(result),
+        expected = paste0("Sample_", 1:4)
+      )
+      expect_identical(
+        object = rownames(taxonomy(result)),
+        expected = feature_ids(result)
+      )
+      expect_identical(
+        object = colnames(taxonomy(result)),
+        expected = c("Phylum", "Genus")
+      )
     })
 
     test_that("grouping by species", {

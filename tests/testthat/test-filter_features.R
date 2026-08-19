@@ -65,6 +65,32 @@ describe("filtering", {
   }
 
   describe("filtering features", {
+    it("updates feature IDs, doesn't touch sample and tax IDs", {
+      x <- test_micropraxis_object()
+
+      result <- filter_features(
+        x,
+        where = c(FALSE, TRUE, TRUE, FALSE, FALSE, TRUE)
+      )
+
+      expect_identical(
+        object = feature_ids(result),
+        expected = c("Feature_2", "Feature_3", "Feature_6")
+      )
+      expect_identical(
+        object = sample_ids(result),
+        expected = paste0("Sample_", 1:4)
+      )
+      expect_identical(
+        object = rownames(taxonomy(result)),
+        expected = c("Feature_2", "Feature_3", "Feature_6")
+      )
+      expect_identical(
+        object = colnames(taxonomy(result)),
+        expected = c("Phylum", "Genus", "Species")
+      )
+    })
+
     it("fails if where isn't a logical vector", {
       x <- test_micropraxis_object()
 
