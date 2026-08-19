@@ -17,3 +17,21 @@ Requires R >= 4.1 (released May 2021). This is for the pipe (`|>`) operator, and
 
 - ggplot2
 - vegan
+
+## Development
+
+For code style, testing conventions, git hygiene, and other contribution rules, see [AGENTS.md](./AGENTS.md). For the reasoning behind past design decisions, see [ARCHITECTURE.md](./ARCHITECTURE.md). The rest of this section is setup and operational notes.
+
+### Citations
+
+If you update the citations bibtex files, be sure to re-run the `just generate_citations_data` recipe.
+
+### Vendored Code
+
+Last update of linda, winsorize, and other MicrobiomeStat functions was against commit 11fb6e01f271c11bd8f6f1a97ad5a13908ab19a0, which was from Jun 6, 2026.
+
+### Parallel Tests
+
+We have parallel tests enabled (see the DESCRIPTION file). If you want to control the number of CPUs, edit your `~/.Renviron` with something like `TESTTHAT_CPUS=4`.
+
+If you're using the justfile, then do `TESTTHAT_CPUS=4 just test_O2_debug_native`, etc.

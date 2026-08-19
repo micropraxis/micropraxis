@@ -1,6 +1,8 @@
 # AGENTS.md
 
-Guidelines for AI coding assistants operating on this repository.
+Guidelines for contributors to this repository, human or AI. Anything binding on how code is written, organized, tested, documented, or
+committed lives here, regardless of who or what is doing the committing. A short section at the end covers mechanics specific to AI coding
+assistants.
 
 ## Character Encoding
 
@@ -17,6 +19,15 @@ In source files (R, C++, headers), restrict all code, identifiers, and comments 
 - Preserve existing comments. Do not remove, rewrite, relocate, or shorten existing comments unless the task explicitly requires updating the documented behaviour or the comment is demonstrably incorrect.
 - Inline rationale, don't append it. If you would include "Notes", "Design Decisions", "Caveats", or similar sections in your response, place that content as comments adjacent to the relevant code or tests instead. Comments should explain why something is implemented a particular way, documenting assumptions, invariants, edge cases, and non-obvious testing rationale, not restate what the code already does.
 - No placeholders. All generated code must be complete and functional. Do not emit `# TODO: implement` stubs.
+
+### S3 Classes
+
+All package classes are prefixed with `micropraxis_` and all package classes have `micropraxis` as their most granular class label. This gives:
+
+- `inherits(x, "micropraxis")`: broad package guard
+- `inherits(x, "micropraxis_whatever")`: specific type check
+- No collision risk on any of our class names
+- Dispatch works as you might expect
 
 ## File Organization
 
@@ -60,15 +71,27 @@ describe("scalar multiplication", {
 - Wrap roxygen2 comments at 80 characters.
 - Use sentence case for headings and US English spelling.
 
+## Git Hygiene
+
+- Keep commits small and purposeful. Ideally, each one should represent a single logical change and leave the codebase in a working state. Write subject lines as imperative verb phrases ("Add", "Fix", "Remove") and use the body to explain why when it isn't obvious from the diff.
+- Before opening a PR or pushing to `main`, do a quick rebase pass: squash fixups, drop noise, reorder where it helps. The goal is a history that reads like a series of decisions rather than a work diary. If the subject line describes multiple logical units, that's often a sign to split the commit.
+- Commit only project files; handle editor artifacts and local config in your global gitignore.
+- The commits in this repo are (mostly) a reasonable style reference.
+
 ## Workflow Instructions
 
-- If file editing tools are disabled or unavailable, provide the full code or documentation snippet(s) directly in the chat along with clear instructions on where to insert them.
 - Always check the `justfile` first before running commands. Only use ad-hoc `Rscript --vanilla -e` if no `just` recipe fits. Do not create temporary `.R` files.
+
+### AI-Assistant-Specific Mechanics
+
+- If file editing tools are disabled or unavailable, provide the full code or documentation snippet(s) directly in the chat along with clear instructions on where to insert them.
+- Treat AI-generated output the way you would a patch from an unfamiliar contributor: read it, understand it, and own it before committing.
 
 ### Preferred Commands
 
 - Test R: `just test_O2_debug_native` (_Avoid_ `just test`—lacks C++ optimizations)
 - Test single R file: `just test_file <id>` (e.g., `just test_file transform`)
+  - If multiple R files need to be tested, prefer `just test_O2_debug_native`, as it will be faster and the output will be simpler.
 - Test C++: `just test_cpp`
 - Document: `just document`
 - Lint: `just lint` or `just lint_file <file>`

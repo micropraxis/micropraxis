@@ -1,5 +1,7 @@
 # Architecture
 
+This is a decision log: the reasoning behind changes, and what changed, in the order it happened. It is not a statement of current rules -- for those, see [AGENTS.md](./AGENTS.md), which is the source of truth for code style, file organization, testing, and documentation conventions. Entries here may reference a rule without restating it.
+
 ## Decision Log
 
 ### 2026-07-21
@@ -42,11 +44,9 @@
 
 ### 2026-08-03
 
-- Remove `R/generics.R`.
-  - Cross-class generics (accessors like `feature_count()`, algorithms like `shannon()`) are now one-file-per-generic: the generic definition, `.default`, and every class method live together (e.g. `R/feature_count.R` holds `feature_count`, `feature_count.default`, `feature_count.wibble`, `feature_count.wobble`).
-  - Originally, accessor generics lived in `R/generics.R` with their implementations scattered across each class's own file. This matched the file-organization rule of thumb ("if understanding one implementation requires reading the others, keep them together") for accessors with a single implementer, but broke down once accessors and algorithms gained multiple class methods that need to stay behaviourally consistent (same edge-case handling, same return type, same NA policy). At that point understanding one method requires reading the others, which by the same rule of thumb means they belong together, not split across a generics file and multiple class files.
-  - Class-intrinsic generics (`print.*`, `format.*`, `summary.*`, `is.*`, constructors, validators) are the one exception and stay in the class file, since there's nothing cross-class to keep consistent. A `micropraxis` object's `print` method has no consistency relationship to a `community_estimates` object's `print` method.
-  - Applies from the first implementation of a cross-class generic, even before a second class method exists, so file placement never depends on a judgment call about "is this worth its own file yet."
+- Removed `R/generics.R`; cross-class generics moved to one-file-per-generic (current rule: AGENTS.md, File Organization).
+  - Accessor generics previously lived in `R/generics.R` with implementations scattered across each class's own file. That worked while each accessor had a single implementer, but broke down once generics gained multiple class methods that need to stay behaviourally consistent (same edge-case handling, same return type, same NA policy) -- at that point, understanding one method requires reading the others, which is the condition under which they belong together rather than split across files.
+  - (Should be) applied retroactively to every cross-class generic, including ones with only one implementer so far, so file placement never depends on a judgment call about "is this worth its own file yet."
 
 ### 2026-08-19
 
