@@ -35,7 +35,7 @@
       $provenance
       micropraxis(counts = matrix(runif(1, 100, n = nsamples * nfeatures), nrow = nsamples, ncol = nfeatures, dimnames = list(paste0("sample_", seq_len(nsamples)), paste0("feature_", seq_len(nfeatures)))), sample_data = data.frame(day = rep(c(0, 7, 14), each = 9), dose = rep(rep(c("Low", "Medium", "High"), each = 3), times = 3), subject = rep(paste0("Subj_", seq_len(9)), times = 3), row.names = paste0("sample_", seq_len(27)))) |>
         clr(base = 2) |>
-        linda(fixed_effects = "~ day") 
+        linda(fixed_effects = ~day) 
       
       attr(,"class")
       [1] "micropraxis_linda" "micropraxis"      
@@ -89,7 +89,7 @@
       $provenance
       micropraxis(counts = matrix(runif(1, 100, n = nsamples * nfeatures), nrow = nsamples, ncol = nfeatures, dimnames = list(paste0("sample_", seq_len(nsamples)), paste0("feature_", seq_len(nfeatures)))), sample_data = data.frame(day = rep(c(0, 7, 14), each = 9), dose = rep(rep(c("Low", "Medium", "High"), each = 3), times = 3), subject = rep(paste0("Subj_", seq_len(9)), times = 3), row.names = paste0("sample_", seq_len(27)))) |>
         clr(base = 2) |>
-        linda(fixed_effects = "~ dose") 
+        linda(fixed_effects = ~dose) 
       
       attr(,"class")
       [1] "micropraxis_linda" "micropraxis"      
@@ -155,7 +155,7 @@
       $provenance
       micropraxis(counts = matrix(runif(1, 100, n = nsamples * nfeatures), nrow = nsamples, ncol = nfeatures, dimnames = list(paste0("sample_", seq_len(nsamples)), paste0("feature_", seq_len(nfeatures)))), sample_data = data.frame(day = rep(c(0, 7, 14), each = 9), dose = rep(rep(c("Low", "Medium", "High"), each = 3), times = 3), subject = rep(paste0("Subj_", seq_len(9)), times = 3), row.names = paste0("sample_", seq_len(27)))) |>
         clr(base = 2) |>
-        linda(fixed_effects = "~ day + dose") 
+        linda(fixed_effects = ~day + dose) 
       
       attr(,"class")
       [1] "micropraxis_linda" "micropraxis"      
@@ -230,7 +230,7 @@
       $provenance
       micropraxis(counts = matrix(runif(1, 100, n = nsamples * nfeatures), nrow = nsamples, ncol = nfeatures, dimnames = list(paste0("sample_", seq_len(nsamples)), paste0("feature_", seq_len(nfeatures)))), sample_data = data.frame(day = rep(c(0, 7, 14), each = 9), dose = rep(rep(c("Low", "Medium", "High"), each = 3), times = 3), subject = rep(paste0("Subj_", seq_len(9)), times = 3), row.names = paste0("sample_", seq_len(27)))) |>
         clr(base = 2) |>
-        linda(fixed_effects = "~ day + dose", random_effects = "~ 1 | subject") 
+        linda(fixed_effects = ~day + dose, random_effects = ~1 | subject) 
       
       attr(,"class")
       [1] "micropraxis_linda" "micropraxis"      

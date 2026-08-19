@@ -27,8 +27,8 @@ describe("linda", {
 
     result <- micropraxis::linda(
       x,
-      fixed_effects = "~ Smoke + Sex",
-      random_effects = "~ 1 | SubjectID",
+      fixed_effects = ~ Smoke + Sex,
+      random_effects = ~ 1 | SubjectID,
       p_adjustment_method = "BH"
     )
 
@@ -200,11 +200,94 @@ describe("linda", {
     )
   }
 
-  test_linda__basic_fixed_effects <- "~ Group"
+  test_linda__basic_fixed_effects <- ~Group
 
   # Validation -----------------------------------------------------------------
 
   # LinDA has some rules about the data. Let's check that these are enforced.
+
+  describe("effects formulas", {
+    it("accepts one-sided fixed-effects formulas", {
+      x <- test_linda__make_mpd() |> clr(base = 2)
+
+      result <- linda(x, fixed_effects = ~Group)
+
+      expect_s3_class(result, "micropraxis_linda")
+    })
+
+    it("accepts NULL random effects", {
+      x <- test_linda__make_mpd() |> clr(base = 2)
+
+      result <- linda(
+        x,
+        fixed_effects = ~Group,
+        random_effects = NULL
+      )
+
+      expect_equal(
+        object = result$fit_diagnostics$model_type,
+        expected = "linear fixed-effects model"
+      )
+    })
+
+    it("rejects character fixed effects", {
+      x <- test_linda__make_mpd() |> clr(base = 2)
+
+      expect_error(
+        linda(x, fixed_effects = "~ Group"),
+        regexp = "`fixed_effects` must be a one-sided formula",
+        class = "micropraxis_assertion_error"
+      )
+    })
+
+    it("rejects two-sided fixed-effects formulas", {
+      x <- test_linda__make_mpd() |> clr(base = 2)
+
+      expect_error(
+        linda(x, fixed_effects = response ~ Group),
+        regexp = "`fixed_effects` must be a one-sided formula",
+        class = "micropraxis_assertion_error"
+      )
+    })
+
+    it("rejects character random effects", {
+      x <- test_linda__make_mpd() |> clr(base = 2)
+
+      expect_error(
+        linda(
+          x,
+          fixed_effects = ~Group,
+          random_effects = "~ 1 | Individual"
+        ),
+        regexp = "`random_effects` must be a one-sided formula",
+        class = "micropraxis_assertion_error"
+      )
+    })
+
+    it("rejects two-sided random-effects formulas", {
+      x <- test_linda__make_mpd() |> clr(base = 2)
+
+      expect_error(
+        linda(
+          x,
+          fixed_effects = ~Group,
+          random_effects = response ~ 1 | Individual
+        ),
+        regexp = "`random_effects` must be a one-sided formula",
+        class = "micropraxis_assertion_error"
+      )
+    })
+
+    it("uses functions from the fixed-effects formula environment", {
+      x <- test_linda__make_mpd() |> clr(base = 2)
+      identity_effect <- function(value) value
+      fixed_effects <- ~ identity_effect(Days)
+
+      result <- linda(x, fixed_effects = fixed_effects)
+
+      expect_true("identity_effect(Days)" %in% result$variables)
+    })
+  })
 
   test_that("linda throws if any counts are NA", {
     x <- test_linda__make_mpd()
@@ -217,7 +300,7 @@ describe("linda", {
     expect_error(
       linda(
         x,
-        fixed_effects = "~ Group",
+        fixed_effects = ~Group,
         random_effects = NULL,
         p_adjustment_method = "BH"
       ),
@@ -230,7 +313,7 @@ describe("linda", {
 
     expect_error(
       # Group is in there BadVar is not
-      linda(x, fixed_effects = "~ Group + BadVar"),
+      linda(x, fixed_effects = ~ Group + BadVar),
       class = "micropraxis_assertion_error"
     )
   })
@@ -240,7 +323,7 @@ describe("linda", {
 
     expect_error(
       # Group is in there BadVar is not
-      linda(x, fixed_effects = "~ BadVar"),
+      linda(x, fixed_effects = ~BadVar),
       class = "micropraxis_assertion_error"
     )
   })
@@ -252,8 +335,8 @@ describe("linda", {
       # Group is in there BadVar is not
       linda(
         x,
-        fixed_effects = "~ Group",
-        random_effects = "~ Individual + BadVar"
+        fixed_effects = ~Group,
+        random_effects = ~ Individual + BadVar
       ),
       class = "micropraxis_assertion_error"
     )
@@ -266,8 +349,8 @@ describe("linda", {
       # Group is in there BadVar is not
       linda(
         x,
-        fixed_effects = "~ Group",
-        random_effects = "~ BadVar"
+        fixed_effects = ~Group,
+        random_effects = ~BadVar
       ),
       class = "micropraxis_assertion_error"
     )
@@ -324,7 +407,7 @@ describe("linda", {
       x$sample_data$Group[1] <- NA
 
       expect_error(
-        linda(x, fixed_effects = "~ Group"),
+        linda(x, fixed_effects = ~Group),
         class = "micropraxis_assertion_error",
         regexp = "Group"
       )
@@ -336,7 +419,7 @@ describe("linda", {
       x$sample_data$Individual[1] <- NA
 
       expect_error(
-        linda(x, fixed_effects = "~ Group", random_effects = "~ Individual"),
+        linda(x, fixed_effects = ~Group, random_effects = ~Individual),
         class = "micropraxis_assertion_error",
         regexp = "Individual"
       )
@@ -347,7 +430,7 @@ describe("linda", {
     result <- test_linda__make_mpd() |>
       clr(base = 2) |>
       linda(
-        fixed_effects = "~ Group",
+        fixed_effects = ~Group,
         random_effects = NULL,
         p_adjustment_method = "BH"
       )
@@ -360,7 +443,7 @@ describe("linda", {
     result <- test_linda__make_mpd() |>
       clr(base = 2) |>
       linda(
-        fixed_effects = "~ Group",
+        fixed_effects = ~Group,
         random_effects = NULL,
         p_adjustment_method = "BH"
       )
@@ -371,7 +454,7 @@ describe("linda", {
       result,
       step = "linda",
       args = list(
-        fixed_effects = "~ Group",
+        fixed_effects = ~Group,
         random_effects = NULL,
         p_adjustment_method = "BH"
       )
@@ -425,19 +508,19 @@ describe("linda", {
 
     describe("without random effects", {
       it("formats a single fixed-effect coefficient", {
-        y <- x |> linda(fixed_effects = "~ day")
+        y <- x |> linda(fixed_effects = ~day)
 
         snapshot_format(y) |> expect_snapshot()
       })
 
       it("formats multiple coefficients from one categorical predictor", {
-        y <- x |> linda(fixed_effects = "~ dose")
+        y <- x |> linda(fixed_effects = ~dose)
 
         snapshot_format(y) |> expect_snapshot()
       })
 
       it("formats coefficients from multiple fixed-effect predictors", {
-        y <- x |> linda(fixed_effects = "~ day + dose")
+        y <- x |> linda(fixed_effects = ~ day + dose)
 
         snapshot_format(y) |> expect_snapshot()
       })
@@ -447,8 +530,8 @@ describe("linda", {
       it("formats mixed-model results consistently with fixed-effect results", {
         y <- x |>
           linda(
-            fixed_effects = "~ day + dose",
-            random_effects = "~ 1 | subject"
+            fixed_effects = ~ day + dose,
+            random_effects = ~ 1 | subject
           )
 
         snapshot_format(y) |> expect_snapshot()
@@ -459,8 +542,8 @@ describe("linda", {
       it("outputs tidy data frame, e.g., for ggplot2", {
         y <- x |>
           linda(
-            fixed_effects = "~ day + dose",
-            random_effects = "~ 1 | subject"
+            fixed_effects = ~ day + dose,
+            random_effects = ~ 1 | subject
           )
 
         y_df <- as.data.frame(y)
@@ -503,8 +586,8 @@ describe("linda", {
       expect_error(
         linda(
           y,
-          fixed_effects = "~ day + dose",
-          random_effects = "~ 1 | subject"
+          fixed_effects = ~ day + dose,
+          random_effects = ~ 1 | subject
         ),
         class = "micropraxis_dispatch_error"
       )

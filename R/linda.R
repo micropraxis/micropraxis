@@ -58,25 +58,39 @@ lme_coef_to_lmerTest_coef <- function(lme_coef) {
   lme_coef
 }
 
-# Get all the variable names from a formula. Assumes they look something like
-# this:
-#
-#   fixed_effects = "~ Smoke + Sex",
-#   random_effects = "~ 1 | SubjectID",
-#
-# which are the ones from the test file.
-#
-# Only fixed effects are required. Pass NULL for random effects if there are
-# none.
-#
+# LinDA supplies its own response, so effects must be one-sided formulas.
+validate_linda_effects_formula <- function(formula, argument) {
+  if (!inherits(formula, "formula") || length(formula) != 2) {
+    stop_assertion(
+      paste0(
+        "`",
+        argument,
+        "` must be a one-sided formula, such as `~ Day + Dose`."
+      ),
+      call = "linda"
+    )
+  }
+
+  invisible(formula)
+}
+
+# Add LinDA's internal response without converting the user's parsed expression
+# to character and back. Retaining the environment allows formula-local helper
+# functions to remain available during model evaluation.
+formula_with_response <- function(formula, response) {
+  stats::as.formula(
+    call("~", as.name(response), formula[[2]]),
+    env = environment(formula)
+  )
+}
+
+# Get all the variable names from the fixed- and random-effects formulas. Only
+# fixed effects are required. Pass NULL for random effects if there are none.
 all_variables <- function(fixed_effects, random_effects) {
   if (is.null(random_effects)) {
-    all.vars(stats::as.formula(fixed_effects))
+    all.vars(fixed_effects)
   } else {
-    c(
-      all.vars(stats::as.formula(fixed_effects)),
-      all.vars(stats::as.formula(random_effects))
-    )
+    c(all.vars(fixed_effects), all.vars(random_effects))
   }
 }
 
@@ -110,11 +124,12 @@ bind_lm_summary_coefs <- function(fit) {
 #'
 #' @param x An `mpd` object
 #'
-#' @param fixed_effects A formula specifying fixed effects of the model
+#' @param fixed_effects A one-sided formula specifying the fixed effects of the
+#'   model, such as `~ Day + Dose`.
 #'
-#' @param random_effects A formula specifying any random effects of the model.
-#' Pass \code{NULL} if you don't have any random effects in your model. (Default
-#' \code{NULL})
+#' @param random_effects A one-sided formula specifying any random effects of
+#'   the model, such as `~ 1 | SubjectID`. Pass `NULL` if the model has no random
+#'   effects. The default is `NULL`.
 #'
 #' @param p_adjustment_method Character; p-value adjusting approach. See R
 #' function p.adjust. Default is 'BH'.
@@ -165,6 +180,17 @@ linda.micropraxis_mpd <- function(
 
   # TODO: this call should be linda
   assert_data_type(x, allowed = "clr", call = "linda")
+
+  validate_linda_effects_formula(
+    formula = fixed_effects,
+    argument = "fixed_effects"
+  )
+  if (!is.null(random_effects)) {
+    validate_linda_effects_formula(
+      formula = random_effects,
+      argument = "random_effects"
+    )
+  }
 
   # Here are a bunch of to dos that the original code does. Many of these will
   # be handled in earier steps in this package, but I'm putting them all down
@@ -276,8 +302,10 @@ linda.micropraxis_mpd <- function(
   #
   # Fit linear models or linear mixed effects models
   if (!random.effect) {
+    fixed_formula <- formula_with_response(fixed_effects, response = "W")
+    model_data <- c(list(W = W), as.list(Z))
     fit <- withCallingHandlers(
-      stats::lm(stats::as.formula(paste0("W", fixed_effects)), Z),
+      stats::lm(fixed_formula, data = model_data),
       message = function(cond) invokeRestart("muffleMessage")
     )
     res <- bind_lm_summary_coefs(fit)
@@ -292,17 +320,9 @@ linda.micropraxis_mpd <- function(
       warns <- character(0)
       fit <- withCallingHandlers(
         nlme::lme(
-          fixed = stats::as.formula(
-            paste0("w", fixed_effects),
-            env = parent.frame()
-          ),
+          fixed = formula_with_response(fixed_effects, response = "w"),
           data = Z_local,
-          # TODO: put an assertion that random_effects isn't null. It
-          # _shouldn't_ be since we are here, but best to be explicit about it.
-          random = stats::as.formula(
-            paste0("w", random_effects),
-            env = parent.frame()
-          )
+          random = random_effects
         ),
         warning = function(cond) {
           warns <<- c(warns, conditionMessage(cond))

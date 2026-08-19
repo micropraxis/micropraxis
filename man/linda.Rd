@@ -15,11 +15,12 @@ linda(x, fixed_effects, random_effects = NULL, p_adjustment_method = "BH")
 \arguments{
 \item{x}{An \code{mpd} object}
 
-\item{fixed_effects}{A formula specifying fixed effects of the model}
+\item{fixed_effects}{A one-sided formula specifying the fixed effects of the
+model, such as \code{~ Day + Dose}.}
 
-\item{random_effects}{A formula specifying any random effects of the model.
-Pass \code{NULL} if you don't have any random effects in your model. (Default
-\code{NULL})}
+\item{random_effects}{A one-sided formula specifying any random effects of
+the model, such as \code{~ 1 | SubjectID}. Pass \code{NULL} if the model has no random
+effects. The default is \code{NULL}.}
 
 \item{p_adjustment_method}{Character; p-value adjusting approach. See R
 function p.adjust. Default is 'BH'.}

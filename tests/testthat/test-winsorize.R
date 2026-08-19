@@ -62,8 +62,8 @@ describe("working with LinDA", {
         replace_zeros_linda() |>
         clr(base = 2) |>
         linda(
-          fixed_effects = "~ Smoke + Sex",
-          random_effects = "~ 1 | SubjectID",
+          fixed_effects = ~ Smoke + Sex,
+          random_effects = ~ 1 | SubjectID,
           p_adjustment_method = "BH"
         )
     })

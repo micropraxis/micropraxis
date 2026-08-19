@@ -47,3 +47,10 @@
   - Originally, accessor generics lived in `R/generics.R` with their implementations scattered across each class's own file. This matched the file-organization rule of thumb ("if understanding one implementation requires reading the others, keep them together") for accessors with a single implementer, but broke down once accessors and algorithms gained multiple class methods that need to stay behaviourally consistent (same edge-case handling, same return type, same NA policy). At that point understanding one method requires reading the others, which by the same rule of thumb means they belong together, not split across a generics file and multiple class files.
   - Class-intrinsic generics (`print.*`, `format.*`, `summary.*`, `is.*`, constructors, validators) are the one exception and stay in the class file, since there's nothing cross-class to keep consistent. A `micropraxis` object's `print` method has no consistency relationship to a `community_estimates` object's `print` method.
   - Applies from the first implementation of a cross-class generic, even before a second class method exists, so file placement never depends on a judgment call about "is this worth its own file yet."
+
+### 2026-08-19
+
+- `linda()` accepts one-sided formula objects for `fixed_effects` and `random_effects` rather than character representations of formulas.
+- Character values and two-sided formulas are rejected. LinDA supplies the model response, so allowing users to specify a response would be ambiguous.
+- Formula objects provide the conventional R modeling interface, preserve expressions and their environments, and avoid fragile string construction and parsing. (This is also consistent with the formula interface used by `divnet_community_estimates()`.)
+- Provenance records the evaluated formula objects, consistent with how other evaluated arguments are represented. (This may need to be adjusted in future updates if the provenance objects get too heavy.)
