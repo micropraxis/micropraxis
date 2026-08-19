@@ -49,8 +49,8 @@ y <- x |>
   replace_zeros_linda() |>
   clr(base = 2) |>
   linda(
-    fixed_effects = "~ BodySite + DaysSinceExperimentStart",
-    random_effects = "~ 1 | Subject"
+    fixed_effects = ~ BodySite + DaysSinceExperimentStart,
+    random_effects = ~ 1 | Subject
   )
 lapply(y$output, head)
 ```
