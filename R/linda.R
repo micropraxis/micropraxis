@@ -504,7 +504,11 @@ as.data.frame.micropraxis_linda <- function(x, row.names = NULL, ...) {
   result <- do.call(rbind, tables)
   rownames(result) <- row.names
 
-  # TODO: check that Feature and Variable aren't already colnames...
+  # We control the colnames of the output, so this should never trigger
+  if (any(c("Feature", "Variable") %in% col.names)) {
+    stop_internal("Feature and Variable are already column names in the output")
+  }
+
   # Reorder so the Feature and variable are on the left
   result[, c("Feature", "Variable", col.names)]
 }
