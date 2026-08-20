@@ -107,12 +107,12 @@ do_filter_features <- function(x, where, drop_empty) {
     )
 
     message <- paste0(
-      "some samples in have zero counts after filtering (you should filter out these samples)",
-      "\n",
+      "Some samples in have zero counts after filtering.\n",
+      "You should filter them out first, or pass `drop_empty = TRUE` to this method.\n",
       samples_with_zero_counts
     )
 
-    warn_micropraxis(message)
+    stop_assertion(message)
   }
 
   filtered_x <- x

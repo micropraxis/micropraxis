@@ -421,54 +421,6 @@ describe("filtering", {
             class = "micropraxis_warning"
           )
         })
-
-        it("warns if removing any feature leaves any samples with zero observations", {
-          x <- micropraxis(
-            counts = matrix(
-              # fmt: skip
-              c(
-                0, 1, 1, 1, # feature 1
-                0, 1, 1, 1, # feature 2
-                1, 1, 1, 1 # feature 3
-              ),
-              nrow = 4,
-              ncol = 3,
-              dimnames = list(
-                Samples = paste0("Sample_", 1:4),
-                Features = paste0("Feature_", 1:3)
-              )
-            )
-          )
-
-          tmp <- environment()
-          expect_warning(
-            tmp$actual <- filter_features(x, where = c(TRUE, TRUE, FALSE)),
-            class = "micropraxis_warning"
-          )
-
-          expected <- micropraxis(
-            counts = matrix(
-              c(
-                0,
-                1,
-                1,
-                1,
-                0,
-                1,
-                1,
-                1
-              ),
-              nrow = 4,
-              ncol = 2,
-              dimnames = list(
-                Samples = paste0("Sample_", 1:4),
-                Features = paste0("Feature_", 1:2)
-              )
-            )
-          )
-
-          expect_equal_ignoring(tmp$actual, expected, fields = "provenance")
-        })
       })
     })
 
@@ -521,5 +473,33 @@ describe("filtering", {
     })
 
     describe("state", {})
+  })
+
+  describe("drop_empty", {
+    describe("drop_empty is FALSE", {
+      it("throws if removing any feature leaves any samples with zero observations", {
+        x <- micropraxis(
+          counts = matrix(
+            # fmt: skip
+            c(
+              0, 1, 1, 1, # feature 1
+              0, 1, 1, 1, # feature 2
+              1, 1, 1, 1 # feature 3
+            ),
+            nrow = 4,
+            ncol = 3,
+            dimnames = list(
+              Samples = paste0("Sample_", 1:4),
+              Features = paste0("Feature_", 1:3)
+            )
+          )
+        )
+
+        expect_error(
+          tmp$actual <- filter_features(x, where = c(TRUE, TRUE, FALSE)),
+          class = "micropraxis_assertion_error"
+        )
+      })
+    })
   })
 })

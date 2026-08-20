@@ -88,6 +88,8 @@ do_filter_samples <- function(x, where, drop_empty) {
 
   filtered_counts <- counts(x)[where, , drop = FALSE]
 
+  # Note: the sum method is okay here since this is only allowed to run on zero
+  # or positive count values.
   if (any(colSums(filtered_counts) == 0)) {
     feature_ids <- colnames(filtered_counts)[colSums(filtered_counts) == 0]
 
@@ -97,12 +99,12 @@ do_filter_samples <- function(x, where, drop_empty) {
     )
 
     message <- paste0(
-      "some features in have zero counts after filtering (you should filter out these features)",
-      "\n",
+      "Some features in have zero counts after filtering\n",
+      "You should filter them out first, or pass `drop_empty = TRUE` to this method.\n",
       features_with_zero_counts
     )
 
-    warn_micropraxis(message)
+    stop_assertion(message)
   }
 
   filtered_x <- x

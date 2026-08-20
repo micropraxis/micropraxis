@@ -342,51 +342,6 @@ describe("filtering", {
             class = "micropraxis_warning"
           )
         })
-
-        it("warns if removing any sample leaves any features with zero observations", {
-          x <- micropraxis(
-            counts = matrix(
-              # fmt: skip
-              c(
-                0, 0, 1, 1, # feature 1
-                1, 1, 1, 1 # feature 2
-              ),
-              nrow = 4,
-              ncol = 2,
-              dimnames = list(
-                Samples = paste0("Sample_", 1:4),
-                Features = paste0("Feature_", 1:2)
-              )
-            )
-          )
-
-          tmp <- environment()
-          expect_warning(
-            tmp$actual <- filter_samples(
-              x,
-              where = c(TRUE, TRUE, FALSE, FALSE)
-            ),
-            class = "micropraxis_warning"
-          )
-
-          expected <- micropraxis(
-            counts = matrix(
-              # fmt: skip
-              c(
-                0, 0, # feature 1
-                1, 1  # feature 2
-              ),
-              nrow = 2,
-              ncol = 2,
-              dimnames = list(
-                Samples = paste0("Sample_", 1:2),
-                Features = paste0("Feature_", 1:2)
-              )
-            )
-          )
-
-          expect_equal_ignoring(tmp$actual, expected, fields = "provenance")
-        })
       })
     })
 
@@ -437,5 +392,35 @@ describe("filtering", {
     })
 
     describe("state", {})
+  })
+
+  describe("drop_empty", {
+    describe("drop_empty is FALSE", {
+      it("throws if removing any sample leaves any features with zero observations", {
+        x <- micropraxis(
+          counts = matrix(
+            # fmt: skip
+            c(
+              0, 0, 1, 1, # feature 1
+              1, 1, 1, 1 # feature 2
+            ),
+            nrow = 4,
+            ncol = 2,
+            dimnames = list(
+              Samples = paste0("Sample_", 1:4),
+              Features = paste0("Feature_", 1:2)
+            )
+          )
+        )
+
+        expect_error(
+          filter_samples(
+            x,
+            where = c(TRUE, TRUE, FALSE, FALSE)
+          ),
+          class = "micropraxis_assertion_error"
+        )
+      })
+    })
   })
 })
