@@ -6,16 +6,18 @@
 \alias{filter_samples.micropraxis_mpd}
 \title{Filter samples}
 \usage{
-filter_samples(x, where)
+filter_samples(x, where, drop_empty = FALSE)
 
-\method{filter_samples}{default}(x, where)
+\method{filter_samples}{default}(x, where, drop_empty = FALSE)
 
-\method{filter_samples}{micropraxis_mpd}(x, where)
+\method{filter_samples}{micropraxis_mpd}(x, where, drop_empty = FALSE)
 }
 \arguments{
 \item{x}{An object}
 
 \item{where}{A logical vector or predicate function used to filter samples}
+
+\item{drop_empty}{Whether to drop empty features.}
 }
 \description{
 Filter samples

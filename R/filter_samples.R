@@ -4,14 +4,18 @@
 #'
 #' @param where A logical vector or predicate function used to filter samples
 #'
+#' @param drop_empty Whether to drop empty features.
+#'
 #' @export
 #'
-filter_samples <- function(x, where) UseMethod("filter_samples")
+filter_samples <- function(x, where, drop_empty = FALSE) {
+  UseMethod("filter_samples")
+}
 
 #' @rdname filter_samples
 #' @export
 #'
-filter_samples.default <- function(x, where) {
+filter_samples.default <- function(x, where, drop_empty = FALSE) {
   stop_dispatch(
     generic = "filter_samples",
     actual_class = class(x),
@@ -23,7 +27,7 @@ filter_samples.default <- function(x, where) {
 #' @rdname filter_samples
 #' @export
 #'
-filter_samples.micropraxis_mpd <- function(x, where) {
+filter_samples.micropraxis_mpd <- function(x, where, drop_empty = FALSE) {
   validate_mpd(x)
 
   # TODO: assert data type, and other restrictions
@@ -31,10 +35,10 @@ filter_samples.micropraxis_mpd <- function(x, where) {
   where_expression <- substitute(where)
 
   x |>
-    do_filter_samples(where) |>
+    do_filter_samples(where, drop_empty) |>
     add_step(
       step = "filter_samples",
-      args = list(where = where),
+      args = list(where = where, drop_empty = drop_empty),
       call = match.call()
     ) |>
     audit_mpd()
@@ -48,7 +52,7 @@ filter_samples.micropraxis_mpd <- function(x, where) {
 # provenance. Those stay the responsibility of whichever public generic
 # calls this, since only the caller knows the "real" user-facing argument
 # (e.g. `keep` vs `where`) that should be recorded.
-do_filter_samples <- function(x, where) {
+do_filter_samples <- function(x, where, drop_empty) {
   nsamples <- nrow(counts(x))
 
   if (is.function(where)) {

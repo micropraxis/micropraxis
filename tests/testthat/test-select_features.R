@@ -377,7 +377,8 @@ describe("selecting", {
           result,
           step = "select_features",
           args = list(
-            keep = c("feature_1", "feature_3", "feature_4", "feature_6")
+            keep = c("feature_1", "feature_3", "feature_4", "feature_6"),
+            drop_empty = FALSE
           )
         )
 
@@ -386,7 +387,7 @@ describe("selecting", {
         expect_provenance_step(
           result,
           step = "select_features",
-          args = list(keep = 2:4)
+          args = list(keep = 2:4, drop_empty = FALSE)
         )
 
         result <- select_features(
@@ -397,7 +398,7 @@ describe("selecting", {
         expect_provenance_step(
           result,
           step = "select_features",
-          args = list(keep = c("feature_4", "feature_6"))
+          args = list(keep = c("feature_4", "feature_6"), drop_empty = FALSE)
         )
       })
     })

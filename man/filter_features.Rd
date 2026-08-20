@@ -6,17 +6,19 @@
 \alias{filter_features.micropraxis_mpd}
 \title{Filter Features}
 \usage{
-filter_features(x, where)
+filter_features(x, where, drop_empty = FALSE)
 
-\method{filter_features}{default}(x, where)
+\method{filter_features}{default}(x, where, drop_empty = FALSE)
 
-\method{filter_features}{micropraxis_mpd}(x, where)
+\method{filter_features}{micropraxis_mpd}(x, where, drop_empty = FALSE)
 }
 \arguments{
 \item{x}{An object}
 
 \item{where}{A logical vector or predicate function used to filter features.
 The result must retain at least two features.}
+
+\item{drop_empty}{Whether to drop empty features.}
 }
 \description{
 Filter Features

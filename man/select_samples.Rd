@@ -6,16 +6,18 @@
 \alias{select_samples.micropraxis_mpd}
 \title{Select samples}
 \usage{
-select_samples(x, keep)
+select_samples(x, keep, drop_empty = FALSE)
 
-\method{select_samples}{default}(x, keep)
+\method{select_samples}{default}(x, keep, drop_empty = FALSE)
 
-\method{select_samples}{micropraxis_mpd}(x, keep)
+\method{select_samples}{micropraxis_mpd}(x, keep, drop_empty = FALSE)
 }
 \arguments{
 \item{x}{An object}
 
 \item{keep}{TODO}
+
+\item{drop_empty}{Whether to drop empty features.}
 }
 \description{
 Select samples

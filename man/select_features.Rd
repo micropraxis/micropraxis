@@ -6,17 +6,19 @@
 \alias{select_features.micropraxis_mpd}
 \title{Select features}
 \usage{
-select_features(x, keep)
+select_features(x, keep, drop_empty = FALSE)
 
-\method{select_features}{default}(x, keep)
+\method{select_features}{default}(x, keep, drop_empty = FALSE)
 
-\method{select_features}{micropraxis_mpd}(x, keep)
+\method{select_features}{micropraxis_mpd}(x, keep, drop_empty = FALSE)
 }
 \arguments{
 \item{x}{An object}
 
 \item{keep}{A character vector of feature IDs or numeric vector of feature
 indices to retain. At least two features must be selected.}
+
+\item{drop_empty}{Whether to drop empty features.}
 }
 \description{
 Select features

@@ -4,14 +4,18 @@
 #'
 #' @param keep TODO
 #'
+#' @param drop_empty Whether to drop empty features.
+#'
 #' @export
 #'
-select_samples <- function(x, keep) UseMethod("select_samples")
+select_samples <- function(x, keep, drop_empty = FALSE) {
+  UseMethod("select_samples")
+}
 
 #' @rdname select_samples
 #' @export
 #'
-select_samples.default <- function(x, keep) {
+select_samples.default <- function(x, keep, drop_empty = FALSE) {
   stop_dispatch(
     generic = "select_samples",
     actual_class = class(x),
@@ -22,7 +26,7 @@ select_samples.default <- function(x, keep) {
 #' @rdname select_samples
 #' @export
 #'
-select_samples.micropraxis_mpd <- function(x, keep) {
+select_samples.micropraxis_mpd <- function(x, keep, drop_empty = FALSE) {
   validate_mpd(x)
 
   if (is.function(keep)) {
@@ -76,10 +80,10 @@ select_samples.micropraxis_mpd <- function(x, keep) {
   }
 
   x |>
-    do_filter_samples(where) |>
+    do_filter_samples(where, drop_empty) |>
     add_step(
       step = "select_samples",
-      args = list(keep = keep),
+      args = list(keep = keep, drop_empty = drop_empty),
       call = match.call()
     ) |>
     audit_mpd()

@@ -5,14 +5,18 @@
 #' @param keep A character vector of feature IDs or numeric vector of feature
 #'   indices to retain. At least two features must be selected.
 #'
+#' @param drop_empty Whether to drop empty features.
+#'
 #' @export
 #'
-select_features <- function(x, keep) UseMethod("select_features")
+select_features <- function(x, keep, drop_empty = FALSE) {
+  UseMethod("select_features")
+}
 
 #' @rdname select_features
 #' @export
 #'
-select_features.default <- function(x, keep) {
+select_features.default <- function(x, keep, drop_empty = FALSE) {
   stop_dispatch(
     generic = "select_features",
     actual_class = class(x),
@@ -23,7 +27,7 @@ select_features.default <- function(x, keep) {
 #' @rdname select_features
 #' @export
 #'
-select_features.micropraxis_mpd <- function(x, keep) {
+select_features.micropraxis_mpd <- function(x, keep, drop_empty = FALSE) {
   validate_mpd(x)
 
   if (is.function(keep)) {
@@ -75,10 +79,10 @@ select_features.micropraxis_mpd <- function(x, keep) {
   }
 
   x |>
-    do_filter_features(where) |>
+    do_filter_features(where, drop_empty) |>
     add_step(
       step = "select_features",
-      args = list(keep = keep),
+      args = list(keep = keep, drop_empty = drop_empty),
       call = match.call()
     ) |>
     audit_mpd()

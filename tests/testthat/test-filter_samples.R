@@ -413,7 +413,10 @@ describe("filtering", {
       expect_provenance_step(
         result,
         step = "filter_samples",
-        args = list(where = c(TRUE, FALSE, TRUE, TRUE, FALSE))
+        args = list(
+          where = c(TRUE, FALSE, TRUE, TRUE, FALSE),
+          drop_empty = FALSE
+        )
       )
 
       result <- filter_samples(result, where = c(FALSE, TRUE, TRUE))
@@ -421,7 +424,7 @@ describe("filtering", {
       expect_provenance_step(
         result,
         step = "filter_samples",
-        args = list(where = c(FALSE, TRUE, TRUE))
+        args = list(where = c(FALSE, TRUE, TRUE), drop_empty = FALSE)
       )
 
       result <- filter_samples(result, where = c(FALSE, TRUE))
@@ -429,7 +432,7 @@ describe("filtering", {
       expect_provenance_step(
         result,
         step = "filter_samples",
-        args = list(where = c(FALSE, TRUE))
+        args = list(where = c(FALSE, TRUE), drop_empty = FALSE)
       )
     })
 

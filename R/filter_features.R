@@ -5,14 +5,18 @@
 #' @param where A logical vector or predicate function used to filter features.
 #'   The result must retain at least two features.
 #'
+#' @param drop_empty Whether to drop empty features.
+#'
 #' @export
 #'
-filter_features <- function(x, where) UseMethod("filter_features")
+filter_features <- function(x, where, drop_empty = FALSE) {
+  UseMethod("filter_features")
+}
 
 #' @rdname filter_features
 #' @export
 #'
-filter_features.default <- function(x, where) {
+filter_features.default <- function(x, where, drop_empty = FALSE) {
   stop_dispatch(
     generic = "filter_features",
     actual_class = class(x),
@@ -24,7 +28,7 @@ filter_features.default <- function(x, where) {
 #' @rdname filter_features
 #' @export
 #'
-filter_features.micropraxis_mpd <- function(x, where) {
+filter_features.micropraxis_mpd <- function(x, where, drop_empty = FALSE) {
   validate_mpd(x)
 
   # TODO: assert data type, and other restrictions
@@ -32,10 +36,10 @@ filter_features.micropraxis_mpd <- function(x, where) {
   where_expression <- substitute(where)
 
   x |>
-    do_filter_features(where) |>
+    do_filter_features(where, drop_empty) |>
     add_step(
       step = "filter_features",
-      args = list(where = where),
+      args = list(where = where, drop_empty = drop_empty),
       call = match.call()
     ) |>
     audit_mpd()
@@ -49,7 +53,7 @@ filter_features.micropraxis_mpd <- function(x, where) {
 # provenance. Those stay the responsibility of whichever public generic
 # calls this, since only the caller knows the "real" user-facing argument
 # (e.g. `keep` vs `where`) that should be recorded.
-do_filter_features <- function(x, where) {
+do_filter_features <- function(x, where, drop_empty) {
   nfeatures <- ncol(counts(x))
 
   if (is.function(where)) {
