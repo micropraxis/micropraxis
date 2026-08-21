@@ -98,23 +98,6 @@ do_filter_features <- function(x, where, drop_empty) {
 
   filtered_counts <- counts(x)[, where, drop = FALSE]
 
-  if (any(rowSums(filtered_counts) == 0)) {
-    sample_ids <- rownames(filtered_counts)[rowSums(filtered_counts) == 0]
-
-    samples_with_zero_counts <- paste0(
-      "sample_ids: ",
-      paste(sample_ids, collapse = ", ")
-    )
-
-    message <- paste0(
-      "Some samples in have zero counts after filtering.\n",
-      "You should filter them out first, or pass `drop_empty = TRUE` to this method.\n",
-      samples_with_zero_counts
-    )
-
-    stop_assertion(message)
-  }
-
   filtered_x <- x
   filtered_x$counts <- filtered_counts
 
@@ -130,5 +113,57 @@ do_filter_features <- function(x, where, drop_empty) {
 
   filtered_x$feature_ids <- colnames(filtered_counts)
 
-  filtered_x
+  # We need to see if removing features caused any samples to drop out.
+  #
+  # TODO: document that zero_count_samples is using zero-ish, which should be fine because this should only be working on actual count data...but worth calling out?
+  zero_count_samples <- zero_count_samples(filtered_counts)
+
+  # TODO: validate the drop_empty argument up top before getting here
+  if (length(zero_count_samples) > 0 && isTRUE(drop_empty)) {
+    # TODO: we still need to track the empty samples so that we can track it
+    # in provenance at some point.
+
+    total_samples <- nrow(filtered_counts)
+
+    # We need to convert the list of indices to a boolean
+    keep_these_samples <- rep(TRUE, times = total_samples)
+    keep_these_samples[zero_count_samples] <- FALSE
+
+    # Now, use the do_filter_samples helper, because it will ensure internal
+    # consistency in our return object. (TODO would be nice to have a
+    # do_select_samples so we wouldn't have to do the above conversion.)
+
+    filtered_x |>
+      # You might be wondering why drop_empty = FALSE here. Since this is sort
+      # of like a k-core operation where k=1 on a bipartite graph, it is
+      # impossible for this clean up step to need to recurse (that is, the
+      # following do_filter_samples step should not cause any more features to
+      # drop out to trigger a recursion). So setting drop_empty = FALSE works as
+      # a sort of internal assertion. If the property doesn't hold, then
+      # drop_empty=FALSE will cause the following do_filter_samples to throw,
+      # which will be sort of a confusing error to the user, but at least it
+      # will signal a bug for us rather than silently mess up the data.
+      do_filter_samples(where = keep_these_samples, drop_empty = FALSE)
+  } else if (length(zero_count_samples) > 0) {
+    # If user passed in drop_empty = FALSE, then empty samples become an
+    # error that has to be reported.
+
+    sample_ids <- colnames(filtered_counts)[zero_count_samples]
+
+    samples_with_zero_counts <- paste0(
+      "sample_ids: ",
+      paste(sample_ids, collapse = ", ")
+    )
+
+    message <- paste0(
+      "Some samples in have zero counts after filtering\n",
+      "You should filter them out first, or pass `drop_empty = TRUE` to this method.\n",
+      samples_with_zero_counts
+    )
+
+    stop_assertion(message)
+  } else {
+    # There are no zero count samples
+    filtered_x
+  }
 }
