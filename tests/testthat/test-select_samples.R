@@ -322,7 +322,7 @@ describe("selecting", {
           step = "select_samples",
           args = list(
             keep = c("Sample_1", "Sample_3", "Sample_4"),
-            drop_empty = FALSE
+            drop_empty = TRUE
           )
         )
 
@@ -331,7 +331,7 @@ describe("selecting", {
         expect_provenance_step(
           result,
           step = "select_samples",
-          args = list(keep = 2:3, drop_empty = FALSE)
+          args = list(keep = 2:3, drop_empty = TRUE)
         )
 
         result <- select_samples(result, keep = "Sample_3")
@@ -339,7 +339,7 @@ describe("selecting", {
         expect_provenance_step(
           result,
           step = "select_samples",
-          args = list(keep = "Sample_3", drop_empty = FALSE)
+          args = list(keep = "Sample_3", drop_empty = TRUE)
         )
       })
     })
@@ -355,20 +355,89 @@ describe("selecting", {
             # fmt: skip
             c(
               0, 0, 1, 1, # feature 1
-              1, 1, 1, 1 # feature 2
+              1, 1, 1, 1, # feature 2
+              1, 1, 1, 1 # feature 3
             ),
             nrow = 4,
-            ncol = 2,
+            ncol = 3,
             dimnames = list(
               Samples = paste0("Sample_", 1:4),
-              Features = paste0("Feature_", 1:2)
+              Features = paste0("Feature_", 1:3)
             )
           )
         )
 
         expect_error(
-          select_samples(x, 1:2),
+          select_samples(x, 1:2, drop_empty = FALSE),
           class = "micropraxis_assertion_error"
+        )
+      })
+    })
+
+    describe("drop_empty is TRUE", {
+      sample_ids <- paste0("Sample_", seq_len(5))
+      feature_ids <- paste0("Feature_", seq_len(4))
+      counts <- matrix(
+        # fmt: skip
+        c(
+          # sample 1
+          1, 1, 0, 0,
+          # sample 2
+          1, 1, 0, 0,
+          # sample 3
+          0, 0, 1, 1,
+          # sample 4
+          0, 0, 1, 1,
+          # sample 5
+          0, 0, 1, 1
+        ),
+        nrow = 5,
+        ncol = 4,
+        byrow = TRUE,
+        dimnames = list(
+          Samples = sample_ids,
+          Features = feature_ids
+        )
+      )
+
+      sample_data <- data.frame(
+        Group = c("A", "A", "A", "B", "B"),
+        row.names = sample_ids
+      )
+
+      taxonomy <- data.frame(
+        Phylum = c("P1", "P1", "P2", "P2"),
+        row.names = feature_ids
+      )
+
+      x <- micropraxis(counts, sample_data, taxonomy)
+
+      it("drops any features if removing samples causes them to drop out", {
+        result <- x |>
+          select_samples(3:5, drop_empty = TRUE)
+
+        expected <- micropraxis(
+          counts = counts[3:5, 3:4, drop = FALSE],
+          sample_data = sample_data[3:5, , drop = FALSE],
+          taxonomy = taxonomy[3:4, , drop = FALSE]
+        )
+
+        expect_equal_ignoring(result, expected, fields = "provenance")
+      })
+
+      it("gives the same result as removing the first two features for this example", {
+        expect_equal_ignoring(
+          object = select_samples(
+            x,
+            3:5,
+            drop_empty = TRUE
+          ),
+          expected = select_features(
+            x,
+            3:4,
+            drop_empty = TRUE
+          ),
+          fields = "provenance"
         )
       })
     })

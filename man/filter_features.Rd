@@ -6,11 +6,11 @@
 \alias{filter_features.micropraxis_mpd}
 \title{Filter Features}
 \usage{
-filter_features(x, where, drop_empty = FALSE)
+filter_features(x, where, drop_empty = TRUE)
 
-\method{filter_features}{default}(x, where, drop_empty = FALSE)
+\method{filter_features}{default}(x, where, drop_empty = TRUE)
 
-\method{filter_features}{micropraxis_mpd}(x, where, drop_empty = FALSE)
+\method{filter_features}{micropraxis_mpd}(x, where, drop_empty = TRUE)
 }
 \arguments{
 \item{x}{An object}

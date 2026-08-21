@@ -450,7 +450,7 @@ describe("filtering", {
           step = "filter_features",
           args = list(
             where = c(TRUE, FALSE, TRUE, TRUE, FALSE, TRUE),
-            drop_empty = FALSE
+            drop_empty = TRUE
           )
         )
 
@@ -459,7 +459,7 @@ describe("filtering", {
         expect_provenance_step(
           result,
           step = "filter_features",
-          args = list(where = c(FALSE, TRUE, TRUE, TRUE), drop_empty = FALSE)
+          args = list(where = c(FALSE, TRUE, TRUE, TRUE), drop_empty = TRUE)
         )
 
         result <- filter_features(result, where = c(FALSE, TRUE, TRUE))
@@ -467,7 +467,7 @@ describe("filtering", {
         expect_provenance_step(
           result,
           step = "filter_features",
-          args = list(where = c(FALSE, TRUE, TRUE), drop_empty = FALSE)
+          args = list(where = c(FALSE, TRUE, TRUE), drop_empty = TRUE)
         )
       })
     })
@@ -496,7 +496,7 @@ describe("filtering", {
         )
 
         expect_error(
-          tmp$actual <- filter_features(x, where = c(TRUE, TRUE, FALSE)),
+          filter_features(x, where = c(TRUE, TRUE, FALSE), drop_empty = FALSE),
           class = "micropraxis_assertion_error"
         )
       })

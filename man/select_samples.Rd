@@ -6,11 +6,11 @@
 \alias{select_samples.micropraxis_mpd}
 \title{Select samples}
 \usage{
-select_samples(x, keep, drop_empty = FALSE)
+select_samples(x, keep, drop_empty = TRUE)
 
-\method{select_samples}{default}(x, keep, drop_empty = FALSE)
+\method{select_samples}{default}(x, keep, drop_empty = TRUE)
 
-\method{select_samples}{micropraxis_mpd}(x, keep, drop_empty = FALSE)
+\method{select_samples}{micropraxis_mpd}(x, keep, drop_empty = TRUE)
 }
 \arguments{
 \item{x}{An object}

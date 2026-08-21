@@ -6,11 +6,11 @@
 \alias{select_features.micropraxis_mpd}
 \title{Select features}
 \usage{
-select_features(x, keep, drop_empty = FALSE)
+select_features(x, keep, drop_empty = TRUE)
 
-\method{select_features}{default}(x, keep, drop_empty = FALSE)
+\method{select_features}{default}(x, keep, drop_empty = TRUE)
 
-\method{select_features}{micropraxis_mpd}(x, keep, drop_empty = FALSE)
+\method{select_features}{micropraxis_mpd}(x, keep, drop_empty = TRUE)
 }
 \arguments{
 \item{x}{An object}

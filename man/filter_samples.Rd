@@ -6,11 +6,11 @@
 \alias{filter_samples.micropraxis_mpd}
 \title{Filter samples}
 \usage{
-filter_samples(x, where, drop_empty = FALSE)
+filter_samples(x, where, drop_empty = TRUE)
 
-\method{filter_samples}{default}(x, where, drop_empty = FALSE)
+\method{filter_samples}{default}(x, where, drop_empty = TRUE)
 
-\method{filter_samples}{micropraxis_mpd}(x, where, drop_empty = FALSE)
+\method{filter_samples}{micropraxis_mpd}(x, where, drop_empty = TRUE)
 }
 \arguments{
 \item{x}{An object}

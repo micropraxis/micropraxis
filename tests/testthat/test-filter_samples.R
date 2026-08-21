@@ -338,7 +338,7 @@ describe("filtering", {
           x <- test_micropraxis_object()
 
           expect_warning(
-            x |> filter_samples(where = rep(TRUE, nrow(test_count_table()))),
+            filter_samples(x, where = rep(TRUE, nrow(test_count_table()))),
             class = "micropraxis_warning"
           )
         })
@@ -370,7 +370,7 @@ describe("filtering", {
         step = "filter_samples",
         args = list(
           where = c(TRUE, FALSE, TRUE, TRUE, FALSE),
-          drop_empty = FALSE
+          drop_empty = TRUE
         )
       )
 
@@ -379,7 +379,7 @@ describe("filtering", {
       expect_provenance_step(
         result,
         step = "filter_samples",
-        args = list(where = c(FALSE, TRUE, TRUE), drop_empty = FALSE)
+        args = list(where = c(FALSE, TRUE, TRUE), drop_empty = TRUE)
       )
 
       result <- filter_samples(result, where = c(FALSE, TRUE))
@@ -387,7 +387,7 @@ describe("filtering", {
       expect_provenance_step(
         result,
         step = "filter_samples",
-        args = list(where = c(FALSE, TRUE), drop_empty = FALSE)
+        args = list(where = c(FALSE, TRUE), drop_empty = TRUE)
       )
     })
 
@@ -402,13 +402,14 @@ describe("filtering", {
             # fmt: skip
             c(
               0, 0, 1, 1, # feature 1
-              1, 1, 1, 1 # feature 2
+              1, 1, 1, 1, # feature 2
+              1, 1, 1, 1  # feature 3
             ),
             nrow = 4,
-            ncol = 2,
+            ncol = 3,
             dimnames = list(
               Samples = paste0("Sample_", 1:4),
-              Features = paste0("Feature_", 1:2)
+              Features = paste0("Feature_", 1:3)
             )
           )
         )
@@ -416,7 +417,8 @@ describe("filtering", {
         expect_error(
           filter_samples(
             x,
-            where = c(TRUE, TRUE, FALSE, FALSE)
+            where = c(TRUE, TRUE, FALSE, FALSE),
+            drop_empty = FALSE
           ),
           class = "micropraxis_assertion_error"
         )

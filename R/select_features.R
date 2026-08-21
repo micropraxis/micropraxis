@@ -9,14 +9,14 @@
 #'
 #' @export
 #'
-select_features <- function(x, keep, drop_empty = FALSE) {
+select_features <- function(x, keep, drop_empty = TRUE) {
   UseMethod("select_features")
 }
 
 #' @rdname select_features
 #' @export
 #'
-select_features.default <- function(x, keep, drop_empty = FALSE) {
+select_features.default <- function(x, keep, drop_empty = TRUE) {
   stop_dispatch(
     generic = "select_features",
     actual_class = class(x),
@@ -27,7 +27,7 @@ select_features.default <- function(x, keep, drop_empty = FALSE) {
 #' @rdname select_features
 #' @export
 #'
-select_features.micropraxis_mpd <- function(x, keep, drop_empty = FALSE) {
+select_features.micropraxis_mpd <- function(x, keep, drop_empty = TRUE) {
   validate_mpd(x)
 
   if (is.function(keep)) {

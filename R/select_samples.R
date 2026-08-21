@@ -8,14 +8,14 @@
 #'
 #' @export
 #'
-select_samples <- function(x, keep, drop_empty = FALSE) {
+select_samples <- function(x, keep, drop_empty = TRUE) {
   UseMethod("select_samples")
 }
 
 #' @rdname select_samples
 #' @export
 #'
-select_samples.default <- function(x, keep, drop_empty = FALSE) {
+select_samples.default <- function(x, keep, drop_empty = TRUE) {
   stop_dispatch(
     generic = "select_samples",
     actual_class = class(x),
@@ -26,7 +26,7 @@ select_samples.default <- function(x, keep, drop_empty = FALSE) {
 #' @rdname select_samples
 #' @export
 #'
-select_samples.micropraxis_mpd <- function(x, keep, drop_empty = FALSE) {
+select_samples.micropraxis_mpd <- function(x, keep, drop_empty = TRUE) {
   validate_mpd(x)
 
   if (is.function(keep)) {

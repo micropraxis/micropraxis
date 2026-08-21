@@ -9,14 +9,14 @@
 #'
 #' @export
 #'
-filter_features <- function(x, where, drop_empty = FALSE) {
+filter_features <- function(x, where, drop_empty = TRUE) {
   UseMethod("filter_features")
 }
 
 #' @rdname filter_features
 #' @export
 #'
-filter_features.default <- function(x, where, drop_empty = FALSE) {
+filter_features.default <- function(x, where, drop_empty = TRUE) {
   stop_dispatch(
     generic = "filter_features",
     actual_class = class(x),
@@ -28,7 +28,7 @@ filter_features.default <- function(x, where, drop_empty = FALSE) {
 #' @rdname filter_features
 #' @export
 #'
-filter_features.micropraxis_mpd <- function(x, where, drop_empty = FALSE) {
+filter_features.micropraxis_mpd <- function(x, where, drop_empty = TRUE) {
   validate_mpd(x)
 
   # TODO: assert data type, and other restrictions
