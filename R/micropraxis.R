@@ -181,6 +181,28 @@ check_mpd_fields <- function(x, stop_fn) {
     stop_fn("sample_data must have at least one column")
   }
 
+  if (data_type(x) == "counts") {
+    samples_with_all_zeros <- zero_count_samples(counts)
+    if (length(samples_with_all_zeros) > 0) {
+      msg <- paste(
+        "counts must contain at least one non-zero value per sample. ",
+        "sample indices with all zeros:",
+        paste(samples_with_all_zeros, collapse = ", ")
+      )
+      stop_fn(msg)
+    }
+
+    features_with_all_zeroes <- zero_count_features(counts)
+    if (length(features_with_all_zeroes) > 0) {
+      msg <- paste(
+        "counts must contain at least one non-zero value per feature. ",
+        "feature indices with all zeros:",
+        paste(features_with_all_zeroes, collapse = ", ")
+      )
+      stop_fn(msg)
+    }
+  }
+
   # Taxonomy checks ----------------------------------------------------------
 
   # Users are allowed to pass taxonomy info as a data frame. It's convenient for

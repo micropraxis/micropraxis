@@ -188,6 +188,34 @@ test_that("invalid inputs throw assertion errors", {
 
     test_that("negative counts raise errors", {})
     test_that("proportions raise errors unless user specifies them", {})
+
+    # TODO: test proportions and clr too, though, it's trickier as you can't
+    # directly construct those.
+    describe("when data_type is counts", {
+      test_that("every sample must contain at least one non-zero value", {
+        m <- matrix(
+          c(1, 2, 3, 0, 0, 0),
+          nrow = 2,
+          ncol = 3,
+          byrow = TRUE,
+          dimnames = list(c("s1", "s2"), c("f1", "f2", "f3"))
+        )
+
+        expect_error(micropraxis(m), class = "micropraxis_assertion_error")
+      })
+
+      test_that("every feature must contain at least one non-zero value", {
+        m <- matrix(
+          c(1, 0, 0, 1, 0, 0),
+          nrow = 2,
+          ncol = 3,
+          byrow = FALSE,
+          dimnames = list(c("s1", "s2"), c("f1", "f2", "f3"))
+        )
+
+        expect_error(micropraxis(m), class = "micropraxis_assertion_error")
+      })
+    })
   })
 
   test_that("invalid taxonomy data throws", {

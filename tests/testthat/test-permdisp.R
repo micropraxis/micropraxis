@@ -237,14 +237,20 @@ describe("permdisp", {
 
     describe("edge cases with the grouping variable", {
       starting_data <- function(take_these_samples) {
-        micropraxis(
-          counts = moving_pictures$counts[take_these_samples, , drop = FALSE],
-          sample_data = moving_pictures$sample_data[
-            take_these_samples,
-            ,
-            drop = FALSE
-          ]
-        ) |>
+        counts <- moving_pictures$counts[take_these_samples, , drop = FALSE]
+        features_with_zero_counts <- zero_count_features(counts)
+
+        if (length(features_with_zero_counts) > 0) {
+          counts <- counts[, -features_with_zero_counts, drop = FALSE]
+        }
+
+        sample_data <- moving_pictures$sample_data[
+          take_these_samples,
+          ,
+          drop = FALSE
+        ]
+
+        micropraxis(counts = counts, sample_data = sample_data) |>
           dirichlet_community_estimates(
             replicates = DIRICHLET_REPLICATES,
             pseudocount = 0.5
