@@ -36,7 +36,7 @@ invalid_alpha_object
 However, that `alpha` object breaks all of the package's invariants.  To illustrate this, we can use another internal function `validate_alpha`, which checks a bunch of internal invariants that this class should uphold.
 
 
-```{r}
+```r
 invalid_alpha_object |> micropraxis:::validate_alpha()
 ```
 
