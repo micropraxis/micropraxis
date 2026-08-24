@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: GPL-3.0
+// SPDX-FileCopyrightText: 2026 micropraxis authors
+
 /**
  * LogContext: a plain key/value bag attached to a log message.
  *

@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: GPL-3.0
+// SPDX-FileCopyrightText: 2026 micropraxis authors
+
 /**
  * RngNormal -- C++ standard-library RNG; useful in pure C++ tests outside of R.
  */

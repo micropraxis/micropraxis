@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: GPL-3.0
+// SPDX-FileCopyrightText: 2026 micropraxis authors
+
 #pragma once
 // Toggle this ON/OFF at compile time
 #ifndef ENABLE_SIGNPOSTS

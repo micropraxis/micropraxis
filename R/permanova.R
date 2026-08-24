@@ -1,3 +1,6 @@
+# SPDX-License-Identifier: GPL-3.0
+# SPDX-FileCopyrightText: 2026 micropraxis authors
+
 # Internal `permanova` object constructor. Does no validation.
 new_permanova <- function(
   f_value,

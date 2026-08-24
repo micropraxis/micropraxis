@@ -1,3 +1,6 @@
+# SPDX-License-Identifier: GPL-3.0
+# SPDX-FileCopyrightText: 2026 micropraxis authors
+
 describe("filtering", {
   test_sample_data <- function() {
     data.frame(

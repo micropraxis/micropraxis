@@ -1,3 +1,6 @@
+# SPDX-License-Identifier: GPL-3.0
+# SPDX-FileCopyrightText: 2026 micropraxis authors
+
 describe("checking data and state conditions", {
   it("throws if data isn't counts", {
     # Some log transformed data

@@ -1,4 +1,7 @@
 #!/usr/bin/env sh
+# SPDX-License-Identifier: GPL-3.0
+# SPDX-FileCopyrightText: 2026 micropraxis authors
+
 set -eux
 
 # -- Setup -------------------------------------------------------------------

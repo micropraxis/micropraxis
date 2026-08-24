@@ -1,3 +1,6 @@
+# SPDX-License-Identifier: GPL-3.0
+# SPDX-FileCopyrightText: 2026 micropraxis authors
+
 test_that("fit_aitchison matches original DivNet", {
   shannon <- function(counts) {
     apply(counts, 2, function(a_sample) {

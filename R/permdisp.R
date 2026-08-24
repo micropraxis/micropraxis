@@ -1,3 +1,6 @@
+# SPDX-License-Identifier: GPL-3.0
+# SPDX-FileCopyrightText: 2026 micropraxis authors
+
 # Internal `permdisp` object constructor. Does no validation.
 new_permdisp <- function(
   ordination,

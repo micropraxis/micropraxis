@@ -1,3 +1,6 @@
+# SPDX-License-Identifier: GPL-3.0
+# SPDX-FileCopyrightText: 2026 micropraxis authors
+
 # Creates the `moving_pictures` list dataset bundled with the package.
 # Source: QIIME 2 "Moving Pictures" tutorial
 # (https://amplicon-docs.qiime2.org/en/stable/tutorials/moving-pictures/)

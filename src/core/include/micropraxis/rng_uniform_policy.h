@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: GPL-3.0
+// SPDX-FileCopyrightText: 2026 micropraxis authors
+
 /**
  * "RNG uniform policy" -- A swappable interface for drawing from uniform
  * distributions.

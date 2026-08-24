@@ -1,3 +1,6 @@
+# SPDX-License-Identifier: GPL-3.0
+# SPDX-FileCopyrightText: 2026 micropraxis authors
+
 #' Extract data type
 #' @param x An object from which to extract data type.
 #' @param value The new data type value to assign.

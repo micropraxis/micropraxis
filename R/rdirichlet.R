@@ -1,3 +1,6 @@
+# SPDX-License-Identifier: GPL-3.0
+# SPDX-FileCopyrightText: 2026 micropraxis authors
+
 # This is adapted from ALDEx3 -- MIT License Copyright (c) 2026 ALDEx3 authors
 
 rdirichlet <- function(n, alpha) {

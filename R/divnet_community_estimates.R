@@ -1,3 +1,6 @@
+# SPDX-License-Identifier: GPL-3.0
+# SPDX-FileCopyrightText: 2026 micropraxis authors
+
 #' Generate community estimates using DivNet
 #'
 #' @param x An `mpd` object

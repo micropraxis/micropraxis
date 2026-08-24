@@ -1,3 +1,6 @@
+# SPDX-License-Identifier: GPL-3.0
+# SPDX-FileCopyrightText: 2026 micropraxis authors
+
 # This CMake file builds and registers the standalone C++ tests.
 #
 # These tests exercise the pure C++ core library directly, without going

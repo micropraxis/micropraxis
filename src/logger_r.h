@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: GPL-3.0
+// SPDX-FileCopyrightText: 2026 micropraxis authors
+
 /**
  * LoggerR -- forwards to R's message_micropraxis(); the real implementation
  * used in production.

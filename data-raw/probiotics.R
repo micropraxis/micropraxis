@@ -1,3 +1,6 @@
+# SPDX-License-Identifier: GPL-3.0
+# SPDX-FileCopyrightText: 2026 micropraxis authors
+
 # Synthetic microbiome study data generator
 # Probiotic + dietary intervention study
 # Designed as a teaching dataset for micropraxis tutorials

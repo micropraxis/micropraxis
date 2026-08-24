@@ -1,3 +1,6 @@
+# SPDX-License-Identifier: GPL-3.0
+# SPDX-FileCopyrightText: 2026 micropraxis authors
+
 # If you're running interactively, do something like this at the end:
 # detach("package:DivNet", unload = TRUE)
 # But better to run as an Rscript to generate the data.

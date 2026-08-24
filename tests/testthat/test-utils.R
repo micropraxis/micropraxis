@@ -1,3 +1,6 @@
+# SPDX-License-Identifier: GPL-3.0
+# SPDX-FileCopyrightText: 2026 micropraxis authors
+
 test_that("columns_with_na returns correct columns with NA", {
   df <- data.frame(a = c(1, 2, NA), b = 1:3, c = c(NA, 3, 4))
   expect_equal(columns_with_na_values(df), c("a", "c"))

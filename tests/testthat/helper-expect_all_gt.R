@@ -1,3 +1,6 @@
+# SPDX-License-Identifier: GPL-3.0
+# SPDX-FileCopyrightText: 2026 micropraxis authors
+
 #' Expect that all values in a numeric vector are greater than a threshold.
 #'
 #' @param x

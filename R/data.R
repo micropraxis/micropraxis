@@ -1,3 +1,6 @@
+# SPDX-License-Identifier: GPL-3.0
+# SPDX-FileCopyrightText: 2026 micropraxis authors
+
 #' Lee et al., 2015 Data
 #'
 #' A dataset containing the abundance table (grouped at Phylum level) and sample

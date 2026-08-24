@@ -1,3 +1,6 @@
+# SPDX-License-Identifier: GPL-3.0
+# SPDX-FileCopyrightText: 2026 micropraxis authors
+
 #' Extract or replace the community estimate matrix
 #' @param x An object from which to extract a community estimate matrix.
 #' @return A matrix of community estimates.

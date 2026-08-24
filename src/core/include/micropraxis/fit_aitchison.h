@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: GPL-3.0
+// SPDX-FileCopyrightText: 2026 micropraxis authors
+
 #include "micropraxis/data.h"
 #include "micropraxis/error.h"
 #include "micropraxis/transforms.h"

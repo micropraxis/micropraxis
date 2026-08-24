@@ -1,3 +1,6 @@
+# SPDX-License-Identifier: GPL-3.0
+# SPDX-FileCopyrightText: 2026 micropraxis authors
+
 #' Extract or replace sample IDs
 #' @param x An object from which to extract sample IDs.
 #' @return A character vector of sample IDs.

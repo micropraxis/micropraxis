@@ -1,3 +1,6 @@
+# SPDX-License-Identifier: GPL-3.0
+# SPDX-FileCopyrightText: 2026 micropraxis authors
+
 describe("cmultRepl error and warning conditions", {
   it("throws when given negative values", {
     m <- matrix(c(-1, 2, 3, 4, 5, 6), nrow = 2, ncol = 3)

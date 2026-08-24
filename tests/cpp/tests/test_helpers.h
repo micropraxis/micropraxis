@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: GPL-3.0
+// SPDX-FileCopyrightText: 2026 micropraxis authors
+
 #pragma once
 #include <Eigen/Dense>
 #include <catch2/catch_test_macros.hpp>

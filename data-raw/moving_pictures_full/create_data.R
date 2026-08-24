@@ -1,3 +1,6 @@
+# SPDX-License-Identifier: GPL-3.0
+# SPDX-FileCopyrightText: 2026 micropraxis authors
+
 library(tidyverse)
 
 dir <- file.path(here::here(), "data-raw", "moving_pictures_full")

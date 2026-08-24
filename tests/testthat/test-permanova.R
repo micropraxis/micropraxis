@@ -1,3 +1,6 @@
+# SPDX-License-Identifier: GPL-3.0
+# SPDX-FileCopyrightText: 2026 micropraxis authors
+
 describe("permanova", {
   example_mpd_object <- micropraxis(
     counts = moving_pictures$counts[, 1:20],

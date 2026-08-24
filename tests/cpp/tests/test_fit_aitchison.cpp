@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: GPL-3.0
+// SPDX-FileCopyrightText: 2026 micropraxis authors
+
 #include "micropraxis/logger_mock.h"
 #include "test_helpers.h"
 #include <Eigen/Dense>

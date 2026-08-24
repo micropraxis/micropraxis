@@ -1,3 +1,6 @@
+# SPDX-License-Identifier: GPL-3.0
+# SPDX-FileCopyrightText: 2026 micropraxis authors
+
 #' Nested Stack-Based Timer
 #'
 #' @return A list of functions: \code{push} and \code{pop}

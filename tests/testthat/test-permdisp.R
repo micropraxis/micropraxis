@@ -1,3 +1,6 @@
+# SPDX-License-Identifier: GPL-3.0
+# SPDX-FileCopyrightText: 2026 micropraxis authors
+
 describe("group_by", {
   it("works if one of the levels only has a single row in the data", {
     data <- matrix(

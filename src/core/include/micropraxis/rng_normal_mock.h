@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: GPL-3.0
+// SPDX-FileCopyrightText: 2026 micropraxis authors
+
 /**
  * RngNormalMock -- deterministic RNG substitute that cycles a fixed sequence;
  * for unit tests.

@@ -1,3 +1,6 @@
+# SPDX-License-Identifier: GPL-3.0
+# SPDX-FileCopyrightText: 2026 micropraxis authors
+
 # This CMake file defines the small standalone C++ "core" library.
 #
 # The goal of this library is to keep the C++ implementation separate from

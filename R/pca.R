@@ -1,3 +1,6 @@
+# SPDX-License-Identifier: GPL-3.0
+# SPDX-FileCopyrightText: 2026 micropraxis authors
+
 new_pca <- function(values, pc_variance, provenance) {
   structure(
     list(
