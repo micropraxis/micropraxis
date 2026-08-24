@@ -96,3 +96,7 @@ describe("scalar multiplication", {
 - Document: `just document`
 - Lint: `just lint` or `just lint_file <file>`
 - Package check: `just check`
+
+### GitHub Actions
+
+While the repository is private, we need to conserve action minutes. Full checks and test coverage are triggered by pushing to `full-check`, short checks by pushing to `staging`. No actions run on pushes to `main`.
