@@ -12,6 +12,7 @@ In source files (R, C++, headers), restrict all code, identifiers, and comments 
 
 - Base R only. No tidyverse, no rlang, no magrittr. Use the base pipe (`|>`) and base R idioms throughout.
 - Mandatory S3 generics. All public accessors and object operations must be S3 generics, even if they currently have only a single default or class method.
+- Use micropraxis conditions (`stop_assertion`, `warn_micropraxis`, etc.) rather than standard `stop`, `warn`, etc. Fill in the call with a value beneficial to the reader of the error message, which might always be the exact function in the call stack. I.e., the call of the public function would be more useful, when possible.
 - No abbreviations in public-facing names. Functions, S3 generics, methods, and arguments that are exported or otherwise part of the public API must use full words (`sample_count`, not `nsamples`; `feature_count`, not `nfeat`). Abbreviations are acceptable only in test code, local variables, or other code
   that never crosses the package boundary.
 - Explicitness over abstraction. Prefer clear, direct code over clever generalization. Use `match.arg()` and `switch()` for dispatch. Always use `drop = FALSE` when subsetting matrices or data frames.
