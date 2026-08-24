@@ -57,6 +57,33 @@ new_divnet_community_estimates <- function(
   )
 }
 
+#' Test whether an object contains community estimates.
+#'
+#' @param x An object to test.
+#' @return A logical scalar.
+#' @export
+is_community_estimates <- function(x) {
+  inherits(x, "micropraxis_community_estimates")
+}
+
+#' Test whether an object contains Dirichlet community estimates.
+#'
+#' @param x An object to test.
+#' @return A logical scalar.
+#' @export
+is_dirichlet_community_estimates <- function(x) {
+  inherits(x, "micropraxis_dirichlet_community_estimates")
+}
+
+#' Test whether an object contains DivNet community estimates.
+#'
+#' @param x An object to test.
+#' @return A logical scalar.
+#' @export
+is_divnet_community_estimates <- function(x) {
+  inherits(x, "micropraxis_divnet_community_estimates")
+}
+
 
 #' @rdname community_estimate
 #' @export

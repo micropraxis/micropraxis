@@ -31,6 +31,20 @@ new_quantified_pca <- function(values, variances, pc_variance, provenance) {
   )
 }
 
+#' Test whether an object is a PCA result.
+#'
+#' @param x An object to test.
+#' @return A logical scalar.
+#' @export
+is_pca <- function(x) inherits(x, "micropraxis_pca")
+
+#' Test whether an object is a quantified PCA result.
+#'
+#' @param x An object to test.
+#' @return A logical scalar.
+#' @export
+is_quantified_pca <- function(x) inherits(x, "micropraxis_quantified_pca")
+
 #' PCA
 #'
 #' @param x An object

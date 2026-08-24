@@ -67,3 +67,10 @@ This is a decision log: the reasoning behind changes, and what changed, in the o
   - `select_*` and `filter_*` share cascade semantics rather than `select_*` being stricter. Considered making `select_*` error instead of cascade, on the idea that an explicit selection producing an empty margin is more likely a user mistake than an expected filtering side effect, but decided against it to keep the API coherent. `drop_empty = FALSE` is available for callers who want the stricter behavior explicitly.
   - Zero-ish comparison (`all_zeroish()`) treats `FALSE`/`"0"` as zero via `as.numeric()` + `all.equal()` tolerance, but treats `NA` as non-zero (a row/column with an `NA` isn't asserted empty) and rejects factors (numeric coercion of a factor gives the level code, not the label's value, so `factor("0")` must not be treated as zero).
   - Constructor check is scoped to `data_type == "counts"`; proportions and CLR data aren't covered. They require a bit more thought.
+
+### 2026-08-24
+
+- `is_*` predicate names omit the `micropraxis_` class prefix
+  - Predicate function names use the bare domain term (`is_alpha`, `is_quantified_alpha`, etc.) rather than the internal class string (`is_micropraxis_alpha`), since the `micropraxis_` prefix exists only to prevent S3 class-name collisions across packages and is not part of the package's domain vocabulary.
+  - Package-level namespacing (`micropraxis::is_alpha`) already disambiguates the function itself, so repeating the prefix in the name is redundant.
+  - The package-wide base check remains is_micropraxis(), since "micropraxis" is the vocabulary term there rather than a prefix on one.

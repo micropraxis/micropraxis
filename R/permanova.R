@@ -49,6 +49,22 @@ new_quantified_permanova <- function(
   )
 }
 
+#' Test whether an object is a PERMANOVA result.
+#'
+#' @param x An object to test.
+#' @return A logical scalar.
+#' @export
+is_permanova <- function(x) inherits(x, "micropraxis_permanova")
+
+#' Test whether an object is a quantified PERMANOVA result.
+#'
+#' @param x An object to test.
+#' @return A logical scalar.
+#' @export
+is_quantified_permanova <- function(x) {
+  inherits(x, "micropraxis_quantified_permanova")
+}
+
 #' PERMANOVA: Permutational Multivariate Analysis of Variance
 #'
 #' @param x An object

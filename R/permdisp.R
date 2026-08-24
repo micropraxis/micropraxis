@@ -65,6 +65,22 @@ new_quantified_permdisp <- function(
   )
 }
 
+#' Test whether an object is a PERMDISP result.
+#'
+#' @param x An object to test.
+#' @return A logical scalar.
+#' @export
+is_permdisp <- function(x) inherits(x, "micropraxis_permdisp")
+
+#' Test whether an object is a quantified PERMDISP result.
+#'
+#' @param x An object to test.
+#' @return A logical scalar.
+#' @export
+is_quantified_permdisp <- function(x) {
+  inherits(x, "micropraxis_quantified_permdisp")
+}
+
 #' PERMDISP: Test for Homogeneity of Multivariate Groups Disperisons
 #'
 #' @param x An object

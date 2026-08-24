@@ -9,6 +9,13 @@ new_provenance <- function() {
   structure(list(), class = c("micropraxis_provenance", "micropraxis"))
 }
 
+#' Test whether an object is a provenance object.
+#'
+#' @param x An object to test.
+#' @return A logical scalar.
+#' @export
+is_provenance <- function(x) inherits(x, "micropraxis_provenance")
+
 
 #' Extract or replace provenance metadata
 #'
@@ -227,7 +234,7 @@ format_argument_compact <- function(x) {
     return(sprintf("<%d x %d data.frame>", nrow(x), ncol(x)))
   }
 
-  if (inherits(x, "micropraxis")) {
+  if (is_micropraxis(x)) {
     return(sprintf("<%s>", class(x)[1]))
   }
 
@@ -291,7 +298,7 @@ format_provenance <- function(
   argument_style = c("call", "compact", "full")
 ) {
   # Not an external function, so we don't bother with real S3 dispatch here.
-  if (!inherits(x, "micropraxis_provenance")) {
+  if (!is_provenance(x)) {
     stop_internal("x must be a micropraxis_provenance object")
   }
 
@@ -323,7 +330,7 @@ format_provenance_steps <- function(
   argument_style = c("call", "compact", "full")
 ) {
   # Not an external function, so we don't bother with real S3 dispatch here.
-  if (!inherits(x, "micropraxis_provenance")) {
+  if (!is_provenance(x)) {
     stop_internal("x must be a micropraxis_provenance object")
   }
 

@@ -30,6 +30,20 @@ new_quantified_alpha <- function(
   base
 }
 
+#' Test whether an object is an alpha object.
+#'
+#' @param x An object to test.
+#' @return A logical scalar.
+#' @export
+is_alpha <- function(x) inherits(x, "micropraxis_alpha")
+
+#' Test whether an object is a quantified alpha object.
+#'
+#' @param x An object to test.
+#' @return A logical scalar.
+#' @export
+is_quantified_alpha <- function(x) inherits(x, "micropraxis_quantified_alpha")
+
 # Shared invariant checks for all alpha objects. stop_fn controls which error
 # class is thrown: stop_assertion (user context) or stop_internal (audit).
 #

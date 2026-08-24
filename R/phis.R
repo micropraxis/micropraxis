@@ -251,6 +251,24 @@ new_quantified_proportionality <- function(
   )
 }
 
+#' Test whether an object is a proportionality result.
+#'
+#' @param x An object to test.
+#' @return A logical scalar.
+#' @export
+is_proportionality <- function(x) {
+  inherits(x, "micropraxis_proportionality")
+}
+
+#' Test whether an object is a quantified proportionality result.
+#'
+#' @param x An object to test.
+#' @return A logical scalar.
+#' @export
+is_quantified_proportionality <- function(x) {
+  inherits(x, "micropraxis_quantified_proportionality")
+}
+
 # TODO: update the print method
 
 #' Printing phis classes

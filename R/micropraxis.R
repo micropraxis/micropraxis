@@ -27,6 +27,20 @@ new_mpd <- function(
   )
 }
 
+#' Test whether an object is a micropraxis data object.
+#'
+#' @param x An object to test.
+#' @return A logical scalar.
+#' @export
+is_mpd <- function(x) inherits(x, "micropraxis_mpd")
+
+#' Test whether an object is a micropraxis object.
+#'
+#' @param x An object to test.
+#' @return A logical scalar.
+#' @export
+is_micropraxis <- function(x) inherits(x, "micropraxis")
+
 #' Print method for `micropraxis_mpd` objects.
 #'
 #' @param x A `micropraxis_mpd` object.
@@ -123,7 +137,7 @@ check_taxonomy_table <- function(taxonomy, stop_fn) {
 check_mpd_fields <- function(x, stop_fn) {
   # TODO: need to check the taxonomy table
 
-  if (!inherits(x, "micropraxis_mpd")) {
+  if (!is_mpd(x)) {
     stop_fn("x must be a micropraxis_mpd object")
   }
 

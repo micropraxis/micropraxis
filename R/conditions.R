@@ -64,6 +64,41 @@ new_dispatch_error <- function(message, generic, actual_class, call = NULL) {
   )
 }
 
+#' Test whether an object is a micropraxis assertion error.
+#'
+#' @param x An object to test.
+#' @return A logical scalar.
+#' @export
+is_assertion_error <- function(x) inherits(x, "micropraxis_assertion_error")
+
+#' Test whether an object is a micropraxis state error.
+#'
+#' @param x An object to test.
+#' @return A logical scalar.
+#' @export
+is_state_error <- function(x) inherits(x, "micropraxis_state_error")
+
+#' Test whether an object is a micropraxis internal error.
+#'
+#' @param x An object to test.
+#' @return A logical scalar.
+#' @export
+is_internal_error <- function(x) inherits(x, "micropraxis_internal_error")
+
+#' Test whether an object is a micropraxis dispatch error.
+#'
+#' @param x An object to test.
+#' @return A logical scalar.
+#' @export
+is_dispatch_error <- function(x) inherits(x, "micropraxis_dispatch_error")
+
+#' Test whether an object is a micropraxis error.
+#'
+#' @param x An object to test.
+#' @return A logical scalar.
+#' @export
+is_micropraxis_error <- function(x) inherits(x, "micropraxis_error")
+
 # stop_* wrappers ------------------------------------------------------------
 
 stop_assertion <- function(message, call = NULL) {
@@ -127,6 +162,20 @@ new_micropraxis_message <- function(message, context = NULL, call = NULL) {
     list(message = message, context = context, call = call)
   )
 }
+
+#' Test whether an object is a micropraxis warning.
+#'
+#' @param x An object to test.
+#' @return A logical scalar.
+#' @export
+is_micropraxis_warning <- function(x) inherits(x, "micropraxis_warning")
+
+#' Test whether an object is a micropraxis message.
+#'
+#' @param x An object to test.
+#' @return A logical scalar.
+#' @export
+is_micropraxis_message <- function(x) inherits(x, "micropraxis_message")
 
 # message_* wrappers ---------------------------------------------------------
 

@@ -24,6 +24,13 @@ new_state <- function(
   )
 }
 
+#' Test whether an object is a micropraxis state object.
+#'
+#' @param x An object to test.
+#' @return A logical scalar.
+#' @export
+is_state <- function(x) inherits(x, "micropraxis_state")
+
 #' @rdname data_type
 #' @export
 data_type.micropraxis_state <- function(x) x$data_type
@@ -39,7 +46,7 @@ data_type.micropraxis_state <- function(x) x$data_type
 check_state_fields <- function(x, stop_fn) {
   errors <- character(0)
 
-  class_good <- inherits(x, c("micropraxis_state", "micropraxis"))
+  class_good <- is_state(x)
   if (!class_good) {
     errors <- append(errors, "state must be an object with class 'state'")
   }
