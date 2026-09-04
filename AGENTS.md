@@ -1,98 +1,258 @@
 # AGENTS.md
 
-Guidelines for contributors to this repository, human or AI. Anything binding on how code is written, organized, tested, documented, or
-committed lives here, regardless of who or what is doing the committing. A short section at the end covers mechanics specific to AI coding
-assistants.
+Guidelines for contributors to this repository, human or AI. Anything binding
+on how code is written, organized, tested, documented, or committed lives here,
+regardless of who or what is doing the committing. A short section at the end
+covers mechanics specific to AI coding assistants.
 
 ## Character Encoding
 
-In source files (R, C++, headers), restrict all code, identifiers, and comments to ASCII. No smart quotes, em-dashes, or non-breaking spaces. Unicode is only permitted in user-facing string literals when explicitly required.
+In source files (R, C++, headers), restrict all code, identifiers, and comments
+to ASCII. No smart quotes, em-dashes, or non-breaking spaces. Unicode is only
+permitted in user-facing string literals when explicitly required.
 
 ## Code Style
 
-- Base R only. No tidyverse, no rlang, no magrittr. Use the base pipe (`|>`) and base R idioms throughout.
-- Mandatory S3 generics. All public accessors and object operations must be S3 generics, even if they currently have only a single default or class method.
-- Use micropraxis conditions (`stop_assertion`, `warn_micropraxis`, etc.) rather than standard `stop`, `warn`, etc. Fill in the call with a value beneficial to the reader of the error message, which might always be the exact function in the call stack. I.e., the call of the public function would be more useful, when possible.
-- No abbreviations in public-facing names. Functions, S3 generics, methods, and arguments that are exported or otherwise part of the public API must use full words (`sample_count`, not `nsamples`; `feature_count`, not `nfeat`). Abbreviations are acceptable only in test code, local variables, or other code
-  that never crosses the package boundary.
-- Explicitness over abstraction. Prefer clear, direct code over clever generalization. Use `match.arg()` and `switch()` for dispatch. Always use `drop = FALSE` when subsetting matrices or data frames.
-- No unsolicited changes. Do not modify lines or files unrelated to the task. Do not refactor or restyle code that isn't broken.
-- Preserve existing comments. Do not remove, rewrite, relocate, or shorten existing comments unless the task explicitly requires updating the documented behaviour or the comment is demonstrably incorrect.
-- Inline rationale, don't append it. If you would include "Notes", "Design Decisions", "Caveats", or similar sections in your response, place that content as comments adjacent to the relevant code or tests instead. Comments should explain why something is implemented a particular way, documenting assumptions, invariants, edge cases, and non-obvious testing rationale, not restate what the code already does.
-- No placeholders. All generated code must be complete and functional. Do not emit `# TODO: implement` stubs.
+- Base R only. No tidyverse, no rlang, no magrittr. Use the base pipe (`|>`)
+  and base R idioms throughout.
+- Mandatory S3 generics. All public accessors and object operations must be S3
+  generics, even if they currently have only a single default or class method.
+- Use micropraxis conditions (`stop_assertion`, `warn_micropraxis`, etc.) rather
+  than standard `stop`, `warn`, etc. Fill in the call with a value beneficial
+  to the reader of the error message, which might always be the exact function
+  in the call stack. I.e., the call of the public function would be more
+  useful, when possible.
+- No abbreviations in public-facing names. Functions, S3 generics, methods, and
+  arguments that are exported or otherwise part of the public API must use full
+  words (`sample_count`, not `nsamples`; `feature_count`, not `nfeat`).
+  Abbreviations are acceptable only in test code, local variables, or other
+  code that never crosses the package boundary.
+- Prefer clear, explicit code over clever abstractions.
+- Prefer simple solutions that make the intended behavior obvious.
+- Do not introduce abstractions until they solve a real, demonstrated problem.
+- Make important behavior explicit rather than hiding it behind unnecessary
+  indirection.
+- Do not introduce a new pattern merely because it is technically possible.
+- Use `match.arg()` and `switch()` for dispatch.
+- Always use `drop = FALSE` when subsetting matrices or data frames.
+- Keep functions focused on a single responsibility.
+- Prefer existing project conventions over introducing a new style.
+- Use descriptive names.
+- No unsolicited changes. Do not modify lines or files unrelated to the task.
+  Do not refactor or restyle code that isn't broken.
+- Preserve existing comments. Do not remove, rewrite, relocate, or shorten
+  existing comments unless the task explicitly requires updating the documented
+  behaviour or the comment is demonstrably incorrect.
+- Comments should explain why something is implemented a particular way,
+  especially assumptions, invariants, edge cases, and non-obvious decisions.
+  Do not add comments that merely restate what the code does.
+- Inline rationale rather than appending it to the response. If an
+  implementation requires documenting an assumption, invariant, edge case, or
+  non-obvious testing rationale, put the comment adjacent to the relevant code
+  or test.
+- Do not leave placeholders, stubs, or knowingly incomplete implementations in
+  generated code.
 
 ### S3 Classes
 
-All package classes are prefixed with `micropraxis_` and all package classes have `micropraxis` as their most granular class label. This gives:
+All package classes are prefixed with `micropraxis_` and all package classes
+have `micropraxis` as their most granular class label. This gives:
 
 - `inherits(x, "micropraxis")`: broad package guard
 - `inherits(x, "micropraxis_whatever")`: specific type check
 - No collision risk on any of our class names
-- Dispatch works as you might expect
+- Dispatch works as you would expect
 
 ## File Organization
 
-- Every generic that expresses an operation shared across two or more classes (accessors like `feature_count()`, algorithms like `shannon()`) is co-located in a single file named after the generic: the generic definition, `.default`, and all class methods live together (e.g. `R/feature_count.R` contains `feature_count`, `feature_count.default`, `feature_count.wibble`, `feature_count.wobble`). This applies from the first implementation, even before a second class method exists, so file placement never depends on a judgment call.
-- Generics that describe a single class's own representation or validity (`print.*`, `format.*`, `summary.*`, `is.*`, constructors, validators) stay in that class's file, since there is nothing cross-class to keep consistent.
-- Rule of thumb: if understanding one method requires reading the others to keep behaviour consistent, they belong in one file. If a method only describes its own class, it belongs with the class.
+Organize files according to conceptual responsibility rather than arbitrary
+file size or chronology.
+
+- Every generic that expresses an operation shared across two or more classes
+  (accessors like `feature_count()`, algorithms like `shannon()`) is co-located
+  in a single file named after the generic: the generic definition,
+  `.default`, and all class methods live together (e.g. `R/feature_count.R`
+  contains `feature_count`, `feature_count.default`, `feature_count.wibble`,
+  `feature_count.wobble`). This applies from the first implementation, even
+  before a second class method exists, so file placement never depends on a
+  judgment call.
+- Generics that describe a single class's own representation or validity
+  (`print.*`, `format.*`, `summary.*`, `is.*`, constructors, validators) stay
+  in that class's file, since there is nothing cross-class to keep consistent.
+- Shared behavior should have a clear, discoverable home.
+- Keep implementation details close to the abstraction they implement.
+- Avoid scattering closely related behavior across unrelated files.
+- Prefer the existing project organization when adding new code.
+- Rule of thumb: if understanding one piece of code requires repeatedly
+  jumping between several files to understand the behavior of one concept,
+  consider whether those pieces should be co-located.
 
 ## Dependencies
 
-Do not introduce new R package or C++ dependencies without explicit approval. Minimal-dependency policy is a core design principle.
+Do not introduce new R package or C++ dependencies without explicit approval.
+Minimal-dependency policy is a core design principle.
+
+When considering a dependency, prefer an existing dependency if it already
+provides the required capability. Do not add a dependency merely to avoid a
+small amount of straightforward code.
 
 ## Testing
 
-Write BDD-style tests using `describe()` and `it()`. Use `describe()` to group by capability or behaviour; use `it()` for individual specifications. Reserve `test_that()` for simple isolated assertions that don't benefit from grouping. Nesting `describe()`/`it()` blocks arbitrarily is fine and encouraged.
+Tests should primarily describe observable behavior and project requirements,
+not implementation details. The goal is to provide confidence in important
+behavior while keeping the test suite proportional to the complexity and risk
+of the change. Tests are code and therefore carry a maintenance cost; do not
+add tests merely to increase test count or coverage.
+
+Write BDD-style tests using `describe()` and `it()`. Use `describe()` to group
+by capability or behaviour; use `it()` for individual specifications. Reserve
+`test_that()` for simple isolated assertions that do not benefit from grouping.
+Nesting `describe()`/`it()` blocks arbitrarily is fine and encouraged.
 
 ```r
 describe("scalar multiplication", {
   describe("when the scalar is positive", {
     it("scales all elements proportionally", {
-      expect_equal(object = matrix(1:4, 2, 2) * 2, expected = matrix(1:4 * 2, 2, 2))
+      expect_equal(
+        object = matrix(1:4, 2, 2) * 2,
+        expected = matrix(1:4 * 2, 2, 2)
+      )
     })
   })
+
   describe("when the scalar is zero", {
     it("produces an all-zero matrix", {
-      expect_equal(object = matrix(1:4, 2, 2) * 0, expected = matrix(0, 2, 2))
+      expect_equal(
+        object = matrix(1:4, 2, 2) * 0,
+        expected = matrix(0, 2, 2)
+      )
     })
   })
 })
 ```
 
-- Tests cover behaviour and business rules, not implementation details.
+When writing or updating tests:
+
+- Add tests for new behavior and meaningful bug fixes.
+- Exercise the normal happy path with representative inputs.
+- Identify behaviorally distinct outcomes, including successful results,
+  validation failures, error handling, guard clauses, and early returns.
+  Cover each meaningful behavior or outcome, but do not write separate tests
+  merely because the implementation contains separate branches that produce
+  the same observable behavior.
+- Consider important boundaries and edge cases, such as empty inputs,
+  `NULL` or `NA` where permitted, zero or negative values where meaningful,
+  minimum or maximum boundaries, duplicate inputs, and invalid inputs. Choose
+  cases that are actually relevant to the API and its requirements rather than
+  mechanically testing every category.
+- When concurrency, asynchronous operations, or ordering can affect behavior,
+  consider overlapping, out-of-order, repeated, interrupted, or otherwise
+  unusual operations as appropriate.
+- Proactively look for cases the implementation may handle incorrectly or not
+  handle at all. If a test exposes a genuine implementation bug or a missing
+  requirement, fix the implementation as part of the task.
+- Do not invent requirements merely to increase test coverage. An edge case
+  only needs to be supported when it is consistent with the API, existing
+  behavior, or the requirements of the task.
+- Prefer the smallest set of tests that provides strong confidence in the
+  behavior. A small or straightforward change should generally result in a
+  small and straightforward test change; do not create large test matrices
+  without a clear justification.
+- Prefer tests that remain valid if the implementation is refactored.
+- Keep tests isolated, deterministic, and free of unnecessary side effects.
+- Use clear, descriptive test names that communicate the behavior being
+  verified.
+- Reuse existing test helpers and fixtures where appropriate.
 - All public API functions must be tested.
 - Tests for `R/{name}.R` go in `tests/testthat/test-{name}.R`.
 - Use helpers and fixtures from `tests/testthat/helper-*.R` where appropriate.
-- Use named arguments in expectations: `expect_equal(object = ..., expected = ...)`.
+- Use named arguments in expectations:
+  `expect_equal(object = ..., expected = ...)`.
+- Avoid writing tests solely to increase coverage numbers.
+
+Run the narrowest relevant tests while developing, then run the broader test
+suite when appropriate before considering the work complete.
 
 ## Documentation
 
+Document public APIs and non-obvious behavior.
+
 - Every exported function must have roxygen2 documentation.
-- Internal functions do not need roxygen2 documentation. A plain comment above the function is sufficient if the purpose isn't obvious from the name and signature.
+- Internal functions do not need roxygen2 documentation. A plain comment above
+  the function is sufficient if the purpose is not obvious from the name and
+  signature.
+- Public APIs should have documentation sufficient for a user to
+  understand how and when to use them.
+- Documentation should explain behavior, constraints, and important design
+  decisions rather than restating implementation details.
 - Wrap roxygen2 comments at 80 characters.
 - Use sentence case for headings and US English spelling.
+- Keep documentation close to the code or concept it describes when practical.
+- Update documentation when a change makes existing documentation incorrect.
 
 ## Git Hygiene
 
-- Keep commits small and purposeful. Ideally, each one should represent a single logical change and leave the codebase in a working state. Write subject lines as imperative verb phrases ("Add", "Fix", "Remove") and use the body to explain why when it isn't obvious from the diff.
-- Before opening a PR or pushing to `main`, do a quick rebase pass: squash fixups, drop noise, reorder where it helps. The goal is a history that reads like a series of decisions rather than a work diary. If the subject line describes multiple logical units, that's often a sign to split the commit.
-- Commit only project files; handle editor artifacts and local config in your global gitignore.
+Keep commits small and purposeful. Ideally, each one should represent a single
+logical change and leave the codebase in a working state.
+
+- Write commit subject lines as imperative verb phrases ("Add", "Fix",
+  "Remove").
+- Explain why a change was made in the commit body when the reason is not
+  obvious from the diff.
+- Do not mix unrelated refactoring, formatting, dependency updates, or feature
+  work into the same commit.
+- Before opening a PR or pushing to `main`, review the diff for accidental
+  changes, debugging code, generated artifacts, and unrelated modifications.
+- Before opening a PR or pushing to `main`, do a quick rebase pass: squash
+  fixups, drop noise, and reorder where it helps.
+- If the subject line describes multiple logical units, that is often a sign
+  to split the commit.
+- Commit only project files. Handle editor artifacts and local configuration
+  through the appropriate ignore mechanisms.
 - The commits in this repo are (mostly) a reasonable style reference.
+- The commit history should ideally read as a sequence of meaningful changes
+  rather than a work diary.
 
-## Workflow Instructions
+## Project Workflow
 
-- Always check the `justfile` first before running commands. Only use ad-hoc `Rscript --vanilla -e` if no `just` recipe fits. Do not create temporary `.R` files.
+Use the project's existing tooling and documented workflows.
+
+- Always check the `justfile` first before running commands.
+- Prefer the project's standard commands for development, testing, linting,
+  formatting, documentation, checking, and other workflows.
+- Only use ad-hoc `Rscript --vanilla -e` if no `just` recipe fits.
+- Do not create temporary `.R` files or one-off scripts when an existing project
+  command can accomplish the task cleanly.
+- If a task requires a new workflow or command, prefer adding it to the project's
+  standard tooling rather than relying on an undocumented local command.
 
 ### AI-Assistant-Specific Mechanics
 
-- If file editing tools are disabled or unavailable, provide the full code or documentation snippet(s) directly in the chat along with clear instructions on where to insert them.
-- Treat AI-generated output the way you would a patch from an unfamiliar contributor: read it, understand it, and own it before committing.
+- If file editing tools are disabled or unavailable, provide the full code or
+  documentation snippet(s) directly in the chat along with clear instructions
+  on where to insert them.
+- Treat AI-generated code the way you would a patch from an unfamiliar
+  contributor: read it, understand it, and own it before committing.
+- Do not make architectural changes merely because they seem cleaner in
+  isolation. Follow the existing architecture unless the task explicitly calls
+  for changing it.
+- Before modifying code, understand the relevant surrounding code and existing
+  conventions.
+- Keep changes narrowly scoped to the requested task.
+- Do not claim that code was tested, linted, built, or otherwise verified unless
+  that actually happened.
+- When a task is ambiguous, prefer the interpretation that makes the smallest
+  reasonable change consistent with the existing project.
+- If an implementation requires a significant architectural or dependency
+  decision, explain the tradeoff before making a large change.
 
 ### Preferred Commands
 
 - Test R: `just test_O2_debug_native` (_Avoid_ `just test`—lacks C++ optimizations)
 - Test single R file: `just test_file <id>` (e.g., `just test_file transform`)
-  - If multiple R files need to be tested, prefer `just test_O2_debug_native`, as it will be faster and the output will be simpler.
+  - If multiple R files need to be tested, prefer `just test_O2_debug_native`,
+    as it will be faster and the output will be simpler.
+
 - Test C++: `just test_cpp`
 - Document: `just document`
 - Lint: `just lint` or `just lint_file <file>`
@@ -100,4 +260,6 @@ describe("scalar multiplication", {
 
 ### GitHub Actions
 
-While the repository is private, we need to conserve action minutes. Full checks and test coverage are triggered by pushing to `full-check`, short checks by pushing to `staging`. No actions run on pushes to `main`.
+While the repository is private, we need to conserve action minutes. Full checks
+and test coverage are triggered by pushing to `full-check`, short checks by
+pushing to `staging`. No actions run on pushes to `main`.
