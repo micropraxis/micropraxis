@@ -80,6 +80,8 @@ FetchContent_MakeAvailable(Catch2)
 add_executable(test_core
     tests/test_data.cpp
     tests/test_fit_aitchison.cpp
+    tests/test_proportionality.cpp
+    tests/test_proportionality_regressions.cpp
     tests/test_transforms.cpp
 )
 

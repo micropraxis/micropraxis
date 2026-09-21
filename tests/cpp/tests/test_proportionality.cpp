@@ -5,13 +5,10 @@
 #include <Eigen/Dense>
 #include <catch2/catch_test_macros.hpp>
 #include <micropraxis/data.h>
-#include <micropraxis/fit_aitchison.h>
 #include <micropraxis/proportionality.h>
-#include <micropraxis/rng_normal.h>
-#include <micropraxis/rng_uniform.h>
 
 TEST_CASE("update_mean_and_M2") {
-  using micropraxis::proportionality::update_mean_and_M2;
+  using micropraxis::proportionality::detail::update_mean_and_M2;
 
   // M2 never grows when there is no variance in the stream.
   SECTION("M2 stays zero when all streamed values are identical") {
@@ -67,7 +64,8 @@ TEST_CASE("update_mean_and_M2") {
     requireApproxEqual(M2, Eigen::MatrixXd::Constant(3, 2, 5.0));
   }
 
-  // End-to-end: M2/(n-1) agrees with variance() for a non-trivial stream.
+  // End-to-end: M2/(n-1) agrees with the sample variance for a non-trivial
+  // stream.
   SECTION("M2/(n-1) matches the two-pass sample variance") {
     // Stream: 2, 7, 3, 8 -- mean=5, squared deviations 9+4+4+9=26,
     // so M2=26 and sample variance=26/3.
@@ -83,7 +81,8 @@ TEST_CASE("update_mean_and_M2") {
 
     Eigen::VectorXd v(4);
     v << 2.0, 7.0, 3.0, 8.0;
-    double ref_variance = micropraxis::proportionality::variance(v);
+    double ref_variance =
+        (v.array() - v.mean()).square().sum() / (v.size() - 1);
 
     double n = static_cast<double>(values.size());
     Eigen::MatrixXd online_var = M2 / (n - 1.0);
@@ -93,13 +92,12 @@ TEST_CASE("update_mean_and_M2") {
   }
 }
 
-TEST_CASE("phis_fast matches phis") {
-  using micropraxis::proportionality::phis;
-  using micropraxis::proportionality::phis_fast;
+TEST_CASE("phis_matrix computes proportionality values") {
+  using micropraxis::proportionality::phis_matrix;
 
   // 10x5 matrix exercises all 10 off-diagonal pairs without any special
   // structure that might accidentally mask a bug.
-  SECTION("agrees with the pairwise loop implementation on a small matrix") {
+  SECTION("returns a symmetric matrix with zero diagonal") {
     Eigen::MatrixXd X(10, 5);
     // clang-format off
     X << 0.3, -0.5,  0.1,  0.8, -0.7,
@@ -114,16 +112,17 @@ TEST_CASE("phis_fast matches phis") {
         -0.7,  0.0,  0.5,  0.4, -0.8;
     // clang-format on
 
-    Eigen::MatrixXd result_ref = phis(X);
-    Eigen::MatrixXd result_fast = phis_fast(X);
+    Eigen::MatrixXd result = phis_matrix(X);
 
-    requireApproxEqual(result_fast, result_ref);
+    requireApproxEqual(result, result.transpose());
+    for (Eigen::Index i = 0; i < result.rows(); ++i) {
+      REQUIRE(result(i, i) == 0.0);
+    }
   }
 
-  // Semantically meaningful case: feature 1 ~= 2 * feature 0, so phi(0, 1)
-  // should be near zero.  If phis_fast has a bug in its covariance math, it
-  // is likely to show up here where one pair has a nearly-degenerate answer.
-  SECTION("agrees on a matrix where two features are nearly proportional") {
+  // Meaningful case: feature 1 = 2 * feature 0, so the
+  // variance-ratio definition gives phi(0, 1) = 1/9.
+  SECTION("computes the variance ratio for proportional features") {
     Eigen::MatrixXd X(8, 3);
     // clang-format off
     X << 1.0,  2.0,  0.5,
@@ -136,9 +135,8 @@ TEST_CASE("phis_fast matches phis") {
          1.5,  3.0,  0.1;
     // clang-format on
 
-    Eigen::MatrixXd result_ref = phis(X);
-    Eigen::MatrixXd result_fast = phis_fast(X);
+    Eigen::MatrixXd result = phis_matrix(X);
 
-    requireApproxEqual(result_fast, result_ref);
+    REQUIRE_THAT(result(0, 1), Catch::Matchers::WithinAbs(1.0 / 9.0, 1e-12));
   }
 }

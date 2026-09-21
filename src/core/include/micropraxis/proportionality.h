@@ -5,10 +5,10 @@
 #include "micropraxis/error.h"
 #include "micropraxis/rng_uniform.h"
 #include <Eigen/Dense>
+#include <algorithm> // std::min
+#include <cassert>
 #include <iostream>
 #include <vector>
-
-#include <algorithm> // std::min
 
 namespace micropraxis {
 namespace proportionality {
@@ -91,7 +91,7 @@ count_upper_triangle_values_less_than_cutoffs(const Eigen::VectorXd &cutoffs,
 
   // Iterate through upper triangle
   for (auto j = 1; j < values.cols(); ++j) {
-    for (auto i = 0; i < j - 1; ++i) {
+    for (auto i = 0; i < j; ++i) {
 
       const auto value = values(i, j);
 
@@ -102,7 +102,11 @@ count_upper_triangle_values_less_than_cutoffs(const Eigen::VectorXd &cutoffs,
            --cutoff_index) {
         auto cutoff = cutoffs[cutoff_index];
 
-        if (value >= cutoff) {
+        // Use !(value < cutoff) rather than value >= cutoff so a NaN value
+        // (for example, an undefined phi; see phis_matrix) breaks out of
+        // the loop instead of being counted as a discovery at every
+        // threshold.
+        if (!(value < cutoff)) {
           break;
         }
 
@@ -119,6 +123,9 @@ inline Eigen::Index upper_triangle_size(const Eigen::Index n) {
 }
 
 } // namespace detail
+
+// TODO: Handle n < 2, permutation_count == 0, and p < 3 explicitly. (99% sure
+// we should do these checks on the R side though.)
 
 // A simple loop version of phis does p * (p-1) / 2 independent variance
 // computations (each dealing with n elements). This one does one (p, n) x (n,
@@ -182,11 +189,34 @@ phis_matrix(const Eigen::MatrixXd &sample_by_feature_clr) {
       // M(i, j) = var(feature_j) for all i
       variances.transpose().replicate(p, 1);
 
-  // numerator = var_sum - 2*C, denominator = var_sum + 2*C
+  // var(x - y) can be pushed slightly negative by floating-point
+  // cancellation; clamp it at 0 since a variance cannot be negative.
+  //
+  // var(x + y) is the more serious case: for (near-)anti-correlated CLR
+  // features it is genuinely close to zero, so cancellation in
+  // var_sum + 2 * C can leave it negative. That would silently turn an
+  // anti-correlated pair into a large negative phi, making it look like a
+  // strong proportionality signal. Detect a near-zero denominator with a
+  // tolerance scaled by var_sum. Cancellation error scales with the operands,
+  // not with a fixed absolute value, so a fixed epsilon is inappropriate.
+  // Report these pairs as maximally non-proportional instead of dividing.
+  //
+  // TODO: phi (and phi_s) should never be negative anyway, so we should
+  // probably have some check for it somewhere
+  //
+  // A large finite sentinel is used rather than positive infinity so
+  // downstream consumers, in particular update_mean_and_M2's Welford
+  // accumulation, do not hit Inf - Inf = NaN.
+  constexpr double k_max_phi = 1e300;
+  constexpr double k_relative_denom_tolerance = 1e-12;
+
+  Eigen::ArrayXXd numerator = (var_sum - 2.0 * C).array().max(0.0);
+  Eigen::ArrayXXd denominator = (var_sum + 2.0 * C).array();
+  Eigen::ArrayXXd denom_floor =
+      k_relative_denom_tolerance * var_sum.array().max(0.0);
+
   Eigen::MatrixXd phi =
-      // Use .array() to switch to coefficient-wise array operations. That is,
-      // elementwise division.
-      (var_sum - 2.0 * C).array() / (var_sum + 2.0 * C).array();
+      (denominator <= denom_floor).select(k_max_phi, numerator / denominator);
 
   // Explicitly zero the diagonal.  Should be zero, but floating point
   // arithmetic might leave some tiny error from subtraction.
@@ -248,6 +278,12 @@ ProportionalityEstimate estimate_phis(
   Eigen::MatrixXd M2_phis =
       Eigen::MatrixXd::Zero(mean_phis.rows(), mean_phis.cols());
 
+  // Replicate 0's permutations were already run above; count their false
+  // discoveries too. Otherwise null_size, which is sized for all
+  // replicate_count replicates, overstates the denominator and biases the FDR
+  // down by a factor of (replicate_count - 1) / replicate_count.
+  total_false_discoveries += result.false_discoveries_across_permutations;
+
   // Estimate the phi and FD count for each of the replicates
   size_t replicate_count = sample_x_feature_clr_replicates.size();
   for (size_t i = 1; i < replicate_count; ++i) {
@@ -277,8 +313,13 @@ ProportionalityEstimate estimate_phis(
   Eigen::VectorXd false_discovery_rates =
       expected_false_discoveries.array() / discoveries.array();
 
+  // M2_phis accumulates one term per replicate (via update_mean_and_M2), not
+  // per permutation, so the unbiased sample variance divides by
+  // (replicate_count - 1).
+  //
+  // NOTE: an old bugged version had this as permutation_count - 1
   return ProportionalityEstimate{
-      mean_phis, M2_phis / static_cast<double>(permutation_count - 1),
+      mean_phis, M2_phis / static_cast<double>(replicate_count - 1),
       false_discovery_rates};
 }
 
