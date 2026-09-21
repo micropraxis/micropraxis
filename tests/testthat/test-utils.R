@@ -11,6 +11,22 @@ test_that("columns_with_na returns empty vector for no NA", {
   expect_equal(columns_with_na_values(df), character(0))
 })
 
+describe("do_p_value", {
+  it("includes the observed statistic in the finite permutation correction", {
+    expect_equal(
+      object = do_p_value(f_value = 10, f_null = c(1, 2, 3)),
+      expected = 1 / 4
+    )
+  })
+
+  it("counts null statistics at least as large as the observed statistic", {
+    expect_equal(
+      object = do_p_value(f_value = 2, f_null = c(1, 2, 3)),
+      expected = 3 / 4
+    )
+  })
+})
+
 describe("all_zeroish", {
   it("accepts numeric zeros and values within the default tolerance", {
     expect_true(object = all_zeroish(c(0, 0, 0)))

@@ -169,6 +169,15 @@ describe("permdisp", {
 
       expect_s3_class(result, "micropraxis_permdisp")
       expect_s3_class(result, "micropraxis")
+      # Semi silly test, but ensures we're at least using the p_value helper to
+      # get the same correction for both this and the permanova test.
+      expect_equal(
+        object = result$p_value,
+        expected = do_p_value(
+          f_value = result$f_value,
+          f_null = result$f_values_null_distribution
+        )
+      )
     })
   })
 
@@ -216,6 +225,15 @@ describe("permdisp", {
       expect_s3_class(result, "micropraxis_quantified_permdisp")
       expect_s3_class(result, "micropraxis_permdisp")
       expect_s3_class(result, "micropraxis")
+      # Semi silly test, but ensures we're at least using the p_value helper to
+      # get the same correction for both this and the permanova test.
+      expect_equal(
+        object = result$p_value,
+        expected = do_p_value(
+          f_value = result$f_value_mean,
+          f_null = result$f_values_null_distribution
+        )
+      )
     })
 
     it("extends the provenance chain", {

@@ -8,6 +8,11 @@
 `%not_in%` <- function(x, y) !(x %in% y)
 
 
+do_p_value <- function(f_value, f_null) {
+  (sum(f_null >= f_value) + 1) / (length(f_null) + 1)
+}
+
+
 # Returns the names of columns with NA values in a data frame.
 columns_with_na_values <- function(df) {
   has_na <- apply(df, 2, function(column) any(is.na(column)))

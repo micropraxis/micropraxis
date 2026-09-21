@@ -211,8 +211,7 @@ permdisp.micropraxis_mpd <- function(
 
   f_value <- permdisp_info$f_value
 
-  # TODO: shouldn't this be using correction: (sum(f_null >= f_value) + 1) / (length(f_null) + 1)
-  p_value <- sum(f_null >= f_value) / length(f_null)
+  p_value <- do_p_value(f_value, f_null)
 
   new_permdisp(
     # TODO: assert that all the dimensions are the same
@@ -410,8 +409,7 @@ permdisp.micropraxis_dirichlet_community_estimates <- function(
   f_value_mean <- mean(replicate_f_values)
   f_value_variance <- stats::var(replicate_f_values)
 
-  # TODO: shouldn't this be using correction: (sum(f_null >= f_value) + 1) / (length(f_null) + 1)
-  p_value <- sum(f_null >= f_value_mean) / length(f_null)
+  p_value <- do_p_value(f_value_mean, f_null)
 
   new_quantified_permdisp(
     # TODO: assert that all the dimensions are the same

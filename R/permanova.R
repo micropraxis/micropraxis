@@ -237,9 +237,6 @@ permanova.micropraxis_dirichlet_community_estimates <- function(
   )
 }
 
-do_p_value <- function(f_value, f_null) {
-  (sum(f_null >= f_value) + 1) / (length(f_null) + 1)
-}
 
 do_permanova <- function(sample_distances, metadata, grouping_variable) {
   ss_total <- sum_of_squares(sample_distances)
