@@ -35,3 +35,18 @@ Last update of linda, winsorize, and other MicrobiomeStat functions was against 
 We have parallel tests enabled (see the DESCRIPTION file). If you want to control the number of CPUs, edit your `~/.Renviron` with something like `TESTTHAT_CPUS=4`.
 
 If you're using the justfile, then do `TESTTHAT_CPUS=4 just test_O2_debug_native`, etc.
+
+### Test Everything
+
+If you need to be extra thorough and want to test everything:
+
+```
+just document
+
+just test_O2_debug_native_clean_and_recompile
+
+just clean_test_cpp_builds
+just test_cpp
+
+just check
+```
