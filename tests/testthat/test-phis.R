@@ -66,6 +66,164 @@ describe("phis", {
     })
   })
 
+  describe("input validation", {
+    counts <- matrix(
+      c(1, 2, 3, 3, 2, 1),
+      nrow = 2,
+      byrow = TRUE,
+      dimnames = list(c("sample_1", "sample_2"), c("asv_1", "asv_2", "asv_3"))
+    )
+    mpd <- micropraxis(counts = counts)
+    clr_mpd <- mpd |> clr(base = 2)
+    cutoffs <- c("0.5" = 0.5)
+
+    it("requires a positive whole-number permutation count", {
+      for (invalid_count in list(0, 1.5, NA_real_, Inf)) {
+        expect_error(
+          phis(
+            clr_mpd,
+            cutoffs = cutoffs,
+            permutation_count = invalid_count,
+            target_false_discovery_rate = 0.1
+          ),
+          regexp = "permutation_count",
+          class = "micropraxis_assertion_error"
+        )
+      }
+    })
+
+    it("requires at least two samples", {
+      one_sample <- micropraxis(
+        counts = matrix(
+          c(1, 2, 3),
+          nrow = 1,
+          dimnames = list("sample_1", c("asv_1", "asv_2", "asv_3"))
+        )
+      ) |>
+        clr(base = 2)
+
+      expect_error(
+        phis(
+          one_sample,
+          cutoffs = cutoffs,
+          permutation_count = 1,
+          target_false_discovery_rate = 0.1
+        ),
+        regexp = "at least two samples",
+        class = "micropraxis_assertion_error"
+      )
+    })
+
+    it("requires at least two features", {
+      single_feature <- new_dirichlet_community_estimates(
+        community_estimate = matrix(
+          c(0, 0),
+          nrow = 2,
+          dimnames = list(c("sample_1", "sample_2"), "asv_1")
+        ),
+        replicates = list(
+          matrix(
+            c(0, 0),
+            nrow = 2,
+            dimnames = list(c("sample_1", "sample_2"), "asv_1")
+          ),
+          matrix(
+            c(0, 0),
+            nrow = 2,
+            dimnames = list(c("sample_1", "sample_2"), "asv_1")
+          )
+        ),
+        data_type = "clr",
+        sample_ids = c("sample_1", "sample_2"),
+        feature_ids = "asv_1",
+        sample_data = data.frame(row.names = c("sample_1", "sample_2")),
+        provenance = new_provenance()
+      )
+
+      expect_error(
+        phis(
+          single_feature,
+          cutoffs = cutoffs,
+          permutation_count = 1,
+          target_false_discovery_rate = 0.1
+        ),
+        regexp = "at least two features",
+        class = "micropraxis_assertion_error"
+      )
+    })
+
+    it("requires at least two replicates on the replicate path", {
+      one_replicate <- mpd |>
+        dirichlet_community_estimates(replicates = 1, pseudocount = 0.5) |>
+        clr(base = 2)
+
+      expect_error(
+        phis(
+          one_replicate,
+          cutoffs = cutoffs,
+          permutation_count = 1,
+          target_false_discovery_rate = 0.1
+        ),
+        regexp = "at least two replicates",
+        class = "micropraxis_assertion_error"
+      )
+    })
+  })
+
+  describe("degenerate pairs", {
+    degenerate_clr <- matrix(
+      c(-1, 1, 0, 0, 0, 0, 1, -1, 0),
+      nrow = 3,
+      byrow = TRUE,
+      dimnames = list(
+        c("sample_1", "sample_2", "sample_3"),
+        c("asv_1", "asv_2", "asv_3")
+      )
+    )
+    cutoffs <- c("1" = 1)
+
+    it("returns Inf instead of the internal sentinel without replicates", {
+      x <- micropraxis(counts = exp(degenerate_clr)) |>
+        clr(base = exp(1))
+
+      result <- phis(
+        x,
+        cutoffs = cutoffs,
+        permutation_count = 1,
+        target_false_discovery_rate = 0.1
+      )
+
+      expect_identical(result$values["asv_1", "asv_2"], Inf)
+      expect_true(all(is.infinite(result$values) | result$values < 1e300))
+    })
+
+    it("returns Inf and NA variance if any replicate is degenerate", {
+      non_degenerate_clr <- degenerate_clr
+      non_degenerate_clr[, "asv_2"] <- degenerate_clr[, "asv_1"]
+      x <- new_dirichlet_community_estimates(
+        community_estimate = degenerate_clr,
+        replicates = list(degenerate_clr, non_degenerate_clr),
+        data_type = "clr",
+        sample_ids = rownames(degenerate_clr),
+        feature_ids = colnames(degenerate_clr),
+        sample_data = data.frame(row.names = rownames(degenerate_clr)),
+        provenance = new_provenance()
+      )
+
+      result <- phis(
+        x,
+        cutoffs = cutoffs,
+        permutation_count = 1,
+        target_false_discovery_rate = 0.1
+      )
+
+      expect_identical(result$values["asv_1", "asv_2"], Inf)
+      pair_variance <- result$variances["asv_1", "asv_2"]
+      expect_true(is.na(pair_variance) && !is.nan(pair_variance))
+      expect_true(all(is.infinite(result$values) | result$values < 1e300))
+    })
+  })
+
   describe("output structure", {
     cutoffs <- seq(from = 0.01, to = 1, by = 0.01)
     names(cutoffs) <- cutoffs

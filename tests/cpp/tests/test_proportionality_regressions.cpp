@@ -49,6 +49,17 @@ void require_phi_not_nan_or_negative(const Eigen::MatrixXd &phi, Eigen::Index i,
   REQUIRE(phi(i, j) >= 0.0);
 }
 
+void require_no_finite_sentinel(const Eigen::MatrixXd &values) {
+  constexpr double k_max_phi = micropraxis::proportionality::detail::k_max_phi;
+  for (Eigen::Index j = 0; j < values.cols(); ++j) {
+    for (Eigen::Index i = 0; i < values.rows(); ++i) {
+      INFO("values(" << i << ", " << j << ") = " << values(i, j));
+      REQUIRE((values(i, j) == std::numeric_limits<double>::infinity() ||
+               values(i, j) < k_max_phi));
+    }
+  }
+}
+
 } // namespace
 
 TEST_CASE("count_upper_triangle_values_less_than_cutoffs counts every pair") {
@@ -193,6 +204,7 @@ TEST_CASE("estimate_phis accounting") {
     SeededUniform rng(42);
     const auto result = estimate_phis(replicates, cutoffs, permutations, rng);
     requireApproxEqual(result.values, expected, 1e-12);
+    require_no_finite_sentinel(result.values);
   }
 
   SECTION("variances are the sample variance ACROSS REPLICATES") {
@@ -223,7 +235,8 @@ TEST_CASE("estimate_phis accounting") {
     REQUIRE(result.variances.allFinite());
   }
 
-  SECTION("an Inf phi in every replicate does not turn the mean into NaN") {
+  SECTION("a degenerate pair in every replicate is reported as Inf and NA "
+          "variance") {
     std::vector<Eigen::MatrixXd> degenerate;
     for (std::size_t r = 0; r < 3; ++r) {
       Eigen::MatrixXd X = random_clr_like(n, 4, 200 + r);
@@ -236,22 +249,85 @@ TEST_CASE("estimate_phis accounting") {
     SeededUniform rng(42);
     const auto result = estimate_phis(degenerate, cutoffs, 2, rng);
     INFO("mean phi(0, 1) = " << result.values(0, 1));
-    REQUIRE_FALSE(std::isnan(result.values(0, 1)));
+    REQUIRE(std::isinf(result.values(0, 1)));
+    REQUIRE(result.values(0, 1) > 0.0);
+    REQUIRE(std::isnan(result.variances(0, 1)));
+    require_no_finite_sentinel(result.values);
+  }
+
+  SECTION("a pair degenerate in only some replicates is masked") {
+    std::vector<Eigen::MatrixXd> mixed_replicates;
+    for (std::size_t r = 0; r < 3; ++r) {
+      Eigen::MatrixXd X = random_clr_like(n, 4, 300 + r);
+      if (r == 0) {
+        X.col(1) = -X.col(0);
+      }
+      mixed_replicates.push_back(X);
+    }
+
+    Eigen::VectorXd large_cutoff(1);
+    large_cutoff << 1e300;
+
+    SeededUniform rng(42);
+    const auto result = estimate_phis(mixed_replicates, large_cutoff, 2, rng);
+
+    REQUIRE(std::isinf(result.values(0, 1)));
+    REQUIRE(result.values(0, 1) > 0.0);
+    REQUIRE(std::isnan(result.variances(0, 1)));
+    for (Eigen::Index j = 0; j < result.values.cols(); ++j) {
+      for (Eigen::Index i = 0; i < result.values.rows(); ++i) {
+        if ((i == 0 && j == 1) || (i == 1 && j == 0)) {
+          continue;
+        }
+        REQUIRE(std::isfinite(result.values(i, j)));
+        REQUIRE(std::isfinite(result.variances(i, j)));
+      }
+    }
+
+    const Eigen::VectorXd discoveries = micropraxis::proportionality::detail::
+        count_upper_triangle_values_less_than_cutoffs(large_cutoff,
+                                                      result.values);
+    REQUIRE(discoveries[0] == 5.0);
+    require_no_finite_sentinel(result.values);
   }
 }
 
 TEST_CASE("estimate_phis_no_replicates accounting") {
   using micropraxis::proportionality::estimate_phis_no_replicates;
 
-  // Control: the no-replicates path has no replicate-0 bug, so this passes
-  // today and must keep passing.
-  Eigen::VectorXd cutoffs(1);
-  cutoffs << 1e300;
+  SECTION("counts all discoveries below a sufficiently large cutoff") {
+    Eigen::VectorXd cutoffs(1);
+    cutoffs << 1e300;
 
-  SeededUniform rng(42);
-  const auto result =
-      estimate_phis_no_replicates(random_clr_like(12, 5, 5), cutoffs, 3, rng);
+    SeededUniform rng(42);
+    const auto result =
+        estimate_phis_no_replicates(random_clr_like(12, 5, 5), cutoffs, 3, rng);
 
-  REQUIRE_THAT(result.false_discovery_rates[0],
-               Catch::Matchers::WithinAbs(1.0, 1e-12));
+    REQUIRE_THAT(result.false_discovery_rates[0],
+                 Catch::Matchers::WithinAbs(1.0, 1e-12));
+    require_no_finite_sentinel(result.values);
+  }
+
+  SECTION("returns positive infinity for degenerate pairs") {
+    Eigen::MatrixXd X = random_clr_like(12, 4, 6);
+    X.col(1) = -X.col(0);
+
+    Eigen::VectorXd cutoffs(1);
+    cutoffs << 1e299;
+
+    SeededUniform rng(42);
+    const auto result = estimate_phis_no_replicates(X, cutoffs, 3, rng);
+
+    REQUIRE(std::isinf(result.values(0, 1)));
+    REQUIRE(result.values(0, 1) > 0.0);
+    for (Eigen::Index j = 0; j < result.values.cols(); ++j) {
+      for (Eigen::Index i = 0; i < result.values.rows(); ++i) {
+        if ((i == 0 && j == 1) || (i == 1 && j == 0)) {
+          continue;
+        }
+        REQUIRE(std::isfinite(result.values(i, j)));
+      }
+    }
+    require_no_finite_sentinel(result.values);
+  }
 }

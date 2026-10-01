@@ -35,11 +35,22 @@ cutoffs <- function(from, to, by) {
 #' the `cutoffs()` function to generate these.)
 #'
 #' @param permutation_count The number of permutations for FDR testing (e.g.,
-#' 100) TODO: describe how it interacts with the replicates of community
-#' estimates object
+#' 100). Must be a whole number of at least 1. For replicate estimates, null
+#' distributions are pooled across `replicate_count * permutation_count`
+#' permuted matrices.
 #'
 #' @param target_false_discovery_rate The target false discovery rate (e.g.,
 #' 0.05)
+#'
+#' @details
+#' At least two samples and two features are required. For estimate types with
+#' replicates, at least two replicates are required.
+#'
+#' Degenerate pairs, including constant or exactly/near anti-correlated
+#' features, are returned as `Inf` and are never counted as discoveries. On the
+#' replicate path, a pair is degenerate if any replicate is degenerate, and its
+#' variance is returned as `NA` because it is undefined. DivNet values come from
+#' the point estimate while variances come from replicates, so they can differ.
 #'
 #' @export
 #'
@@ -77,6 +88,11 @@ phis.micropraxis_mpd <- function(
   assert_data_type(x, allowed = "clr", call = "phis")
 
   tmp <- counts(x)
+  validate_phis_inputs(
+    sample_x_feature_clr = tmp,
+    permutation_count = permutation_count,
+    call = "phis"
+  )
 
   main_result <- tmp |>
     estimate_phis_no_replicates(
@@ -121,8 +137,14 @@ phis.micropraxis_dirichlet_community_estimates <- function(
   validate_community_estimates(x)
   assert_data_type(x, allowed = "clr", call = "phis")
 
-  result <- x |>
-    replicates() |>
+  sample_x_feature_clr_replicates <- replicates(x)
+  validate_phis_replicates(
+    sample_x_feature_clr_replicates = sample_x_feature_clr_replicates,
+    permutation_count = permutation_count,
+    call = "phis"
+  )
+
+  result <- sample_x_feature_clr_replicates |>
     estimate_phis(
       cutoffs = cutoffs,
       permutation_count = permutation_count,
@@ -161,6 +183,17 @@ phis.micropraxis_divnet_community_estimates <- function(
   assert_data_type(x, allowed = "clr", call = "phis")
 
   tmp <- community_estimate(x)
+  sample_x_feature_clr_replicates <- replicates(x)
+  validate_phis_inputs(
+    sample_x_feature_clr = tmp,
+    permutation_count = permutation_count,
+    call = "phis"
+  )
+  validate_phis_replicates(
+    sample_x_feature_clr_replicates = sample_x_feature_clr_replicates,
+    permutation_count = permutation_count,
+    call = "phis"
+  )
 
   main_result <- tmp |>
     estimate_phis_no_replicates(
@@ -169,8 +202,7 @@ phis.micropraxis_divnet_community_estimates <- function(
       target_false_discovery_rate = target_false_discovery_rate
     )
 
-  variance_result <- x |>
-    replicates() |>
+  variance_result <- sample_x_feature_clr_replicates |>
     # This does the FDR calculation as well as mean, but don't worry about it.
     # 1) There are few replicates with DivNet method, and 2) mean is free if
     # you need variance.
@@ -295,6 +327,59 @@ print.micropraxis_phis_proportionality <- function(x, ...) {
   invisible(x)
 }
 
+
+# TODO: make sure these checks are documented.
+validate_phis_inputs <- function(
+  sample_x_feature_clr,
+  permutation_count,
+  call
+) {
+  # Should clean up this check a bit.... could be a number >= 0 type check.
+  if (
+    !is.numeric(permutation_count) ||
+      is.complex(permutation_count) ||
+      length(permutation_count) != 1 ||
+      is.na(permutation_count) ||
+      !is.finite(permutation_count) ||
+      permutation_count < 1 ||
+      permutation_count != floor(permutation_count)
+  ) {
+    stop_assertion(
+      "permutation_count must be a whole number of at least 1",
+      call = call
+    )
+  }
+
+  if (!is.matrix(sample_x_feature_clr)) {
+    stop_assertion("the CLR data must be a matrix", call = call)
+  }
+
+  if (nrow(sample_x_feature_clr) < 2) {
+    stop_assertion("phis requires at least two samples", call = call)
+  }
+
+  if (ncol(sample_x_feature_clr) < 2) {
+    stop_assertion("phis requires at least two features", call = call)
+  }
+}
+
+# TODO: make sure these checks are documented
+validate_phis_replicates <- function(
+  sample_x_feature_clr_replicates,
+  permutation_count,
+  call
+) {
+  if (length(sample_x_feature_clr_replicates) < 2) {
+    stop_assertion("phis requires at least two replicates", call = call)
+  }
+
+  validate_phis_inputs(
+    sample_x_feature_clr = sample_x_feature_clr_replicates[[1]],
+    permutation_count = permutation_count,
+    call = call
+  )
+}
+
 #' Hello Proportionality
 #'
 #' @return List with keys: `values`, `variances`, `false_discovery_rates`,
@@ -308,17 +393,18 @@ estimate_phis <- function(
   permutation_count,
   target_false_discovery_rate
 ) {
-  result <- glue_estimate_phis(
-    sample_x_feature_clr_replicates,
-    cutoffs,
-    permutation_count
-  )
-
   if (length(sample_x_feature_clr_replicates) <= 1) {
     stop_internal(
       "sample_x_feature_clr_replicates must have more than 1 element"
     )
   }
+
+  result <- glue_estimate_phis(
+    sample_x_feature_clr_replicates,
+    cutoffs,
+    permutation_count
+  )
+  result$variances[is.nan(result$variances)] <- NA_real_
 
   rownames(
     result$values

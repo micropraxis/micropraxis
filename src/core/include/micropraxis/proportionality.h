@@ -8,11 +8,30 @@
 #include <algorithm> // std::min
 #include <cassert>
 #include <iostream>
+#include <limits>
 #include <vector>
 
 namespace micropraxis {
 namespace proportionality {
 namespace detail {
+
+// Internal marker for phi values with an undefined or unbounded denominator.
+// It is replaced at the estimator boundary and never returned to R.
+constexpr double k_max_phi = 1e300;
+
+using BoolArray = Eigen::Array<bool, Eigen::Dynamic, Eigen::Dynamic>;
+
+// The relative denominator floor bounds every legitimate phi far below the
+// sentinel, so this exact threshold distinguishes only degenerate pairs.
+inline BoolArray degenerate_mask(const Eigen::MatrixXd &phis) {
+  return phis.array() >= k_max_phi;
+}
+
+inline void replace_degenerate_with_inf(Eigen::MatrixXd &phis,
+                                        const BoolArray &mask) {
+  constexpr double k_inf = std::numeric_limits<double>::infinity();
+  phis = mask.select(k_inf, phis.array()).matrix();
+}
 
 // NOTE: there is a similar function in fit_aitchison to do running mean
 // updates. Should combine them.
@@ -124,14 +143,13 @@ inline Eigen::Index upper_triangle_size(const Eigen::Index n) {
 
 } // namespace detail
 
-// TODO: Handle n < 2, permutation_count == 0, and p < 3 explicitly. (99% sure
-// we should do these checks on the R side though.)
-
 // A simple loop version of phis does p * (p-1) / 2 independent variance
 // computations (each dealing with n elements). This one does one (p, n) x (n,
 // p) matrix multiplication, followed by (p, p) elementwise arithmetic. Matrix
 // multiplication will dominate the runtime, but Eigen _should_ use BLAS for
 // that.
+// Degenerate pairs are returned as detail::k_max_phi. Callers outside the
+// estimators must handle this internal marker.
 inline Eigen::MatrixXd
 phis_matrix(const Eigen::MatrixXd &sample_by_feature_clr) {
   // TODO: rename to nsamples, nfeatures
@@ -206,8 +224,8 @@ phis_matrix(const Eigen::MatrixXd &sample_by_feature_clr) {
   //
   // A large finite sentinel is used rather than positive infinity so
   // downstream consumers, in particular update_mean_and_M2's Welford
-  // accumulation, do not hit Inf - Inf = NaN.
-  constexpr double k_max_phi = 1e300;
+  // accumulation, do not hit Inf - Inf = NaN. Estimators replace this marker
+  // before returning their results.
   constexpr double k_relative_denom_tolerance = 1e-12;
 
   Eigen::ArrayXXd numerator = (var_sum - 2.0 * C).array().max(0.0);
@@ -215,8 +233,8 @@ phis_matrix(const Eigen::MatrixXd &sample_by_feature_clr) {
   Eigen::ArrayXXd denom_floor =
       k_relative_denom_tolerance * var_sum.array().max(0.0);
 
-  Eigen::MatrixXd phi =
-      (denominator <= denom_floor).select(k_max_phi, numerator / denominator);
+  Eigen::MatrixXd phi = (denominator <= denom_floor)
+                            .select(detail::k_max_phi, numerator / denominator);
 
   // Explicitly zero the diagonal.  Should be zero, but floating point
   // arithmetic might leave some tiny error from subtraction.
@@ -275,6 +293,7 @@ ProportionalityEstimate estimate_phis(
   auto result = estimate_phis_for_replicate(sample_x_feature_clr_replicates[0],
                                             cutoffs, permutation_count, rng);
   Eigen::MatrixXd mean_phis = result.values;
+  detail::BoolArray degenerate = detail::degenerate_mask(result.values);
   Eigen::MatrixXd M2_phis =
       Eigen::MatrixXd::Zero(mean_phis.rows(), mean_phis.cols());
 
@@ -292,8 +311,13 @@ ProportionalityEstimate estimate_phis(
 
     total_false_discoveries += result.false_discoveries_across_permutations;
 
+    degenerate = degenerate || detail::degenerate_mask(result.values);
     detail::update_mean_and_M2(mean_phis, M2_phis, result.values, i);
   }
+
+  // Welford accumulation uses the finite sentinel; replace it only after all
+  // replicates have been incorporated so undefined pairs do not overflow M2.
+  detail::replace_degenerate_with_inf(mean_phis, degenerate);
 
   // Count discoveries
   Eigen::VectorXd discoveries =
@@ -318,9 +342,14 @@ ProportionalityEstimate estimate_phis(
   // (replicate_count - 1).
   //
   // NOTE: an old bugged version had this as permutation_count - 1
-  return ProportionalityEstimate{
-      mean_phis, M2_phis / static_cast<double>(replicate_count - 1),
-      false_discovery_rates};
+  Eigen::MatrixXd variances =
+      M2_phis / static_cast<double>(replicate_count - 1);
+  variances =
+      degenerate
+          .select(std::numeric_limits<double>::quiet_NaN(), variances.array())
+          .matrix();
+
+  return ProportionalityEstimate{mean_phis, variances, false_discovery_rates};
 }
 
 struct ProportionalityEstimateNoReplicates {
@@ -347,7 +376,9 @@ ProportionalityEstimateNoReplicates estimate_phis_no_replicates(
         cutoffs, phis_matrix(shuffled));
   }
 
-  const Eigen::MatrixXd signal_phis = phis_matrix(sample_x_feature_clr);
+  Eigen::MatrixXd signal_phis = phis_matrix(sample_x_feature_clr);
+  detail::replace_degenerate_with_inf(signal_phis,
+                                      detail::degenerate_mask(signal_phis));
 
   // Count discoveries
   Eigen::VectorXd discoveries =

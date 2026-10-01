@@ -25,12 +25,23 @@ phis(x, cutoffs, permutation_count, target_false_discovery_rate)
 the \code{cutoffs()} function to generate these.)}
 
 \item{permutation_count}{The number of permutations for FDR testing (e.g.,
-100) TODO: describe how it interacts with the replicates of community
-estimates object}
+100). Must be a whole number of at least 1. For replicate estimates, null
+distributions are pooled across \code{replicate_count * permutation_count}
+permuted matrices.}
 
 \item{target_false_discovery_rate}{The target false discovery rate (e.g.,
 0.05)}
 }
 \description{
 Phi_s proportionality measure
+}
+\details{
+At least two samples and two features are required. For estimate types with
+replicates, at least two replicates are required.
+
+Degenerate pairs, including constant or exactly/near anti-correlated
+features, are returned as \code{Inf} and are never counted as discoveries. On the
+replicate path, a pair is degenerate if any replicate is degenerate, and its
+variance is returned as \code{NA} because it is undefined. DivNet values come from
+the point estimate while variances come from replicates, so they can differ.
 }
