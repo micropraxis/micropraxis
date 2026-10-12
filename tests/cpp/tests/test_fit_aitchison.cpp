@@ -9,6 +9,8 @@
 #include <micropraxis/fit_aitchison.h>
 #include <micropraxis/rng_normal.h>
 #include <micropraxis/rng_uniform.h>
+#include <type_traits>
+#include <utility>
 
 TEST_CASE("update mean") {
   SECTION("updating with same matrix doesn't change anything") {
@@ -161,4 +163,73 @@ TEST_CASE("testing assumptions") {
     REQUIRE(a(0, 0) == 1);
     REQUIRE(b(0, 0) == 0);
   }
+}
+
+
+TEST_CASE("DivNet coefficient access remains const protected") {
+  using Coefficients = micropraxis::data::OlsCoefficients;
+  using Matrix = Eigen::MatrixXd;
+
+  static_assert(
+    std::is_same<decltype(std::declval<const Coefficients &>().data()),
+                 const Matrix &>::value,
+                 "Const coefficients must return a read-only matrix reference");
+  static_assert(
+    !std::is_assignable<
+      decltype(std::declval<const Coefficients &>().data()(0, 0)),
+      double>::value,
+      "Elements of const coefficients must not be writable");
+  SUCCEED("Const access is checked during compilation");
+}
+
+TEST_CASE("DivNet coefficient averaging updates stored values") {
+  using namespace micropraxis;
+  using Matrix = Eigen::MatrixXd;
+
+  const auto covariates =
+    data::Covariates(
+      Matrix{{-1.0, -1.0}, {-1.0, 1.0},
+       {1.0, -1.0}, {1.0, 1.0}})
+         .centered_by_variable();
+       auto make_coefficients = [&](double multiplier) {
+         const Matrix coefficients =
+           multiplier * Matrix{{1.0, 10.0}, {2.0, 20.0}};
+         const Matrix logratios =
+           (covariates.data() * coefficients).transpose();
+         return data::OlsCoefficients::solve(covariates,
+                                             data::AlrData(logratios));
+       };
+       auto coefficients = make_coefficients(1.0);
+       const Matrix original{{1.0, 10.0}, {2.0, 20.0}};
+
+       SECTION("a copy remains independent") {
+         Matrix copy = coefficients.data();
+         copy(0, 0) = 99.0;
+         REQUIRE(copy(0, 0) == 99.0);
+         requireApproxEqual(coefficients.data(), original);
+       }
+
+       SECTION("every retained matrix contributes to the mean") {
+         const Matrix &read_only_view = coefficients.data();
+         fit_aitchison::detail::update_mean(
+           coefficients, make_coefficients(3.0), 1);
+         requireApproxEqual(coefficients.data(),
+                            Matrix{{2.0, 20.0}, {4.0, 40.0}});
+
+         fit_aitchison::detail::update_mean(
+           coefficients, make_coefficients(5.0), 2);
+         const Matrix expected{{3.0, 30.0}, {6.0, 60.0}};
+         requireApproxEqual(coefficients.data(), expected);
+         requireApproxEqual(read_only_view, expected);
+
+         const Matrix expected_logratios =
+           (covariates.data() * expected).transpose();
+         requireApproxEqual(coefficients.apply(covariates), expected_logratios);
+         REQUIRE(coefficients.sample_count() == 4);
+
+         // Sanity check that read only ref still works as expected
+         // const auto &read_only_coefficients = coefficients;
+         // read_only_coefficients.data()(0, 0) = 99.0;
+
+       }
 }

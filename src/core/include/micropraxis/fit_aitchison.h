@@ -75,9 +75,8 @@ inline void update_mean(data::OlsCoefficients &mean_n_minus_1,
   assert(mean_n_minus_1.transformed_taxa_count() ==
          x_n.transformed_taxa_count());
 
-  // This needs to be in a tmp for it to work....
-  Eigen::MatrixXd tmp = mean_n_minus_1.data();
-  update_mean(tmp, x_n.data(), prior_count);
+  // Update stored coefficients rather than a temporary copy.
+  update_mean(mean_n_minus_1.data(), x_n.data(), prior_count);
 }
 
 /**
