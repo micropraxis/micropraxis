@@ -16,7 +16,9 @@ clr(x, base)
 \item{x}{An object with \code{data_type} \code{"counts"} or \code{"proportions"} and no
 zeros in the counts matrix.}
 
-\item{base}{The base of the logarithm.}
+\item{base}{A finite numeric scalar greater than zero and unequal to one.
+The same base is used for the point estimate and every replicate, when
+replicates are present. Common choices are \code{2}, \code{exp(1)}, and \code{10}.}
 }
 \value{
 A data object of the same class as \code{x} with CLR-transformed counts.
@@ -34,4 +36,12 @@ See \url{https://en.wikipedia.org/wiki/Compositional_data#Center_log_ratio_trans
 The data object must contain no zeros before calling this function. If zeros
 are present, use \code{\link[=replace_zeros_pseudocount]{replace_zeros_pseudocount()}} or an
 equivalent before calling \code{clr()}.
+
+No single logarithm base is enforced at this transformation step. Users
+planning to call \code{\link[=linda]{linda()}} must use \code{base = 2}. At present, \code{\link[=linda]{linda()}} is
+the only package analysis requiring base 2, to match the output units
+and base-2 back-transformation of the upstream LinDA R implementation.
+
+\code{\link[=pca]{pca()}}, \code{\link[=aitchison_distance]{aitchison_distance()}}, \code{\link[=permdisp]{permdisp()}}, \code{\link[=permanova]{permanova()}}, and \code{\link[=phis]{phis()}}
+do not require base 2. Keep the same base for the point and all replicates.
 }

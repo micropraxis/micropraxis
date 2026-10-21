@@ -20,7 +20,18 @@
 #' @param x An object with `data_type` `"counts"` or `"proportions"` and no
 #' zeros in the counts matrix.
 #'
-#' @param base The base of the logarithm.
+#' @param base A finite numeric scalar greater than zero and unequal to one.
+#'   The same base is used for the point estimate and every replicate, when
+#'   replicates are present. Common choices are `2`, `exp(1)`, and `10`.
+#'
+#' @details
+#' No single logarithm base is enforced at this transformation step. Users
+#' planning to call [linda()] must use `base = 2`. At present, [linda()] is
+#' the only package analysis requiring base 2, to match the output units
+#' and base-2 back-transformation of the upstream LinDA R implementation.
+#'
+#' [pca()], [aitchison_distance()], [permdisp()], [permanova()], and [phis()]
+#' do not require base 2. Keep the same base for the point and all replicates.
 #'
 #' @return A data object of the same class as `x` with CLR-transformed counts.
 #'
@@ -42,6 +53,7 @@ clr.micropraxis_mpd <- function(x, base) {
   assert_zeros_absent(x, call = "clr")
 
   clr_check_x(x)
+  validate_clr_base(base)
 
   x$counts <- do_clr(x$counts, base)
 
@@ -66,8 +78,9 @@ clr.micropraxis_community_estimates <- function(x, base) {
   assert_zeros_absent(x, call = "clr")
 
   clr_check_x(x)
+  validate_clr_base(base)
 
-  x$community_estimate <- do_clr(x$community_estimate, base = 2)
+  x$community_estimate <- do_clr(x$community_estimate, base = base)
 
   x$replicates <- lapply(x$replicates, do_clr, base = base)
 
@@ -87,6 +100,17 @@ clr_check_x <- function(x) {
   if (feature_count(x) < 2) {
     stop_assertion(
       "the count table must have at least two features",
+      call = "clr"
+    )
+  }
+}
+
+# Check the requested logarithm base before transforming any matrices.
+validate_clr_base <- function(base) {
+  if (!is.numeric(base) || is.complex(base) || length(base) != 1L ||
+      !is.finite(base) || base <= 0 || base == 1) {
+    stop_assertion(
+      "`base` must be a finite positive number other than 1.",
       call = "clr"
     )
   }
