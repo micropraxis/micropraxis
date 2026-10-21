@@ -22,6 +22,11 @@ library(ggplot2)
 library(ggforce)
 ```
 
+CLR can use different logarithm bases. Many differential-abundance
+workflows use log2; natural logs (base e, written `exp(1)` in R) are also
+common. This example uses natural-log CLR consistently for the point
+estimate and all replicates, so ordination coordinates and their
+uncertainty have the same units.
 
 ```{r}
 x <- micropraxis(

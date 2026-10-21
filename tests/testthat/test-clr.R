@@ -345,3 +345,125 @@ describe("handling count tables of all dimensions", {
     })
   })
 })
+
+describe("CLR log-base consistency", {
+  # Create the same test input for either community-estimate class.
+  make_community_fixture <- function(constructor) {
+    # Two samples with reversed abundance ratios.
+    point_counts <- matrix(
+      c(1, 2, 4, 4, 2, 1),
+      nrow = 2,
+      byrow = TRUE,
+      dimnames = list(
+        c("sample_1", "sample_2"),
+        c("feature_1", "feature_2", "feature_3")
+      )
+    )
+
+    # Squaring each count doubles its CLR value in any valid log base.
+    wide_counts <- matrix(
+      c(1, 4, 16, 16, 4, 1),
+      nrow = 2,
+      byrow = TRUE,
+      dimnames = dimnames(point_counts)
+    )
+
+    # Convert each sample's counts to proportions that sum to 1.
+    # This preserves the ratios and the expected CLR values.
+    point <- point_counts / rowSums(point_counts)
+    wide <- wide_counts / rowSums(wide_counts)
+
+    # Construct the object directly, without fitting a community model.
+    # Replicate 1 matches the point; replicate 2 has twice its CLR spread.
+    constructor(
+      community_estimate = point,
+      replicates = list(point, wide),
+      data_type = "proportions",
+      sample_ids = rownames(point),
+      feature_ids = colnames(point),
+      sample_data = NULL,
+      provenance = new_provenance()
+    )
+  }
+
+  # Both classes use the shared community-estimate CLR method.
+  constructors <- list(
+    Dirichlet = new_dirichlet_community_estimates,
+    DivNet = new_divnet_community_estimates
+  )
+
+  # Hand-calculated base-2 CLR values for the point estimate.
+  # sample_1: log2(c(1, 2, 4)) = c(0, 1, 2); mean = 1
+  #           CLR = c(-1, 0, 1)
+  # sample_2: log2(c(4, 2, 1)) = c(2, 1, 0); mean = 1
+  #           CLR = c(1, 0, -1)
+  expected_log2 <- matrix(
+    c(-1, 0, 1, 1, 0, -1),
+    nrow = 2,
+    byrow = TRUE,
+    dimnames = list(
+      c("sample_1", "sample_2"),
+      c("feature_1", "feature_2", "feature_3")
+    )
+  )
+
+  it("uses the requested base for the point and every replicate", {
+    # Run the same checks for each class and each requested base.
+    # Base 2 preserves existing behavior; e and 10 expose the original bug.
+    for (constructor in constructors) {
+      for (base in c(2, exp(1), 10)) {
+        result <- clr(make_community_fixture(constructor), base = base)
+
+        # Convert the hand-calculated log2 values to the requested base.
+        # For example, natural-log CLR = log2 CLR multiplied by log(2).
+        expected <- expected_log2 * log(2, base = base)
+
+        # The point and first replicate should have identical CLR values.
+        # The second replicate should have twice those values.
+        expect_equal(object = community_estimate(result), expected = expected)
+        expect_equal(object = replicates(result)[[1]], expected = expected)
+        expect_equal(object = replicates(result)[[2]], expected = 2 * expected)
+
+        # Confirm that the object is now marked as CLR-transformed.
+        expect_equal(object = data_type(result), expected = "clr")
+
+        # The latest provenance entry should record the requested base.
+        last_step <- tail(provenance(result), n = 1L)[[1L]]
+        expect_equal(object = last_step$args$base, expected = base)
+      }
+    }
+  })
+
+  it("rejects invalid bases on both public CLR input types", {
+    # Positive counts ensure that zeros cannot cause an unrelated error.
+    input_counts <- matrix(
+      c(1, 2, 4, 4, 2, 1),
+      nrow = 2,
+      byrow = TRUE,
+      dimnames = dimnames(expected_log2)
+    )
+
+    # Exercise the ordinary count-table and community-estimate methods.
+    # Dirichlet and DivNet share the latter method.
+    inputs <- list(
+      micropraxis(input_counts),
+      make_community_fixture(new_dirichlet_community_estimates)
+    )
+
+    # Cover missing and nonfinite values, invalid numeric bases,
+    # multiple values, character input, and complex input.
+    invalid_bases <- list(NULL, NA_real_, Inf, 0, -2, 1, c(2, 10), "2", 2 + 1i)
+
+    for (input in inputs) {
+      for (base in invalid_bases) {
+        # Every invalid base should raise the intended validation error.
+        # Check both its message and the package's assertion-error class.
+        expect_error(
+          object = clr(input, base = base),
+          regexp = "finite positive number other than 1",
+          class = "micropraxis_assertion_error"
+        )
+      }
+    }
+  })
+})

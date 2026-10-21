@@ -20,6 +20,10 @@ library(ggforce)
 library(micropraxis)
 ```
 
+We use natural-log CLR values consistently for the point estimate and
+replicates. This log-base choice sets the scale of the CLR distances used
+in the group comparisons.
+
 ```{r}
 set.seed(324987)
 

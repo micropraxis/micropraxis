@@ -16,7 +16,9 @@ clr(x, base)
 \item{x}{An object with \code{data_type} \code{"counts"} or \code{"proportions"} and no
 zeros in the counts matrix.}
 
-\item{base}{The base of the logarithm.}
+\item{base}{A finite numeric scalar greater than zero and unequal to one.
+The same base is used for the point estimate and every replicate, when
+replicates are present. Common choices are \code{2}, \code{exp(1)}, and \code{10}.}
 }
 \value{
 A data object of the same class as \code{x} with CLR-transformed counts.
