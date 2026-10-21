@@ -44,6 +44,22 @@ x <- micropraxis(
 
 ## Run LinDA
 
+CLR can use different logarithm bases. Many differential-abundance
+workflows use log2; natural logs (base e, written `exp(1)` in R) are also
+common. At present, `linda()` requires recorded `clr(base = 2)` input to
+match the output units and base-2 back-transformation of the upstream
+LinDA R implementation.
+
+We use `clr(base = 2)` after zero replacement. `LogFoldChange` and its
+standard error are in log2 units. Numeric predictors are standardized before
+fitting: the coefficient for `DaysSinceExperimentStart` is per standard
+deviation of that variable among the retained samples, not per day.
+
+Factor coefficients follow the model's contrast coding. With treatment
+contrasts, each non-reference body site is compared with the chosen reference
+site. `BaseMean` is an intercept-derived composition normalized to a total
+of one million, rather than mean normalized read counts.
+
 ```{r}
 y <- x |>
   replace_zeros_linda() |>

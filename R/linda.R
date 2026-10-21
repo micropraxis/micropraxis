@@ -129,7 +129,9 @@ bind_lm_summary_coefs <- function(fit) {
 
 #' Linear (Lin) model for differential abundance (DA) analysis
 #'
-#' @param x An `mpd` object
+#' @param x An `mpd` object transformed with `clr(base = 2)`. The most recent
+#'   CLR provenance entry must record base 2. Other or unknown bases are
+#'   rejected; recreate the input from counts or proportions.
 #'
 #' @param fixed_effects A one-sided formula specifying the fixed effects of the
 #'   model, such as `~ Day + Dose`.
@@ -140,6 +142,33 @@ bind_lm_summary_coefs <- function(fit) {
 #'
 #' @param p_adjustment_method Character; p-value adjusting approach. See R
 #' function p.adjust. Default is 'BH'.
+#'
+#' @details
+#' At present, `linda()` requires recorded base-2 CLR input to match the
+#' output units and base-2 back-transformation of the upstream LinDA R
+#' implementation in MicrobiomeStat. Other or unknown bases are rejected;
+#' no automatic log-base conversion is performed. This compatibility
+#' constraint does not restrict the bases accepted by [clr()].
+#'
+#' LinDA fits the supplied base-2 CLR values and applies its compositional
+#' bias correction. `LogFoldChange` and `LogFoldChangeStandardError` are
+#' therefore expressed in log2 units.
+#'
+#' Numeric predictors are centered and scaled to unit sample standard
+#' deviation before fitting. Their coefficients describe a one-standard-
+#' deviation increase, rather than a one-unit increase in the original
+#' variable. Factor coefficients follow the model's contrast coding; with
+#' treatment contrasts, each nonreference level is compared with the
+#' reference level. Set factor levels explicitly when that choice matters.
+#'
+#' `BaseMean` is reconstructed from the fitted CLR intercept with base-2
+#' exponentiation and normalized so values sum to one million. It describes
+#' an intercept-derived composition, not mean normalized counts as in
+#' DESeq2. Its interpretation depends on reference levels, centered numeric
+#' predictors, and any interactions in the model.
+#'
+#' @return A `micropraxis_linda` object containing per-variable output tables,
+#'   bias estimates, fit diagnostics, and provenance.
 #'
 #' @references Zhou, Huijuan, Kejun He, Jun Chen, and Xianyang Zhang. 2022.
 #' “LinDA: Linear Models for Differential Abundance Analysis of Microbiome
@@ -187,6 +216,7 @@ linda.micropraxis_mpd <- function(
 
   # TODO: this call should be linda
   assert_data_type(x, allowed = "clr", call = "linda")
+  assert_linda_log_base(x)
 
   validate_linda_effects_formula(
     formula = fixed_effects,
@@ -518,4 +548,33 @@ as.data.frame.micropraxis_linda <- function(x, row.names = NULL, ...) {
 
   # Reorder so the Feature and variable are on the left
   result[, c("Feature", "Variable", col.names)]
+}
+
+# Match the upstream LinDA output units and base-2 back-transformation.
+# Read the recorded CLR step.
+assert_linda_log_base <- function(x) {
+  base <- NULL
+  for (entry in provenance(x)) {
+    if (identical(entry$step, "clr")) {
+      base <- entry$args$base
+    }
+  }
+
+  # Require one real numeric value equal to 2.
+  is_log2 <- is.numeric(base) &&
+    !is.complex(base) &&
+    isTRUE(base == 2)
+
+  if (!is_log2) {
+    stop_state(
+      paste(
+        "`linda()` requires CLR input with a recorded log base of 2",
+        "to match the upstream LinDA R package's output units.",
+        "Recreate the input from counts or proportions using clr(base = 2)."
+      ),
+      current = "CLR base is unknown or differs from 2",
+      expected = "CLR base = 2",
+      call = "linda"
+    )
+  }
 }

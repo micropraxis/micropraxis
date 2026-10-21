@@ -597,3 +597,101 @@ describe("linda", {
     })
   })
 })
+
+describe("LinDA log-base contract", {
+  make_linda_fixture <- function() {
+    # Generate the same count table each time the fixture is called.
+    set.seed(20261021)
+    sample_names <- paste0("sample_", seq_len(12))
+
+    # Use 12 samples and 50 features to exercise LinDA's bias estimation.
+    # Adding 1 makes every count positive, avoiding zero-replacement issues.
+    input_counts <- matrix(
+      stats::rpois(12 * 50, lambda = 20) + 1,
+      nrow = 12,
+      dimnames = list(sample_names, paste0("feature_", seq_len(50)))
+    )
+
+    # Assign six samples to each group and match their metadata by name.
+    # Control is the reference level under treatment contrast coding.
+    metadata <- data.frame(
+      Group = factor(
+        rep(c("Control", "Treatment"), each = 6),
+        levels = c("Control", "Treatment")
+      ),
+      row.names = sample_names
+    )
+
+    # Return a count-data object ready for the transformation being tested.
+    micropraxis(counts = input_counts, sample_data = metadata)
+  }
+
+  it("accepts recorded base-2 CLR, including later provenance entries", {
+    # Fit supported base-2 input to obtain a reference for comparison.
+    x <- clr(make_linda_fixture(), base = 2)
+    original <- linda(x, fixed_effects = ~Group)
+
+    # Add a later history entry while preserving the CLR values and record.
+    # LinDA should find the CLR base earlier in the history.
+    # quote() stores the call without executing it.
+    with_later_step <- add_step(
+      x,
+      step = "review_note",
+      args = list(),
+      call = quote(identity(x))
+    )
+    result <- linda(with_later_step, fixed_effects = ~Group)
+
+    # The extra history entry should preserve the result type and output.
+    expect_s3_class(object = result, class = "micropraxis_linda")
+    expect_equal(object = result$output, expected = original$output)
+  })
+
+  it("rejects natural-log and base-10 CLR before fitting", {
+    # Name each case so a failure identifies the requested base.
+    bases <- c("e (exp(1))" = exp(1), "10" = 10)
+
+    for (base_name in names(bases)) {
+      base <- bases[[base_name]]
+      x <- clr(make_linda_fixture(), base = base)
+
+      expect_error(
+        object = linda(x, fixed_effects = ~Group),
+        regexp = "recorded log base of 2",
+        class = "micropraxis_state_error",
+        label = sprintf(
+          "linda() with CLR base %s; required: latest CLR record has base 2",
+          base_name
+        )
+      )
+    }
+  })
+
+  it("rejects CLR input when its base is not recorded", {
+    x <- clr(make_linda_fixture(), base = 2)
+
+    # Remove history to simulate an object whose CLR base is unknown.
+    # The numerical values and CLR data-type label remain unchanged.
+    x$provenance <- new_provenance()
+
+    # LinDA must require a recorded base, even when the values came from log2.
+    expect_error(
+      object = linda(x, fixed_effects = ~Group),
+      regexp = "recorded log base of 2",
+      class = "micropraxis_state_error",
+      label = paste(
+        "linda() with an unrecorded CLR base;",
+        "required: latest CLR record has base 2"
+      )
+    )
+  })
+
+  it("keeps rejecting input that has not been CLR transformed", {
+    # Pass counts directly to exercise the existing data-type guard.
+    # Adding base validation must preserve this input requirement.
+    expect_error(
+      object = linda(make_linda_fixture(), fixed_effects = ~Group),
+      class = "micropraxis_state_error"
+    )
+  })
+})

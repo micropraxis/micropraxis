@@ -13,7 +13,9 @@ linda(x, fixed_effects, random_effects = NULL, p_adjustment_method = "BH")
 \method{linda}{micropraxis_mpd}(x, fixed_effects, random_effects = NULL, p_adjustment_method = "BH")
 }
 \arguments{
-\item{x}{An \code{mpd} object}
+\item{x}{An \code{mpd} object transformed with \code{clr(base = 2)}. The most recent
+CLR provenance entry must record base 2. Other or unknown bases are
+rejected; recreate the input from counts or proportions.}
 
 \item{fixed_effects}{A one-sided formula specifying the fixed effects of the
 model, such as \code{~ Day + Dose}.}
@@ -25,8 +27,36 @@ effects. The default is \code{NULL}.}
 \item{p_adjustment_method}{Character; p-value adjusting approach. See R
 function p.adjust. Default is 'BH'.}
 }
+\value{
+A \code{micropraxis_linda} object containing per-variable output tables,
+bias estimates, fit diagnostics, and provenance.
+}
 \description{
 Linear (Lin) model for differential abundance (DA) analysis
+}
+\details{
+At present, \code{linda()} requires recorded base-2 CLR input to match the
+output units and base-2 back-transformation of the upstream LinDA R
+implementation in MicrobiomeStat. Other or unknown bases are rejected;
+no automatic log-base conversion is performed. This compatibility
+constraint does not restrict the bases accepted by \code{\link[=clr]{clr()}}.
+
+LinDA fits the supplied base-2 CLR values and applies its compositional
+bias correction. \code{LogFoldChange} and \code{LogFoldChangeStandardError} are
+therefore expressed in log2 units.
+
+Numeric predictors are centered and scaled to unit sample standard
+deviation before fitting. Their coefficients describe a one-standard-
+deviation increase, rather than a one-unit increase in the original
+variable. Factor coefficients follow the model's contrast coding; with
+treatment contrasts, each nonreference level is compared with the
+reference level. Set factor levels explicitly when that choice matters.
+
+\code{BaseMean} is reconstructed from the fitted CLR intercept with base-2
+exponentiation and normalized so values sum to one million. It describes
+an intercept-derived composition, not mean normalized counts as in
+DESeq2. Its interpretation depends on reference levels, centered numeric
+predictors, and any interactions in the model.
 }
 \references{
 Zhou, Huijuan, Kejun He, Jun Chen, and Xianyang Zhang. 2022.
