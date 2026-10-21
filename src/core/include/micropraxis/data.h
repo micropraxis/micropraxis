@@ -406,7 +406,6 @@ public:
   Eigen::Index variable_count() const { return data_.rows(); }
   Eigen::Index sample_count() const { return sample_count_; }
 
-  // Access the stored matrix without copying it.
   Eigen::MatrixXd &data() { return data_; }
   const Eigen::MatrixXd &data() const { return data_; }
 
