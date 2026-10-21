@@ -410,7 +410,6 @@ public:
   Eigen::MatrixXd &data() { return data_; }
   const Eigen::MatrixXd &data() const { return data_; }
 
-
   // TODO: this function is a bit confusing.
   // Apply coefficients to the covariates (ie centered_covariates %*%
   // ols_coefficients)
