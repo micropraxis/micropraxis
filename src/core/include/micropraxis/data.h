@@ -406,7 +406,7 @@ public:
   Eigen::Index variable_count() const { return data_.rows(); }
   Eigen::Index sample_count() const { return sample_count_; }
 
-  /** Get a copy of the underlying Eigen Matrix. E.g., to test. */
+  Eigen::MatrixXd &data() { return data_; }
   const Eigen::MatrixXd &data() const { return data_; }
 
   // TODO: this function is a bit confusing.
