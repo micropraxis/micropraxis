@@ -142,6 +142,16 @@ bind_lm_summary_coefs <- function(fit) {
 #' @param p_adjustment_method Character; p-value adjusting approach. See R
 #' function p.adjust. Default is 'BH'.
 #'
+#' @details LinDA accepts CLR data transformed using any valid logarithm base.
+#' The input is converted to base 2 before fitting, so results do not depend on
+#' the base used by [clr()]. `LogFoldChange`, `LogFoldChangeStandardError`, and
+#' the `bias` estimates are in log2 units.
+#'
+#' @return A LinDA result containing per-variable tables with `BaseMean`,
+#' `LogFoldChange`, `LogFoldChangeStandardError`, `Statistic`, `PValue`,
+#' `AdjustedPValue`, and `DegreesOfFreedom` columns. Fold changes, their
+#' standard errors, and `bias` are in log2 units.
+#'
 #' @references Zhou, Huijuan, Kejun He, Jun Chen, and Xianyang Zhang. 2022.
 #' “LinDA: Linear Models for Differential Abundance Analysis of Microbiome
 #' Compositional Data.” Genome Biology 23 (1): 95.

@@ -3,6 +3,15 @@ describe("log_base on mpd objects", {
 
   it("returns NULL on a fresh mpd object", {
     expect_null(log_base(x))
+    expect_null(log_base(x$state))
+  })
+
+  it("reports a dispatch error for unsupported objects", {
+    expect_error(
+      log_base(list()),
+      regexp = "log_base.*list",
+      class = "micropraxis_dispatch_error"
+    )
   })
 
   describe("when data type is CLR transformed", {

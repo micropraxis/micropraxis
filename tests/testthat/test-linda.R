@@ -234,6 +234,16 @@ describe("linda", {
       }
     })
 
+    it("rejects CLR data without a recorded base before fitting", {
+      x <- test_linda__make_mpd() |> clr(base = 2)
+      x$state$log_base <- NULL
+
+      expect_error(
+        linda(x, fixed_effects = ~Group),
+        class = "micropraxis_assertion_error"
+      )
+    })
+
     it("produces equivalent random-effects output for any CLR base", {
       random_effects <- ~ 1 | Individual
       base_two_result <- fit_linda(

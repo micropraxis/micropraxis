@@ -25,8 +25,20 @@ effects. The default is \code{NULL}.}
 \item{p_adjustment_method}{Character; p-value adjusting approach. See R
 function p.adjust. Default is 'BH'.}
 }
+\value{
+A LinDA result containing per-variable tables with \code{BaseMean},
+\code{LogFoldChange}, \code{LogFoldChangeStandardError}, \code{Statistic}, \code{PValue},
+\code{AdjustedPValue}, and \code{DegreesOfFreedom} columns. Fold changes, their
+standard errors, and \code{bias} are in log2 units.
+}
 \description{
 Linear (Lin) model for differential abundance (DA) analysis
+}
+\details{
+LinDA accepts CLR data transformed using any valid logarithm base.
+The input is converted to base 2 before fitting, so results do not depend on
+the base used by \code{\link[=clr]{clr()}}. \code{LogFoldChange}, \code{LogFoldChangeStandardError}, and
+the \code{bias} estimates are in log2 units.
 }
 \references{
 Zhou, Huijuan, Kejun He, Jun Chen, and Xianyang Zhang. 2022.

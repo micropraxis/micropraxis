@@ -46,8 +46,6 @@ data_type.micropraxis_state <- function(x) x$data_type
 
 # TODO: this is really checking the state object as a whole too, not just fields.
 check_state_fields <- function(x, stop_fn) {
-  # TODO: check the log_base field
-
   errors <- character(0)
 
   class_good <- is_state(x)

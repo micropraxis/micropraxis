@@ -105,7 +105,7 @@ test_that("assert_zeros_present throws state_error when zeros are absent", {
   )
 })
 
-describe("check_state_fields", {
+describe("state log base invariant", {
   default_state_object_with <- function(
     data_type = NULL,
     log_base = NULL,
@@ -128,7 +128,11 @@ describe("check_state_fields", {
     state <- default_state_object_with(data_type = "clr", log_base = NULL)
 
     expect_error(
-      check_state_fields(state, stop_fn = stop_internal),
+      validate_state(state),
+      class = "micropraxis_assertion_error"
+    )
+    expect_error(
+      audit_state(state),
       class = "micropraxis_internal_error"
     )
   })
@@ -153,7 +157,11 @@ describe("check_state_fields", {
     for (base in invalid_bases) {
       state <- default_state_object_with(data_type = "clr", log_base = base)
       expect_error(
-        check_state_fields(state, stop_fn = stop_internal),
+        validate_state(state),
+        class = "micropraxis_assertion_error"
+      )
+      expect_error(
+        audit_state(state),
         class = "micropraxis_internal_error"
       )
     }
@@ -162,7 +170,11 @@ describe("check_state_fields", {
   it("rejects counts data type with a non-null log base", {
     state <- default_state_object_with(data_type = "counts", log_base = 2)
     expect_error(
-      check_state_fields(state, stop_fn = stop_internal),
+      validate_state(state),
+      class = "micropraxis_assertion_error"
+    )
+    expect_error(
+      audit_state(state),
       class = "micropraxis_internal_error"
     )
   })
@@ -170,7 +182,11 @@ describe("check_state_fields", {
   it("rejects proportions data type with a non-null log base", {
     state <- default_state_object_with(data_type = "proportions", log_base = 2)
     expect_error(
-      check_state_fields(state, stop_fn = stop_internal),
+      validate_state(state),
+      class = "micropraxis_assertion_error"
+    )
+    expect_error(
+      audit_state(state),
       class = "micropraxis_internal_error"
     )
   })

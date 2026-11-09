@@ -6,11 +6,11 @@
 \alias{log_base.micropraxis_state}
 \alias{log_base.micropraxis_mpd}
 \alias{log_base.micropraxis_community_estimates}
-\title{Access or update the \code{log_base} field.}
+\title{Get the logarithm base}
 \usage{
 log_base(x)
 
-\method{log_base}{default}(x, base)
+\method{log_base}{default}(x)
 
 \method{log_base}{micropraxis_state}(x)
 
@@ -18,6 +18,14 @@ log_base(x)
 
 \method{log_base}{micropraxis_community_estimates}(x)
 }
+\arguments{
+\item{x}{An \code{mpd}, community estimates, or state object.}
+}
+\value{
+The CLR logarithm base, or \code{NULL} when the data are not CLR
+transformed.
+}
 \description{
-Access or update the \code{log_base} field.
+Returns the base used to create CLR-transformed data. Returns \code{NULL} when
+the data are not CLR transformed.
 }

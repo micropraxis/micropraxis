@@ -44,6 +44,11 @@ x <- micropraxis(
 
 ## Run LinDA
 
+LinDA accepts CLR data transformed with any valid logarithm base. It converts
+CLR input to base 2 before fitting, so the results are independent of the base
+used by `clr()`. `LogFoldChange`, `LogFoldChangeStandardError`, and the bias
+estimates are reported in log2 units.
+
 ```{r}
 y <- x |>
   replace_zeros_linda() |>
