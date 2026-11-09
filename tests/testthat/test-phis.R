@@ -134,6 +134,7 @@ describe("phis", {
           )
         ),
         data_type = "clr",
+        log_base = 2,
         sample_ids = c("sample_1", "sample_2"),
         feature_ids = "asv_1",
         sample_data = data.frame(row.names = c("sample_1", "sample_2")),
@@ -204,6 +205,7 @@ describe("phis", {
         community_estimate = degenerate_clr,
         replicates = list(degenerate_clr, non_degenerate_clr),
         data_type = "clr",
+        log_base = 2,
         sample_ids = rownames(degenerate_clr),
         feature_ids = colnames(degenerate_clr),
         sample_data = data.frame(row.names = rownames(degenerate_clr)),

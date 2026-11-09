@@ -7,6 +7,7 @@
 # Internal state object constructor. Does no validation.
 new_state <- function(
   data_type,
+  log_base,
   winsorized,
   user_replaced_zeros,
   grouped_by,
@@ -15,6 +16,7 @@ new_state <- function(
   structure(
     list(
       data_type = data_type,
+      log_base = log_base,
       winsorized = winsorized,
       user_replaced_zeros = user_replaced_zeros,
       grouped_by = grouped_by,
@@ -44,6 +46,8 @@ data_type.micropraxis_state <- function(x) x$data_type
 
 # TODO: this is really checking the state object as a whole too, not just fields.
 check_state_fields <- function(x, stop_fn) {
+  # TODO: check the log_base field
+
   errors <- character(0)
 
   class_good <- is_state(x)
@@ -100,6 +104,24 @@ check_state_fields <- function(x, stop_fn) {
     length(x$user_replaced_zeros) == 1
   if (!user_replaced_zeros_good) {
     errors <- append(errors, "user_replaced_zeros must be a logical scalar")
+  }
+
+  log_base_good <- is.null(x$log_base) || !is_invalid_log_base(x$log_base)
+  if (!log_base_good) {
+    errors <- append(
+      errors,
+      "log base must either be NULL or a valid number finite positive number other than 1"
+    )
+  }
+
+  # TODO split this up into two error messages
+  is_clr <- identical(x$data_type, "clr")
+  log_base_presence_good <- is_clr != is.null(x$log_base)
+  if (!log_base_presence_good) {
+    errors <- append(
+      errors,
+      "if data_type is 'clr', then log_base must be set, else, it should not be set"
+    )
   }
 
   # Show users a semi-nice looking summary of all errors

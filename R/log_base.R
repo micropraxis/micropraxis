@@ -1,0 +1,35 @@
+# SPDX-License-Identifier: GPL-3.0
+# SPDX-FileCopyrightText: 2026 micropraxis authors
+
+#' Access or update the `log_base` field.
+#'
+#' @export
+log_base <- function(x) UseMethod("log_base")
+
+#' @rdname log_base
+#' @export
+log_base.default <- function(x, base) {
+  stop_dispatch(
+    generic = "log_base",
+    actual_class = class(x),
+    call = sys.call(-1L)
+  )
+}
+
+#' @rdname log_base
+#' @export
+log_base.micropraxis_state <- function(x) {
+  x$log_base
+}
+
+#' @rdname log_base
+#' @export
+log_base.micropraxis_mpd <- function(x) {
+  log_base(x$state)
+}
+
+#' @rdname log_base
+#' @export
+log_base.micropraxis_community_estimates <- function(x) {
+  x$log_base
+}

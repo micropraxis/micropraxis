@@ -30,6 +30,8 @@
 #'
 clr <- function(x, base) UseMethod("clr")
 
+# TODO: need a default
+
 #' @rdname clr
 #' @export
 clr.micropraxis_mpd <- function(x, base) {
@@ -49,6 +51,7 @@ clr.micropraxis_mpd <- function(x, base) {
   x$counts <- do_clr(x$counts, base)
 
   data_type(x) <- "clr"
+  x$state$log_base <- base
 
   x <- add_step(x, step = "clr", args = list(base = base), call = match.call())
 
@@ -76,6 +79,7 @@ clr.micropraxis_community_estimates <- function(x, base) {
   x$replicates <- lapply(x$replicates, do_clr, base = base)
 
   data_type(x) <- "clr"
+  x$log_base <- base
 
   x <- add_step(x, step = "clr", args = list(base = base), call = match.call())
 
@@ -98,17 +102,19 @@ clr_check_x <- function(x) {
 
 # Check the requested logarithm base before transforming any matrices.
 validate_clr_base <- function(base) {
-  if (
-    !is.numeric(base) ||
-      is.complex(base) ||
-      length(base) != 1L ||
-      !is.finite(base) ||
-      base <= 0 ||
-      base == 1
-  ) {
+  if (is_invalid_log_base(base)) {
     stop_assertion(
       "`base` must be a finite positive number other than 1.",
       call = "clr"
     )
   }
+}
+
+is_invalid_log_base <- function(base) {
+  !is.numeric(base) ||
+    is.complex(base) ||
+    length(base) != 1L ||
+    !is.finite(base) ||
+    base <= 0 ||
+    base == 1
 }

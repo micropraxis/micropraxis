@@ -55,6 +55,7 @@ test_mpd_clr <- function() {
 
 default_state <- function(
   data_type = NULL,
+  log_base = NULL,
   winsorized = NULL,
   user_replaced_zeros = NULL,
   grouped_by = NULL,
@@ -62,6 +63,7 @@ default_state <- function(
 ) {
   new_state(
     data_type = data_type,
+    log_base = log_base,
     winsorized = winsorized,
     user_replaced_zeros = user_replaced_zeros,
     grouped_by = grouped_by,
@@ -140,6 +142,7 @@ make_clr_community_estimates <- function(method) {
       community_estimate = community_estimate,
       replicates = replicates,
       data_type = data_type,
+      log_base = if (identical(data_type, "clr")) 2 else NULL,
       sample_ids = sample_ids,
       feature_ids = feature_ids,
       sample_data = sample_data,
@@ -150,6 +153,7 @@ make_clr_community_estimates <- function(method) {
       community_estimate = community_estimate,
       replicates = replicates,
       data_type = data_type,
+      log_base = if (identical(data_type, "clr")) 2 else NULL,
       sample_ids = sample_ids,
       feature_ids = feature_ids,
       sample_data = sample_data,

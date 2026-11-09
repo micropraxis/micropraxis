@@ -10,13 +10,15 @@ new_dirichlet_community_estimates <- function(
   sample_ids,
   feature_ids,
   sample_data,
-  provenance
+  provenance,
+  log_base = NULL
 ) {
   structure(
     list(
       community_estimate = community_estimate,
       replicates = replicates,
       data_type = data_type,
+      log_base = log_base,
       sample_ids = sample_ids,
       feature_ids = feature_ids,
       sample_data = sample_data,
@@ -37,13 +39,15 @@ new_divnet_community_estimates <- function(
   sample_ids,
   feature_ids,
   sample_data,
-  provenance
+  provenance,
+  log_base = NULL
 ) {
   structure(
     list(
       community_estimate = community_estimate,
       replicates = replicates,
       data_type = data_type,
+      log_base = log_base,
       sample_ids = sample_ids,
       feature_ids = feature_ids,
       sample_data = sample_data,
@@ -193,13 +197,25 @@ check_community_estimates_fields <- function(x, stop_fn) {
   # TODO: put count back in if we do some sort of dirichlet-multinomial
   #       estimates later.
   allowed_data_types <- c("proportions", "clr")
-  data_type_good <- is.character(data_type(x)) &&
-    length(data_type(x)) == 1 &&
-    data_type(x) %in% allowed_data_types
+  current_data_type <- data_type(x)
+  data_type_good <- is.character(current_data_type) &&
+    length(current_data_type) == 1 &&
+    current_data_type %in% allowed_data_types
   if (!data_type_good) {
-    errors <- append(
-      errors,
-      "data_type must be one of 'proportions', 'clr'"
+    stop_fn("data_type must be one of 'proportions', 'clr'")
+  }
+
+  log_base_good <- if (identical(current_data_type, "clr")) {
+    !is.null(x$log_base) && !is_invalid_log_base(x$log_base)
+  } else {
+    is.null(x$log_base)
+  }
+  if (!log_base_good) {
+    stop_fn(
+      paste0(
+        "log_base must be a finite positive number other than 1 when ",
+        "data_type is 'clr', and NULL otherwise"
+      )
     )
   }
 

@@ -426,6 +426,8 @@ describe("CLR log-base consistency", {
 
         # Confirm that the object is now marked as CLR-transformed.
         expect_equal(object = data_type(result), expected = "clr")
+        # Confirm the base is recorded for downstream consumers.
+        expect_equal(object = log_base(result), expected = base)
 
         # The latest provenance entry should record the requested base.
         last_step <- tail(provenance(result), n = 1L)[[1L]]

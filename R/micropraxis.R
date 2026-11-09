@@ -395,6 +395,7 @@ micropraxis <- function(counts, sample_data = NULL, taxonomy = NULL) {
 
   state <- new_state(
     data_type = "counts",
+    log_base = NULL,
     winsorized = FALSE,
     user_replaced_zeros = FALSE,
     grouped_by = NULL,

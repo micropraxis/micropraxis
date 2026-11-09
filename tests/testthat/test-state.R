@@ -104,3 +104,74 @@ test_that("assert_zeros_present throws state_error when zeros are absent", {
     class = "micropraxis_state_error"
   )
 })
+
+describe("check_state_fields", {
+  default_state_object_with <- function(
+    data_type = NULL,
+    log_base = NULL,
+    winsorized = FALSE,
+    user_replaced_zeros = FALSE,
+    grouped_by = NULL,
+    features_grouped_by_taxonomy_level = NULL
+  ) {
+    new_state(
+      data_type = data_type,
+      log_base = log_base,
+      winsorized = winsorized,
+      user_replaced_zeros = user_replaced_zeros,
+      grouped_by = grouped_by,
+      features_grouped_by_taxonomy_level = features_grouped_by_taxonomy_level
+    )
+  }
+
+  it("rejects CLR data types with NULL log base", {
+    state <- default_state_object_with(data_type = "clr", log_base = NULL)
+
+    expect_error(
+      check_state_fields(state, stop_fn = stop_internal),
+      class = "micropraxis_internal_error"
+    )
+  })
+
+  it("summarizes malformed data types without a raw R error", {
+    state <- default_state_object_with(data_type = NA_character_)
+
+    expect_error(
+      validate_state(state),
+      regexp = "data_type must be one of",
+      class = "micropraxis_assertion_error"
+    )
+    expect_error(
+      audit_state(state),
+      class = "micropraxis_internal_error"
+    )
+  })
+
+  it("rejects CLR data types with invalid log base", {
+    # see the test-clr test for this value
+    invalid_bases <- list(NULL, NA_real_, Inf, 0, -2, 1, c(2, 10), "2", 2 + 1i)
+    for (base in invalid_bases) {
+      state <- default_state_object_with(data_type = "clr", log_base = base)
+      expect_error(
+        check_state_fields(state, stop_fn = stop_internal),
+        class = "micropraxis_internal_error"
+      )
+    }
+  })
+
+  it("rejects counts data type with a non-null log base", {
+    state <- default_state_object_with(data_type = "counts", log_base = 2)
+    expect_error(
+      check_state_fields(state, stop_fn = stop_internal),
+      class = "micropraxis_internal_error"
+    )
+  })
+
+  it("rejects proportions data type with a non-null log base", {
+    state <- default_state_object_with(data_type = "proportions", log_base = 2)
+    expect_error(
+      check_state_fields(state, stop_fn = stop_internal),
+      class = "micropraxis_internal_error"
+    )
+  })
+})
