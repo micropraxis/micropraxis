@@ -205,6 +205,62 @@ describe("linda", {
 
   test_linda__basic_fixed_effects <- ~Group
 
+  describe("CLR log base", {
+    fit_linda <- function(base, random_effects = NULL) {
+      test_linda__make_mpd() |>
+        clr(base = base) |>
+        linda(
+          fixed_effects = ~Group,
+          random_effects = random_effects
+        )
+    }
+
+    it("produces equivalent fixed-effects output for any CLR base", {
+      base_two_result <- fit_linda(base = 2)
+
+      for (base in c(10, exp(1), 0.5)) {
+        result <- fit_linda(base = base)
+
+        expect_equal(
+          object = as.data.frame(result),
+          expected = as.data.frame(base_two_result),
+          tolerance = 1e-8
+        )
+        expect_equal(
+          object = result$bias,
+          expected = base_two_result$bias,
+          tolerance = 1e-8
+        )
+      }
+    })
+
+    it("produces equivalent random-effects output for any CLR base", {
+      random_effects <- ~ 1 | Individual
+      base_two_result <- fit_linda(
+        base = 2,
+        random_effects = random_effects
+      )
+
+      for (base in c(10, exp(1), 0.5)) {
+        result <- fit_linda(
+          base = base,
+          random_effects = random_effects
+        )
+
+        expect_equal(
+          object = as.data.frame(result),
+          expected = as.data.frame(base_two_result),
+          tolerance = 1e-8
+        )
+        expect_equal(
+          object = result$bias,
+          expected = base_two_result$bias,
+          tolerance = 1e-7
+        )
+      }
+    })
+  })
+
   # Validation -----------------------------------------------------------------
 
   # LinDA has some rules about the data. Let's check that these are enforced.

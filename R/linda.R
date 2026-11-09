@@ -14,7 +14,8 @@
 # The main changes include getting it to work with `mpd` objects, vendoring
 # modeest functionality, switching from lmerTest to nlme package to reduce
 # dependencies, and removing the parallel option, removing a bunch of the
-# pre-processing stuff (as they become explicit steps in our pkg).
+# pre-processing stuff (as they become explicit steps in our pkg), and
+# rescaling CLR input to base 2 before fitting.
 
 # Internal `linda` object constructor. Does no validation.
 new_linda <- function(
@@ -269,6 +270,14 @@ linda.micropraxis_mpd <- function(
   #
   # this needs to be transposed ... see 393 of microbiome_stat_lindr.R
   W <- t(Y)
+
+  # CLR values may be in any base. LinDA's published model, and our baseMean
+  # back-transform below, are in base 2, so convert once up front.
+  base <- log_base(x)
+  if (is.null(base)) {
+    stop_internal("CLR data has no recorded log base")
+  }
+  W <- W * (log(base) / log(2))
 
   # Scale numerical variables in the sample_data
   ind <- sapply(seq_len(ncol(Z)), function(i) is.numeric(Z[, i]))
