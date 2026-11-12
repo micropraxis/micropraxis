@@ -31,8 +31,10 @@ cutoffs <- function(from, to, by) {
 #'
 #' @param x An object
 #'
-#' @param cutoffs A named vector of cutoff values for FDR testing. (You can use
-#' the `cutoffs()` function to generate these.)
+#' @param cutoffs A named vector of cutoff values in strictly increasing order
+#'   for FDR testing. Repeated or out-of-order values are rejected. A single
+#'   cutoff is allowed. (You can use the `cutoffs()` function to generate
+#'   these.)
 #'
 #' @param permutation_count The number of permutations for FDR testing (e.g.,
 #' 100). Must be a whole number of at least 1. For replicate estimates, null
@@ -363,6 +365,16 @@ validate_phis_inputs <- function(
   }
 }
 
+# Native counting assumes ordered cutoffs; require distinct thresholds too.
+validate_phis_cutoff_order <- function(cutoffs) {
+  if (is.unsorted(cutoffs, strictly = TRUE)) {
+    stop_assertion(
+      "cutoffs must be in strictly increasing order",
+      call = "phis"
+    )
+  }
+}
+
 # TODO: make sure these checks are documented
 validate_phis_replicates <- function(
   sample_x_feature_clr_replicates,
@@ -398,6 +410,8 @@ estimate_phis <- function(
       "sample_x_feature_clr_replicates must have more than 1 element"
     )
   }
+
+  validate_phis_cutoff_order(cutoffs)
 
   result <- glue_estimate_phis(
     sample_x_feature_clr_replicates,
@@ -462,6 +476,8 @@ estimate_phis_no_replicates <- function(
   if (is.null(names(cutoffs))) {
     stop_internal("cutoffs must have names")
   }
+
+  validate_phis_cutoff_order(cutoffs)
 
   result <- glue_estimate_phis_no_replicates(
     sample_x_feature_clr,
