@@ -272,48 +272,83 @@ describe("phis cutoff ordering", {
   # Keep the CLR input fixed so only the cutoff order varies.
   x <- test_mpd_clr()
 
-  it("rejects invalid cutoff order", {
-    invalid_cutoffs <- list(
-      decreasing = c(1, 0.5, 0.1),
-      misplaced = c(0.1, 1, 0.5),
-      repeated = c(0.1, 0.1, 0.5)
-    )
+  it("rejects decreasing cutoffs", {
+    cutoff_values <- c(1, 0.5, 0.1)
+    names(cutoff_values) <- cutoff_values # Keep the existing naming rule.
 
-    for (case_name in names(invalid_cutoffs)) {
-      cutoff_values <- invalid_cutoffs[[case_name]]
-      names(cutoff_values) <- cutoff_values # Keep the existing naming rule.
-      expect_error(
-        object = phis(
-          x, cutoffs = cutoff_values,
-          permutation_count = 2, target_false_discovery_rate = 0.05
-        ),
-        regexp = "cutoffs must be in strictly increasing order",
-        class = "micropraxis_assertion_error",
-        label = paste0(
-          case_name, " cutoffs: ", paste(cutoff_values, collapse = ", "),
-          "\n"
-        ),
-        info = "Required: strictly increasing cutoffs; no repeated values."
-      )
-    }
+    expect_error(
+      object = phis(
+        x,
+        cutoffs = cutoff_values,
+        permutation_count = 2,
+        target_false_discovery_rate = 0.05
+      ),
+      regexp = "cutoffs must be in strictly increasing order",
+      class = "micropraxis_assertion_error"
+    )
   })
 
-  it("accepts increasing cutoffs and one cutoff", {
-    valid_cutoffs <- list(increasing = c(0.1, 0.5, 1), single = 0.5)
+  it("rejects misplaced cutoffs", {
+    cutoff_values <- c(0.1, 1, 0.5)
+    names(cutoff_values) <- cutoff_values
 
-    for (case_name in names(valid_cutoffs)) {
-      cutoff_values <- valid_cutoffs[[case_name]]
-      names(cutoff_values) <- cutoff_values
+    expect_error(
+      object = phis(
+        x,
+        cutoffs = cutoff_values,
+        permutation_count = 2,
+        target_false_discovery_rate = 0.05
+      ),
+      regexp = "cutoffs must be in strictly increasing order",
+      class = "micropraxis_assertion_error"
+    )
+  })
 
-      result <- phis(
-        x, cutoffs = cutoff_values,
-        permutation_count = 2, target_false_discovery_rate = 0.05
-      )
-      expect_equal(
-        object = result$false_discovery_rates$Cutoff,
-        expected = unname(cutoff_values),
-        info = case_name
-      )
-    }
+  it("rejects repeated cutoffs", {
+    cutoff_values <- c(0.1, 0.1, 0.5)
+    names(cutoff_values) <- cutoff_values
+
+    expect_error(
+      object = phis(
+        x,
+        cutoffs = cutoff_values,
+        permutation_count = 2,
+        target_false_discovery_rate = 0.05
+      ),
+      regexp = "cutoffs must be in strictly increasing order",
+      class = "micropraxis_assertion_error"
+    )
+  })
+
+  it("accepts increasing cutoffs", {
+    cutoff_values <- c(0.1, 0.5, 1)
+    names(cutoff_values) <- cutoff_values
+
+    result <- phis(
+      x,
+      cutoffs = cutoff_values,
+      permutation_count = 2,
+      target_false_discovery_rate = 0.05
+    )
+    expect_equal(
+      object = result$false_discovery_rates$Cutoff,
+      expected = c(0.1, 0.5, 1)
+    )
+  })
+
+  it("accepts one cutoff", {
+    cutoff_values <- 0.5
+    names(cutoff_values) <- cutoff_values
+
+    result <- phis(
+      x,
+      cutoffs = cutoff_values,
+      permutation_count = 2,
+      target_false_discovery_rate = 0.05
+    )
+    expect_equal(
+      object = result$false_discovery_rates$Cutoff,
+      expected = 0.5
+    )
   })
 })
