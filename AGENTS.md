@@ -162,6 +162,11 @@ When writing or updating tests:
 - Keep tests isolated, deterministic, and free of unnecessary side effects.
 - Use clear, descriptive test names that communicate the behavior being
   verified.
+- Give each distinct behavior its own explicitly written `it()` block with
+  concrete inputs and expectations. Do not run test cases in loops or generate
+  them from case tables. Prefer a little repetition over indirection that
+  obscures what is being tested; the test name and body should make the case
+  clear without custom labels or diagnostic messages.
 - Reuse existing test helpers and fixtures where appropriate.
 - All public API functions must be tested.
 - Tests for `R/{name}.R` go in `tests/testthat/test-{name}.R`.
