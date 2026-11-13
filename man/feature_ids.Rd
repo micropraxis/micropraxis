@@ -5,9 +5,6 @@
 \alias{feature_ids.default}
 \alias{feature_ids.micropraxis_mpd}
 \alias{feature_ids.micropraxis_community_estimates}
-\alias{feature_ids<-}
-\alias{feature_ids<-.default}
-\alias{feature_ids<-.micropraxis_community_estimates}
 \title{Extract or replace feature IDs}
 \usage{
 feature_ids(x)
@@ -17,17 +14,9 @@ feature_ids(x)
 \method{feature_ids}{micropraxis_mpd}(x)
 
 \method{feature_ids}{micropraxis_community_estimates}(x)
-
-feature_ids(x) <- value
-
-\method{feature_ids}{default}(x) <- value
-
-\method{feature_ids}{micropraxis_community_estimates}(x) <- value
 }
 \arguments{
 \item{x}{An object from which to extract feature IDs.}
-
-\item{value}{A replacement character vector of feature IDs.}
 }
 \value{
 A character vector of feature IDs.

@@ -1,0 +1,25 @@
+#' Extract or replace sample data
+#' @param x An object from which to extract sample data.
+#' @return A data frame of sample metadata.
+#' @export
+sample_data <- function(x) UseMethod("sample_data")
+
+#' @rdname sample_data
+#' @export
+sample_data.default <- function(x) {
+  stop_dispatch(
+    generic = "sample_data",
+    actual_class = class(x),
+    call = sys.call(-1L)
+  )
+}
+
+#' @rdname sample_data
+#' @export
+sample_data.micropraxis_mpd <- function(x) x$sample_data
+
+#' @rdname sample_data
+#' @export
+sample_data.micropraxis_community_estimates <- function(x) {
+  x$sample_data
+}

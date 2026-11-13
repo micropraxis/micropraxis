@@ -70,30 +70,6 @@ print.micropraxis_mpd <- function(x, ...) {
   )
 }
 
-#' @rdname counts
-#' @export
-counts.micropraxis_mpd <- function(x) x$counts
-
-#' @rdname sample_data
-#' @export
-sample_data.micropraxis_mpd <- function(x) x$sample_data
-
-#' @rdname taxonomy
-#' @export
-taxonomy.micropraxis_mpd <- function(x) x$taxonomy
-
-
-#' @rdname data_type
-#' @export
-data_type.micropraxis_mpd <- function(x) x$state$data_type
-
-#' @rdname data_type
-#' @export
-`data_type<-.micropraxis_mpd` <- function(x, value) {
-  x$state$data_type <- value
-  x
-}
-
 #' @rdname provenance
 #' @export
 provenance.micropraxis_mpd <- function(x) x$provenance

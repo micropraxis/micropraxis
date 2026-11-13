@@ -8,13 +8,22 @@
 #' @export
 data_type <- function(x) UseMethod("data_type")
 
+# TODO: default impl
 
 #' @rdname data_type
 #' @export
-`data_type<-` <- function(x, value) UseMethod("data_type<-")
+data_type.micropraxis_community_estimates <- function(x) {
+  x$data_type
+}
 
-# TODO: for the setters, don't let users pass in invalid values. (They are all
-#       next to the objects they mutate.)
+#' @rdname data_type
+#' @export
+data_type.micropraxis_mpd <- function(x) x$state$data_type
+
+#' @rdname data_type
+#' @export
+data_type.micropraxis_state <- function(x) x$data_type
+
 
 # Throws state error if x$state$data_type is not in `allowed`.
 # Throws internal_error if x$state$data_type is NULL, which indicates

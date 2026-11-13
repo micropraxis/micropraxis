@@ -88,71 +88,10 @@ is_divnet_community_estimates <- function(x) {
   inherits(x, "micropraxis_divnet_community_estimates")
 }
 
-
-#' @rdname community_estimate
-#' @export
-community_estimate.micropraxis_community_estimates <- function(x) {
-  x$community_estimate
-}
-
-#' @rdname community_estimate
-#' @export
-`community_estimate<-.micropraxis_community_estimates` <- function(x, value) {
-  x$community_estimate <- value
-  x
-}
-
-#' @rdname data_type
-#' @export
-data_type.micropraxis_community_estimates <- function(x) {
-  x$data_type
-}
-
-#' @rdname data_type
-#' @export
-`data_type<-.micropraxis_community_estimates` <- function(x, value) {
-  x$data_type <- value
-  x
-}
-
-
 #' @rdname provenance
 #' @export
 provenance.micropraxis_community_estimates <- function(x) {
   x$provenance
-}
-
-#' @rdname provenance
-#' @export
-`provenance<-.micropraxis_community_estimates` <- function(x, value) {
-  x$provenance <- value
-  x
-}
-
-#' @rdname replicates
-#' @export
-replicates.micropraxis_community_estimates <- function(x) {
-  x$replicates
-}
-
-#' @rdname replicates
-#' @export
-`replicates<-.micropraxis_community_estimates` <- function(x, value) {
-  x$replicates <- value
-  x
-}
-
-#' @rdname sample_data
-#' @export
-sample_data.micropraxis_community_estimates <- function(x) {
-  x$sample_data
-}
-
-#' @rdname sample_data
-#' @export
-`sample_data<-.micropraxis_community_estimates` <- function(x, value) {
-  x$sample_data <- value
-  x
 }
 
 # Shared invariant checks for community_estimates objects. stop_fn controls which error

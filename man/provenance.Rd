@@ -3,7 +3,6 @@
 %   R/provenance.R
 \name{provenance.micropraxis_community_estimates}
 \alias{provenance.micropraxis_community_estimates}
-\alias{provenance<-.micropraxis_community_estimates}
 \alias{provenance.micropraxis_mpd}
 \alias{provenance}
 \alias{provenance.default}
@@ -12,13 +11,9 @@
 \alias{provenance.micropraxis_quantified_permdisp}
 \alias{provenance.micropraxis_quantified_proportionality}
 \alias{provenance.micropraxis_quantified_dissimilarity}
-\alias{provenance<-}
-\alias{provenance<-.default}
 \title{Extract or replace provenance metadata}
 \usage{
 \method{provenance}{micropraxis_community_estimates}(x)
-
-\method{provenance}{micropraxis_community_estimates}(x) <- value
 
 \method{provenance}{micropraxis_mpd}(x)
 
@@ -35,15 +30,9 @@ provenance(x)
 \method{provenance}{micropraxis_quantified_proportionality}(x)
 
 \method{provenance}{micropraxis_quantified_dissimilarity}(x)
-
-provenance(x) <- value
-
-\method{provenance}{default}(x) <- value
 }
 \arguments{
 \item{x}{An object from which to extract provenance.}
-
-\item{value}{A replacement provenance list.}
 }
 \value{
 A list of provenance metadata.

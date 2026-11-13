@@ -69,23 +69,6 @@ provenance.micropraxis_quantified_dissimilarity <- function(x) {
   x$provenance
 }
 
-
-#' @rdname provenance
-#' @param value A replacement provenance list.
-#' @export
-`provenance<-` <- function(x, value) UseMethod("provenance<-")
-
-#' @rdname provenance
-#' @export
-`provenance<-.default` <- function(x, value) {
-  stop_dispatch(
-    generic = "provenance<-",
-    actual_class = class(x),
-    call = sys.call(-1L)
-  )
-}
-
-
 #' Add a step to the provenance
 #'
 #' @param x An object with a `provenance` field.

@@ -5,9 +5,6 @@
 \alias{sample_ids.default}
 \alias{sample_ids.micropraxis_mpd}
 \alias{sample_ids.micropraxis_community_estimates}
-\alias{sample_ids<-}
-\alias{sample_ids<-.default}
-\alias{sample_ids<-.micropraxis_community_estimates}
 \title{Extract or replace sample IDs}
 \usage{
 sample_ids(x)
@@ -17,17 +14,9 @@ sample_ids(x)
 \method{sample_ids}{micropraxis_mpd}(x)
 
 \method{sample_ids}{micropraxis_community_estimates}(x)
-
-sample_ids(x) <- value
-
-\method{sample_ids}{default}(x) <- value
-
-\method{sample_ids}{micropraxis_community_estimates}(x) <- value
 }
 \arguments{
 \item{x}{An object from which to extract sample IDs.}
-
-\item{value}{A replacement character vector of sample IDs.}
 }
 \value{
 A character vector of sample IDs.

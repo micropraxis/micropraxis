@@ -50,7 +50,7 @@ clr.micropraxis_mpd <- function(x, base) {
 
   x$counts <- do_clr(x$counts, base)
 
-  data_type(x) <- "clr"
+  x$state$data_type <- "clr"
   x$state$log_base <- base
 
   x <- add_step(x, step = "clr", args = list(base = base), call = match.call())
@@ -78,7 +78,7 @@ clr.micropraxis_community_estimates <- function(x, base) {
 
   x$replicates <- lapply(x$replicates, do_clr, base = base)
 
-  data_type(x) <- "clr"
+  x$data_type <- "clr"
   x$log_base <- base
 
   x <- add_step(x, step = "clr", args = list(base = base), call = match.call())
