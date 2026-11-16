@@ -7,7 +7,9 @@
 #'
 #' @param where A logical vector or predicate function used to filter samples
 #'
-#' @param drop_empty Whether to drop empty features.
+#' @param drop_empty Whether to drop features that have zero counts in all
+#' remaining samples. If `FALSE`, an error is raised when removing samples
+#' leaves any such features.
 #'
 #' @export
 #'

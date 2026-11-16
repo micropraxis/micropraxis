@@ -15,9 +15,12 @@ select_samples(x, keep, drop_empty = TRUE)
 \arguments{
 \item{x}{An object}
 
-\item{keep}{TODO}
+\item{keep}{A character vector of sample IDs or numeric vector of sample
+indices to retain. At least one sample must be selected.}
 
-\item{drop_empty}{Whether to drop empty features.}
+\item{drop_empty}{Whether to drop features that have zero counts in all
+remaining samples. If \code{FALSE}, an error is raised when removing samples
+leaves any such features.}
 }
 \description{
 Select samples

@@ -5,9 +5,12 @@
 #'
 #' @param x An object
 #'
-#' @param keep TODO
+#' @param keep A character vector of sample IDs or numeric vector of sample
+#' indices to retain. At least one sample must be selected.
 #'
-#' @param drop_empty Whether to drop empty features.
+#' @param drop_empty Whether to drop features that have zero counts in all
+#' remaining samples. If `FALSE`, an error is raised when removing samples
+#' leaves any such features.
 #'
 #' @export
 #'

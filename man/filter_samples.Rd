@@ -17,7 +17,9 @@ filter_samples(x, where, drop_empty = TRUE)
 
 \item{where}{A logical vector or predicate function used to filter samples}
 
-\item{drop_empty}{Whether to drop empty features.}
+\item{drop_empty}{Whether to drop features that have zero counts in all
+remaining samples. If \code{FALSE}, an error is raised when removing samples
+leaves any such features.}
 }
 \description{
 Filter samples
