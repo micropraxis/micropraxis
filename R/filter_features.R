@@ -151,7 +151,7 @@ do_filter_features <- function(x, where, drop_empty) {
     # If user passed in drop_empty = FALSE, then empty samples become an
     # error that has to be reported.
 
-    sample_ids <- colnames(filtered_counts)[zero_count_samples]
+    sample_ids <- rownames(filtered_counts)[zero_count_samples]
 
     samples_with_zero_counts <- paste0(
       "sample_ids: ",

@@ -503,6 +503,30 @@ describe("filtering", {
           class = "micropraxis_assertion_error"
         )
       })
+
+      it("reports the ids of the empty samples in the error message", {
+        x <- micropraxis(
+          counts = matrix(
+            # fmt: skip
+            c(
+              0, 1, 1, 1, # feature 1
+              0, 1, 1, 1, # feature 2
+              1, 1, 1, 1 # feature 3
+            ),
+            nrow = 4,
+            ncol = 3,
+            dimnames = list(
+              Samples = paste0("Sample_", 1:4),
+              Features = paste0("Feature_", 1:3)
+            )
+          )
+        )
+
+        expect_error(
+          filter_features(x, where = c(TRUE, TRUE, FALSE), drop_empty = FALSE),
+          regexp = "sample_ids: Sample_1"
+        )
+      })
     })
 
     describe("drop_empty is TRUE", {
