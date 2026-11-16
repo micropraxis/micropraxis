@@ -4,7 +4,13 @@
 \alias{micropraxis}
 \title{Constructor for micropraxis \code{mpd} objects.}
 \usage{
-micropraxis(counts, sample_data = NULL, taxonomy = NULL)
+micropraxis(
+  counts,
+  sample_data = NULL,
+  taxonomy = NULL,
+  drop_empty_samples = FALSE,
+  drop_empty_features = FALSE
+)
 }
 \arguments{
 \item{counts}{A numeric matrix (samples x features) or a data frame
@@ -16,6 +22,19 @@ column names as feature IDs.}
 created automatically.}
 
 \item{taxonomy}{A data frame with taxonomy info}
+
+\item{drop_empty_samples}{Whether to drop samples whose counts are all zero,
+along with their \code{sample_data} rows. The default is \code{FALSE}, meaning you must
+deliberately choose to drop them. An error naming this argument is raised if
+all-zero samples are present otherwise. Independent of \code{drop_empty_features}.
+The requirement of at least one sample is checked after dropping.}
+
+\item{drop_empty_features}{Whether to drop features whose counts are all
+zero, along with their taxonomy rows. The default is \code{FALSE}, meaning you
+must deliberately choose to drop them. An error naming this argument is
+raised if all-zero features are present otherwise. Independent of
+\code{drop_empty_samples}. The requirement of at least two features is checked
+after dropping.}
 }
 \value{
 An object of class \code{c("mpd", "micropraxis")}.
@@ -26,4 +45,8 @@ must have row names (sample IDs) and column names (feature IDs).
 \code{sample_data}, if supplied, must have row names that match the row names
 of \code{counts} exactly; rows are reordered silently with a warning when
 necessary.
+}
+\details{
+Dropped samples and features are not yet listed in provenance, but the
+recorded call and the original (pre-drop) inputs are.
 }

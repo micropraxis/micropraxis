@@ -27,7 +27,9 @@ test_that("it starts the provenance chain", {
         args = list(
           counts = test_counts(),
           sample_data = test_sample_data(),
-          taxonomy = NULL
+          taxonomy = NULL,
+          drop_empty_samples = FALSE,
+          drop_empty_features = FALSE
         ),
         call = quote(micropraxis(
           counts = test_counts(),
@@ -598,5 +600,451 @@ describe("printing", {
     )
 
     expect_snapshot(print(x))
+  })
+})
+
+# Dropping empty samples and features ----------------------------------------
+
+describe("dropping empty samples and features", {
+  # 4 samples x 4 features. s3 is all-zero and f3 is all-zero.
+  counts_with_empties <- function() {
+    matrix(
+      # fmt: skip
+      c(
+      # s1
+      1, 2, 0, 3,
+      # s2
+      4, 0, 0, 5,
+      # s3
+      0, 0, 0, 0,
+      # s4
+      6, 7, 0, 8
+    ),
+      nrow = 4,
+      byrow = TRUE,
+      dimnames = list(paste0("s", 1:4), paste0("f", 1:4))
+    )
+  }
+
+  sample_data_with_empties <- function() {
+    data.frame(
+      group = c("a", "b", "c", "d"),
+      row.names = paste0("s", 1:4)
+    )
+  }
+
+  taxonomy_with_empties <- function() {
+    matrix(
+      paste0("genus_", 1:4),
+      ncol = 1,
+      dimnames = list(paste0("f", 1:4), "Genus")
+    )
+  }
+
+  counts_cleaned <- function() {
+    counts_with_empties()[
+      c("s1", "s2", "s4"),
+      c("f1", "f2", "f4"),
+      drop = FALSE
+    ]
+  }
+
+  describe("micropraxis() with empty samples and features", {
+    describe("when no drop flags are given", {
+      it("errors on an all-zero sample and names drop_empty_samples", {
+        counts <- counts_with_empties()
+        counts["s1", "f3"] <- 1
+        expect_error(
+          object = micropraxis(counts),
+          regexp = "drop_empty_samples",
+          class = "micropraxis_assertion_error"
+        )
+      })
+
+      it("errors on an all-zero feature and names drop_empty_features", {
+        counts <- counts_with_empties()
+        counts["s3", c("f1", "f2", "f4")] <- 1
+        expect_error(
+          object = micropraxis(counts),
+          regexp = "drop_empty_features",
+          class = "micropraxis_assertion_error"
+        )
+      })
+
+      it("reports both kinds in one error", {
+        error <- expect_error(
+          object = micropraxis(counts_with_empties()),
+          class = "micropraxis_assertion_error"
+        )
+        expect_match(
+          object = conditionMessage(error),
+          regexp = "drop_empty_samples"
+        )
+        expect_match(
+          object = conditionMessage(error),
+          regexp = "drop_empty_features"
+        )
+      })
+    })
+
+    describe("when opting in to dropping", {
+      it("drops the empty feature from counts, ids, and taxonomy", {
+        counts <- counts_with_empties()
+        counts["s3", c("f1", "f2", "f4")] <- 1
+        x <- micropraxis(
+          counts,
+          taxonomy = taxonomy_with_empties(),
+          drop_empty_features = TRUE
+        )
+        expect_equal(object = x$feature_ids, expected = c("f1", "f2", "f4"))
+        expect_equal(
+          object = colnames(x$counts),
+          expected = c("f1", "f2", "f4")
+        )
+        expect_equal(
+          object = rownames(x$taxonomy),
+          expected = c("f1", "f2", "f4")
+        )
+        expect_equal(object = x$sample_ids, expected = paste0("s", 1:4))
+      })
+
+      it("drops the empty sample from counts, ids, and sample_data", {
+        counts <- counts_with_empties()
+        counts["s1", "f3"] <- 1
+        x <- micropraxis(
+          counts,
+          sample_data = sample_data_with_empties(),
+          drop_empty_samples = TRUE
+        )
+        expect_equal(object = x$sample_ids, expected = c("s1", "s2", "s4"))
+        expect_equal(object = x$sample_data$group, expected = c("a", "b", "d"))
+        expect_equal(object = x$feature_ids, expected = paste0("f", 1:4))
+      })
+
+      it("still errors on samples when only features are opted in", {
+        expect_error(
+          object = micropraxis(
+            counts_with_empties(),
+            drop_empty_features = TRUE
+          ),
+          regexp = "drop_empty_samples",
+          class = "micropraxis_assertion_error"
+        )
+      })
+
+      it("still errors on features when only samples are opted in", {
+        expect_error(
+          object = micropraxis(
+            counts_with_empties(),
+            drop_empty_samples = TRUE
+          ),
+          regexp = "drop_empty_features",
+          class = "micropraxis_assertion_error"
+        )
+      })
+
+      it("equals construction from the hand-cleaned table", {
+        dropped <- micropraxis(
+          counts_with_empties(),
+          sample_data = sample_data_with_empties(),
+          taxonomy = taxonomy_with_empties(),
+          drop_empty_samples = TRUE,
+          drop_empty_features = TRUE
+        )
+        cleaned <- micropraxis(
+          counts_cleaned(),
+          sample_data = sample_data_with_empties()[
+            c("s1", "s2", "s4"),
+            ,
+            drop = FALSE
+          ],
+          taxonomy = taxonomy_with_empties()[
+            c("f1", "f2", "f4"),
+            ,
+            drop = FALSE
+          ]
+        )
+        expect_equal_ignoring(
+          object = dropped,
+          expected = cleaned,
+          fields = "provenance"
+        )
+      })
+
+      it("matches the flags-FALSE object when there is nothing to drop", {
+        with_flags <- micropraxis(
+          test_counts(),
+          drop_empty_samples = TRUE,
+          drop_empty_features = TRUE
+        )
+        without_flags <- micropraxis(test_counts())
+        expect_equal_ignoring(
+          object = with_flags,
+          expected = without_flags,
+          fields = "provenance"
+        )
+      })
+
+      it("subsets a taxonomy supplied as a data frame", {
+        counts <- counts_with_empties()
+        counts["s3", c("f1", "f2", "f4")] <- 1
+        taxonomy <- as.data.frame(taxonomy_with_empties())
+        x <- micropraxis(
+          counts,
+          taxonomy = taxonomy,
+          drop_empty_features = TRUE
+        )
+        expect_equal(
+          object = x$taxonomy,
+          # The validator stores taxonomy as a matrix.
+          # TODO: need to check if this is really want we want
+          expected = as.matrix(taxonomy[c("f1", "f2", "f4"), , drop = FALSE])
+        )
+      })
+
+      it("returns an object that passes audit_mpd with the new counts", {
+        x <- micropraxis(
+          counts_with_empties(),
+          drop_empty_samples = TRUE,
+          drop_empty_features = TRUE
+        )
+        expect_no_error(audit_mpd(x))
+        expect_equal(object = sample_count(x), expected = 3)
+        expect_equal(object = feature_count(x), expected = 3)
+      })
+    })
+
+    describe("minimum sizes after dropping", {
+      it("errors when fewer than two features would remain", {
+        counts <- matrix(
+          c(1, 0, 0, 2, 0, 0),
+          nrow = 2,
+          byrow = TRUE,
+          dimnames = list(c("s1", "s2"), c("f1", "f2", "f3"))
+        )
+        expect_error(
+          object = micropraxis(counts, drop_empty_features = TRUE),
+          regexp = "only 1 remain",
+          class = "micropraxis_assertion_error"
+        )
+      })
+
+      it("errors when every sample is empty", {
+        counts <- matrix(
+          0,
+          nrow = 2,
+          ncol = 2,
+          dimnames = list(c("s1", "s2"), c("f1", "f2"))
+        )
+        expect_error(
+          object = micropraxis(
+            counts,
+            drop_empty_samples = TRUE,
+            drop_empty_features = TRUE
+          ),
+          regexp = "all samples are empty",
+          class = "micropraxis_assertion_error"
+        )
+      })
+
+      it("errors when every feature is empty", {
+        counts <- matrix(
+          0,
+          nrow = 2,
+          ncol = 2,
+          dimnames = list(c("s1", "s2"), c("f1", "f2"))
+        )
+        expect_error(
+          object = micropraxis(
+            counts,
+            drop_empty_samples = TRUE,
+            drop_empty_features = TRUE
+          ),
+          regexp = "all features are empty",
+          class = "micropraxis_assertion_error"
+        )
+      })
+
+      it("succeeds when exactly two features remain", {
+        counts <- matrix(
+          c(1, 2, 0, 3, 4, 0),
+          nrow = 2,
+          byrow = TRUE,
+          dimnames = list(c("s1", "s2"), c("f1", "f2", "f3"))
+        )
+        x <- micropraxis(counts, drop_empty_features = TRUE)
+        expect_equal(object = feature_count(x), expected = 2)
+      })
+    })
+
+    describe("taxonomy alignment when dropping features", {
+      # TODO: this is I think new behavior that we need to document?
+      it("errors when taxonomy row names do not match the feature IDs", {
+        counts <- counts_with_empties()
+        counts["s3", c("f1", "f2", "f4")] <- 1
+        taxonomy <- taxonomy_with_empties()
+        rownames(taxonomy) <- c("f4", "f3", "f2", "f1")
+        expect_error(
+          object = micropraxis(
+            counts,
+            taxonomy = taxonomy,
+            drop_empty_features = TRUE
+          ),
+          regexp = "identical to feature_ids",
+          class = "micropraxis_assertion_error"
+        )
+      })
+
+      it("errors when taxonomy has no row names", {
+        counts <- counts_with_empties()
+        counts["s3", c("f1", "f2", "f4")] <- 1
+        taxonomy <- taxonomy_with_empties()
+        rownames(taxonomy) <- NULL
+        expect_error(
+          object = micropraxis(
+            counts,
+            taxonomy = taxonomy,
+            drop_empty_features = TRUE
+          ),
+          regexp = "must be named",
+          class = "micropraxis_assertion_error"
+        )
+      })
+    })
+
+    describe("flag validation", {
+      it("rejects NA for drop_empty_samples", {
+        expect_error(
+          object = micropraxis(test_counts(), drop_empty_samples = NA),
+          regexp = "drop_empty_samples",
+          class = "micropraxis_assertion_error"
+        )
+      })
+
+      it("rejects NA for drop_empty_features", {
+        expect_error(
+          object = micropraxis(test_counts(), drop_empty_features = NA),
+          regexp = "drop_empty_features",
+          class = "micropraxis_assertion_error"
+        )
+      })
+
+      it("rejects a string for drop_empty_samples", {
+        expect_error(
+          object = micropraxis(test_counts(), drop_empty_samples = "yes"),
+          regexp = "drop_empty_samples",
+          class = "micropraxis_assertion_error"
+        )
+      })
+
+      it("rejects a string for drop_empty_features", {
+        expect_error(
+          object = micropraxis(test_counts(), drop_empty_features = "yes"),
+          regexp = "drop_empty_features",
+          class = "micropraxis_assertion_error"
+        )
+      })
+
+      it("rejects a length-2 logical for drop_empty_samples", {
+        expect_error(
+          object = micropraxis(
+            test_counts(),
+            drop_empty_samples = c(TRUE, FALSE)
+          ),
+          regexp = "drop_empty_samples",
+          class = "micropraxis_assertion_error"
+        )
+      })
+
+      it("rejects a length-2 logical for drop_empty_features", {
+        expect_error(
+          object = micropraxis(
+            test_counts(),
+            drop_empty_features = c(TRUE, FALSE)
+          ),
+          regexp = "drop_empty_features",
+          class = "micropraxis_assertion_error"
+        )
+      })
+    })
+
+    describe("provenance", {
+      it("records the flags as TRUE and the original inputs when dropping", {
+        x <- micropraxis(
+          counts_with_empties(),
+          sample_data = sample_data_with_empties(),
+          drop_empty_samples = TRUE,
+          drop_empty_features = TRUE
+        )
+        args <- provenance(x)[[1]]$args
+        expect_true(args$drop_empty_samples)
+        expect_true(args$drop_empty_features)
+        # The original counts are in the args, NOT the filtered ones
+        expect_equal(object = args$counts, expected = counts_with_empties())
+        expect_equal(
+          object = args$sample_data,
+          expected = sample_data_with_empties()
+        )
+        expect_equal(object = nrow(x$counts), expected = 3)
+      })
+    })
+  })
+
+  describe("subset_mpd()", {
+    full_mpd <- function() {
+      micropraxis(
+        test_counts(),
+        sample_data = test_sample_data(),
+        taxonomy = test_taxonomy_data()
+      )
+    }
+
+    it("subsets counts, sample_data, taxonomy, and ids consistently", {
+      y <- subset_mpd(
+        full_mpd(),
+        keep_samples = c(FALSE, TRUE),
+        keep_features = c(TRUE, FALSE, TRUE)
+      )
+      expect_equal(object = y$sample_ids, expected = "sample_2")
+      expect_equal(object = y$feature_ids, expected = c("asv_1", "asv_3"))
+      expect_equal(object = dim(y$counts), expected = c(1, 2))
+      expect_equal(object = rownames(y$sample_data), expected = "sample_2")
+      expect_equal(
+        object = rownames(y$taxonomy),
+        expected = c("asv_1", "asv_3")
+      )
+    })
+
+    it("works with a NULL taxonomy", {
+      x <- micropraxis(test_counts(), sample_data = test_sample_data())
+      y <- subset_mpd(
+        x,
+        keep_samples = c(TRUE, TRUE),
+        keep_features = c(TRUE, FALSE, TRUE)
+      )
+      expect_null(y$taxonomy)
+      expect_equal(object = y$feature_ids, expected = c("asv_1", "asv_3"))
+    })
+
+    it("returns an equal mpd for all-TRUE keep vectors", {
+      x <- full_mpd()
+      y <- subset_mpd(
+        x,
+        keep_samples = c(TRUE, TRUE),
+        keep_features = c(TRUE, TRUE, TRUE)
+      )
+      expect_equal(object = y, expected = x)
+    })
+
+    it("leaves state and provenance unchanged", {
+      x <- full_mpd()
+      y <- subset_mpd(
+        x,
+        keep_samples = c(TRUE, TRUE),
+        keep_features = c(TRUE, FALSE, TRUE)
+      )
+      expect_identical(object = y$state, expected = x$state)
+      expect_identical(object = provenance(y), expected = provenance(x))
+    })
   })
 })

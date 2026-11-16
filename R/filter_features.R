@@ -99,22 +99,14 @@ do_filter_features <- function(x, where, drop_empty) {
     )
   }
 
-  filtered_counts <- counts(x)[, where, drop = FALSE]
-
-  filtered_x <- x
-  filtered_x$counts <- filtered_counts
-
-  if (!is.null(taxonomy(x))) {
-    # Taxonomy is filtered by row, not column
-    filtered_taxonomy <- taxonomy(x)[where, , drop = FALSE]
-    filtered_x$taxonomy <- filtered_taxonomy
-  }
-
-  if (is.null(colnames(filtered_counts))) {
-    stop_internal("filtered_counts had no colnames")
-  }
-
-  filtered_x$feature_ids <- colnames(filtered_counts)
+  # This handles the taxonomy as well
+  filtered_x <- subset_mpd(
+    x,
+    # We don't drop samples here
+    keep_samples = rep(TRUE, times = nrow(counts(x))),
+    keep_features = where
+  )
+  filtered_counts <- counts(filtered_x)
 
   # We need to see if removing features caused any samples to drop out.
   #

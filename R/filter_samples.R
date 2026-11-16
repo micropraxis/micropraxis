@@ -91,21 +91,14 @@ do_filter_samples <- function(x, where, drop_empty) {
     )
   }
 
-  filtered_counts <- counts(x)[where, , drop = FALSE]
-
-  filtered_x <- x
-  filtered_x$counts <- filtered_counts
-
-  if (!is.null(sample_data(x))) {
-    filtered_sample_data <- sample_data(x)[where, , drop = FALSE]
-    filtered_x$sample_data <- filtered_sample_data
-  }
-
-  if (is.null(rownames(filtered_counts))) {
-    stop_internal("filtered_counts had no rownames")
-  }
-
-  filtered_x$sample_ids <- rownames(filtered_counts)
+  # This handles the sample_data as well
+  filtered_x <- subset_mpd(
+    x,
+    keep_samples = where,
+    # We don't drop features here
+    keep_features = rep(TRUE, times = ncol(counts(x)))
+  )
+  filtered_counts <- counts(filtered_x)
 
   # We need to see if removing samples caused any features to drop out.
   #

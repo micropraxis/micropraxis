@@ -27,6 +27,39 @@ new_mpd <- function(
   )
 }
 
+# Internal helper that subsets an mpd by sample and feature, keeping counts,
+# sample_data, taxonomy, and the stored IDs consistent. `keep_samples` and
+# `keep_features` are full-length logical vectors (all TRUE for a margin that is
+# not being subset). Callers own all validation of the vectors and any
+# empty-margin policy. State and provenance are left untouched.
+#
+# Precondition: taxonomy rows are in the same order as the feature IDs.
+subset_mpd <- function(x, keep_samples, keep_features) {
+  filtered_counts <- x$counts[keep_samples, keep_features, drop = FALSE]
+
+  filtered_x <- x
+  filtered_x$counts <- filtered_counts
+  filtered_x$sample_data <- x$sample_data[keep_samples, , drop = FALSE]
+
+  if (!is.null(x$taxonomy)) {
+    # Taxonomy is filtered by row, not column
+    filtered_x$taxonomy <- x$taxonomy[keep_features, , drop = FALSE]
+  }
+
+  if (is.null(rownames(filtered_counts))) {
+    stop_internal("filtered_counts had no rownames")
+  }
+
+  if (is.null(colnames(filtered_counts))) {
+    stop_internal("filtered_counts had no colnames")
+  }
+
+  filtered_x$sample_ids <- rownames(filtered_counts)
+  filtered_x$feature_ids <- colnames(filtered_counts)
+
+  filtered_x
+}
+
 #' Test whether an object is a micropraxis data object.
 #'
 #' @param x An object to test.
@@ -262,6 +295,36 @@ audit_mpd <- function(x) {
 }
 
 
+# Validates that a constructor flag is a single non-NA logical.
+check_flag <- function(value, name, call) {
+  if (!is.logical(value) || length(value) != 1 || is.na(value)) {
+    stop_assertion(
+      paste0(name, " must be a single TRUE or FALSE"),
+      call = call
+    )
+  }
+  invisible(value)
+}
+
+# Builds one line of the "empty margins" error. Long ID lists are truncated
+# since tables can have thousands of empty features.
+describe_empty_ids <- function(kind, ids, argument, shown = 10) {
+  listed <- paste(utils::head(ids, shown), collapse = ", ")
+  if (length(ids) > shown) {
+    listed <- paste0(listed, ", and ", length(ids) - shown, " more")
+  }
+  paste0(
+    length(ids),
+    " all-zero ",
+    kind,
+    " (",
+    listed,
+    "); pass `",
+    argument,
+    " = TRUE` to drop them"
+  )
+}
+
 #' Constructor for micropraxis `mpd` objects.
 #'
 #' Coerces and normalises inputs into a validated `mpd` object. `counts`
@@ -280,11 +343,42 @@ audit_mpd <- function(x) {
 #'
 #' @param taxonomy A data frame with taxonomy info
 #'
+#' @param drop_empty_samples Whether to drop samples whose counts are all zero,
+#' along with their `sample_data` rows. The default is `FALSE`, meaning you must
+#' deliberately choose to drop them. An error naming this argument is raised if
+#' all-zero samples are present otherwise. Independent of `drop_empty_features`.
+#' The requirement of at least one sample is checked after dropping.
+#'
+#' @param drop_empty_features Whether to drop features whose counts are all
+#' zero, along with their taxonomy rows. The default is `FALSE`, meaning you
+#' must deliberately choose to drop them. An error naming this argument is
+#' raised if all-zero features are present otherwise. Independent of
+#' `drop_empty_samples`. The requirement of at least two features is checked
+#' after dropping.
+#'
+#' @details
+#' Dropped samples and features are not yet listed in provenance, but the
+#' recorded call and the original (pre-drop) inputs are.
+#'
 #' @return An object of class `c("mpd", "micropraxis")`.
 #'
 #' @export
 #'
-micropraxis <- function(counts, sample_data = NULL, taxonomy = NULL) {
+micropraxis <- function(
+  counts,
+  sample_data = NULL,
+  taxonomy = NULL,
+  drop_empty_samples = FALSE,
+  drop_empty_features = FALSE
+) {
+  # The user's call, so that errors point at what they wrote.
+  user_call <- match.call()
+
+  # Rely on explicit checks rather than isTRUE(), which would silently treat
+  # bad arguments as FALSE.
+  check_flag(drop_empty_samples, "drop_empty_samples", call = user_call)
+  check_flag(drop_empty_features, "drop_empty_features", call = user_call)
+
   # Coerce counts ------------------------------------------------------------
 
   if (is.data.frame(counts)) {
@@ -367,6 +461,114 @@ micropraxis <- function(counts, sample_data = NULL, taxonomy = NULL) {
   rownames(counts) <- sample_ids
   rownames(sample_data) <- sample_ids
 
+  # Decide what to drop ------------------------------------------------------
+
+  # These are the same predicates the validator uses. Raw empty rows and columns
+  # are independent, so both sets come from the original table, no cascading
+  # needed (unlike filter/select functions).
+  empty_sample_indices <- zero_count_samples(counts)
+  empty_feature_indices <- zero_count_features(counts)
+
+  # Check if there are any zero count features or samples in cases where user
+  # did not ask to drop them. These must be reported to the user as errors.
+  unwanted_empty <- character(0)
+  if (length(empty_sample_indices) > 0 && !drop_empty_samples) {
+    unwanted_empty <- c(
+      unwanted_empty,
+      describe_empty_ids(
+        kind = "samples",
+        ids = sample_ids[empty_sample_indices],
+        argument = "drop_empty_samples"
+      )
+    )
+  }
+  if (length(empty_feature_indices) > 0 && !drop_empty_features) {
+    unwanted_empty <- c(
+      unwanted_empty,
+      describe_empty_ids(
+        kind = "features",
+        ids = feature_ids[empty_feature_indices],
+        argument = "drop_empty_features"
+      )
+    )
+  }
+  if (length(unwanted_empty) > 0) {
+    stop_assertion(
+      paste(
+        c(
+          "counts must not contain all-zero samples or features:",
+          unwanted_empty
+        ),
+        collapse = "\n"
+      ),
+      call = user_call
+    )
+  }
+
+  # Create the masks for dropping empty stuff
+  keep_samples <- rep(TRUE, times = nrow(counts))
+  keep_features <- rep(TRUE, times = ncol(counts))
+  if (drop_empty_samples) {
+    keep_samples[empty_sample_indices] <- FALSE
+  }
+  if (drop_empty_features) {
+    keep_features[empty_feature_indices] <- FALSE
+  }
+  drop_anything <- !all(keep_samples) || !all(keep_features)
+
+  # Minimum-size checks happen on the keep vectors, before subsetting, so no
+  # naughty matrix is ever built. Without drops the early check and the
+  # validator cover everything.
+  #
+  # An all-zero table has both kinds of empties, so report both at once.
+  emptied <- character(0)
+  if (sum(keep_samples) == 0) {
+    emptied <- c(
+      emptied,
+      "all samples are empty (all-zero) and would be dropped"
+    )
+  }
+  if (sum(keep_features) == 0) {
+    emptied <- c(
+      emptied,
+      "all features are empty (all-zero) and would be dropped"
+    )
+  }
+  if (length(emptied) > 0) {
+    stop_assertion(paste(emptied, collapse = "\n"), call = user_call)
+  }
+  if (sum(keep_features) < 2) {
+    stop_assertion(
+      paste0(
+        "after dropping ",
+        sum(!keep_features),
+        " empty features only ",
+        sum(keep_features),
+        " remain, but at least two features are required"
+      ),
+      call = user_call
+    )
+  }
+
+  # subset_mpd() subsets taxonomy by position, but raw input is not guaranteed
+  # to be aligned with the features. Check before dropping so we never
+  # silently misalign; the wording matches the validator.
+  if (!all(keep_features) && !is.null(taxonomy)) {
+    if (is.null(rownames(taxonomy))) {
+      stop_assertion(
+        "features in the taxonomy must be named",
+        call = user_call
+      )
+    }
+    # TODO: we may want to re-order this for the user rather than error?
+    if (!identical(rownames(taxonomy), feature_ids)) {
+      stop_assertion(
+        "rownames(x$taxonomy) must be identical to feature_ids",
+        call = user_call
+      )
+    }
+  }
+
   # Construct and validate ---------------------------------------------------
 
   state <- new_state(
@@ -395,11 +597,23 @@ micropraxis <- function(counts, sample_data = NULL, taxonomy = NULL) {
         args = list(
           counts = counts,
           sample_data = sample_data,
-          taxonomy = taxonomy
+          taxonomy = taxonomy,
+          drop_empty_samples = drop_empty_samples,
+          drop_empty_features = drop_empty_features
         ),
-        call = match.call()
+        call = user_call
       )
   )
+
+  # Provenance above holds the original, pre-drop inputs; subset_mpd() leaves
+  # provenance untouched.
+  if (drop_anything) {
+    result <- subset_mpd(
+      result,
+      keep_samples = keep_samples,
+      keep_features = keep_features
+    )
+  }
 
   # Normally we call audit_blah at the end of pipelines, but since this one is
   # the "original" construction of the mpd object, it is taking all user data,
