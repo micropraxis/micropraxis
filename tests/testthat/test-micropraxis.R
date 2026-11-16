@@ -516,9 +516,17 @@ describe("check_mpd_fields", {
     )
   })
 
-  it("throws if the count table has only one feature", {
-    # TODO: this is quite hard to test since corrupting an existing mpd will
-    # trigger a few different consistency errors.
+  it("reports an internal error when auditing a count table with one feature", {
+    mpd <- micropraxis(counts = test_counts())
+    # Keep feature IDs consistent so only the two-feature invariant is violated.
+    mpd$counts <- mpd$counts[, 1, drop = FALSE]
+    mpd$feature_ids <- colnames(mpd$counts)
+
+    expect_error(
+      object = audit_mpd(mpd),
+      regexp = "counts must contain at least two features",
+      class = "micropraxis_internal_error"
+    )
   })
 
   # TODO: would be nice to ensure the check_mpd hits every invariant that we care about...

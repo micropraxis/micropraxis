@@ -147,7 +147,7 @@ check_mpd_fields <- function(x, stop_fn) {
   }
 
   if (ncol(counts) < 2) {
-    stop_assertion("counts must contain at least two features")
+    stop_fn("counts must contain at least two features")
   }
 
   if (storage.mode(counts) != "double") {
