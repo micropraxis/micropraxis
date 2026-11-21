@@ -225,11 +225,16 @@ test_that("invalid inputs throw assertion errors", {
 
     test_that("taxonomy column names must be unique", {
       m <- matrix(1:4, nrow = 2, dimnames = list(c("s1", "s2"), c("f1", "f2")))
-      tax <- data.frame(A = c("1", "2"), B = c("3", "4"))
+      tax <- data.frame(
+        A = c("1", "2"),
+        B = c("3", "4"),
+        row.names = c("f1", "f2")
+      )
       # Force column names to be duplicated
       colnames(tax) <- c("A", "A")
       expect_error(
         micropraxis(m, taxonomy = tax),
+        regexp = "taxonomy levels must be unique",
         class = "micropraxis_assertion_error"
       )
     })
@@ -239,7 +244,15 @@ test_that("invalid inputs throw assertion errors", {
 
       test_that("it can't be numeric", {
         expect_error(
-          micropraxis(m, taxonomy = data.frame(A = 1:2, B = 3:4)),
+          micropraxis(
+            m,
+            taxonomy = data.frame(
+              A = 1:2,
+              B = 3:4,
+              row.names = c("f1", "f2")
+            )
+          ),
+          regexp = "taxonomy must contain only character data",
           class = "micropraxis_assertion_error"
         )
       })
@@ -269,9 +282,10 @@ test_that("invalid inputs throw assertion errors", {
           taxonomy = matrix(
             letters[1:4],
             nrow = 2,
-            dimnames = list(letters[1:2], NULL)
+            dimnames = list(c("f1", "f2"), NULL)
           )
         ),
+        regexp = "taxonomy levels must be named",
         class = "micropraxis_assertion_error"
       )
     })
@@ -290,6 +304,7 @@ test_that("invalid inputs throw assertion errors", {
             dimnames = list(NULL, letters[1:2])
           )
         ),
+        regexp = "features in the taxonomy must be named",
         class = "micropraxis_assertion_error"
       )
     })
@@ -308,6 +323,7 @@ test_that("invalid inputs throw assertion errors", {
             dimnames = list(c("A", "B"), c("Level1", "Level2"))
           )
         ),
+        regexp = "feature IDs specified in rownames of taxonomy and counts",
         class = "micropraxis_assertion_error"
       )
     })
@@ -388,7 +404,7 @@ test_that("sample data is resolved correctly", {
     )
   })
 
-  test_that("out-of-order sample_data is reordered with a warning", {
+  test_that("out-of-order sample_data is reordered with a message", {
     m <- matrix(1:4, nrow = 2, dimnames = list(c("s1", "s2"), c("f1", "f2")))
     md <- data.frame(group = c("b", "a"), row.names = c("s2", "s1"))
     expect_message(
@@ -400,13 +416,83 @@ test_that("sample data is resolved correctly", {
     expect_identical(obj$sample_data$group, c("a", "b"))
   })
 
-  test_that("correctly ordered sample_data does not trigger a warning", {
+  test_that("correctly ordered sample_data does not trigger a message", {
     m <- matrix(1:4, nrow = 2, dimnames = list(c("s1", "s2"), c("f1", "f2")))
     md <- data.frame(group = c("a", "b"), row.names = c("s1", "s2"))
-    expect_no_warning(micropraxis(m, sample_data = md))
+    expect_no_message(micropraxis(m, sample_data = md))
   })
 })
 
+
+describe("taxonomy is aligned with the features in the counts", {
+  describe("when the taxonomy rows are in a different order", {
+    it("reorders the rows to match the feature IDs and emits a message", {
+      taxonomy <- test_taxonomy_data()[
+        c("asv_3", "asv_1", "asv_2"),
+        ,
+        drop = FALSE
+      ]
+      expect_message(
+        object = obj <- micropraxis(test_counts(), taxonomy = taxonomy),
+        regexp = "taxonomy rows have been reordered to match counts",
+        class = "micropraxis_message"
+      )
+      expect_identical(
+        object = rownames(taxonomy(obj)),
+        expected = c("asv_1", "asv_2", "asv_3")
+      )
+      # Each feature keeps its own taxonomy, not just its position.
+      expect_equal(
+        object = taxonomy(obj)[, "Genus"],
+        expected = c(asv_1 = "genus_1", asv_2 = "genus_2", asv_3 = "genus_3")
+      )
+    })
+  })
+
+  describe("when the taxonomy rows are already in feature order", {
+    it("does not emit a message", {
+      expect_no_message(
+        object = micropraxis(test_counts(), taxonomy = test_taxonomy_data())
+      )
+    })
+  })
+
+  describe("when the taxonomy features do not match the counts features", {
+    it("errors when the taxonomy has an extra feature", {
+      taxonomy <- data.frame(
+        Genus = paste0("genus_", 1:4),
+        row.names = paste0("asv_", 1:4)
+      )
+      expect_error(
+        object = micropraxis(test_counts(), taxonomy = taxonomy),
+        regexp = "feature IDs specified in rownames of taxonomy and counts",
+        class = "micropraxis_assertion_error"
+      )
+    })
+
+    it("errors when the taxonomy is missing a feature", {
+      taxonomy <- test_taxonomy_data()[c("asv_1", "asv_2"), , drop = FALSE]
+      expect_error(
+        object = micropraxis(test_counts(), taxonomy = taxonomy),
+        regexp = "feature IDs specified in rownames of taxonomy and counts",
+        class = "micropraxis_assertion_error"
+      )
+    })
+
+    it("errors when the taxonomy has duplicated row names", {
+      taxonomy <- matrix(
+        c("phylum_1", "phylum_1", "phylum_2"),
+        ncol = 1,
+        dimnames = list(c("asv_1", "asv_1", "asv_3"), "Phylum")
+      )
+      expect_error(
+        object = micropraxis(test_counts(), taxonomy = taxonomy),
+        regexp = "taxonomy must have unique feature IDs",
+        class = "micropraxis_assertion_error"
+      )
+    })
+  })
+})
 
 test_that("Rownames are synchronised properly", {
   test_that("rownames(counts) identical to sample_ids after construction", {
@@ -514,6 +600,49 @@ describe("check_mpd_fields", {
 
     expect_error(
       check_mpd_fields(mpd, stop_fn = stop_assertion),
+      class = "micropraxis_assertion_error"
+    )
+  })
+
+  it("throws if rownames(sample_data) no longer match the sample IDs", {
+    mpd <- micropraxis(counts = test_counts(), sample_data = test_sample_data())
+
+    rownames(mpd$sample_data) <- c("other_1", "other_2")
+
+    expect_error(
+      check_mpd_fields(mpd, stop_fn = stop_assertion),
+      regexp = "rownames(sample_data) must be identical to sample_ids",
+      fixed = TRUE,
+      class = "micropraxis_assertion_error"
+    )
+  })
+
+  it("throws if colnames(counts) no longer match the feature IDs", {
+    mpd <- micropraxis(counts = test_counts(), sample_data = test_sample_data())
+
+    colnames(mpd$counts) <- c("other_1", "other_2", "other_3")
+
+    expect_error(
+      check_mpd_fields(mpd, stop_fn = stop_assertion),
+      regexp = "colnames(counts) must be identical to feature_ids",
+      fixed = TRUE,
+      class = "micropraxis_assertion_error"
+    )
+  })
+
+  it("throws if rownames(taxonomy) no longer match the feature IDs", {
+    mpd <- micropraxis(
+      counts = test_counts(),
+      sample_data = test_sample_data(),
+      taxonomy = test_taxonomy_data()
+    )
+
+    rownames(mpd$taxonomy) <- c("asv_3", "asv_2", "asv_1")
+
+    expect_error(
+      check_mpd_fields(mpd, stop_fn = stop_assertion),
+      regexp = "rownames(x$taxonomy) must be identical to feature_ids",
+      fixed = TRUE,
       class = "micropraxis_assertion_error"
     )
   })
@@ -878,19 +1007,39 @@ describe("dropping empty samples and features", {
     })
 
     describe("taxonomy alignment when dropping features", {
-      # TODO: this is I think new behavior that we need to document?
-      it("errors when taxonomy row names do not match the feature IDs", {
+      it("reorders the taxonomy first, so the right rows are dropped", {
+        counts <- counts_with_empties()
+        counts["s3", c("f1", "f2", "f4")] <- 1
+        taxonomy <- taxonomy_with_empties()[
+          c("f4", "f3", "f2", "f1"),
+          ,
+          drop = FALSE
+        ]
+        x <- suppressMessages(
+          micropraxis(
+            counts,
+            taxonomy = taxonomy,
+            drop_empty_features = TRUE
+          )
+        )
+        expect_equal(
+          object = x$taxonomy[, "Genus"],
+          expected = c(f1 = "genus_1", f2 = "genus_2", f4 = "genus_4")
+        )
+      })
+
+      it("errors when taxonomy features do not match the feature IDs", {
         counts <- counts_with_empties()
         counts["s3", c("f1", "f2", "f4")] <- 1
         taxonomy <- taxonomy_with_empties()
-        rownames(taxonomy) <- c("f4", "f3", "f2", "f1")
+        rownames(taxonomy) <- c("f1", "f2", "f3", "other")
         expect_error(
           object = micropraxis(
             counts,
             taxonomy = taxonomy,
             drop_empty_features = TRUE
           ),
-          regexp = "identical to feature_ids",
+          regexp = "feature IDs specified in rownames of taxonomy and counts",
           class = "micropraxis_assertion_error"
         )
       })

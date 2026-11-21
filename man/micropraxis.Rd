@@ -21,7 +21,11 @@ column names as feature IDs.}
 \code{NULL} a minimal data frame containing only a \code{sample_id} column is
 created automatically.}
 
-\item{taxonomy}{A data frame with taxonomy info}
+\item{taxonomy}{A data frame or character matrix with one row per feature and
+one column per taxonomy level, or \code{NULL}. Row names are the feature IDs and
+must match the column names of \code{counts}; rows will be reordered to match the
+order of the \code{counts} table, with a message, when necessary. Column names
+(the taxonomy levels) are required and must be unique.}
 
 \item{drop_empty_samples}{Whether to drop samples whose counts are all zero,
 along with their \code{sample_data} rows. The default is \code{FALSE}, meaning you must
@@ -40,11 +44,13 @@ after dropping.}
 An object of class \code{c("mpd", "micropraxis")}.
 }
 \description{
-Coerces and normalises inputs into a validated \code{mpd} object. \code{counts}
-must have row names (sample IDs) and column names (feature IDs).
-\code{sample_data}, if supplied, must have row names that match the row names
-of \code{counts} exactly; rows are reordered silently with a warning when
-necessary.
+Creates a validated \code{mpd} object. \code{counts} must have row names (sample IDs)
+and column names (feature IDs). If supplied, \code{sample_data}, must describe the
+same samples as are present in \code{counts}. The rows of \code{sample_data} will be
+reordered, with a message, to match the ordering in \code{coutns}. The \code{taxonomy}
+data is handled the same way: its row names (feature IDs) must match the
+column names of \code{counts}, and its rows will be reordered, with a message,
+when necessary no match the order in \code{counts}.
 }
 \details{
 Dropped samples and features are not yet listed in provenance, but the

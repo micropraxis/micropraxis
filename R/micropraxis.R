@@ -327,11 +327,13 @@ describe_empty_ids <- function(kind, ids, argument, shown = 10) {
 
 #' Constructor for micropraxis `mpd` objects.
 #'
-#' Coerces and normalises inputs into a validated `mpd` object. `counts`
-#' must have row names (sample IDs) and column names (feature IDs).
-#' `sample_data`, if supplied, must have row names that match the row names
-#' of `counts` exactly; rows are reordered silently with a warning when
-#' necessary.
+#' Creates a validated `mpd` object. `counts` must have row names (sample IDs)
+#' and column names (feature IDs). If supplied, `sample_data`, must describe the
+#' same samples as are present in `counts`. The rows of `sample_data` will be
+#' reordered, with a message, to match the ordering in `coutns`. The `taxonomy`
+#' data is handled the same way: its row names (feature IDs) must match the
+#' column names of `counts`, and its rows will be reordered, with a message,
+#' when necessary no match the order in `counts`.
 #'
 #' @param counts A numeric matrix (samples x features) or a data frame
 #'   that can be coerced to one. Row names are treated as sample IDs;
@@ -341,7 +343,11 @@ describe_empty_ids <- function(kind, ids, argument, shown = 10) {
 #'   `NULL` a minimal data frame containing only a `sample_id` column is
 #'   created automatically.
 #'
-#' @param taxonomy A data frame with taxonomy info
+#' @param taxonomy A data frame or character matrix with one row per feature and
+#' one column per taxonomy level, or `NULL`. Row names are the feature IDs and
+#' must match the column names of `counts`; rows will be reordered to match the
+#' order of the `counts` table, with a message, when necessary. Column names
+#' (the taxonomy levels) are required and must be unique.
 #'
 #' @param drop_empty_samples Whether to drop samples whose counts are all zero,
 #' along with their `sample_data` rows. The default is `FALSE`, meaning you must
@@ -454,6 +460,43 @@ micropraxis <- function(
     }
   }
 
+  # Setup taxonomy -----------------------------------------------------------
+
+  # Taxonomy rows are features, so they are aligned to the counts columns the
+  # same way sample_data rows are aligned to the counts rows. Doing it here,
+  # before any dropping, also guarantees the positional subsetting in
+  # subset_mpd() can never misalign taxonomy and features.
+  if (!is.null(taxonomy)) {
+    if (is.null(rownames(taxonomy))) {
+      stop_assertion(
+        "features in the taxonomy must be named",
+        call = user_call
+      )
+    }
+
+    # Checked separately because setequal() would accept duplicated names.
+    if (anyDuplicated(rownames(taxonomy))) {
+      stop_assertion(
+        "taxonomy must have unique feature IDs (rownames)",
+        call = user_call
+      )
+    }
+
+    if (!setequal(rownames(taxonomy), feature_ids)) {
+      stop_assertion(
+        "feature IDs specified in rownames of taxonomy and counts must match",
+        call = user_call
+      )
+    }
+
+    if (!identical(rownames(taxonomy), feature_ids)) {
+      message_micropraxis(
+        "taxonomy rows have been reordered to match counts"
+      )
+      taxonomy <- taxonomy[feature_ids, , drop = FALSE]
+    }
+  }
+
   # Synchronise rownames -----------------------------------------------------
 
   # This may be a bit paranoid at this point, but make doubly sure that the
@@ -548,25 +591,6 @@ micropraxis <- function(
       ),
       call = user_call
     )
-  }
-
-  # subset_mpd() subsets taxonomy by position, but raw input is not guaranteed
-  # to be aligned with the features. Check before dropping so we never
-  # silently misalign; the wording matches the validator.
-  if (!all(keep_features) && !is.null(taxonomy)) {
-    if (is.null(rownames(taxonomy))) {
-      stop_assertion(
-        "features in the taxonomy must be named",
-        call = user_call
-      )
-    }
-    # TODO: we may want to re-order this for the user rather than error?
-    if (!identical(rownames(taxonomy), feature_ids)) {
-      stop_assertion(
-        "rownames(x$taxonomy) must be identical to feature_ids",
-        call = user_call
-      )
-    }
   }
 
   # Construct and validate ---------------------------------------------------
