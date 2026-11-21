@@ -287,7 +287,7 @@ do_pca <- function(data, scale_data, max_pc) {
   # (https://stats.stackexchange.com/a/134283)
 
   # Variance explained for each PC
-  pc_variance <- singular_values**2 / sum(singular_values**2) * 100
+  pc_variance <- singular_values**2 / sum(singular_values**2)
 
   # Cumulative variance as you add more and more PCs
   cumulative_variance <- cumsum(pc_variance)
