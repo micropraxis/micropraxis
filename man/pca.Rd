@@ -6,7 +6,7 @@
 \alias{pca.micropraxis_mpd}
 \alias{pca.micropraxis_dirichlet_community_estimates}
 \alias{pca.micropraxis_divnet_community_estimates}
-\title{PCA}
+\title{PCA -- Principal Component Analysis}
 \usage{
 pca(x)
 
@@ -19,8 +19,36 @@ pca(x)
 \method{pca}{micropraxis_divnet_community_estimates}(x)
 }
 \arguments{
-\item{x}{An object}
+\item{x}{An object to analyze. Must be a \code{micropraxis_mpd} or a community
+estimates object (Dirichlet or DivNet) with the \code{"clr"} data type.}
+}
+\value{
+A \code{micropraxis_pca} object holding the principal component scores
+(samples in rows, components in columns) and provenance. For community
+estimates, a \code{micropraxis_quantified_pca} object, which additionally holds
+the variance of each score across replicates. Use \code{\link[=is_pca]{is_pca()}} and
+\code{\link[=is_quantified_pca]{is_quantified_pca()}} to test the result, if necessary.
 }
 \description{
-PCA
+Perform principal component analysis (PCA) on centered log-ratio (CLR)
+transformed data. Data are centered but not scaled, and the principal
+components are computed with singular value decomposition.
 }
+\details{
+The input must have the \code{"clr"} data type; otherwise an error is raised.
+}
+\section{Methods}{
+
+\itemize{
+\item \code{micropraxis_mpd}: PCA of the CLR-transformed counts. Returns a
+\code{micropraxis_pca} object.
+\item \code{micropraxis_dirichlet_community_estimates}: PCA is performed on each
+replicate of the community estimate, the signs of the axes are aligned across
+replicates, and the main scores are the mean across replicates. Returns a
+\code{micropraxis_quantified_pca} object.
+\item \code{micropraxis_divnet_community_estimates}: the main scores come from the PCA
+of the community estimate itself, and replicate PCAs are used to quantify
+uncertainty. Returns a \code{micropraxis_quantified_pca} object.
+}
+}
+

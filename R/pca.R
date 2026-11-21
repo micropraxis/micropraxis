@@ -45,9 +45,34 @@ is_pca <- function(x) inherits(x, "micropraxis_pca")
 #' @export
 is_quantified_pca <- function(x) inherits(x, "micropraxis_quantified_pca")
 
-#' PCA
+#' PCA -- Principal Component Analysis
 #'
-#' @param x An object
+#' Perform principal component analysis (PCA) on centered log-ratio (CLR)
+#' transformed data. Data are centered but not scaled, and the principal
+#' components are computed with singular value decomposition.
+#'
+#' The input must have the `"clr"` data type; otherwise an error is raised.
+#'
+#' @section Methods:
+#'
+#' - `micropraxis_mpd`: PCA of the CLR-transformed counts. Returns a
+#' `micropraxis_pca` object.
+#' - `micropraxis_dirichlet_community_estimates`: PCA is performed on each
+#' replicate of the community estimate, the signs of the axes are aligned across
+#' replicates, and the main scores are the mean across replicates. Returns a
+#' `micropraxis_quantified_pca` object.
+#' - `micropraxis_divnet_community_estimates`: the main scores come from the PCA
+#' of the community estimate itself, and replicate PCAs are used to quantify
+#' uncertainty. Returns a `micropraxis_quantified_pca` object.
+#'
+#' @param x An object to analyze. Must be a `micropraxis_mpd` or a community
+#' estimates object (Dirichlet or DivNet) with the `"clr"` data type.
+#'
+#' @return A `micropraxis_pca` object holding the principal component scores
+#' (samples in rows, components in columns) and provenance. For community
+#' estimates, a `micropraxis_quantified_pca` object, which additionally holds
+#' the variance of each score across replicates. Use [is_pca()] and
+#' [is_quantified_pca()] to test the result, if necessary.
 #'
 #' @export
 pca <- function(x) UseMethod("pca")
