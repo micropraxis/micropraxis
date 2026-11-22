@@ -97,6 +97,53 @@ is_pca <- function(x) inherits(x, "micropraxis_pca")
 #' @export
 is_quantified_pca <- function(x) inherits(x, "micropraxis_quantified_pca")
 
+#' Convert a PCA result to a data frame
+#'
+#' Returns the principal component scores as a data frame with one row per
+#' sample, ready for plotting (e.g., with ggplot2). Join it to sample data by
+#' the `Sample` column to annotate the plot. Use [proportion_explained()] for
+#' the per-component proportion of variance explained (e.g., for axis labels).
+#'
+#' @param x A `micropraxis_pca` or `micropraxis_quantified_pca` object, as
+#' returned by [pca()].
+#'
+#' @param row.names Provide row names for the output data frame.
+#'
+#' @param ... Any additional arguments to this function are ignored.
+#'
+#' @return A data frame with a `Sample` column followed by one column per
+#' principal component (`PC1`, `PC2`, ...). For a `micropraxis_quantified_pca`,
+#' these are followed by the variance of each score across replicates
+#' (`PC1_variance`, `PC2_variance`, ...).
+#'
+#' @export
+as.data.frame.micropraxis_pca <- function(x, row.names = NULL, ...) {
+  result <- data.frame(
+    Sample = rownames(x$values),
+    x$values,
+    check.names = FALSE
+  )
+  rownames(result) <- row.names
+
+  result
+}
+
+#' @rdname as.data.frame.micropraxis_pca
+#' @export
+as.data.frame.micropraxis_quantified_pca <- function(x, row.names = NULL, ...) {
+  result <- NextMethod()
+
+  variances <- x$variances
+  colnames(variances) <- paste0(colnames(variances), "_variance")
+
+  # Scores and variances come from the same samples x components layout, so the
+  # rows line up without a join.
+  result <- cbind(result, variances)
+  rownames(result) <- row.names
+
+  result
+}
+
 #' PCA -- Principal Component Analysis
 #'
 #' Perform principal component analysis (PCA) on centered log-ratio (CLR)

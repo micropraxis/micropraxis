@@ -294,3 +294,80 @@ describe("PCA object invariants", {
     )
   })
 })
+
+describe("as.data.frame for PCA results", {
+  values <- matrix(
+    c(1, -1, 0.5, -0.5),
+    nrow = 2,
+    dimnames = list(c("s1", "s2"), c("PC1", "PC2"))
+  )
+
+  describe("for a PCA result", {
+    x <- new_pca(
+      values = values,
+      proportion_explained = c(PC1 = 0.8, PC2 = 0.2),
+      provenance = new_provenance()
+    )
+
+    it("has one row per sample with a Sample column and the scores", {
+      expect_identical(
+        object = as.data.frame(x),
+        expected = data.frame(
+          Sample = c("s1", "s2"),
+          PC1 = c(1, -1),
+          PC2 = c(0.5, -0.5)
+        )
+      )
+    })
+
+    it("uses the given row names", {
+      expect_identical(
+        object = rownames(as.data.frame(x, row.names = c("a", "b"))),
+        expected = c("a", "b")
+      )
+    })
+  })
+
+  describe("for a quantified PCA result", {
+    x <- new_quantified_pca(
+      values = values,
+      variances = matrix(
+        c(0.1, 0.2, 0.3, 0.4),
+        nrow = 2,
+        dimnames = list(c("s1", "s2"), c("PC1", "PC2"))
+      ),
+      proportion_explained = c(PC1 = 0.8, PC2 = 0.2),
+      provenance = new_provenance()
+    )
+
+    it("adds the score variances after the scores", {
+      expect_identical(
+        object = as.data.frame(x),
+        expected = data.frame(
+          Sample = c("s1", "s2"),
+          PC1 = c(1, -1),
+          PC2 = c(0.5, -0.5),
+          PC1_variance = c(0.1, 0.2),
+          PC2_variance = c(0.3, 0.4)
+        )
+      )
+    })
+
+    it("uses the given row names", {
+      expect_identical(
+        object = rownames(as.data.frame(x, row.names = c("a", "b"))),
+        expected = c("a", "b")
+      )
+    })
+  })
+
+  it("matches the scores of a PCA run on real data", {
+    result <- test_mpd_clr() |> pca()
+
+    df <- as.data.frame(result)
+    scores <- as.matrix(df[, -1, drop = FALSE])
+    rownames(scores) <- df$Sample
+
+    expect_identical(object = scores, expected = result$values)
+  })
+})

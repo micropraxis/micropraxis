@@ -41,22 +41,14 @@ x <- micropraxis(
 Plot the data:
 
 ```{r}
-ordination_plot_data <- dplyr::inner_join(
-  # Matrix with first 2 PCs
-  x$values[, 1:2] |>
-    as.data.frame() |>
-    rownames_to_column("Sample"),
-  # Matrix with first 2 PCs variance
-  x$variances[, 1:2] |>
-    as.data.frame() |>
-    rownames_to_column("Sample") |>
-    rename(PC1_variance = PC1, PC2_variance = PC2),
-  by = "Sample"
-) |>
+ordination_plot_data <- x |>
+  # One row per sample: PC scores plus their variance across replicates
+  as.data.frame() |>
   # Add in the sample data so we can use it to annotate the plot
   left_join(
     micropraxis::moving_pictures$sample_data |>
-      rownames_to_column("Sample")
+      rownames_to_column("Sample"),
+    by = "Sample"
   ) |>
   mutate(Year = as.factor(Year)) |>
   # For nice data frame printing
