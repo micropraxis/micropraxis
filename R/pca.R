@@ -1,11 +1,11 @@
 # SPDX-License-Identifier: GPL-3.0
 # SPDX-FileCopyrightText: 2026 micropraxis authors
 
-new_pca <- function(values, pc_variance, provenance) {
+new_pca <- function(values, proportion_explained, provenance) {
   structure(
     list(
       values = values,
-      pc_variance = pc_variance,
+      proportion_explained = proportion_explained,
       provenance = provenance
     ),
     class = c(
@@ -15,12 +15,17 @@ new_pca <- function(values, pc_variance, provenance) {
   )
 }
 
-new_quantified_pca <- function(values, variances, pc_variance, provenance) {
+new_quantified_pca <- function(
+  values,
+  variances,
+  proportion_explained,
+  provenance
+) {
   structure(
     list(
       values = values,
       variances = variances,
-      pc_variance = pc_variance,
+      proportion_explained = proportion_explained,
       provenance = provenance
     ),
     class = c(
@@ -29,6 +34,53 @@ new_quantified_pca <- function(values, variances, pc_variance, provenance) {
       "micropraxis"
     )
   )
+}
+
+# Shared invariant checks for all pca objects. stop_fn controls which error
+# class is thrown.
+check_pca_fields <- function(x, stop_fn) {
+  values <- x$values
+  proportion_explained <- x$proportion_explained
+
+  # Type checks --------------------------------------------------------------
+
+  if (!is.matrix(values) || !is.numeric(values)) {
+    stop_fn("values must be a numeric matrix")
+  }
+
+  if (!is.numeric(proportion_explained) || anyNA(proportion_explained)) {
+    stop_fn("proportion_explained must be a non-NA numeric vector")
+  }
+
+  # Structure checks ---------------------------------------------------------
+
+  if (any(proportion_explained < 0)) {
+    stop_fn("proportion_explained must be non-negative")
+  }
+
+  # Proportions are computed with floating point arithmetic, so allow for
+  # rounding error when every component is kept and the sum should be exactly 1.
+  if (sum(proportion_explained) > 1 + sqrt(.Machine$double.eps)) {
+    stop_fn("proportion_explained must not sum to more than 1")
+  }
+
+  # Cross-field consistency checks -------------------------------------------
+
+  if (length(proportion_explained) != ncol(values)) {
+    stop_fn("length of proportion_explained must equal ncol(values)")
+  }
+
+  if (!identical(names(proportion_explained), colnames(values))) {
+    stop_fn("names(proportion_explained) must be identical to colnames(values)")
+  }
+
+  x
+}
+
+# Called at the end of pca-producing functions to verify the package produced a
+# well-formed object. Throws internal_error on failure.
+audit_pca <- function(x) {
+  check_pca_fields(x, stop_fn = stop_internal)
 }
 
 #' Test whether an object is a PCA result.
@@ -68,11 +120,30 @@ is_quantified_pca <- function(x) inherits(x, "micropraxis_quantified_pca")
 #' @param x An object to analyze. Must be a `micropraxis_mpd` or a community
 #' estimates object (Dirichlet or DivNet) with the `"clr"` data type.
 #'
+#' @section Proportion of variance explained:
+#'
+#' Every result carries the proportion of total variance explained by each
+#' principal component, available with [proportion_explained()]. It is a named
+#' numeric vector (`PC1`, `PC2`, ...) with one entry per column of the scores.
+#' Each entry is in \[0, 1\], and the entries sum to 1 when all components are
+#' kept.
+#'
+#' - `micropraxis_mpd`: from the PCA of the CLR-transformed counts.
+#' - `micropraxis_divnet_community_estimates`: from the PCA of the community
+#' estimate, i.e., the same PCA that produces the main scores. Replicates are
+#' not used.
+#' - `micropraxis_dirichlet_community_estimates`: the mean, across replicates,
+#' of each replicate PCA's proportions. Because the main scores are averages of
+#' replicate scores, their variance is shrunken relative to any single
+#' replicate. These proportions therefore describe the typical replicate PCA
+#' rather than exactly matching the variance of the averaged scores.
+#'
 #' @return A `micropraxis_pca` object holding the principal component scores
-#' (samples in rows, components in columns) and provenance. For community
-#' estimates, a `micropraxis_quantified_pca` object, which additionally holds
-#' the variance of each score across replicates. Use [is_pca()] and
-#' [is_quantified_pca()] to test the result, if necessary.
+#' (samples in rows, components in columns), the proportion of variance
+#' explained by each component, and provenance. For community estimates, a
+#' `micropraxis_quantified_pca` object, which additionally holds the variance of
+#' each score across replicates. Use [is_pca()] and [is_quantified_pca()] to
+#' test the result, if necessary.
 #'
 #' @export
 pca <- function(x) UseMethod("pca")
@@ -93,13 +164,17 @@ pca.micropraxis_mpd <- function(x) {
   validate_mpd(x)
   assert_data_type(x, allowed = "clr", call = "pca")
 
-  main_pc_scores <- do_pca(
+  main_pca <- do_pca(
     counts(x),
     scale_data = FALSE,
     max_pc = Inf
   )
 
-  assemble_pca(x = x, main_pc_scores = main_pc_scores)
+  assemble_pca(
+    x = x,
+    main_pc_scores = main_pca$pc_scores,
+    proportion_explained = main_pca$proportion_explained
+  )
 }
 
 
@@ -109,15 +184,29 @@ pca.micropraxis_dirichlet_community_estimates <- function(x) {
   validate_community_estimates(x)
   assert_data_type(x, allowed = "clr", call = "pca")
 
-  replicate_pc_scores <- replicate_pc_scores(x)
+  replicate_results <- replicate_pcas(x)
 
-  main_pc_scores <- replicate_pc_scores |>
+  main_pc_scores <- replicate_results$pc_scores |>
     apply(c(1, 2), mean, na.rm = TRUE)
+
+  # Each replicate is a real PCA, so each column is a proportion vector summing
+  # to 1 (ranked by eigenvalue, so unaffected by sign flips). The mean of such
+  # vectors also sums to 1.
+  #
+  # A replicate in which every sample is identical has zero total variance, so
+  # its proportions are 0/0 = NaN. It says nothing about how variance splits
+  # across PCs, so it is left out of the mean rather than messing it up.
+  #
+  proportion_explained <- rowMeans(
+    replicate_results$proportion_explained,
+    na.rm = TRUE
+  )
 
   assemble_quantified_pca(
     x = x,
     main_pc_scores = main_pc_scores,
-    replicate_pc_scores = replicate_pc_scores
+    replicate_pc_scores = replicate_results$pc_scores,
+    proportion_explained = proportion_explained
   )
 }
 
@@ -127,9 +216,9 @@ pca.micropraxis_divnet_community_estimates <- function(x) {
   validate_community_estimates(x)
   assert_data_type(x, allowed = "clr", call = "pca")
 
-  replicate_pc_scores <- replicate_pc_scores(x)
+  replicate_results <- replicate_pcas(x)
 
-  main_pc_scores <- do_pca(
+  main_pca <- do_pca(
     community_estimate(x),
     scale_data = FALSE,
     max_pc = Inf
@@ -137,8 +226,9 @@ pca.micropraxis_divnet_community_estimates <- function(x) {
 
   assemble_quantified_pca(
     x = x,
-    main_pc_scores = main_pc_scores,
-    replicate_pc_scores = replicate_pc_scores
+    main_pc_scores = main_pca$pc_scores,
+    replicate_pc_scores = replicate_results$pc_scores,
+    proportion_explained = main_pca$proportion_explained
   )
 }
 
@@ -194,33 +284,71 @@ fix_ordination_signs <- function(ordinations) {
   ordinations
 }
 
-replicate_pc_scores <- function(x) {
-  replicates(x) |>
+# Runs a PCA on each replicate. Returns a list with:
+# - pc_scores: sign-aligned scores as a samples x components x replicates array
+# - proportion_explained: a components x replicates matrix
+replicate_pcas <- function(x) {
+  results <- replicates(x) |>
     lapply(function(sample_by_feature_matrix) {
-      result <- do_pca(
+      do_pca(
         sample_by_feature_matrix,
         scale_data = FALSE,
         max_pc = Inf
       )
+    })
 
-      result$pc_scores
-    }) |>
+  pc_scores <- results |>
+    lapply(function(result) result$pc_scores) |>
     fix_ordination_signs() |>
     simplify2array()
-}
 
-assemble_pca <- function(x, main_pc_scores) {
-  new_pca(
-    values = main_pc_scores,
-    # TODO!
-    pc_variance = c(),
-    provenance = provenance(x) |>
-      append_step(step = "pca", args = list(), call = match.call())
+  proportion_explained <- results |>
+    lapply(function(result) result$proportion_explained) |>
+    do.call(what = cbind)
+
+  list(
+    pc_scores = pc_scores,
+    proportion_explained = proportion_explained
   )
 }
 
+# Proportions are NaN only when the data had zero total variance (every sample
+# identical; for Dirichlet input, in every replicate). That is a property of the
+# user's data, not a package bug, so report it as an assertion error before
+# audit_pca() would report it as an internal one.
+assert_variance_present <- function(proportion_explained) {
+  if (anyNA(proportion_explained)) {
+    stop_assertion(
+      paste0(
+        "cannot compute the proportion of variance explained because the ",
+        "data have zero total variance (all samples are identical)"
+      ),
+      call = "pca"
+    )
+  }
+}
 
-assemble_quantified_pca <- function(x, main_pc_scores, replicate_pc_scores) {
+assemble_pca <- function(x, main_pc_scores, proportion_explained) {
+  assert_variance_present(proportion_explained)
+
+  new_pca(
+    values = main_pc_scores,
+    proportion_explained = proportion_explained,
+    provenance = provenance(x) |>
+      append_step(step = "pca", args = list(), call = match.call())
+  ) |>
+    audit_pca()
+}
+
+
+assemble_quantified_pca <- function(
+  x,
+  main_pc_scores,
+  replicate_pc_scores,
+  proportion_explained
+) {
+  assert_variance_present(proportion_explained)
+
   # Stack the list of n_samples X n_axes matrices into a single n_samples X
   # n_axes X n_replicates 3D array, then apply var() over MARGIN = c(1, 2) to
   # compute the variance at each [i, j] position across all replicates.
@@ -230,11 +358,11 @@ assemble_quantified_pca <- function(x, main_pc_scores, replicate_pc_scores) {
   new_quantified_pca(
     values = main_pc_scores,
     variances = variance_of_pc_scores,
-    # TODO!
-    pc_variance = c(),
+    proportion_explained = proportion_explained,
     provenance = provenance(x) |>
       append_step(step = "pca", args = list(), call = match.call())
-  )
+  ) |>
+    audit_pca()
 }
 
 # Principal components analysis (PCA) calculated using singular value
@@ -286,11 +414,13 @@ do_pca <- function(data, scale_data, max_pc) {
   # Eigenvalues (lambda) are lambda = svals ** 2
   # (https://stats.stackexchange.com/a/134283)
 
-  # Variance explained for each PC
-  pc_variance <- singular_values**2 / sum(singular_values**2)
-
-  # Cumulative variance as you add more and more PCs
-  cumulative_variance <- cumsum(pc_variance)
+  # Proportion of variance explained for each PC. The denominator uses all
+  # singular values (svd() always returns all of them), so it is the total
+  # variance even when only the first principal_component_count PCs are kept.
+  proportion_explained <- (singular_values**2 / sum(singular_values**2))[
+    seq_len(principal_component_count)
+  ]
+  names(proportion_explained) <- pc_names
 
   # Principal component scores, i.e., the rows projected into latent PC space.
   pc_scores <- left_singular_vectors %*%
@@ -317,8 +447,7 @@ do_pca <- function(data, scale_data, max_pc) {
     singular_values = singular_values,
     left_singular_vectors = left_singular_vectors,
     right_singular_vectors = right_singular_vectors,
-    pc_variance = pc_variance,
-    cumulative_pc_variance = cumulative_variance,
+    proportion_explained = proportion_explained,
     pc_scores = pc_scores,
     scaled_pc_scores = pc_scores_scaled,
     variable_loadings = variable_loadings

@@ -24,10 +24,11 @@ estimates object (Dirichlet or DivNet) with the \code{"clr"} data type.}
 }
 \value{
 A \code{micropraxis_pca} object holding the principal component scores
-(samples in rows, components in columns) and provenance. For community
-estimates, a \code{micropraxis_quantified_pca} object, which additionally holds
-the variance of each score across replicates. Use \code{\link[=is_pca]{is_pca()}} and
-\code{\link[=is_quantified_pca]{is_quantified_pca()}} to test the result, if necessary.
+(samples in rows, components in columns), the proportion of variance
+explained by each component, and provenance. For community estimates, a
+\code{micropraxis_quantified_pca} object, which additionally holds the variance of
+each score across replicates. Use \code{\link[=is_pca]{is_pca()}} and \code{\link[=is_quantified_pca]{is_quantified_pca()}} to
+test the result, if necessary.
 }
 \description{
 Perform principal component analysis (PCA) on centered log-ratio (CLR)
@@ -49,6 +50,27 @@ replicates, and the main scores are the mean across replicates. Returns a
 \item \code{micropraxis_divnet_community_estimates}: the main scores come from the PCA
 of the community estimate itself, and replicate PCAs are used to quantify
 uncertainty. Returns a \code{micropraxis_quantified_pca} object.
+}
+}
+
+\section{Proportion of variance explained}{
+
+
+Every result carries the proportion of total variance explained by each
+principal component, available with \code{\link[=proportion_explained]{proportion_explained()}}. It is a named
+numeric vector (\code{PC1}, \code{PC2}, ...) with one entry per column of the scores.
+Each entry is in [0, 1], and the entries sum to 1 when all components are
+kept.
+\itemize{
+\item \code{micropraxis_mpd}: from the PCA of the CLR-transformed counts.
+\item \code{micropraxis_divnet_community_estimates}: from the PCA of the community
+estimate, i.e., the same PCA that produces the main scores. Replicates are
+not used.
+\item \code{micropraxis_dirichlet_community_estimates}: the mean, across replicates,
+of each replicate PCA's proportions. Because the main scores are averages of
+replicate scores, their variance is shrunken relative to any single
+replicate. These proportions therefore describe the typical replicate PCA
+rather than exactly matching the variance of the averaged scores.
 }
 }
 
