@@ -25,12 +25,6 @@ describe("feature_count getters", {
     expect_equal(feature_count(x), nfeatures)
   })
 
-  it("works for dirichlet_community_estimates objects", {
-    y <- dirichlet_community_estimates(x, replicates = 2, pseudocount = 1)
-
-    expect_equal(feature_count(y), nfeatures)
-  })
-
   it("works for divnet_community_estimates objects", {
     y <- suppressMessages(divnet_community_estimates(
       x,

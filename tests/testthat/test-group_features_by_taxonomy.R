@@ -653,7 +653,7 @@ describe("s3 method", {
       sample_data = test_sample_data(),
       taxonomy = test_taxonomy_data()
     ) |>
-      dirichlet_community_estimates(replicates = 2, pseudocount = 0.5)
+      test_divnet_community_estimates(~group)
 
     expect_error(
       group_features_by_taxonomy(x, level = "Genus"),

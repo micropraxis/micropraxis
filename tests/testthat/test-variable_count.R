@@ -26,12 +26,6 @@ describe("variable_count getters", {
     expect_equal(variable_count(x), nvariables)
   })
 
-  it("works for dirichlet_community_estimates objects", {
-    y <- dirichlet_community_estimates(x, replicates = 2, pseudocount = 1)
-
-    expect_equal(variable_count(y), nvariables)
-  })
-
   it("works for divnet_community_estimates objects", {
     y <- suppressMessages(divnet_community_estimates(
       x,

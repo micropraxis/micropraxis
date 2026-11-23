@@ -53,6 +53,25 @@ test_mpd_clr <- function() {
     clr(base = 2)
 }
 
+# Fit DivNet community estimates with as few iterations as the fitter allows.
+# The estimates themselves are meaningless; use this only when a test needs a
+# real divnet_community_estimates object (e.g., for dispatch or shape checks)
+# rather than particular estimated values.
+test_divnet_community_estimates <- function(x, formula) {
+  suppressMessages(divnet_community_estimates(
+    x,
+    formula = formula,
+    base_taxa_index = 1,
+    em_iterations = 4,
+    em_burn = 2,
+    mc_iterations = 4,
+    mc_burn = 2,
+    step_size = 0.01,
+    zero_replacement_value = 0.5,
+    bootstrap_replicates = 2
+  ))
+}
+
 default_state <- function(
   data_type = NULL,
   log_base = NULL,
@@ -94,7 +113,7 @@ default_mpd <- function(
 # Create a community_estimates object already in CLR state, for use in
 # aitchison_distance tests.
 #
-# @param method One of divnet or dirichlet
+# @param method Must be divnet
 #
 # CLR values are small integers, so expected Aitchison distances
 # (Euclidean distances in CLR space) can be verified by hand.
@@ -139,17 +158,6 @@ make_clr_community_estimates <- function(method) {
 
   if (method == "divnet") {
     new_divnet_community_estimates(
-      community_estimate = community_estimate,
-      replicates = replicates,
-      data_type = data_type,
-      log_base = if (identical(data_type, "clr")) 2 else NULL,
-      sample_ids = sample_ids,
-      feature_ids = feature_ids,
-      sample_data = sample_data,
-      provenance = provenance
-    )
-  } else if (method == "dirichlet") {
-    new_dirichlet_community_estimates(
       community_estimate = community_estimate,
       replicates = replicates,
       data_type = data_type,

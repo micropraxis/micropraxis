@@ -334,8 +334,14 @@ describe("handling count tables of all dimensions", {
     })
 
     it("works okay with clr on community estimates objects", {
-      result <- micropraxis(counts) |>
-        dirichlet_community_estimates(replicates = 10, pseudocount = 0.5) |>
+      result <- micropraxis(
+        counts,
+        sample_data = data.frame(
+          group = c("A", "A", "B", "B", "B"),
+          row.names = rownames(counts)
+        )
+      ) |>
+        test_divnet_community_estimates(~group) |>
         clr(base = 2)
 
       expect_equal(sample_count(result), 5)
@@ -347,7 +353,7 @@ describe("handling count tables of all dimensions", {
 })
 
 describe("CLR log-base consistency", {
-  # Create the same test input for either community-estimate class.
+  # Create the same test input for a community-estimate class.
   make_community_fixture <- function(constructor) {
     # Two samples with reversed abundance ratios.
     point_counts <- matrix(
@@ -386,9 +392,8 @@ describe("CLR log-base consistency", {
     )
   }
 
-  # Both classes use the shared community-estimate CLR method.
+  # Community-estimate classes share the community-estimate CLR method.
   constructors <- list(
-    Dirichlet = new_dirichlet_community_estimates,
     DivNet = new_divnet_community_estimates
   )
 
@@ -446,10 +451,9 @@ describe("CLR log-base consistency", {
     )
 
     # Exercise the ordinary count-table and community-estimate methods.
-    # Dirichlet and DivNet share the latter method.
     inputs <- list(
       micropraxis(input_counts),
-      make_community_fixture(new_dirichlet_community_estimates)
+      make_community_fixture(new_divnet_community_estimates)
     )
 
     # Cover missing and nonfinite values, invalid numeric bases,

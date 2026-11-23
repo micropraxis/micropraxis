@@ -37,7 +37,6 @@ describe("log_base on mpd objects", {
 
 describe("log_base on community estimates", {
   constructors <- list(
-    new_dirichlet_community_estimates,
     new_divnet_community_estimates
   )
 

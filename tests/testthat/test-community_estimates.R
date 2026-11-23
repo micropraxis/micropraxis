@@ -3,7 +3,6 @@
 
 describe("community estimates log base invariant", {
   constructors <- list(
-    new_dirichlet_community_estimates,
     new_divnet_community_estimates
   )
 

@@ -25,12 +25,6 @@ describe("sample_count getters", {
     expect_equal(sample_count(x), nsamples)
   })
 
-  it("works for dirichlet_community_estimates objects", {
-    y <- dirichlet_community_estimates(x, replicates = 2, pseudocount = 1)
-
-    expect_equal(sample_count(y), nsamples)
-  })
-
   it("works for divnet_community_estimates objects", {
     y <- suppressMessages(divnet_community_estimates(
       x,

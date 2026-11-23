@@ -649,7 +649,7 @@ describe("linda", {
 
     it("only works with micropraxis mpd objects", {
       y <- x |>
-        dirichlet_community_estimates(replicates = 2, pseudocount = 0.5) |>
+        test_divnet_community_estimates(~dose) |>
         clr(base = 2)
 
       expect_error(

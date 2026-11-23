@@ -117,8 +117,11 @@ describe("replacing zeros with pseudocount", {
 
   describe("s3 method", {
     it("throws correct error for bad input classes", {
-      x <- micropraxis(counts = test_counts()) |>
-        dirichlet_community_estimates(replicates = 3, pseudocount = 0.5)
+      x <- micropraxis(
+        counts = test_counts(),
+        sample_data = test_sample_data()
+      ) |>
+        test_divnet_community_estimates(~group)
 
       expect_error(
         replace_zeros_pseudocount(x, value = 0.5),
@@ -161,8 +164,11 @@ describe("replacing zeros with LinDA method", {
 
   describe("s3 method", {
     it("throws correct error for bad input classes", {
-      x <- micropraxis(counts = test_counts()) |>
-        dirichlet_community_estimates(replicates = 3, pseudocount = 0.5)
+      x <- micropraxis(
+        counts = test_counts(),
+        sample_data = test_sample_data()
+      ) |>
+        test_divnet_community_estimates(~group)
 
       expect_error(
         replace_zeros_linda(x),
@@ -207,8 +213,11 @@ describe("replacing zeros with zCompositions cmultRepl GBM", {
 
   describe("s3 method", {
     it("throws correct error for bad input classes", {
-      x <- micropraxis(counts = test_counts()) |>
-        dirichlet_community_estimates(replicates = 3, pseudocount = 0.5)
+      x <- micropraxis(
+        counts = test_counts(),
+        sample_data = test_sample_data()
+      ) |>
+        test_divnet_community_estimates(~group)
 
       expect_error(
         replace_zeros_cmult_gbm(x),
