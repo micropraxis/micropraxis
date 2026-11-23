@@ -6,87 +6,77 @@ This is a decision log: the reasoning behind changes, and what changed, in the o
 
 ### 2026-07-21
 
-- Split `filter_*` (logical vector/predicate) and `select_*` (character ID or integer index) into two separate verbs rather than using the `where` parameter of `filter` for all input types.
-  - `select` functions normalize the input and delegate to `filter` functions.
-    - The existing `filter` functions have a bunch of edge-case handling already.
-    - Calling directly into the public `filter` functions might make provenance tracking tricky, given that there would be extra entries in the provenance tracker. Not sure the best approach here.
-  - `select` only uses indices or feature IDs / sample IDs, no taxonomy or anything else
-  - Rationale:
-    - Different claims about provenance
-    - "Filters" are recomputable; running against new data can give a different subset of features/samples/etc.
-    - "Selections" are always the same: selecting features A, C, D always gives the same same of features. Also, they represent something different, like "we want these features because we know something about the result or the system" vs a filter, which signals more like, "drop any features that don't have enough observations".
+- Split `filter_*` (logical vector/predicate) and `select_*` (character IDs or integer indices) into separate verbs, rather than having `filter`'s `where` accept every input type.
+  - Rationale: they make different provenance claims. A filter is recomputable: run on new data, it can keep a different subset ("drop features without enough observations"). A selection always returns the same set ("we want features A, C, D because we know something about them").
+  - `select` accepts only indices or feature/sample IDs, not taxonomy or other metadata.
+  - `select` normalizes its input and delegates to `filter`, reusing its edge-case handling.
+    - Open question: calling the public `filter` functions would add extra entries to the provenance record. Best approach not yet settled.
 
 ### 2026-07-23
 
-- `divnet_community_estimates` does not group samples by the grouping variable in the formula
-  - Seeing a bunch of samples with the same values can be confusing for new users, so I originally thought to group them in the `community_estimates` object.
-  - The user probably does want to display the groups rather than the samples.
-    - If we group the outputs, we have to group the sample data, change the IDs, provide a mapping of which samples are in the groups, etc.
-    - I think it's actually _more_ confusing as a user to wonder about why my `sample_data` is now grouped.
-    - We could add another field for the grouped stuff, but that does make it more complex.
-    - And what about complicated formulas?
-  - Downstream micropraxis functions can handle it properly, so in practice it shouldn't be too much of an issue.
+- `divnet_community_estimates` does not group samples by the formula's grouping variable.
+  - Repeated identical values across samples can confuse new users, and users likely want to display groups. But grouping the output means grouping `sample_data`, changing IDs, and mapping samples to groups, which is arguably more confusing than the repetition. A separate grouped field adds complexity, and complicated formulas have no obvious grouping.
+  - Downstream micropraxis functions handle the ungrouped form, so in practice this is a minor issue.
 
 ### 2026-07-28
 
-- `print.micropraxis_provenance()` gained two orthogonal arguments instead of a single combined "mode" enum: `method` (`"pipeline"` vs `"steps"`) picks the overall layout, and `argument_style` (`"call"`, `"compact"`, `"full"`) picks how each step's arguments are rendered.
-  - These two axes are independent (any layout can combine with any argument rendering), so a single enum would have forced a combinatorial set of magic strings (`"steps_full"`, `"pipeline_compact"`, ...) that would only grow as more combinations were added.
-  - `argument_style = "call"` is the only style that can show original variable names (e.g. `counts` instead of `<10 x 5 matrix>`), since it renders from the recorded but unevaluated call rather than the evaluated argument values.
-  - `argument_style = "full"` performs no truncation, so large values (e.g. a big count matrix) are dumped in full. Accepted tradeoff for now; a "write provenance to file" helper may be worth adding later instead of truncating `"full"` output.
+- `print.micropraxis_provenance()` gained two independent arguments rather than one combined mode enum: `method` (`"pipeline"` or `"steps"`) for layout, and `argument_style` (`"call"`, `"compact"`, `"full"`) for how step arguments are rendered.
+  - Any layout combines with any style, so one enum would need a growing set of combined strings (`"steps_full"`, `"pipeline_compact"`, ...).
+  - Only `"call"` can show original variable names (`counts` rather than `<10 x 5 matrix>`), because it renders the recorded unevaluated call rather than evaluated values.
+  - `"full"` does no truncation, so large values (e.g. a big count matrix) print in full. Accepted for now; a "write provenance to file" helper may be a better fix than truncating.
 
 ### 2026-07-29
 
-- Added a citation-lookup mechanism so `print(provenance(x), method = "steps")` annotates each step with the literature it relies on.
-  - `citations/*.bib` is the authoritative source: one file per provenance step, named after the step (e.g. `citations/linda.bib` matches `step = "linda"`), mirroring the existing 1:1 correspondence between step names and their implementing functions.
-  - Citations are parsed at dev time (`data-raw/citations.R`, using `bibtex::read.bib()`) into lookup tables baked into `R/sysdata.rda`, rather than parsed at package load or written by hand as `bibentry` literals. This keeps `bibtex` out of the package's runtime dependencies (`data-raw/` is `.Rbuildignore`d) and makes annotating a provenance chain just a couple of lookups plus `format.bibentry()`.
-  - `R/citations.R` exposes small unexported helpers rather than a public S3 generic; there's no user-facing object to dispatch on (the input is just a step name string), and the only current consumer is `format_provenance_steps()`. A public "give me all citations for this object" API was deferred until there's a concrete second use case.
-  - There's no `show_citations` toggle: `method = "steps"` always shows citations for steps that have them, since there's no clear use case for wanting the numbered step layout without also seeing the literature each step relies on. The `"pipeline"` layout stays a bare `|>` chain and never shows citations, since it's meant as a compact, code-like rendering of the chain.
+- `print(provenance(x), method = "steps")` annotates each step with the literature it relies on.
+  - `citations/*.bib` is the source of truth: one file per step, named after it (`citations/linda.bib` for `step = "linda"`), mirroring the 1:1 naming of steps and their functions.
+  - `data-raw/citations.R` parses them at dev time with `bibtex::read.bib()` into lookup tables in `R/sysdata.rda`. This keeps `bibtex` out of runtime dependencies (`data-raw/` is `.Rbuildignore`d) and avoids hand-written `bibentry` literals; annotation is a couple of lookups plus `format.bibentry()`.
+  - `R/citations.R` has small unexported helpers, not a public S3 generic: the input is a step-name string with nothing to dispatch on, and `format_provenance_steps()` is the only consumer. A public "citations for this object" API is deferred until a second use case exists.
+  - No `show_citations` toggle. `"steps"` always shows citations where they exist (there's no clear case for the numbered layout without them); `"pipeline"` never does, since it is a compact, code-like `|>` chain.
 
 ### 2026-08-03
 
-- Removed `R/generics.R`; cross-class generics moved to one-file-per-generic (current rule: AGENTS.md, File Organization).
-  - Accessor generics previously lived in `R/generics.R` with implementations scattered across each class's own file. That worked while each accessor had a single implementer, but broke down once generics gained multiple class methods that need to stay behaviourally consistent (same edge-case handling, same return type, same NA policy) -- at that point, understanding one method requires reading the others, which is the condition under which they belong together rather than split across files.
-  - (Should be) applied retroactively to every cross-class generic, including ones with only one implementer so far, so file placement never depends on a judgment call about "is this worth its own file yet."
+- Removed `R/generics.R`; each cross-class generic now gets its own file (current rule: AGENTS.md, File Organization).
+  - Generics used to live in `R/generics.R` with their methods scattered across class files. That worked with one implementer per generic, but once methods must stay consistent with each other (edge cases, return type, NA policy), understanding one means reading the others, so they belong together.
+  - (Should be) applied to every cross-class generic, even single-implementer ones, so file placement never depends on a judgment call.
 
 ### 2026-08-19
 
-- `linda()` accepts one-sided formula objects for `fixed_effects` and `random_effects` rather than character representations of formulas.
-- Character values and two-sided formulas are rejected. LinDA supplies the model response, so allowing users to specify a response would be ambiguous.
-- Formula objects provide the conventional R modeling interface, preserve expressions and their environments, and avoid fragile string construction and parsing. (This is also consistent with the formula interface used by `divnet_community_estimates()`.)
-- Provenance records the evaluated formula objects, consistent with how other evaluated arguments are represented. (This may need to be adjusted in future updates if the provenance objects get too heavy.)
+- `linda()` takes one-sided formula objects for `fixed_effects` and `random_effects`, not character strings.
+  - Character values and two-sided formulas are rejected: LinDA supplies the response, so a user-specified one would be ambiguous.
+  - Formulas are the conventional R modeling interface, keep expressions and their environments, and avoid fragile string building and parsing. Same interface as `divnet_community_estimates()`.
+  - Provenance records the evaluated formulas, like other evaluated arguments. (May need revisiting if provenance objects get too heavy.)
 
 ### 2026-08-21
 
-- Constructor now hard-errors on any sample or feature with all-zero counts (`micropraxis_assertion_error`, `data_type == "counts"` only); `filter_*`/`select_*` gained a `drop_empty` argument (default `TRUE`) that cascades the removal of any sample/feature that filtering induces to all-zero, replacing the earlier warning-and-leave-it-broken behavior.
-  - The invariant "no empty margins" now lives in exactly one place (the constructor) instead of being something every downstream algorithm has to re-check. `filter_*`/`select_*` are the only code paths that can produce a new `micropraxis_mpd` with a subset of features or samples (other than the grouping operations), so as long as they guarantee they never return an object violating the invariant, nothing else has to defend against it.
-  - Cascading the drop is not a violation of the explicit-over-implicit philosophy: it's a necessary logical consequence of the filter the caller explicitly asked for (e.g. dropping the one feature a sample had reads in), not an independent silent decision made on the caller's behalf. A warning was strictly worse on our own terms anyway: easy to miss, unstructured, and not carried in the object's audit trail.
-  - Implementation reuses `do_filter_samples`/`do_filter_features` for the cascade rather than hand-rolling a second removal path, so the cascade step gets the same internal-consistency handling (dimnames, sample_data/taxonomy subsetting, etc.) as a normal filter.
-  - The cascade only ever recurses one level deep, and this is provably sufficient rather than an approximation. Proof: suppose removing features (say, feature 1) causes sample 1 to go empty, and the cascade then drops sample 1. For that cascade drop to _itself_ induce a second-round drop, some surviving feature N would need its only nonzero entry to be in sample 1, but that would mean sample 1 had a nonzero count in feature N and therefore wasn't actually empty after the original feature removal, contradicting the premise that it was dropped. So a feature can only be swept up by cascading if it was already entirely contained in the _originally removed_ features, and the removed and surviving sets are disjoint by construction. This means the mirror-call to the sibling `do_filter_*` with `drop_empty = FALSE` isn't just a safety net for an edge case we're choosing not to handle. Rather, it's a self-check that should be mathematically unreachable, so if it ever fires, it signals a bug in this reasoning or its implementation, not a legitimate data shape.
-  - Removal of all features and samples (cascade removing every remaining sample or feature) can't arise from the cascade step itself, by the same argument: cascading only removes entities that were already fully explained by the direct filter's removals. If this happens, it can only be because the _direct_ filter (the `where`/`keep` the caller passed) already asked for something that would have caused it, which is covered by a property of whatever minimum-cardinality validation exists on that direct filter, not something the cascade logic needs to separately guard against.
-  - `drop_empty` is recorded in provenance args, but _which_ samples/features were cascade-dropped is not yet recorded, only that cascading was permitted. This is planned but not yet implemented; it's worth landing before leaning too hard on the "cascade is more auditable than a warning" argument, since right now the audit trail says cascading _could_ have happened without saying what it did.
-  - `select_*` and `filter_*` share cascade semantics rather than `select_*` being stricter. Considered making `select_*` error instead of cascade, on the idea that an explicit selection producing an empty margin is more likely a user mistake than an expected filtering side effect, but decided against it to keep the API coherent. `drop_empty = FALSE` is available for callers who want the stricter behavior explicitly.
-  - Zero-ish comparison (`all_zeroish()`) treats `FALSE`/`"0"` as zero via `as.numeric()` + `all.equal()` tolerance, but treats `NA` as non-zero (a row/column with an `NA` isn't asserted empty) and rejects factors (numeric coercion of a factor gives the level code, not the label's value, so `factor("0")` must not be treated as zero).
-  - Constructor check is scoped to `data_type == "counts"`; proportions and CLR data aren't covered. They require a bit more thought.
+- The constructor errors on any all-zero sample or feature (`micropraxis_assertion_error`, `data_type == "counts"` only). `filter_*`/`select_*` gained `drop_empty` (default `TRUE`), which also drops any sample/feature the filter leaves all-zero. This replaces the old warn-and-leave-it-broken behavior.
+  - "No empty margins" is enforced in one place. Apart from grouping, `filter_*`/`select_*` are the only ways to subset an mpd, so if they never return an object that violates it, nothing downstream has to re-check.
+  - Cascading doesn't violate explicit-over-implicit: it is a logical consequence of the filter the caller asked for (e.g. removing the only feature a sample had reads in), not a separate decision. A warning was worse on our own terms: easy to miss, unstructured, and absent from the audit trail.
+  - The cascade reuses `do_filter_samples`/`do_filter_features`, so it gets the same consistency handling (dimnames, `sample_data`/taxonomy subsetting) as a normal filter.
+  - One level of cascade is provably enough. Say removing features empties sample 1, and the cascade drops it. For that to empty a surviving feature N, N's only nonzero count would have to be in sample 1 -- but then sample 1 wasn't empty. So the cascade only removes entities whose nonzero counts all lay in the directly removed set, and dropping them can't empty anything that survived. The mirror call to the sibling `do_filter_*` with `drop_empty = FALSE` is therefore a self-check that should be unreachable; if it fires, the reasoning or the implementation has a bug.
+  - By the same argument, the cascade alone can't remove every remaining sample or feature. If that happens, the direct filter (`where`/`keep`) caused it, and the direct filter's minimum-size validation is what should catch it.
+  - Provenance records `drop_empty`, but not which samples/features were cascade-dropped. That's planned, and should land before leaning on "more auditable than a warning", since the trail currently says cascading could have happened, not what it did.
+  - `select_*` cascades like `filter_*`. Making it error instead was considered (an explicit selection that empties a margin is more likely a mistake), but rejected for API coherence; `drop_empty = FALSE` gives the strict behavior.
+  - `all_zeroish()` treats `FALSE`/`"0"` as zero (via `as.numeric()` + `all.equal()` tolerance), treats `NA` as non-zero (a margin with an `NA` isn't asserted empty), and rejects factors (`as.numeric()` gives the level code, so `factor("0")` must not count as zero).
+  - Only counts are checked; proportions and CLR data need more thought.
 
 ### 2026-08-24
 
-- `is_*` predicate names omit the `micropraxis_` class prefix
-  - Predicate function names use the bare domain term (`is_alpha`, `is_quantified_alpha`, etc.) rather than the internal class string (`is_micropraxis_alpha`), since the `micropraxis_` prefix exists only to prevent S3 class-name collisions across packages and is not part of the package's domain vocabulary.
-  - Package-level namespacing (`micropraxis::is_alpha`) already disambiguates the function itself, so repeating the prefix in the name is redundant.
-  - The package-wide base check remains is_micropraxis(), since "micropraxis" is the vocabulary term there rather than a prefix on one.
+- `is_*` predicates omit the `micropraxis_` class prefix (`is_alpha`, `is_quantified_alpha`, not `is_micropraxis_alpha`).
+  - The prefix only prevents S3 class-name collisions across packages. It isn't domain vocabulary, and `micropraxis::is_alpha` already disambiguates.
+  - The package-wide check stays `is_micropraxis()`, where "micropraxis" is the term itself, not a prefix.
 
 ### 2026-11-15
 
-- `micropraxis()` gained `drop_empty_samples` and `drop_empty_features` (both default `FALSE`), so that count tables with all-zero margins can be constructed at all.
-  - The 2026-08-21 invariant ("no empty margins") is enforced by the constructor, and the constructor is the only way to create an mpd. Without an opt-in, a table with an empty sample or feature cannot be represented in micropraxis unless the user edits it beforehand, and that edit happens outside the provenance chain.
-  - Two arguments rather than one, because the consequences differ: dropping samples removes observations (and their `sample_data` rows), while dropping features removes taxa (and their taxonomy rows). Opting in to one does not opt in to the other; an empty margin the user did not opt in to dropping is still an error.
-  - The default is `FALSE`, the opposite of `filter_*`/`select_*` (`drop_empty = TRUE`). The cascade in the filters is a logical consequence of a filter the caller explicitly asked for. In the constructor there is no such request, so dropping would be an independent decision made on the user's behalf. The constructor should make the user choose actively, so the error names the arguments to pass.
-  - No cascade or recursion is needed. In a raw table the all-zero rows and all-zero columns are independent: removing all-zero rows cannot change any column sum, and vice versa. Both sets are computed from the original table and removed in a single pass, in either order. (The k-core argument from 2026-08-21 does not come into play.)
-  - Minimum-size checks (at least two features, at least one sample) apply to the table _after_ dropping. The early check on the raw input stays valid as a fast failure, since dropping can only shrink the table. When the drop is what leaves too few samples or features, the error says so, rather than reporting a bare size violation for data that looked large enough as supplied.
-  - `sample_data` and taxonomy are subset together with the counts so no rows for dropped samples or features remain.
-  - The subsetting step (counts, `sample_data`, taxonomy, and stored IDs kept in sync) was extracted from `do_filter_samples`/`do_filter_features` into one internal helper with no validation and no policy. With the constructor as a second consumer, this gives the "keep everything consistent" logic one home. The filters keep their own argument checking and cascade policy.
-  - Provenance records the two flags together with the original, pre-drop inputs, so the recorded call reproduces the object. _Which_ samples/features were dropped is not recorded yet. This is the same deferral as for `filter_*`/`select_*` (2026-08-21) and should land for the constructor and the filters together. One open design point for that work: provenance `args` currently hold evaluated call arguments, and `"compact"`/`"full"` printing renders each of them as an argument, so derived output such as dropped IDs probably needs its own field on the step rather than a place in `args`.
-  - The constructor currently only builds count data, so these arguments only apply to counts. Proportions and CLR data remain uncovered, as noted on 2026-08-21.
+- `micropraxis()` gained `drop_empty_samples` and `drop_empty_features` (both default `FALSE`), so count tables with all-zero margins can be constructed at all.
+  - The constructor enforces "no empty margins" (2026-08-21) and is the only way to build an mpd. Without an opt-in, such a table can't enter micropraxis unless the user edits it first, outside the provenance chain.
+  - Two arguments, because the consequences differ: dropping samples removes observations (and `sample_data` rows); dropping features removes taxa (and taxonomy rows). An empty margin the user didn't opt in to dropping still errors.
+  - Default `FALSE`, unlike `drop_empty = TRUE` in the filters. There, the cascade follows from a filter the caller asked for; in the constructor nothing was asked, so dropping would be a decision made for the user. The error names the arguments to pass.
+  - No cascade needed: in a raw table, removing all-zero rows can't change any column sum and vice versa, so both sets are computed from the original table and removed in one pass. (The 2026-08-21 one-level argument doesn't come into play.)
+  - Minimum-size checks (at least two features, at least one sample) apply after dropping. The early check on raw input stays as a fast failure, since dropping only shrinks the table. If the drop is what leaves too few, the error says so instead of reporting a bare size violation on data that looked big enough.
+  - `sample_data` and taxonomy are subset with the counts.
+  - The subsetting step (counts, `sample_data`, taxonomy, stored IDs) was extracted from `do_filter_samples`/`do_filter_features` into one internal helper with no validation or policy, giving the consistency logic one home now that the constructor also needs it. The filters keep their own argument checks and cascade policy.
+  - Provenance records both flags and the original pre-drop inputs, so the recorded call reproduces the object. Which samples/features were dropped isn't recorded yet; this is the same deferral as for the filters (2026-08-21), and both should land together. Open point: `args` holds evaluated call arguments, and `"compact"`/`"full"` print each as an argument, so derived output like dropped IDs probably needs its own field on the step.
+  - The constructor only builds counts, so only counts are covered; proportions and CLR remain open (2026-08-21).
 
 ### 2026-11-23
 
