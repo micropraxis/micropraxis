@@ -37,9 +37,15 @@ generate_counts <- function(
   sample_sums,
   base_taxa_index
 ) {
-  generated_y <- apply(em_fitted_y, 2, function(taxa) {
-    mgcv::rmvn(n = 1, mu = taxa, V = em_sigma)
-  })
+  # With two taxa the log-ratio space is one-dimensional, and apply() would
+  # simplify its result to a vector, so rebuild the taxa-by-sample shape.
+  generated_y <- matrix(
+    apply(em_fitted_y, 2, function(taxa) {
+      mgcv::rmvn(n = 1, mu = taxa, V = em_sigma)
+    }),
+    nrow = nrow(em_fitted_y),
+    ncol = ncol(em_fitted_y)
+  )
 
   generated_z <- to_composition_matrix(generated_y, base_taxa_index)
 
