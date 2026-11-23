@@ -195,6 +195,17 @@ Document public APIs and non-obvious behavior.
 - Keep documentation close to the code or concept it describes when practical.
 - Update documentation when a change makes existing documentation incorrect.
 
+## Versioning
+
+Version numbers promise reproducibility, so some changes that look small are
+breaking: changing a default, an exported name, argument order, or the
+structure of a return value; changing results for the same inputs and seed
+(including bug fixes); and changing how many random numbers a function draws,
+or in what order. Do not make these changes without calling them out. A change
+to any stored reference-test output requires a major version bump and a
+`NEWS.md` entry. For the bump table, deprecation procedure, lifecycle labels,
+and release checklist, see [VERSIONING.md](./VERSIONING.md).
+
 ## Git Hygiene
 
 Keep commits small and purposeful. Ideally, each one should represent a single

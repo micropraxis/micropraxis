@@ -24,6 +24,7 @@
 ^licenses$
 ^src/core/CMakeLists\.txt$
 ^tests/cpp$
+^VERSIONING.md$
 ^vignettes/*_files$
 ^vignettes/.*_files$
 ^vignettes/.*_html$

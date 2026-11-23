@@ -1,0 +1,176 @@
+---
+title: "Reproducibility and versioning"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Reproducibility and versioning}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r, include = FALSE}
+knitr::opts_chunk$set(eval = FALSE)
+```
+
+## What the version number promises
+
+micropraxis version numbers are about reproducibility, not stability. They
+tell you what it might cost to update.
+
+- If you pin a version and do not update, micropraxis does not change what it
+  computes for your analyses.
+- If you update, your code or results may change. That is your choice as a
+  researcher, and the version number tells you whether the choice is risky.
+- We promise to say when an update could break your code. Any change that
+  could alter what existing code does gets a major version bump and a
+  `NEWS.md` entry saying what changed and how to migrate.
+
+The goal is that version 1.2.3 gives the same (or as similar as possible)
+results on any R release that supports it, because micropraxis depends on as
+few other packages as possible.
+
+## How this differs from semantic versioning
+
+micropraxis uses the `MAJOR.MINOR.PATCH` format of [semantic
+versioning](https://semver.org/), but it counts more things as breaking than
+most packages do. In particular, **any change to results for the same inputs
+and seed is a major release**, even when it fixes a bug or corrects a method.
+A bug fix that changes your numbers is something you should decide to adopt,
+not something that arrives in a patch update.
+
+A major version does not mean the package is "finished" or newly hyped.
+Version 1.0.0 means the public interface is defined and changes to it are
+announced through the version number. A major bump only means incompatible
+changes occurred, so your code or analyses may need to change.
+
+## What each number means
+
+| Update        | Can your code break? | Can results change? | What to do                                            |
+| ------------- | -------------------- | ------------------- | ----------------------------------------------------- |
+| Major (2.0.0) | Yes                  | Yes                 | Read "Breaking changes" in `NEWS.md` before updating  |
+| Minor (1.3.0) | No                   | No                  | Safe. Adds features, and may add deprecation warnings |
+| Patch (1.2.4) | No                   | No                  | Safe. Fixes and documentation                         |
+
+Two details are worth knowing:
+
+- A minor or patch update can turn an input that used to fail into a result.
+  It never changes a result you already had.
+- Raising the minimum R version is a minor change. If your R is too old, the
+  install fails rather than silently giving different results.
+
+A result change here means a change to what micropraxis computes: an
+algorithm, a default, how input is handled, or how many random numbers are
+drawn. It does not include differences caused by your environment. Different
+operating systems, compilers, linear algebra libraries, R versions, and
+versions of the packages micropraxis builds on can produce slightly different
+numbers from the same code, especially for iterative model fits. We test on
+several platforms and aim to keep those differences small, but across
+environments reproducibility is best effort, not a guarantee. The last
+section says how to get the closest reproduction.
+
+## What the version number covers
+
+The version number protects the public interface:
+
+- Exported functions: names, arguments, argument order, defaults, accepted
+  input, and the structure of what they return
+- Documented public fields of micropraxis objects
+- Class names, as used by `inherits()` and S3 dispatch
+- Bundled datasets
+
+It does not cover things that may change without any version increment:
+
+- Non-exported code, and anything reached with `:::`, `unclass()`, or `attr()`
+- The text printed by `print`, `format`, and `summary` methods, and the
+  wording of messages. If your code depends on a value, get it from an
+  accessor rather than parsing printed output.
+- Objects saved with `saveRDS()` and loaded under a different major version
+
+## Working with micropraxis objects
+
+Public fields are protected so that your code fails loudly rather than
+quietly doing the wrong thing.
+
+- `$` and `[[` read fields by name. An unknown name is an error that lists the
+  available fields and suggests the closest match, so a typo never returns
+  `NULL`.
+- Indexing by position, such as `x[[2]]`, is an error, because positions
+  change when fields do.
+- Assigning into an object with `$<-`, `[[<-`, or `[<-` is an error that names
+  the function that makes the change.
+- Autocomplete offers only public fields.
+
+Each object records the version that created it. If a function receives an
+object made by an earlier major version, it stops with a message naming that
+version and how to rebuild the object. Rebuilding is the supported path, so
+prefer saving your input data and code over saving fitted objects across major
+versions.
+
+## Reading NEWS.md
+
+`NEWS.md` is cumulative and uses the same headings in every release, in this
+order:
+
+1. Breaking changes: each entry says what changed, what old code now does, and
+   how to migrate
+2. Deprecations
+3. New features
+4. Fixes
+5. Known issues in earlier versions
+
+If you pinned a version, you never receive later fixes. The last heading names
+the affected functions and version range for errors found after a release, so
+check it for the version you cite.
+
+## Function lifecycle
+
+Exported functions without a label are stable. Only functions that are on
+their way out carry a label, shown as a badge on the first line of the help
+page and listed on `?micropraxis-lifecycle`:
+
+- **superseded**: still sound, but a better method exists; no new features
+- **deprecated**: warns when used, and is removed in the next major version
+- **defunct**: removed; calling it stops with the reason and the replacement,
+  and it is listed on `?micropraxis-defunct`
+
+When a method is superseded but sound, you get a warning in a minor release
+before it is removed in the next major. When a method is obsolete or
+incorrect, it can be removed (or its results changed) in the next major
+without a prior warning, with the explanation in `NEWS.md`.
+
+Methods whose statistical behavior has not been validated are not included in
+releases. No exported function reports a test statistic, p-value, or interval
+until its error-rate behavior has been validated by our own experiments or in
+cited literature.
+
+## Pinning a version for a paper or analysis
+
+Every release is a git tag and is archived on Zenodo with a DOI, so a cited
+version stays available. In a paper or tutorial, cite the exact version and
+DOI, and show how to install it:
+
+```{r}
+# Install the exact version you cite
+remotes::install_github("micropraxis/micropraxis@v1.0.0")
+
+# Once micropraxis is on CRAN, the archive keeps old versions too
+remotes::install_version("micropraxis", version = "1.0.0")
+```
+
+The package version alone does not pin everything that affects numbers.
+micropraxis imports only packages that ship with R (graphics, stats) or that
+are recommended packages distributed with R (nlme, mgcv), plus Rcpp. Its
+compiled code is built against whichever Rcpp and RcppEigen are installed when
+you install it. Packages micropraxis only suggests, such as plotting and
+tidyverse packages, never affect results. To reproduce an analysis as closely
+as possible, record your environment next to your results, for example with `renv` or:
+
+```{r}
+sessionInfo()
+```
+
+For the closest match, reproduce the whole environment, not just the
+micropraxis version: the same R version and, ideally, the same operating system
+image (for example a container). Even then, expect agreement to floating-point
+precision rather than bit for bit on different hardware.
+
+Each release also declares the minimum R version it was tested on.

@@ -1,0 +1,255 @@
+# Versioning and releases
+
+This is the source of truth for how micropraxis is versioned and released. It
+applies to every contributor, human or AI. The user-facing explanation is the
+`reproducibility` vignette, and the reasoning behind these rules is in
+[ARCHITECTURE.md](./ARCHITECTURE.md). Code style, testing, and git rules are in
+[AGENTS.md](./AGENTS.md).
+
+## Principle
+
+A version number tells a researcher what updating might cost. It is about
+reproducibility and API compatibility, not marketing.
+
+- Pinning a version must keep working: if you do not update micropraxis,
+  nothing it computes changes.
+- Updating may break code or change results, and the version number says
+  whether it can. Any change that could alter what existing code does is a
+  major bump with a `NEWS.md` entry saying what changed and how to migrate.
+- A release's version is set by the highest-severity change since the previous
+  release, never by how big the release feels. When a release mixes changes,
+  the highest row in the table below wins. When in doubt, treat a change as
+  breaking.
+
+The format is semantic versioning (`MAJOR.MINOR.PATCH`), but "breaking" is
+defined more strictly than usual: see the table.
+
+Between releases the development version carries a `.9000` suffix (for
+example `1.2.3.9000`).
+
+## Before 1.0.0
+
+There is no `0.y.z` phase. The repository stays at `0.0.0.9000` while private
+and has no compatibility guarantees. When it goes public it moves to
+`1.0.0.9000`, and `1.0.0` is released soon after, before paper submission.
+From `1.0.0` every rule in this document applies.
+
+Everything exported at `1.0.0` is a commitment: removing it afterward is a
+major bump. Before tagging `1.0.0`, review the exported surface against the
+promotion criteria below, and move anything that does not meet them to the
+`experimental` branch.
+
+## Bump table
+
+| Change                                                                                                                                   | Bump                                                  |
+| ---------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------- |
+| Docs, tests, internal refactor, speedup with unchanged results (up to floating-point noise)                                              | Patch                                                 |
+| Fix for input that previously errored or crashed (it now returns a result)                                                               | Patch                                                 |
+| Wording of messages, or text from `print`, `format`, `summary` methods                                                                   | Patch                                                 |
+| New exported function, new method, or new optional argument whose default preserves old behavior                                         | Minor                                                 |
+| New public field on a returned object                                                                                                    | Minor (Major if the field set is documented as fixed) |
+| Deprecating a function or argument (old code still runs, now with a warning)                                                             | Minor                                                 |
+| Raising the minimum R version                                                                                                            | Minor                                                 |
+| Removing or renaming an exported function, argument, class, or public field                                                              | Major                                                 |
+| Reordering positional arguments                                                                                                          | Major                                                 |
+| Changing a default value, even from 0.2 to 0.22                                                                                          | Major                                                 |
+| Narrowing accepted input, or turning a warning into an error                                                                             | Major                                                 |
+| Tightening the public-field allowlist, or retyping a public field                                                                        | Major                                                 |
+| Changing the structure of a return value: class, field or column names, order, dimensions, types                                         | Major                                                 |
+| Any change to what micropraxis computes (results for the same inputs, seed, and environment), including bug fixes and method corrections | Major                                                 |
+| Changing how many random numbers a function draws, or in what order                                                                      | Major                                                 |
+| Changing values in a bundled dataset                                                                                                     | Major                                                 |
+| Removing an obsolete or incorrect method                                                                                                 | Major                                                 |
+
+Notes:
+
+- **Result changes are about our code, not the environment.** A result change
+  is a change to what micropraxis computes: an algorithm, a default, input
+  handling, or random-number use. Differences that come from the environment
+  (the OS, compiler, BLAS/LAPACK, the R version, or the versions of mgcv,
+  nlme, Rcpp, or RcppEigen) are not result changes, and neither is
+  floating-point noise from reordering operations in a computation that is
+  mathematically the same. Across environments, reproducibility is best
+  effort: we do not promise bitwise or fixed-tolerance agreement, because
+  compiled code and iterative fits (for example `linda()`) give slightly
+  different numbers on different machines and CI platforms.
+- **Intent decides, tolerance is the backstop.** Structure (classes, names,
+  dimensions, types) and the number and order of random draws are exact,
+  because our code determines them. Numerical output is compared at the
+  tolerance of the reference test that covers it. A deliberate change to what
+  is computed is a major bump even when it moves results by less than that
+  tolerance, since the reference tests cannot see it.
+- Raising the minimum R version is minor because installation should fail
+  and so no results change silently. Never do it in a patch, and change
+  `Depends` in `DESCRIPTION` and the README's minimum-R section together.
+- Loosening the public-field allowlist is not breaking.
+
+## Public interface
+
+### Covered
+
+Changes to these follow the bump table:
+
+- Exported functions: names, arguments, argument order, defaults, accepted
+  input, and return structure
+- Public fields: a documented allowlist per class, each with a name, type,
+  shape, and meaning
+- Class names, as used by `inherits()` and S3 dispatch
+- Bundled datasets
+
+### Not covered
+
+These may change, even incompatibly, without any version increment:
+
+- Non-exported code, and anything reached with `:::`, `unclass()`, or `attr()`
+- Text from `print`, `format`, and `summary` methods, and the wording of
+  messages (users should use accessors for anything they depend on)
+- Serialized objects (`saveRDS()`) loaded across major versions
+
+### Field protection
+
+- `$` and `[[` read public fields by name.
+- An unknown name is an error that lists the public fields and suggests the
+  closest match, so a typo never returns `NULL`.
+- Integer indexing such as `x[[2]]` is an error, because positions change when
+  fields do.
+- `$<-`, `[[<-`, and `[<-` are errors that name the function that makes the
+  change, so objects cannot be edited into an invalid state.
+- Autocomplete (`.DollarNames`) offers only public fields.
+- A test fails if the allowlist and the documented fields differ.
+- Adding a public field is minor. Removing, renaming, or retyping one is
+  major. A public field may be computed from different internal storage, so
+  internals can change freely.
+
+### Saved objects
+
+Each object records the version that created it. A function that receives an
+object from an earlier major version stops with a message naming that version
+and how to rebuild the object. Rebuilding is the supported path.
+
+## Deprecation and removal
+
+Major bumps are cheap, so there is no minimum waiting period, only an ordering
+rule: users see a warning before a removal whenever the old method still gives
+sound results.
+
+1. **Superseded but sound.** Mark it deprecated and warn in a minor release,
+   naming the replacement. Remove it in the next major.
+2. **Obsolete or incorrect.** Remove it, or change its results, in the next
+   major with no prior deprecation. The explanation goes in `NEWS.md`.
+3. **Stubs.** A removed function stays as a defunct stub that stops with the
+   reason and the replacement, so users see why it went instead of "could not
+   find function". Stubs are kept indefinitely and documented on one help
+   page (`?micropraxis-defunct`). A removed name may be reused only in a major
+   release, with a `NEWS.md` entry.
+4. **Errors in earlier releases.** Users who pinned a version never see the
+   fix. `NEWS.md` gets a "Known issues in earlier versions" entry naming the
+   affected functions and version range, and the GitHub release notes for
+   those versions carry the same note.
+
+## Lifecycle labels
+
+An exported function without a label is stable: documented, tested, and
+covered by every rule in this document. Only non-stable functions carry a
+label.
+
+| Label      | Meaning                                                   |
+| ---------- | --------------------------------------------------------- |
+| superseded | Still sound, but a better method exists; no new features  |
+| deprecated | Warns on use; removed in the next major                   |
+| defunct    | Removed; a stub stops with the reason and the replacement |
+
+Where labels live:
+
+- A badge on the first line of the function's help page
+- One table inside the package that generates a lifecycle help page
+  (`?micropraxis-lifecycle`)
+- A test that fails if the table and the help-page badges disagree
+
+## Evidence rule and the experimental branch
+
+There is no "experimental" label on exported functions. Exported means stable.
+Anything unproven lives on the long-lived `experimental` branch, in separate
+files, with `main` merged in regularly. Code on that branch can change or be
+dropped freely. Once exported, removing it is a major bump.
+
+Two kinds of code belong on the branch:
+
+- **Evidence-unproven:** nobody has shown the method behaves as claimed, for
+  example that its error rates are controlled.
+- **Interface-unsettled:** the method is sound, but arguments, defaults, or
+  return shape are not yet settled.
+
+**Evidence rule.** No exported function emits a test statistic, p-value, or
+interval until its error-rate behavior has been validated, by our own
+experiments or in cited literature.
+
+**Promotion to `main`.** Merging a function to `main` exports it as stable,
+which is a minor bump. Before merging:
+
+- Documented with examples, including the method's assumptions, and a
+  Validation section citing the evidence (a published paper or our own
+  experiments)
+- Unit tests for typical and edge cases, such as zeros, a single sample, and
+  missing values, following the testing rules in AGENTS.md
+- Results checked against a reference: an independent implementation, or a
+  simulation with known truth; methods that produce p-values or intervals also
+  need error-rate validation
+- A reference test with stored fixed-seed output
+- Used in at least one vignette or tutorial
+- Interface reviewed: argument names (full words, per AGENTS.md), defaults,
+  return structure, S3 generic and class naming, and its public-field
+  allowlist entry
+
+(This is the goal we're striving for, at least!)
+
+## Reproducibility commitments
+
+- **Minimal dependencies.** `Imports` lists only base and recommended packages
+  (currently graphics, stats, nlme, and mgcv) plus Rcpp. `LinkingTo` lists
+  Rcpp and RcppEigen. Adding any other dependency needs explicit approval (see
+  AGENTS.md). `Suggests` packages (plotting, tests, vignettes) must never
+  affect results. Compiled code is built against whichever Rcpp and RcppEigen
+  are installed at install time. Each release declares the minimum R version
+  it was tested on.
+- **Reference tests.** Fixed-seed tests compare outputs with stored reference
+  results. Each test uses the tightest tolerance that is stable across the CI
+  platforms (for example 1e-5 for iterative fits) and says why in a comment.
+  A reference output that changes beyond its tolerance blocks a patch or
+  minor release and requires a major bump with a `NEWS.md` entry. These tests
+  enforce this policy, but they cannot see changes smaller than their
+  tolerance (see the notes under the bump table).
+- **Permanent releases.** Every release is a git tag (`v1.2.3`) and is
+  archived on Zenodo with a DOI. The CRAN archive keeps old tarballs.
+- **Papers and tutorials pin the version.** They cite the exact version and
+  DOI and show how to install it.
+
+## Release checklist
+
+1. Review the diff of the reference test outputs. Any change beyond a test's
+   tolerance means a major bump. Also ask whether any change deliberately
+   altered what is computed but stayed inside a test's tolerance; that is a
+   major bump too.
+2. Choose the bump from the highest row of the bump table that applies to any
+   change since the previous release.
+3. Write the `NEWS.md` entry under these headings, in this order: Breaking
+   changes, Deprecations, New features, Fixes, Known issues in earlier
+   versions. Each breaking entry says what changed, what old code now does,
+   and how to migrate. `NEWS.md` stays cumulative.
+4. Update the lifecycle table and help-page badges.
+5. Check that the minimum R version in `DESCRIPTION` matches the README.
+6. Run the full checks (the "Test everything" sequence in the README).
+7. Set the version in `DESCRIPTION`, commit, and tag `vX.Y.Z` on GitHub.
+   Archive the release on Zenodo, and copy the `NEWS.md` entry into the GitHub
+   release notes.
+8. Return the development version to `.9000`.
+
+GitHub is the source of truth. CRAN asks maintainers to space submissions by
+roughly one to two months, so CRAN versions may skip numbers. `NEWS.md`
+describes every skipped version.
+
+## Deferred
+
+- **Reverse dependencies.** Once another package depends on micropraxis,
+  revisit how breaking releases are coordinated with CRAN and with those
+  maintainers.

@@ -1,6 +1,6 @@
 # Architecture
 
-This is a decision log: the reasoning behind changes, and what changed, in the order it happened. It is not a statement of current rules -- for those, see [AGENTS.md](./AGENTS.md), which is the source of truth for code style, file organization, testing, and documentation conventions. Entries here may reference a rule without restating it.
+This is a decision log: the reasoning behind changes, and what changed, in the order it happened. It is not a statement of current rules -- for those, see [AGENTS.md](./AGENTS.md), which is the source of truth for code style, file organization, testing, and documentation conventions, and [VERSIONING.md](./VERSIONING.md), which is the source of truth for versioning and release rules. Entries here may reference a rule without restating it.
 
 ## Decision Log
 
@@ -87,3 +87,18 @@ This is a decision log: the reasoning behind changes, and what changed, in the o
   - The subsetting step (counts, `sample_data`, taxonomy, and stored IDs kept in sync) was extracted from `do_filter_samples`/`do_filter_features` into one internal helper with no validation and no policy. With the constructor as a second consumer, this gives the "keep everything consistent" logic one home. The filters keep their own argument checking and cascade policy.
   - Provenance records the two flags together with the original, pre-drop inputs, so the recorded call reproduces the object. _Which_ samples/features were dropped is not recorded yet. This is the same deferral as for `filter_*`/`select_*` (2026-08-21) and should land for the constructor and the filters together. One open design point for that work: provenance `args` currently hold evaluated call arguments, and `"compact"`/`"full"` printing renders each of them as an argument, so derived output such as dropped IDs probably needs its own field on the step rather than a place in `args`.
   - The constructor currently only builds count data, so these arguments only apply to counts. Proportions and CLR data remain uncovered, as noted on 2026-08-21.
+
+### 2026-11-23
+
+- Versioning policy settled. Rules: [VERSIONING.md](./VERSIONING.md). User-facing explanation: the `reproducibility` vignette. Reasoning: below.
+  - Version numbers signal the cost of updating. Any change to results for the same inputs and seed is a major bump, including bug fixes and method corrections. Major bumps are cheap, so the strictness costs little: a pinned analysis never changes silently, and an unpinned one is warned by the version number.
+  - No experimental exemption: exported means stable. An exemption would break the promise that a minor update can't change code or results, and would need a promote-or-remove deadline on top. Unproven code (unvalidated error rates, unsettled interfaces) lives on the `experimental` branch; promotion is a merge to `main` with a minor bump. Cost: interface review happens before the merge, not after.
+  - No `0.y.z` phase. The repo goes public at `1.0.0.9000`, and `1.0.0` is tagged before paper submission. Everything exported at `1.0.0` is a commitment, so the exported surface gets reviewed against the promotion criteria before a new tag.
+  - Defunct stubs are kept indefinitely, on one help page. Users who pin and skip majors are the ones who most need the removal message, and a stub costs a few lines. A name can be reused only in a major release, with a `NEWS.md` entry.
+  - "Same results" covers what micropraxis computes, not the environment. Compiled code, BLAS/LAPACK, OS, and R version all may shift numerical output (e.g., some `linda` tests already need `tolerance = 1e-5`), so no fixed tolerance can be promised.
+    - Environment held fixed: a new version of micropraxis won't intentionally change the algorithm, defaults, input handling, or random-number use without a corresponding major bump.
+    - Across environments: best effort. Structure and random-number use are exact; numbers are compared at each reference test's tolerance (the tightest that is stable across CI platforms).
+    - A deliberate change to what is computed is major even if it stays within tolerance.
+  - Raising the minimum R version is minor: installation fails loudly, and no results change silently.
+  - Public fields sit behind an allowlist (unknown names error with a suggestion; integer indexing and assignment error), so internals can change without a version bump. Integer indexing errors because positions shift when fields change.
+  - Deferred: coordinating breaking releases with reverse dependencies, until one exists.
