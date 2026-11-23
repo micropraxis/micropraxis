@@ -179,6 +179,99 @@ describe("permdisp", {
     })
   })
 
+  describe("grouping variable requirements", {
+    # Moving pictures samples: L1S8 and L1S57 are gut, L2S155 and L2S175 are
+    # left palm.
+    #
+    # The pseudocount goes on the raw counts because small subsets have
+    # all-zero features (rejected by micropraxis()), and once those are
+    # dropped a single sample may have no zeros left to replace. Only the
+    # grouping checks are under test, so the values don't matter.
+    clr_subset <- function(sample_ids) {
+      micropraxis(
+        counts = moving_pictures$counts[sample_ids, , drop = FALSE] + 0.5,
+        sample_data = moving_pictures$sample_data[sample_ids, , drop = FALSE]
+      ) |>
+        clr(base = exp(1))
+    }
+
+    describe("when the grouping variable has only one level", {
+      it("fails with a single sample", {
+        x <- clr_subset("L1S8")
+
+        expect_error(
+          permdisp(
+            x,
+            grouping_variable = "BodySite",
+            permutation_count = 10,
+            ordination_max_dimensions = 10
+          ),
+          regexp = "at least 2 levels",
+          class = "micropraxis_assertion_error"
+        )
+      })
+
+      it("fails with multiple samples", {
+        x <- clr_subset(c("L1S8", "L1S57"))
+
+        expect_error(
+          permdisp(
+            x,
+            grouping_variable = "BodySite",
+            permutation_count = 10,
+            ordination_max_dimensions = 10
+          ),
+          regexp = "at least 2 levels",
+          class = "micropraxis_assertion_error"
+        )
+      })
+    })
+
+    describe("when the grouping variable has two levels", {
+      it("fails and names both levels if each has only one sample", {
+        x <- clr_subset(c("L1S8", "L2S155"))
+
+        expect_error(
+          permdisp(
+            x,
+            grouping_variable = "BodySite",
+            permutation_count = 10,
+            ordination_max_dimensions = 10
+          ),
+          regexp = "gut, left palm",
+          class = "micropraxis_assertion_error"
+        )
+      })
+
+      it("fails and names the level if only one level has a single sample", {
+        x <- clr_subset(c("L1S8", "L1S57", "L2S155"))
+
+        expect_error(
+          permdisp(
+            x,
+            grouping_variable = "BodySite",
+            permutation_count = 10,
+            ordination_max_dimensions = 10
+          ),
+          regexp = "didn't: left palm$",
+          class = "micropraxis_assertion_error"
+        )
+      })
+
+      it("runs when each level has at least two samples", {
+        x <- clr_subset(c("L1S8", "L1S57", "L2S155", "L2S175"))
+
+        # The ANOVA warns a lot on so few samples; only errors are under test.
+        expect_no_error(suppressWarnings(permdisp(
+          x,
+          grouping_variable = "BodySite",
+          permutation_count = 10,
+          ordination_max_dimensions = 10
+        )))
+      })
+    })
+  })
+
   describe("with divnet community estimates", {
     it("throws a dispatch error", {
       x <- make_clr_community_estimates(method = "divnet")
