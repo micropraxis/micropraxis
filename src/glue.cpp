@@ -13,6 +13,8 @@
 
 // [[Rcpp::depends(RcppEigen)]]
 
+// Only the replicate phis methods on the experimental-dirichlet branch call
+// this; main keeps it so the shared C++ core doesn't have to be split.
 // [[Rcpp::export]]
 Rcpp::List glue_estimate_phis(
     const std::vector<Eigen::MatrixXd> &sample_x_feature_clr_replicates,
