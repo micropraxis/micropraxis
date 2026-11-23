@@ -151,32 +151,6 @@ is_proportionality <- function(x) {
   inherits(x, "micropraxis_proportionality")
 }
 
-# TODO: update the print method
-
-#' Printing phis classes
-#'
-#' @param x an object
-#' @param ... further arguments passed to or from other methods
-#'
-#' @export
-print.micropraxis_phis_proportionality <- function(x, ...) {
-  cat(
-    paste0("A micropraxis_phis_proportionality object"),
-    paste0("- method: ", x$method),
-    paste0("- values: a ", nrow(x$values), " x ", ncol(x$values), " matrix"),
-    paste0(
-      "- variances: a ",
-      nrow(x$variances),
-      " x ",
-      ncol(x$variances),
-      " matrix"
-    ),
-    sep = "\n"
-  )
-
-  invisible(x)
-}
-
 
 # TODO: make sure these checks are documented.
 validate_phis_inputs <- function(
