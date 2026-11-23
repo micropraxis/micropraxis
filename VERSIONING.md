@@ -36,8 +36,8 @@ From `1.0.0` every rule in this document applies.
 
 Everything exported at `1.0.0` is a commitment: removing it afterward is a
 major bump. Before tagging `1.0.0`, review the exported surface against the
-promotion criteria below, and move anything that does not meet them to the
-`experimental` branch.
+promotion criteria below, and move anything that does not meet them to an
+experimental branch (see below).
 
 ## Bump table
 
@@ -166,26 +166,46 @@ Where labels live:
   (`?micropraxis-lifecycle`)
 - A test that fails if the table and the help-page badges disagree
 
-## Evidence rule and the experimental branch
+## Evidence rule and experimental branches
 
 There is no "experimental" label on exported functions. Exported means stable.
-Anything unproven lives on the long-lived `experimental` branch, in separate
-files, with `main` merged in regularly. Code on that branch can change or be
-dropped freely. Once exported, removing it is a major bump.
+Anything unproven lives on an experimental branch named after the feature,
+`experimental-<feature>` (for example `experimental-dirichlet`), never on
+`main`. Code on these branches can change or be dropped freely. Once exported,
+removing it is a major bump.
 
-Two kinds of code belong on the branch:
+- Experimental code lives in its own files, named after the `main` file it
+  extends: `R/experimental-<name>.R` and
+  `tests/testthat/test-experimental-<name>.R` (for example, experimental `pca()`
+  methods go in `R/experimental-pca.R`). Keeping it out of shared files means a
+  branch can be promoted, or rebuilt on a newer `main`, by moving files.
+- A branch does not have to track `main`, and may be parked indefinitely, for
+  example until it is validated. To revive a parked branch,
+  copying its experimental files onto the current `main` is usually easier
+  than merging `main` into it.
+- When code is removed from `main` to start a branch, tag the last commit that
+  still has it, so that state stays findable even if the branch is rebased or
+  deleted.
+- Merging `main` into a branch that was split off by deleting code from `main`
+  replays the deletion. Before merging anything else from `main`, record the
+  deletion commits with `git merge -s ours`, or rebuild the branch by copying.
+
+Two kinds of code belong on these branches:
 
 - **Evidence-unproven:** nobody has shown the method behaves as claimed, for
   example that its error rates are controlled.
 - **Interface-unsettled:** the method is sound, but arguments, defaults, or
   return shape are not yet settled.
 
-**Evidence rule.** No exported function emits a test statistic, p-value, or
-interval until its error-rate behavior has been validated, by our own
-experiments or in cited literature.
+**Evidence rule.** No exported function emits a test statistic, p-value,
+interval, or uncertainty estimate (such as a variance or standard error) until
+its error-rate behavior has been validated, by our own experiments or in cited
+literature. For intervals and uncertainty estimates, that means coverage:
+intervals built from them contain the true value at the stated rate.
 
-**Promotion to `main`.** Merging a function to `main` exports it as stable,
-which is a minor bump. Before merging:
+**Promotion to `main`.** Promoting a function moves its code from the
+experimental files into their `main` counterparts (`R/experimental-pca.R` into
+`R/pca.R`) and exports it as stable, which is a minor bump. Before promoting:
 
 - Documented with examples, including the method's assumptions, and a
   Validation section citing the evidence (a published paper or our own
@@ -193,8 +213,8 @@ which is a minor bump. Before merging:
 - Unit tests for typical and edge cases, such as zeros, a single sample, and
   missing values, following the testing rules in AGENTS.md
 - Results checked against a reference: an independent implementation, or a
-  simulation with known truth; methods that produce p-values or intervals also
-  need error-rate validation
+  simulation with known truth; methods that produce p-values, intervals, or
+  uncertainty estimates also need error-rate validation
 - A reference test with stored fixed-seed output
 - Used in at least one vignette or tutorial
 - Interface reviewed: argument names (full words, per AGENTS.md), defaults,

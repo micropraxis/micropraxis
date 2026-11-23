@@ -76,6 +76,10 @@ file size or chronology.
   `feature_count.wobble`). This applies from the first implementation, even
   before a second class method exists, so file placement never depends on a
   judgment call.
+- Exception: code not yet promoted to `main` (see VERSIONING.md) lives in
+  `R/experimental-{name}.R`, with tests in
+  `tests/testthat/test-experimental-{name}.R`, where `{name}` is the `main`
+  file it extends. On promotion it moves into `R/{name}.R`.
 - Generics that describe a single class's own representation or validity
   (`print.*`, `format.*`, `summary.*`, `is.*`, constructors, validators) stay
   in that class's file, since there is nothing cross-class to keep consistent.
@@ -197,14 +201,7 @@ Document public APIs and non-obvious behavior.
 
 ## Versioning
 
-Version numbers promise reproducibility, so some changes that look small are
-breaking: changing a default, an exported name, argument order, or the
-structure of a return value; changing results for the same inputs and seed
-(including bug fixes); and changing how many random numbers a function draws,
-or in what order. Do not make these changes without calling them out. A change
-to any stored reference-test output requires a major version bump and a
-`NEWS.md` entry. For the bump table, deprecation procedure, lifecycle labels,
-and release checklist, see [VERSIONING.md](./VERSIONING.md).
+See [VERSIONING.md](./VERSIONING.md).
 
 ## Git Hygiene
 
