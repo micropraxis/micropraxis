@@ -70,6 +70,34 @@ describe("aitchison distance", {
     })
   })
 
+  describe("provenance tracking", {
+    it("extends the provenance chain of micropraxis objects", {
+      result <- micropraxis(
+        counts = test_counts(),
+        sample_data = test_sample_data()
+      ) |>
+        replace_zeros_pseudocount(value = 0.5) |>
+        clr(base = 2) |>
+        aitchison_distance()
+
+      expect_length(provenance(result), 4)
+      expect_provenance_step(result, step = "aitchison_distance", args = list())
+    })
+
+    it("extends the provenance chain of divnet community estimates", {
+      result <- micropraxis(
+        counts = test_counts(),
+        sample_data = test_sample_data()
+      ) |>
+        test_divnet_community_estimates(~group) |>
+        clr(base = 2) |>
+        aitchison_distance()
+
+      expect_length(provenance(result), 4)
+      expect_provenance_step(result, step = "aitchison_distance", args = list())
+    })
+  })
+
   describe("correctness", {
     describe("working with micropraxis objects", {
       result <- micropraxis(

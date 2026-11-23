@@ -47,6 +47,12 @@ provenance.micropraxis_linda <- function(x) {
 
 #' @rdname provenance
 #' @export
+provenance.micropraxis_dissimilarity <- function(x) {
+  x$provenance
+}
+
+#' @rdname provenance
+#' @export
 provenance.micropraxis_quantified_dissimilarity <- function(x) {
   x$provenance
 }

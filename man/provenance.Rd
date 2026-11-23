@@ -7,6 +7,7 @@
 \alias{provenance}
 \alias{provenance.default}
 \alias{provenance.micropraxis_linda}
+\alias{provenance.micropraxis_dissimilarity}
 \alias{provenance.micropraxis_quantified_dissimilarity}
 \alias{provenance.micropraxis_permanova}
 \alias{provenance.micropraxis_permdisp}
@@ -22,6 +23,8 @@ provenance(x)
 \method{provenance}{default}(x)
 
 \method{provenance}{micropraxis_linda}(x)
+
+\method{provenance}{micropraxis_dissimilarity}(x)
 
 \method{provenance}{micropraxis_quantified_dissimilarity}(x)
 
