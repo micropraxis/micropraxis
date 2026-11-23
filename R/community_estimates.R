@@ -3,35 +3,6 @@
 
 # Internal `community_estimates` object constructor. Does no validation.
 
-new_dirichlet_community_estimates <- function(
-  community_estimate,
-  replicates,
-  data_type,
-  sample_ids,
-  feature_ids,
-  sample_data,
-  provenance,
-  log_base = NULL
-) {
-  structure(
-    list(
-      community_estimate = community_estimate,
-      replicates = replicates,
-      data_type = data_type,
-      log_base = log_base,
-      sample_ids = sample_ids,
-      feature_ids = feature_ids,
-      sample_data = sample_data,
-      provenance = provenance
-    ),
-    class = c(
-      "micropraxis_dirichlet_community_estimates",
-      "micropraxis_community_estimates",
-      "micropraxis"
-    )
-  )
-}
-
 new_divnet_community_estimates <- function(
   community_estimate,
   replicates,
@@ -68,15 +39,6 @@ new_divnet_community_estimates <- function(
 #' @export
 is_community_estimates <- function(x) {
   inherits(x, "micropraxis_community_estimates")
-}
-
-#' Test whether an object contains Dirichlet community estimates.
-#'
-#' @param x An object to test.
-#' @return A logical scalar.
-#' @export
-is_dirichlet_community_estimates <- function(x) {
-  inherits(x, "micropraxis_dirichlet_community_estimates")
 }
 
 #' Test whether an object contains DivNet community estimates.

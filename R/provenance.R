@@ -44,24 +44,6 @@ provenance.micropraxis_linda <- function(x) {
   x$provenance
 }
 
-#' @rdname provenance
-#' @export
-provenance.micropraxis_quantified_permanova <- function(x) {
-  x$provenance
-}
-
-#' @rdname provenance
-#' @export
-provenance.micropraxis_quantified_permdisp <- function(x) {
-  x$provenance
-}
-
-
-#' @rdname provenance
-#' @export
-provenance.micropraxis_quantified_proportionality <- function(x) {
-  x$provenance
-}
 
 #' @rdname provenance
 #' @export
@@ -93,17 +75,6 @@ add_step.default <- function(x, step, args, call) {
 #' @rdname add_step
 #' @export
 add_step.micropraxis_mpd <- function(x, step, args, call) {
-  do_add_step(x, step, args, call)
-}
-
-#' @rdname add_step
-#' @export
-add_step.micropraxis_dirichlet_community_estimates <- function(
-  x,
-  step,
-  args,
-  call
-) {
   do_add_step(x, step, args, call)
 }
 

@@ -225,21 +225,6 @@ test_that("shannon is correct", {
     )
   }
 
-  make_dirichlet_community_estimates <- function() {
-    # Use internal function to directly construct data how we want it for the test
-    new_dirichlet_community_estimates(
-      community_estimate = counts_to_proportions(counts),
-      replicates = lapply(1:4, function(x) {
-        counts_to_proportions(counts + x)
-      }),
-      data_type = "proportions",
-      sample_ids = rownames(counts),
-      feature_ids = colnames(counts),
-      sample_data = NULL,
-      provenance = new_provenance()
-    )
-  }
-
   test_that("shannon computes entropy correctly (base 2) for divnet style estimates", {
     ce <- make_divnet_community_estimates()
 
@@ -250,40 +235,6 @@ test_that("shannon is correct", {
 
     # Basically this, but calculated by hand
     # sapply(1:4, function(x) shannon(counts + x, base = 2)) |>
-    #   apply(1, var, na.rm = TRUE)
-    expect_equal(
-      object = result$variances[["sample_1"]],
-      expected = 0.002530525,
-      tolerance = 0.00001
-    )
-    expect_equal(
-      object = result$variances[["sample_2"]],
-      expected = 0.000190256,
-      tolerance = 0.00001
-    )
-  })
-
-  test_that("shannon computes entropy correctly (base 2) for dirichlet style estimates", {
-    ce <- make_dirichlet_community_estimates()
-
-    result <- shannon(ce, base = 2)
-
-    # Basically this, but calculated by hand
-    # sapply(1:4, function(x) do_shannon(counts + x, base = 2)) |>
-    #   apply(1, mean, na.rm = TRUE)
-    expect_equal(
-      object = result$values[["sample_1"]],
-      expected = 1.520151,
-      tolerance = 0.00001
-    )
-    expect_equal(
-      object = result$values[["sample_2"]],
-      expected = 1.558186,
-      tolerance = 0.00001
-    )
-
-    # Basically this, but calculated by hand
-    # sapply(1:4, function(x) do_shannon(counts + x, base = 2)) |>
     #   apply(1, var, na.rm = TRUE)
     expect_equal(
       object = result$variances[["sample_1"]],
