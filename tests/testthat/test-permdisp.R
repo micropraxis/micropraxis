@@ -152,8 +152,6 @@ describe("permdisp", {
     ]
   )
 
-  DIRICHLET_REPLICATES <- 3
-
   describe("with micropraxis objects", {
     x <- example_mpd_object |>
       replace_zeros_pseudocount(0.5) |>

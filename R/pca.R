@@ -76,17 +76,14 @@ is_pca <- function(x) inherits(x, "micropraxis_pca")
 #' the `Sample` column to annotate the plot. Use [proportion_explained()] for
 #' the per-component proportion of variance explained (e.g., for axis labels).
 #'
-#' @param x A `micropraxis_pca` or `micropraxis_quantified_pca` object, as
-#' returned by [pca()].
+#' @param x A `micropraxis_pca` object, as returned by [pca()].
 #'
 #' @param row.names Provide row names for the output data frame.
 #'
 #' @param ... Any additional arguments to this function are ignored.
 #'
 #' @return A data frame with a `Sample` column followed by one column per
-#' principal component (`PC1`, `PC2`, ...). For a `micropraxis_quantified_pca`,
-#' these are followed by the variance of each score across replicates
-#' (`PC1_variance`, `PC2_variance`, ...).
+#' principal component (`PC1`, `PC2`, ...).
 #'
 #' @export
 as.data.frame.micropraxis_pca <- function(x, row.names = NULL, ...) {
@@ -108,20 +105,8 @@ as.data.frame.micropraxis_pca <- function(x, row.names = NULL, ...) {
 #'
 #' The input must have the `"clr"` data type; otherwise an error is raised.
 #'
-#' @section Methods:
-#'
-#' - `micropraxis_mpd`: PCA of the CLR-transformed counts. Returns a
-#' `micropraxis_pca` object.
-#' - `micropraxis_dirichlet_community_estimates`: PCA is performed on each
-#' replicate of the community estimate, the signs of the axes are aligned across
-#' replicates, and the main scores are the mean across replicates. Returns a
-#' `micropraxis_quantified_pca` object.
-#' - `micropraxis_divnet_community_estimates`: the main scores come from the PCA
-#' of the community estimate itself, and replicate PCAs are used to quantify
-#' uncertainty. Returns a `micropraxis_quantified_pca` object.
-#'
-#' @param x An object to analyze. Must be a `micropraxis_mpd` or a community
-#' estimates object (Dirichlet or DivNet) with the `"clr"` data type.
+#' @param x An object to analyze. Must be a `micropraxis_mpd` with the `"clr"`
+#' data type.
 #'
 #' @section Proportion of variance explained:
 #'
@@ -131,22 +116,10 @@ as.data.frame.micropraxis_pca <- function(x, row.names = NULL, ...) {
 #' Each entry is in \[0, 1\], and the entries sum to 1 when all components are
 #' kept.
 #'
-#' - `micropraxis_mpd`: from the PCA of the CLR-transformed counts.
-#' - `micropraxis_divnet_community_estimates`: from the PCA of the community
-#' estimate, i.e., the same PCA that produces the main scores. Replicates are
-#' not used.
-#' - `micropraxis_dirichlet_community_estimates`: the mean, across replicates,
-#' of each replicate PCA's proportions. Because the main scores are averages of
-#' replicate scores, their variance is shrunken relative to any single
-#' replicate. These proportions therefore describe the typical replicate PCA
-#' rather than exactly matching the variance of the averaged scores.
-#'
 #' @return A `micropraxis_pca` object holding the principal component scores
 #' (samples in rows, components in columns), the proportion of variance
-#' explained by each component, and provenance. For community estimates, a
-#' `micropraxis_quantified_pca` object, which additionally holds the variance of
-#' each score across replicates. Use [is_pca()] to
-#' test the result, if necessary.
+#' explained by each component, and provenance. Use [is_pca()] to test the
+#' result, if necessary.
 #'
 #' @export
 pca <- function(x) UseMethod("pca")
@@ -182,9 +155,9 @@ pca.micropraxis_mpd <- function(x) {
 
 
 # Proportions are NaN only when the data had zero total variance (every sample
-# identical; for Dirichlet input, in every replicate). That is a property of the
-# user's data, not a package bug, so report it as an assertion error before
-# audit_pca() would report it as an internal one.
+# identical). That is a property of the user's data, not a package bug, so
+# report it as an assertion error before audit_pca() would report it as an
+# internal one.
 assert_variance_present <- function(proportion_explained) {
   if (anyNA(proportion_explained)) {
     stop_assertion(

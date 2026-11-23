@@ -7,8 +7,7 @@
 \method{as.data.frame}{micropraxis_pca}(x, row.names = NULL, ...)
 }
 \arguments{
-\item{x}{A \code{micropraxis_pca} or \code{micropraxis_quantified_pca} object, as
-returned by \code{\link[=pca]{pca()}}.}
+\item{x}{A \code{micropraxis_pca} object, as returned by \code{\link[=pca]{pca()}}.}
 
 \item{row.names}{Provide row names for the output data frame.}
 
@@ -16,9 +15,7 @@ returned by \code{\link[=pca]{pca()}}.}
 }
 \value{
 A data frame with a \code{Sample} column followed by one column per
-principal component (\code{PC1}, \code{PC2}, ...). For a \code{micropraxis_quantified_pca},
-these are followed by the variance of each score across replicates
-(\code{PC1_variance}, \code{PC2_variance}, ...).
+principal component (\code{PC1}, \code{PC2}, ...).
 }
 \description{
 Returns the principal component scores as a data frame with one row per

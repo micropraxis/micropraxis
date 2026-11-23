@@ -9,8 +9,6 @@ describe("permanova", {
     ]
   )
 
-  DIRICHLET_REPLICATES <- 3
-
   it("fails to run on divnet community estimates", {
     x <- suppressMessages(divnet_community_estimates(
       example_mpd_object,
