@@ -21,7 +21,7 @@ A \code{micropraxis_pca} object holding the principal component scores
 (samples in rows, components in columns), the proportion of variance
 explained by each component, and provenance. For community estimates, a
 \code{micropraxis_quantified_pca} object, which additionally holds the variance of
-each score across replicates. Use \code{\link[=is_pca]{is_pca()}} and \code{\link[=is_quantified_pca]{is_quantified_pca()}} to
+each score across replicates. Use \code{\link[=is_pca]{is_pca()}} to
 test the result, if necessary.
 }
 \description{

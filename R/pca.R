@@ -145,7 +145,7 @@ as.data.frame.micropraxis_pca <- function(x, row.names = NULL, ...) {
 #' (samples in rows, components in columns), the proportion of variance
 #' explained by each component, and provenance. For community estimates, a
 #' `micropraxis_quantified_pca` object, which additionally holds the variance of
-#' each score across replicates. Use [is_pca()] and [is_quantified_pca()] to
+#' each score across replicates. Use [is_pca()] to
 #' test the result, if necessary.
 #'
 #' @export
