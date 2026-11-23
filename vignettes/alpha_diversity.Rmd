@@ -92,29 +92,22 @@ See how a bunch of the samples now have the same estimate and error bars? That's
 
 A better visualization for this would show the estimated diversity for only those four sites.
 
-## Dirichlet Community Estimates
+## Observed Counts
 
-Let's try a different style of estimating the community. This time we can use the Dirichlet estimates.
+For comparison, you can also calculate the Shannon index directly on the observed counts, without modeling the community first.
 
 ```{r}
-ts <- Sys.time()
-community_estimates <- dirichlet_community_estimates(
-  x = mpd,
-  replicates = 128,
-  pseudocount = 0.5
+shannon <- shannon(x = mpd, base = exp(1))
+plot(
+  shannon$values,
+  xlab = "Sample",
+  ylab = "Shannon Index",
+  pch = 20
 )
-elapsed_time(ts)
-```
-
-Now diversity:
-
-```{r}
-shannon <- shannon(x = community_estimates, base = exp(1))
-plot(shannon)
 ```
 
 Couple things to notice:
 
-- Each sample has its own diversity and variance estimates.
-- The Dirichlet method doesn't leverage across-sample info; it treats samples individually.
-- This means it's model is not as powerful as DivNet, but also, it doesn't make as many assumptions about your samples either.
+- Each sample has its own diversity estimate.
+- There are no error bars. Without community estimates there are no replicates, so there is nothing to estimate the variance from.
+- These are plug-in estimates of the observed sample, not of the true community, so they don't account for unobserved taxa or for the across-sample information that DivNet uses.

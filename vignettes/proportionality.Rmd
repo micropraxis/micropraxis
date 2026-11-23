@@ -51,23 +51,19 @@ nfeatures <- 100
 tiny_counts <- moving_pictures$counts[, seq_len(nfeatures)]
 
 PERMUTATION_COUNT <- 250
-DIRICHLET_DRAWS <- 128
 TARGET_FDR_RATE <- 0.05
 
-timer$start("mp and dirichlet")
+timer$start("mp and clr")
 x <- micropraxis(
   counts = tiny_counts,
   sample_data = moving_pictures$sample_data
 ) |>
-  dirichlet_community_estimates(
-    replicates = DIRICHLET_DRAWS,
-    pseudocount = 0.5
-  ) |>
+  replace_zeros_pseudocount(value = 0.5) |>
   clr(base = exp(1))
 timer$stop()
 ```
 
-Really filtering should take into account samples size, feature prevalence, total feature abuncance. The issue with total feature abundance is that something can be really abundant, but only be like three samples and then we still won't be able to say anything about it. It's proportionality to other stuff because it's just not enough observations. Almost everything we know about it is going to be noise or you know this sort of randomness from the 0.5 prior.
+Really filtering should take into account samples size, feature prevalence, total feature abuncance. The issue with total feature abundance is that something can be really abundant, but only be like three samples and then we still won't be able to say anything about it. It's proportionality to other stuff because it's just not enough observations. Almost everything we know about it is going to be noise or you know this sort of randomness from the 0.5 pseudocount.
 
 
 ```{r}
@@ -100,7 +96,6 @@ hello <- x |>
 timer$stop()
 
 hello$values |> pr()
-hello$variances |> pr()
 hello$false_discovery_rates |> head()
 hello$cutoff
 ```
@@ -119,27 +114,14 @@ TODO: check if cutoff is < or <=
 Look at all the phi values:
 
 ```{r}
-inner_join(
-  hello$values |>
-    as.data.frame() |>
-    rownames_to_column("FeatureA") |>
-    pivot_longer(-FeatureA, names_to = "FeatureB", values_to = "phi_s"),
-  hello$variances |>
-    as.data.frame() |>
-    rownames_to_column("FeatureA") |>
-    pivot_longer(-FeatureA, names_to = "FeatureB", values_to = "variance")
-) |>
+hello$values |>
+  as.data.frame() |>
+  rownames_to_column("FeatureA") |>
+  pivot_longer(-FeatureA, names_to = "FeatureB", values_to = "phi_s") |>
   filter(FeatureA < FeatureB) |>
   mutate(BelowCutoff = phi_s < hello$cutoff) |>
   unite(Pair, FeatureA, FeatureB) |>
   ggplot(aes(x = phi_s, y = reorder(Pair, -phi_s))) +
-  geom_linerange(
-    aes(
-      xmin = phi_s - 2 * sqrt(variance),
-      xmax = phi_s + 2 * sqrt(variance)
-    ),
-    alpha = 0.1
-  ) +
   geom_point(size = 1) +
   geom_vline(xintercept = hello$cutoff, linetype = "dashed") +
   scale_x_log10() +
@@ -250,7 +232,7 @@ stopifnot(all(names(connected_components$membership) %in% keep_these_features))
 
 
 x |>
-  community_estimate() |>
+  counts() |>
   as.data.frame() |>
   rownames_to_column("Sample") |>
   as_tibble() |>

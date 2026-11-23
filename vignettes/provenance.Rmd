@@ -27,7 +27,7 @@ result <- micropraxis(
   counts = moving_pictures$counts,
   sample_data = moving_pictures$sample_data
 ) |>
-  dirichlet_community_estimates(replicates = 12, pseudocount = 0.5) |>
+  replace_zeros_pseudocount(value = 0.5) |>
   clr(base = exp(1)) |>
   permdisp(
     grouping_variable = "BodySite",
@@ -75,7 +75,7 @@ provenance(x)
 ```
 
 ```{r}
-x <- dirichlet_community_estimates(x, replicates = 12, pseudocount = 0.5)
+x <- replace_zeros_pseudocount(x, value = 0.5)
 provenance(x)
 ```
 

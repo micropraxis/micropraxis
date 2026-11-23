@@ -19,21 +19,22 @@ library(micropraxis)
 library(tibble)
 library(dplyr)
 library(ggplot2)
-library(ggforce)
 ```
 
 CLR can use different logarithm bases. Many differential-abundance
 workflows use log2; natural logs (base e, written `exp(1)` in R) are also
-common. This example uses natural-log CLR consistently for the point
-estimate and all replicates, so ordination coordinates and their
-uncertainty have the same units.
+common. This example uses natural-log CLR, so ordination coordinates are in
+natural-log units.
+
+The CLR transform is undefined for zeros, so replace them with a pseudocount
+first.
 
 ```{r}
 x <- micropraxis(
   counts = micropraxis::moving_pictures$counts,
   sample_data = micropraxis::moving_pictures$sample_data
 ) |>
-  dirichlet_community_estimates(replicates = 25, pseudocount = 0.5) |>
+  replace_zeros_pseudocount(value = 0.5) |>
   clr(base = exp(1)) |>
   pca()
 ```
@@ -42,7 +43,7 @@ Plot the data:
 
 ```{r}
 ordination_plot_data <- x |>
-  # One row per sample: PC scores plus their variance across replicates
+  # One row per sample with its PC scores
   as.data.frame() |>
   # Add in the sample data so we can use it to annotate the plot
   left_join(
@@ -55,35 +56,24 @@ ordination_plot_data <- x |>
   as_tibble()
 ```
 
-Plot the data and set the fill to a couple potentially interesting sample data variables.
+Plot the data and set the color to a couple potentially interesting sample data variables.
 
 ```{r}
-plt <- function(the_fill) {
+plt <- function(the_color) {
   ordination_plot_data |>
-    ggplot(aes(x = PC1, y = PC2, fill = .data[[the_fill]])) +
-    geom_ellipse(
-      aes(
-        x0 = PC1,
-        y0 = PC2,
-        # a is x radius
-        a = sqrt(PC1_variance) * 2,
-        # b is y "radius"
-        b = sqrt(PC2_variance) * 2,
-        angle = 0
-      ),
-      alpha = 0.2
-    ) +
+    ggplot(aes(x = PC1, y = PC2, color = .data[[the_color]])) +
+    geom_point(alpha = 0.7) +
     theme_classic()
 }
 
-for (fill in c(
+for (color in c(
   "Year",
   "BodySite",
   "Subject",
   "ReportedAntibioticUsage"
 )) {
-  plt(fill) |> print()
+  plt(color) |> print()
 }
 
-plt("DaysSinceExperimentStart") + scale_fill_viridis_b()
+plt("DaysSinceExperimentStart") + scale_color_viridis_b()
 ```
