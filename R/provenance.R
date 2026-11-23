@@ -51,6 +51,24 @@ provenance.micropraxis_quantified_dissimilarity <- function(x) {
   x$provenance
 }
 
+#' @rdname provenance
+#' @export
+provenance.micropraxis_permanova <- function(x) {
+  x$provenance
+}
+
+#' @rdname provenance
+#' @export
+provenance.micropraxis_permdisp <- function(x) {
+  x$provenance
+}
+
+#' @rdname provenance
+#' @export
+provenance.micropraxis_proportionality <- function(x) {
+  x$provenance
+}
+
 #' Add a step to the provenance
 #'
 #' @param x An object with a `provenance` field.

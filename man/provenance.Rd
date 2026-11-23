@@ -8,6 +8,9 @@
 \alias{provenance.default}
 \alias{provenance.micropraxis_linda}
 \alias{provenance.micropraxis_quantified_dissimilarity}
+\alias{provenance.micropraxis_permanova}
+\alias{provenance.micropraxis_permdisp}
+\alias{provenance.micropraxis_proportionality}
 \title{Extract or replace provenance metadata}
 \usage{
 \method{provenance}{micropraxis_community_estimates}(x)
@@ -21,6 +24,12 @@ provenance(x)
 \method{provenance}{micropraxis_linda}(x)
 
 \method{provenance}{micropraxis_quantified_dissimilarity}(x)
+
+\method{provenance}{micropraxis_permanova}(x)
+
+\method{provenance}{micropraxis_permdisp}(x)
+
+\method{provenance}{micropraxis_proportionality}(x)
 }
 \arguments{
 \item{x}{An object from which to extract provenance.}

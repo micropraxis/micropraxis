@@ -268,3 +268,55 @@ describe("append_step", {
     })
   })
 })
+
+describe("provenance", {
+  clr_mpd <- micropraxis(
+    counts = moving_pictures$counts[, 1:10],
+    sample_data = moving_pictures$sample_data[
+      rownames(moving_pictures$counts),
+    ]
+  ) |>
+    replace_zeros_pseudocount(0.5) |>
+    clr(base = exp(1))
+
+  it("returns the provenance chain of a permanova result", {
+    result <- permanova(
+      clr_mpd,
+      grouping_variable = "BodySite",
+      permutation_count = 3
+    )
+
+    expect_identical(
+      object = provenance(result)[[length(provenance(clr_mpd)) + 1]]$step,
+      expected = "permanova"
+    )
+  })
+
+  it("returns the provenance chain of a permdisp result", {
+    result <- permdisp(
+      clr_mpd,
+      grouping_variable = "BodySite",
+      permutation_count = 3,
+      ordination_max_dimensions = 2
+    )
+
+    expect_identical(
+      object = provenance(result)[[length(provenance(clr_mpd)) + 1]]$step,
+      expected = "permdisp"
+    )
+  })
+
+  it("returns the provenance chain of a phis result", {
+    result <- phis(
+      clr_mpd,
+      cutoffs = cutoffs(from = 0.1, to = 1, by = 0.1),
+      permutation_count = 3,
+      target_false_discovery_rate = 0.1
+    )
+
+    expect_identical(
+      object = provenance(result)[[length(provenance(clr_mpd)) + 1]]$step,
+      expected = "phis"
+    )
+  })
+})
