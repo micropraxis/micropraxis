@@ -20,7 +20,11 @@ describe("messages", {
       expect_s3_class(w, "micropraxis_message")
       expect_s3_class(w, "message")
       expect_s3_class(w, "condition")
-      expect_s3_class(w, "micropraxis")
+      expect_false(inherits(w, "micropraxis"))
+      expect_identical(
+        class(w),
+        c("micropraxis_message", "message", "condition")
+      )
     })
   })
 
@@ -62,7 +66,11 @@ describe("warnings", {
       expect_s3_class(w, "micropraxis_warning")
       expect_s3_class(w, "warning")
       expect_s3_class(w, "condition")
-      expect_s3_class(w, "micropraxis")
+      expect_false(inherits(w, "micropraxis"))
+      expect_identical(
+        class(w),
+        c("micropraxis_warning", "warning", "condition")
+      )
     })
   })
 
@@ -98,7 +106,16 @@ describe("errors", {
       expect_s3_class(e, "micropraxis_error")
       expect_s3_class(e, "error")
       expect_s3_class(e, "condition")
-      expect_s3_class(e, "micropraxis")
+      expect_false(inherits(e, "micropraxis"))
+      expect_identical(
+        class(e),
+        c(
+          "micropraxis_assertion_error",
+          "micropraxis_error",
+          "error",
+          "condition"
+        )
+      )
     })
 
     test_that("new_state_error produces correct class hierarchy", {
@@ -108,7 +125,11 @@ describe("errors", {
       expect_s3_class(e, "micropraxis_error")
       expect_s3_class(e, "error")
       expect_s3_class(e, "condition")
-      expect_s3_class(e, "micropraxis")
+      expect_false(inherits(e, "micropraxis"))
+      expect_identical(
+        class(e),
+        c("micropraxis_state_error", "micropraxis_error", "error", "condition")
+      )
     })
 
     test_that("new_internal_error produces correct class hierarchy", {
@@ -118,7 +139,16 @@ describe("errors", {
       expect_s3_class(e, "micropraxis_error")
       expect_s3_class(e, "error")
       expect_s3_class(e, "condition")
-      expect_s3_class(e, "micropraxis")
+      expect_false(inherits(e, "micropraxis"))
+      expect_identical(
+        class(e),
+        c(
+          "micropraxis_internal_error",
+          "micropraxis_error",
+          "error",
+          "condition"
+        )
+      )
     })
 
     test_that("new_dispatch_error produces correct class hierarchy", {
@@ -128,7 +158,16 @@ describe("errors", {
       expect_s3_class(e, "micropraxis_error")
       expect_s3_class(e, "error")
       expect_s3_class(e, "condition")
-      expect_s3_class(e, "micropraxis")
+      expect_false(inherits(e, "micropraxis"))
+      expect_identical(
+        class(e),
+        c(
+          "micropraxis_dispatch_error",
+          "micropraxis_error",
+          "error",
+          "condition"
+        )
+      )
     })
   })
 

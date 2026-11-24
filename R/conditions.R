@@ -11,8 +11,7 @@ new_assertion_error <- function(message, call = NULL) {
       "micropraxis_assertion_error",
       "micropraxis_error",
       "error",
-      "condition",
-      "micropraxis"
+      "condition"
     ),
     list(message = message, call = call)
   )
@@ -26,8 +25,7 @@ new_state_error <- function(message, current, expected, call = NULL) {
       "micropraxis_state_error",
       "micropraxis_error",
       "error",
-      "condition",
-      "micropraxis"
+      "condition"
     ),
     list(message = message, current = current, expected = expected, call = call)
   )
@@ -39,8 +37,7 @@ new_internal_error <- function(message, context = NULL, call = NULL) {
       "micropraxis_internal_error",
       "micropraxis_error",
       "error",
-      "condition",
-      "micropraxis"
+      "condition"
     ),
     list(message = message, context = context, call = call)
   )
@@ -52,8 +49,7 @@ new_dispatch_error <- function(message, generic, actual_class, call = NULL) {
       "micropraxis_dispatch_error",
       "micropraxis_error",
       "error",
-      "condition",
-      "micropraxis"
+      "condition"
     ),
     list(
       message = message,
@@ -139,7 +135,7 @@ stop_dispatch <- function(generic, actual_class, call = NULL) {
 
 new_micropraxis_warning <- function(message, context = NULL, call = NULL) {
   structure(
-    class = c("micropraxis_warning", "warning", "condition", "micropraxis"),
+    class = c("micropraxis_warning", "warning", "condition"),
     list(message = message, context = context, call = call)
   )
 }
@@ -158,7 +154,7 @@ warn_micropraxis <- function(message, context = NULL, call = NULL) {
 
 new_micropraxis_message <- function(message, context = NULL, call = NULL) {
   structure(
-    class = c("micropraxis_message", "message", "condition", "micropraxis"),
+    class = c("micropraxis_message", "message", "condition"),
     list(message = message, context = context, call = call)
   )
 }

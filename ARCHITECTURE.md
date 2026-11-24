@@ -93,3 +93,6 @@ This is a decision log: the reasoning behind changes, and what changed, in the o
   - Raising the minimum R version is minor: installation fails loudly, and no results change silently.
   - Public fields sit behind an allowlist (unknown names error with a suggestion; integer indexing and assignment error), so internals can change without a version bump. Integer indexing errors because positions shift when fields change.
   - Deferred: coordinating breaking releases with reverse dependencies, until one exists.
+- Condition classes no longer end in `micropraxis`.
+  - With it, `inherits(e, "micropraxis")` was `TRUE` for a caught error, so the package guard (and `is_micropraxis()`) matched conditions as well as data and result objects. `micropraxis_error`, `micropraxis_warning` and `micropraxis_message` are the condition roots.
+  - It also sat after `condition`, which by convention is the last class of a condition.

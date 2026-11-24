@@ -55,13 +55,19 @@ permitted in user-facing string literals when explicitly required.
 
 ### S3 Classes
 
-All package classes are prefixed with `micropraxis_` and all package classes
-have `micropraxis` as their most granular class label. This gives:
+All package classes are prefixed with `micropraxis_`, and every data and
+result class vector ends with the root class `micropraxis` (the least specific
+label). This gives:
 
 - `inherits(x, "micropraxis")`: broad package guard
 - `inherits(x, "micropraxis_whatever")`: specific type check
 - No collision risk on any of our class names
 - Dispatch works as you would expect
+
+Condition classes (`micropraxis_error` and its subclasses,
+`micropraxis_warning`, `micropraxis_message`) do not carry the `micropraxis`
+root, so the package guard never matches a caught condition. Their roots are
+`micropraxis_error`, `micropraxis_warning`, and `micropraxis_message`.
 
 ## File Organization
 
