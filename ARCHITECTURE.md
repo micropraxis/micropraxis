@@ -1,6 +1,6 @@
 # Architecture
 
-This is a decision log: the reasoning behind changes, and what changed, in the order it happened. It is not a statement of current rules -- for those, see [AGENTS.md](./AGENTS.md), which is the source of truth for code style, file organization, testing, and documentation conventions, and [VERSIONING.md](./VERSIONING.md), which is the source of truth for versioning and release rules. Entries here may reference a rule without restating it.
+This is a decision log: the reasoning behind changes, and what changed, in the order it happened. It is not a statement of current rules -- for those, see [AGENTS.md](./AGENTS.md), which is the source of truth for code style, file organization, testing, and documentation conventions, and [VERSIONING.md](./VERSIONING.md), which sets out the guidelines for versioning and releases. Entries here may reference a rule without restating it.
 
 ## Decision Log
 
@@ -80,11 +80,11 @@ This is a decision log: the reasoning behind changes, and what changed, in the o
 
 ### 2026-11-23
 
-- Versioning policy settled. Rules: [VERSIONING.md](./VERSIONING.md). User-facing explanation: the `reproducibility` vignette. Reasoning: below.
+- Versioning policy adopted. Rules: [VERSIONING.md](./VERSIONING.md). User-facing explanation: the `reproducibility` vignette. Reasoning: below.
   - Version numbers signal the cost of updating. Any change to results for the same inputs and seed is a major bump, including bug fixes and method corrections. Major bumps are cheap, so the strictness costs little: a pinned analysis never changes silently, and an unpinned one is warned by the version number.
   - Variances and standard errors count as uncertainty estimates under the evidence rule, alongside test statistics, p-values, and intervals: they exist to be turned into intervals or fed into downstream tests, so an unvalidated variance is an unvalidated interval in waiting.
   - No experimental exemption: exported means stable. An exemption would break the promise that a minor update can't change code or results, and would need a promote-or-remove deadline on top. Unproven code (unvalidated error rates or uncertainty estimates, unsettled interfaces) lives on per-feature `experimental-<feature>` branches, in its own files. The branches don't have to track `main`, because some work is parked until it can be resumed, and separate files keep promotion (moving code into `main`, a minor bump) a file-level job. Cost: interface review happens before promotion, not after, and a long-parked branch may need rebuilding on a newer `main`.
-  - No `0.y.z` phase. The repo goes public at `1.0.0.9000`, and `1.0.0` is tagged before paper submission. Everything exported at `1.0.0` is a commitment, so the exported surface gets reviewed against the promotion criteria before a new tag.
+  - No `0.y.z` phase. The repo goes public at `1.0.0.9000`, and `1.0.0` is tagged before any manuscript submission. Everything exported at `1.0.0` is a commitment, so the exported surface gets reviewed against the promotion criteria before a new tag.
   - Defunct stubs are kept indefinitely, on one help page. Users who pin and skip majors are the ones who most need the removal message, and a stub costs a few lines. A name can be reused only in a major release, with a `NEWS.md` entry.
   - "Same results" covers what micropraxis computes, not the environment. Compiled code, BLAS/LAPACK, OS, and R version all may shift numerical output (e.g., some `linda` tests already need `tolerance = 1e-5`), so no fixed tolerance can be promised.
     - Environment held fixed: a new version of micropraxis won't intentionally change the algorithm, defaults, input handling, or random-number use without a corresponding major bump.
@@ -92,7 +92,6 @@ This is a decision log: the reasoning behind changes, and what changed, in the o
     - A deliberate change to what is computed is major even if it stays within tolerance.
   - Raising the minimum R version is minor: installation fails loudly, and no results change silently.
   - Public fields sit behind an allowlist (unknown names error with a suggestion; integer indexing and assignment error), so internals can change without a version bump. Integer indexing errors because positions shift when fields change.
-  - Deferred: coordinating breaking releases with reverse dependencies, until one exists.
 - Unexported all `is_*` predicates (22: 15 class predicates, 7 condition predicates). Class names, tested with `inherits()`, are the public type contract instead. Supersedes the 2026-08-24 naming entry.
   - The class names were already public: S3 methods (`print.micropraxis_alpha`), `tryCatch(micropraxis_state_error = )` handlers, and `expect_error(class = )` all need the string. Exporting a predicate per class committed to two names for one fact.
   - Predicates were added because class names were hard to remember. `?micropraxis_classes` and `?micropraxis_conditions` now solve that by listing every class vector, what creates it, and (for conditions) the structured fields.

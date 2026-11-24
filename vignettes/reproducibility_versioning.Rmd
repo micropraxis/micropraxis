@@ -15,7 +15,7 @@ knitr::opts_chunk$set(eval = FALSE)
 
 micropraxis version numbers are about reproducibility and breaking changes in the API. They give you an idea of what it might cost to update.
 
-- If you pin a version and do not update, micropraxis does not change what it computes for your analyses.
+- If you pin a version and do not update, micropraxis should not change what it computes for your analyses.
 - If you update, your code or results may change. That is your choice as a researcher, and the version number tells you whether the choice may require action on your part.
 - We promise to say when an update could break your code. Any change that could alter what existing code does gets a major version bump and a `NEWS.md` entry saying what changed and how to migrate.
 
