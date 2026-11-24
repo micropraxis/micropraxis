@@ -285,7 +285,12 @@ format_provenance <- function(
     stop_internal("x must be a micropraxis_provenance object")
   }
 
-  argument_style <- match.arg(argument_style)
+  argument_style <- match_choice(
+    argument_style,
+    choices = c("call", "compact", "full"),
+    argument_name = "argument_style",
+    call = "print"
+  )
 
   calls <- Map(
     function(entry, first_call) {
@@ -317,7 +322,12 @@ format_provenance_steps <- function(
     stop_internal("x must be a micropraxis_provenance object")
   }
 
-  argument_style <- match.arg(argument_style)
+  argument_style <- match_choice(
+    argument_style,
+    choices = c("call", "compact", "full"),
+    argument_name = "argument_style",
+    call = "print"
+  )
 
   entries <- Map(
     function(entry, i, first_call) {
@@ -372,8 +382,18 @@ print.micropraxis_provenance <- function(
   ...
 ) {
   check_object_version(x, call = "print")
-  method <- match.arg(method)
-  argument_style <- match.arg(argument_style)
+  method <- match_choice(
+    method,
+    choices = c("pipeline", "steps"),
+    argument_name = "method",
+    call = "print"
+  )
+  argument_style <- match_choice(
+    argument_style,
+    choices = c("call", "compact", "full"),
+    argument_name = "argument_style",
+    call = "print"
+  )
 
   text <- switch(
     method,

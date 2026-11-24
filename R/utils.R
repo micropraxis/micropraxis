@@ -8,6 +8,38 @@
 `%not_in%` <- function(x, y) !(x %in% y)
 
 
+# Resolve a choice argument to exactly one of `choices`. Use this instead of
+# match.arg(), which also accepts any unambiguous prefix. That would make prefix
+# matching part of the public API: adding a choice later could make an
+# existing prefix ambiguous and break code that used it.
+#
+# As with match.arg(), a `value` identical to `choices` is the unsupplied
+# default and resolves to the first choice.
+match_choice <- function(value, choices, argument_name, call = NULL) {
+  if (identical(value, choices)) {
+    return(choices[[1L]])
+  }
+
+  is_one_of_choices <- is.character(value) &&
+    length(value) == 1L &&
+    !is.na(value) &&
+    value %in% choices
+
+  if (!is_one_of_choices) {
+    stop_assertion(
+      sprintf(
+        "`%s` must be one of %s",
+        argument_name,
+        paste0("\"", choices, "\"", collapse = ", ")
+      ),
+      call = call
+    )
+  }
+
+  value
+}
+
+
 do_p_value <- function(f_value, f_null) {
   (sum(f_null >= f_value) + 1) / (length(f_null) + 1)
 }

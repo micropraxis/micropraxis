@@ -33,7 +33,9 @@ permitted in user-facing string literals when explicitly required.
 - Make important behavior explicit rather than hiding it behind unnecessary
   indirection.
 - Do not introduce a new pattern merely because it is technically possible.
-- Use `match.arg()` and `switch()` for dispatch.
+- Use `match_choice()` and `switch()` for dispatch. Do not use `match.arg()`:
+  it accepts unambiguous prefixes, which would make prefix matching part of
+  the public API. Vendored code may keep its `match.arg()` calls.
 - Always use `drop = FALSE` when subsetting matrices or data frames.
 - Keep functions focused on a single responsibility.
 - Prefer existing project conventions over introducing a new style.

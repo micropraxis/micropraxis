@@ -27,6 +27,67 @@ describe("do_p_value", {
   })
 })
 
+describe("match_choice", {
+  choices <- c("first", "second")
+
+  it("resolves the unsupplied default to the first choice", {
+    expect_identical(
+      object = match_choice(choices, choices, argument_name = "method"),
+      expected = "first"
+    )
+  })
+
+  it("returns a choice given exactly", {
+    expect_identical(
+      object = match_choice("second", choices, argument_name = "method"),
+      expected = "second"
+    )
+  })
+
+  it("rejects a unique prefix of a choice", {
+    expect_error(
+      match_choice("sec", choices, argument_name = "method"),
+      class = "micropraxis_assertion_error"
+    )
+  })
+
+  it("rejects a value that differs only in case", {
+    expect_error(
+      match_choice("Second", choices, argument_name = "method"),
+      class = "micropraxis_assertion_error"
+    )
+  })
+
+  it("rejects more than one value", {
+    expect_error(
+      match_choice(c("second", "first"), choices, argument_name = "method"),
+      class = "micropraxis_assertion_error"
+    )
+  })
+
+  it("rejects NA", {
+    expect_error(
+      match_choice(NA_character_, choices, argument_name = "method"),
+      class = "micropraxis_assertion_error"
+    )
+  })
+
+  it("rejects a non-character value", {
+    expect_error(
+      match_choice(1, choices, argument_name = "method"),
+      class = "micropraxis_assertion_error"
+    )
+  })
+
+  it("names the argument and lists the choices in the error message", {
+    expect_error(
+      match_choice("third", choices, argument_name = "method"),
+      regexp = '`method` must be one of "first", "second"',
+      fixed = TRUE
+    )
+  })
+})
+
 describe("all_zeroish", {
   it("accepts numeric zeros and values within the default tolerance", {
     expect_true(object = all_zeroish(c(0, 0, 0)))

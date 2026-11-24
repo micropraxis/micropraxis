@@ -82,15 +82,37 @@ describe("print.micropraxis_provenance", {
   it("errors on an unrecognized method", {
     x <- provenance_chain()
 
-    # TODO: microproxis error
-    expect_error(print(provenance(x), method = "bogus"))
+    expect_error(
+      print(provenance(x), method = "bogus"),
+      class = "micropraxis_assertion_error"
+    )
+  })
+
+  it("errors on an abbreviated method instead of matching the prefix", {
+    x <- provenance_chain()
+
+    expect_error(
+      print(provenance(x), method = "step"),
+      class = "micropraxis_assertion_error"
+    )
   })
 
   it("errors on an unrecognized argument_style", {
     x <- provenance_chain()
 
-    # TODO: microproxis error
-    expect_error(print(provenance(x), argument_style = "bogus"))
+    expect_error(
+      print(provenance(x), argument_style = "bogus"),
+      class = "micropraxis_assertion_error"
+    )
+  })
+
+  it("errors on an abbreviated argument_style instead of matching the prefix", {
+    x <- provenance_chain()
+
+    expect_error(
+      print(provenance(x), argument_style = "comp"),
+      class = "micropraxis_assertion_error"
+    )
   })
 
   describe("argument_style", {
