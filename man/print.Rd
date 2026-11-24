@@ -9,15 +9,16 @@
 
 \method{print}{micropraxis_provenance}(
   x,
+  ...,
   method = c("pipeline", "steps"),
-  argument_style = c("call", "compact", "full"),
-  ...
+  argument_style = c("call", "compact", "full")
 )
 }
 \arguments{
 \item{x}{A \code{micropraxis_provenance} object to print.}
 
-\item{...}{optional arguments to print methods}
+\item{...}{Not used by the provenance method, where \code{method} and
+\code{argument_style} must be named in full and anything else is an error.}
 
 \item{method}{Which layout to use when printing provenance. \code{"pipeline"}
 (the default) renders the steps as a single \verb{|>} chain. \code{"steps"} renders

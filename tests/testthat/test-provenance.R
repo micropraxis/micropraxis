@@ -97,6 +97,24 @@ describe("print.micropraxis_provenance", {
     )
   })
 
+  it("errors on an abbreviated argument name instead of matching the prefix", {
+    x <- provenance_chain()
+
+    expect_error(
+      print(provenance(x), arg = "full"),
+      class = "micropraxis_assertion_error"
+    )
+  })
+
+  it("errors on a positional method instead of ignoring it", {
+    x <- provenance_chain()
+
+    expect_error(
+      print(provenance(x), "steps"),
+      class = "micropraxis_assertion_error"
+    )
+  })
+
   it("errors on an unrecognized argument_style", {
     x <- provenance_chain()
 

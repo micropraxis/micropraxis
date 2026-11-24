@@ -372,16 +372,30 @@ format_provenance_steps <- function(
 #'   argument value with an internal summarizer (e.g. `<10 x 5 matrix>`).
 #'   `"full"` deparses the full evaluated argument value, with no truncation;
 #'   this can produce very long output for large objects.
-#' @param ... optional arguments to print methods
+#' @param ... Not used by the provenance method, where `method` and
+#'   `argument_style` must be named in full and anything else is an error.
 #'
 #' @export
 print.micropraxis_provenance <- function(
   x,
+  ...,
   method = c("pipeline", "steps"),
-  argument_style = c("call", "compact", "full"),
-  ...
+  argument_style = c("call", "compact", "full")
 ) {
   check_object_version(x, call = "print")
+
+  # `...` comes before the options because R partially matches the names of
+  # arguments before `...` (`print(x, arg = "full")` would set
+  # `argument_style`), which would make abbreviations part of the public API.
+  # Anything that lands in `...` is then a positional, abbreviated, or
+  # misspelled option, so reject it rather than silently ignore it.
+  if (...length() > 0L) {
+    stop_assertion(
+      "Arguments after `x` must be `method` or `argument_style`, named in full",
+      call = "print"
+    )
+  }
+
   method <- match_choice(
     method,
     choices = c("pipeline", "steps"),
