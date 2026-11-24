@@ -36,6 +36,18 @@ new_permdisp <- function(
 #'
 #' @param ordination_max_dimensions TODO
 #'
+#' @section Validation:
+#' The distance-based test for homogeneity of multivariate dispersions is
+#' described and evaluated by simulation in Anderson (2006). This
+#' implementation follows scikit-bio's (Aton et al. 2026).
+#'
+#' @references Anderson, Marti J. 2006. “Distance-Based Tests for Homogeneity of
+#' Multivariate Dispersions.” Biometrics 62 (1): 245–53.
+#'
+#' Aton, Matthew, Daniel McDonald, Jorge Cañardo Alastuey, et al. 2026.
+#' “Scikit-Bio: A Fundamental Python Library for Biological Omic Data Analysis.”
+#' Nature Methods 23 (2): 274–76.
+#'
 #' @export
 #'
 permdisp <- function(

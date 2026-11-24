@@ -29,6 +29,16 @@
 #'
 #' @param bootstrap_replicates The number of bootstrap replicates to perform.
 #'
+#' @section Validation:
+#' DivNet's diversity estimates and their bootstrap variances are described
+#' and evaluated in Willis and Martin (2022). The model fit and parametric
+#' bootstrap behind this function are tested against the original DivNet
+#' implementation on a reference dataset.
+#'
+#' @references Willis, Amy D., and Bryan D. Martin. 2022. “Estimating Diversity
+#' in Networked Ecological Communities.” Biostatistics (Oxford, England) 23 (1):
+#' 207–22.
+#'
 #' @export
 #'
 divnet_community_estimates <- function(

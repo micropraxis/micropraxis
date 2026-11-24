@@ -144,6 +144,15 @@ bind_lm_summary_coefs <- function(fit) {
 #' `AdjustedPValue`, and `DegreesOfFreedom` columns. Fold changes, their
 #' standard errors, and `bias` are in log2 units.
 #'
+#' @section Validation: LinDA's false discovery rate control is shown in Zhou et
+#' al. (2022). This implementation is tested against the original LinDA
+#' implementation on a reference dataset with a mixed-effects model. Bias
+#' estimates, base means, log fold changes, their standard errors, and test
+#' statistics agree to the relative tolerances specified in the tests.
+#' Mixed-effects models are fit with nlme rather than with lme4 and lmerTest, so
+#' degrees of freedom are estimated differently. This accounts for the
+#' differences in p-values.
+#'
 #' @references Zhou, Huijuan, Kejun He, Jun Chen, and Xianyang Zhang. 2022.
 #' “LinDA: Linear Models for Differential Abundance Analysis of Microbiome
 #' Compositional Data.” Genome Biology 23 (1): 95.

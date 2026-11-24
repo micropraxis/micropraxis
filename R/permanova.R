@@ -28,6 +28,19 @@ new_permanova <- function(
 #'
 #' @param permutation_count The number of permutations to use
 #'
+#' @section Validation: PERMANOVA and its permutation p-value are described in
+#' Anderson (2001). This implementation follows scikit-bio's (Aton et al. 2026).
+#'
+#' @references
+#'
+#' Anderson, Marti J. 2001. “A New Method for Non-parametric Multivariate
+#' Analysis of Variance: NON-PARAMETRIC MANOVA FOR ECOLOGY.” Austral Ecology 26
+#' (1): 32–46.
+#'
+#' Aton, Matthew, Daniel McDonald, Jorge Cañardo Alastuey, et al. 2026.
+#' “Scikit-Bio: A Fundamental Python Library for Biological Omic Data Analysis.”
+#' Nature Methods 23 (2): 274–76.
+#'
 #' @export
 #'
 permanova <- function(x, grouping_variable, permutation_count) {

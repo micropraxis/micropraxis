@@ -22,3 +22,26 @@ permanova(x, grouping_variable, permutation_count)
 \description{
 PERMANOVA: Permutational Multivariate Analysis of Variance
 }
+\section{Validation}{
+
+PERMANOVA and its permutation p-value are described and evaluated in
+Anderson (2001). This implementation follows scikit-bio's (Aton et al.
+2026). It computes the pseudo-F statistic on the Euclidean distances between
+CLR-transformed samples (the Aitchison distance). The p-value is the
+proportion of permuted statistics at least as large as the observed one,
+counting the observed statistic as one of the permutations.
+
+The permutation test assumes that samples are exchangeable under the null
+hypothesis. Groups that differ in dispersion but not in location can still
+lead to rejection, especially in unbalanced designs, so check dispersions
+with \code{\link[=permdisp]{permdisp()}}.
+}
+
+\references{
+Anderson, Marti J. 2001. "A New Method for Non-Parametric
+Multivariate Analysis of Variance." Austral Ecology 26 (1): 32-46.
+
+Aton, Matthew, Daniel McDonald, et al. 2026. "Scikit-bio: A Fundamental
+Python Library for Biological Omic Data Analysis." Nature Methods 23 (2):
+274-276.
+}
