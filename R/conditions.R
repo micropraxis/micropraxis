@@ -1,6 +1,57 @@
 # SPDX-License-Identifier: GPL-3.0
 # SPDX-FileCopyrightText: 2026 micropraxis authors
 
+#' Conditions signalled by micropraxis
+#'
+#' @description
+#' micropraxis signals its errors, warnings and messages as classed
+#' conditions. Catch them by class with [tryCatch()] or
+#' [withCallingHandlers()], or test for them with the `class` argument of
+#' `testthat::expect_error()` and its relatives.
+#'
+#' The class names and the fields listed here are part of the package's API.
+#' Every condition also has the standard `message` and `call` fields.
+#'
+#' @section Errors:
+#' Every micropraxis error inherits from `micropraxis_error`, then `error` and
+#' `condition`. Catch `micropraxis_error` to handle all of them.
+#'
+#' - `micropraxis_assertion_error`: an argument is invalid, for example a
+#'   formula naming variables that aren't in the sample data.
+#' - `micropraxis_state_error`: the data is in the wrong state for the
+#'   operation, for example Aitchison distance on data that isn't CLR
+#'   transformed. Extra fields: `current` and `expected`, character vectors
+#'   describing the state that was found and the state the operation needs.
+#' - `micropraxis_dispatch_error`: a generic was called on an object it has no
+#'   method for. Extra fields: `generic`, the generic's name, and
+#'   `actual_class`, the class vector of the object passed.
+#' - `micropraxis_internal_error`: an internal check failed. This is a bug in
+#'   micropraxis, so please report it. Extra field: `context`, a list with
+#'   details, or `NULL`.
+#'
+#' @section Warnings and messages:
+#' - `micropraxis_warning` inherits from `warning` and `condition`. Extra
+#'   field: `context`, a list with details, or `NULL`.
+#' - `micropraxis_message` inherits from `message` and `condition`. Extra
+#'   field: `context`, a list with details, or `NULL`.
+#'
+#' Conditions don't inherit from `micropraxis`, which is reserved for the
+#' package's data and result objects (see [micropraxis_classes]). So
+#' `inherits(x, "micropraxis")` is `FALSE` for a caught condition.
+#'
+#' @examples
+#' tryCatch(
+#'   shannon(1:3, base = 2),
+#'   micropraxis_dispatch_error = function(e) e$actual_class
+#' )
+#'
+#' @name micropraxis_conditions
+#' @aliases micropraxis_error micropraxis_assertion_error
+#'   micropraxis_state_error micropraxis_dispatch_error
+#'   micropraxis_internal_error micropraxis_warning micropraxis_message
+#' @keywords classes
+NULL
+
 # Error constructors ---------------------------------------------------------
 
 # Assertion errors are more like when user provides a formula with variables

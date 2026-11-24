@@ -14,8 +14,10 @@
 #'
 #' @param x An object with `data_type` `"clr"`.
 #'
-#' @return A `dissimilarity` object whose `values` matrix
-#'   has rows and columns corresponding to the samples in `x`.
+#' @return A `micropraxis_dissimilarity` object whose `values` matrix
+#'   has rows and columns corresponding to the samples in `x`, or a
+#'   `micropraxis_quantified_dissimilarity` object when `x` holds DivNet
+#'   community estimates. See [micropraxis_classes].
 #'
 #' @export
 #'

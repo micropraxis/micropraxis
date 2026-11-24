@@ -19,8 +19,10 @@ aitchison_distance(x)
 \item{x}{An object with \code{data_type} \code{"clr"}.}
 }
 \value{
-A \code{dissimilarity} object whose \code{values} matrix
-has rows and columns corresponding to the samples in \code{x}.
+A \code{micropraxis_dissimilarity} object whose \code{values} matrix
+has rows and columns corresponding to the samples in \code{x}, or a
+\code{micropraxis_quantified_dissimilarity} object when \code{x} holds DivNet
+community estimates. See \link{micropraxis_classes}.
 }
 \description{
 Computes the Aitchison distance between all pairs of samples in an community

@@ -22,7 +22,9 @@ shannon(x, base)
 \code{10} for decimal digits, or \code{exp(1)} for nats.}
 }
 \value{
-An \code{alpha} object.
+A \code{micropraxis_alpha} object, or a \code{micropraxis_quantified_alpha}
+object when \code{x} holds DivNet community estimates. See
+\link{micropraxis_classes}.
 }
 \description{
 Computes the Shannon diversity index for each sample in a micropraxis object.

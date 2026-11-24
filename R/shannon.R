@@ -16,7 +16,9 @@
 #' @param base The base of the logarithm. Common options are `2` for bits,
 #'   `10` for decimal digits, or `exp(1)` for nats.
 #'
-#' @return An `alpha` object.
+#' @return A `micropraxis_alpha` object, or a `micropraxis_quantified_alpha`
+#'   object when `x` holds DivNet community estimates. See
+#'   [micropraxis_classes].
 #'
 #' @export
 #'

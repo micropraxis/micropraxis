@@ -366,7 +366,8 @@ describe_empty_ids <- function(kind, ids, argument, shown = 10) {
 #' Dropped samples and features are not yet listed in provenance, but the
 #' recorded call and the original (pre-drop) inputs are.
 #'
-#' @return An object of class `c("mpd", "micropraxis")`.
+#' @return An object of class `c("micropraxis_mpd", "micropraxis")`. See
+#'   [micropraxis_classes].
 #'
 #' @export
 #'

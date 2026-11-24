@@ -41,7 +41,8 @@ raised if all-zero features are present otherwise. Independent of
 after dropping.}
 }
 \value{
-An object of class \code{c("mpd", "micropraxis")}.
+An object of class \code{c("micropraxis_mpd", "micropraxis")}. See
+\link{micropraxis_classes}.
 }
 \description{
 Creates a validated \code{mpd} object. \code{counts} must have row names (sample IDs)

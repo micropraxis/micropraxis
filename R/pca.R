@@ -118,8 +118,7 @@ as.data.frame.micropraxis_pca <- function(x, row.names = NULL, ...) {
 #'
 #' @return A `micropraxis_pca` object holding the principal component scores
 #' (samples in rows, components in columns), the proportion of variance
-#' explained by each component, and provenance. Use [is_pca()] to test the
-#' result, if necessary.
+#' explained by each component, and provenance. See [micropraxis_classes].
 #'
 #' @export
 pca <- function(x) UseMethod("pca")
