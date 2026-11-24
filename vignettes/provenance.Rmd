@@ -94,7 +94,7 @@ x <- permdisp(
 provenance(x)
 ```
 
-Isn't that cool?  It means that you could serialize some micropraxis artifact with something like `saveRDS`, send it to your colleague, they could read it with `readRDS`, and check out the provenance for themselves. They need the same major version of micropraxis that created it, though; see the `reproducibility_versioning` vignette.
+Isn't that cool?  It means that you could serialize some micropraxis artifact with something like `saveRDS`, send it to your colleague, they could read it with `readRDS`, and check out the provenance for themselves. If they have a different major version of micropraxis installed, `provenance()` will refuse the object, but `read_provenance()` can still show its steps on a best-effort basis; see the `reproducibility_versioning` vignette.
 
 ```{r}
 rds_file <- "x.rds"

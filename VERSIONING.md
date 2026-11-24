@@ -108,7 +108,8 @@ These may change, even incompatibly, without any version increment:
 - Non-exported code, and anything reached with `:::`, `unclass()`, or `attr()`
 - Text from `print`, `format`, and `summary` methods, and the wording of
   messages (users should use accessors for anything they depend on)
-- Serialized objects (`saveRDS()`) loaded across major versions
+- Serialized objects (`saveRDS()`) loaded across major versions, including
+  what `read_provenance()` returns for them
 
 ### Field protection
 
@@ -132,6 +133,12 @@ provenance records the full version that ran it. Every exported function that
 receives an object from a different major version, older or newer, stops with a
 message naming that version and how to rebuild the object. This includes
 printing and `provenance()`. Rebuilding is the supported path.
+
+The one exception is `read_provenance()`, which reads the provenance of an
+object from any major version, so users can see how it was made before
+rebuilding it. It is best effort: it warns when the object is from another
+major version, may only guess at the layout of a major version it doesn't know,
+and is not covered by the rules in this document.
 
 ## Deprecation and removal
 
@@ -262,10 +269,13 @@ experimental files into their `main` counterparts (`R/experimental-pca.R` into
 4. Update the lifecycle table and help-page badges.
 5. Check that the minimum R version in `DESCRIPTION` matches the README.
 6. Run the full checks (the "Test everything" sequence in the README).
-7. Set the version in `DESCRIPTION`, commit, and tag `X.Y.Z` on GitHub.
-   Archive the release on Zenodo, and copy the `NEWS.md` entry into the GitHub
-   release notes.
-8. Return the development version to `.9000`.
+7. Set the version in `DESCRIPTION`.
+8. For a major release, add the new major to `provenance_readers` and run
+   `just generate_provenance_fixture`, then rerun the tests (see AGENTS.md,
+   Provenance readers). The tests fail until both are done.
+9. Commit, and tag `X.Y.Z` on GitHub. Archive the release on Zenodo, and copy
+   the `NEWS.md` entry into the GitHub release notes.
+10. Return the development version to `.9000`.
 
 GitHub is the source of truth. CRAN asks maintainers to space submissions by
 roughly one to two months, so CRAN versions may skip numbers. `NEWS.md`

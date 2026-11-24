@@ -215,6 +215,24 @@ Document public APIs and non-obvious behavior.
 
 See [VERSIONING.md](./VERSIONING.md).
 
+### Provenance readers
+
+`read_provenance()` reads provenance from objects saved by any major version, so
+every way provenance has been stored must stay readable.
+
+- `provenance_readers` (`R/read_provenance.R`) maps every major version,
+  including the running one, to the reader for its provenance layout. Add an
+  entry at each major release. Write a new reader (`read_provenance_v<N>`) only
+  when the layout changed; otherwise reuse the previous major's.
+- Never change a reader for an old layout, since objects saved in that layout
+  don't change.
+- Each released major has a fixture,
+  `tests/testthat/fixtures/provenance/major_<N>.rds`, made once with
+  `just generate_provenance_fixture` and never regenerated, and its own `it()`
+  in `tests/testthat/test-read_provenance.R` that reads it.
+
+Tests fail when the running major has no reader entry or no fixture.
+
 ## Git Hygiene
 
 Keep commits small and purposeful. Ideally, each one should represent a single
