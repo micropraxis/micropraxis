@@ -142,6 +142,30 @@ describe("read_provenance()", {
   })
 })
 
+# Objects saved by each released major version, made once by `just
+# generate_provenance_fixture` and never regenerated. The running version is
+# mocked to the fixture's major so these check its reader, not the warning for
+# other majors, which is tested above.
+describe("read_provenance() on saved objects", {
+  it("reads an object saved by micropraxis 1.x", {
+    local_mocked_bindings(micropraxis_version = function() "1.0.0")
+    x <- readRDS(test_path("fixtures", "provenance", "major_1.rds"))
+
+    expect_identical(
+      object = read_provenance(x),
+      expected = data.frame(
+        step = c("micropraxis", "filter_features", "shannon"),
+        call = c(
+          "micropraxis(counts = counts)",
+          "filter_features(where = c(TRUE, TRUE, FALSE))",
+          "shannon(base = 2)"
+        ),
+        version = c("1.0.0.9000", "1.0.0.9000", "1.0.0.9000")
+      )
+    )
+  })
+})
+
 # A reminder at each major release: if this fails, add the new major to
 # provenance_readers, with a new reader only if the provenance layout changed
 # (see AGENTS.md).
@@ -149,4 +173,17 @@ test_that("the running major version has a provenance reader", {
   expect_true(
     as.character(micropraxis_major_version()) %in% names(provenance_readers)
   )
+})
+
+# A reminder at each major release: if this fails, run
+# `just generate_provenance_fixture` and add a test above that reads the new
+# fixture.
+test_that("the running major version has a saved fixture", {
+  path <- test_path(
+    "fixtures",
+    "provenance",
+    sprintf("major_%d.rds", micropraxis_major_version())
+  )
+
+  expect_true(file.exists(path))
 })

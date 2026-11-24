@@ -83,6 +83,15 @@ generate_probiotics_data:
 
     Rscript --vanilla ./data-raw/probiotics.R
 
+# Save the read_provenance() test fixture for the running major version.
+# Run once per major version, at its release. Not part of generate_all_data,
+# since fixtures are never regenerated.
+generate_provenance_fixture:
+    #!/usr/bin/env bash
+    set -euxo pipefail
+
+    Rscript --vanilla ./data-raw/provenance_fixture.R
+
 # Regenerate the internal citation lookup tables (R/sysdata.rda) from
 
 # citations/*.bib. Run this whenever citations/*.bib files change.
