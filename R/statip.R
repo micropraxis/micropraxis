@@ -41,6 +41,19 @@ kernelfun <-
   }
 
 
+#' @exportS3Method kernelfun default
+#' @keywords internal
+#' @noRd
+kernelfun.default <-
+  function(name, ...) {
+    stop_dispatch(
+      generic = "kernelfun",
+      actual_class = class(name),
+      call = sys.call(-1L)
+    )
+  }
+
+
 #' @exportS3Method kernelfun character
 #' @keywords internal
 #' @noRd

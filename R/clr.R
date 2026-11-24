@@ -30,7 +30,15 @@
 #'
 clr <- function(x, base) UseMethod("clr")
 
-# TODO: need a default
+#' @rdname clr
+#' @export
+clr.default <- function(x, base) {
+  stop_dispatch(
+    generic = "clr",
+    actual_class = class(x),
+    call = sys.call(-1L)
+  )
+}
 
 #' @rdname clr
 #' @export

@@ -7,7 +7,15 @@
 #' @export
 data_type <- function(x) UseMethod("data_type")
 
-# TODO: default impl
+#' @rdname data_type
+#' @export
+data_type.default <- function(x) {
+  stop_dispatch(
+    generic = "data_type",
+    actual_class = class(x),
+    call = sys.call(-1L)
+  )
+}
 
 #' @rdname data_type
 #' @export

@@ -473,3 +473,9 @@ describe("CLR log-base consistency", {
     }
   })
 })
+
+describe("clr on unsupported objects", {
+  it("throws a dispatch error", {
+    expect_error(clr(123, base = 2), class = "micropraxis_dispatch_error")
+  })
+})
