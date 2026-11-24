@@ -2,9 +2,9 @@
 
 These are the guidelines for how micropraxis is versioned and released. It
 applies to every contributor, human or AI. The user-facing explanation is the
-`reproducibility` vignette, and the reasoning behind these rules is in
-[ARCHITECTURE.md](./ARCHITECTURE.md). Code style, testing, and git rules are in
-[AGENTS.md](./AGENTS.md).
+`reproducibility_versioning` vignette, and the reasoning behind these rules is
+in [ARCHITECTURE.md](./ARCHITECTURE.md). Code style, testing, and git rules are
+in [AGENTS.md](./AGENTS.md).
 
 (These are the goals we're striving for, at least!)
 

@@ -2,7 +2,7 @@
 title: "Reproducibility and Versioning"
 output: rmarkdown::html_vignette
 vignette: >
-  %\VignetteIndexEntry{Reproducibility and versioning}
+  %\VignetteIndexEntry{Reproducibility and Versioning}
   %\VignetteEngine{knitr::rmarkdown}
   %\VignetteEncoding{UTF-8}
 ---

@@ -11,7 +11,7 @@
 
 Development happens on `main`, which is usually working but occasionally in flux. Tagged releases are the recommended versions for regular use and reproducible work.
 
-See `vignette("reproducibility")` for what the version numbers promise and how to pin a version.
+See `vignette("reproducibility_versioning")` for what the version numbers promise and how to pin a version.
 
 ## Minimum R Version
 

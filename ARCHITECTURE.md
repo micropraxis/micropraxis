@@ -80,7 +80,7 @@ This is a decision log: the reasoning behind changes, and what changed, in the o
 
 ### 2026-11-23
 
-- Versioning policy adopted. Rules: [VERSIONING.md](./VERSIONING.md). User-facing explanation: the `reproducibility` vignette. Reasoning: below.
+- Versioning policy adopted. Rules: [VERSIONING.md](./VERSIONING.md). User-facing explanation: the `reproducibility_versioning` vignette. Reasoning: below.
   - Version numbers signal the cost of updating. Any change to results for the same inputs and seed is a major bump, including bug fixes and method corrections. Major bumps are cheap, so the strictness costs little: a pinned analysis never changes silently, and an unpinned one is warned by the version number.
   - Variances and standard errors count as uncertainty estimates under the evidence rule, alongside test statistics, p-values, and intervals: they exist to be turned into intervals or fed into downstream tests, so an unvalidated variance is an unvalidated interval in waiting.
   - No experimental exemption: exported means stable. An exemption would break the promise that a minor update can't change code or results, and would need a promote-or-remove deadline on top. Unproven code (unvalidated error rates or uncertainty estimates, unsettled interfaces) lives on per-feature `experimental-<feature>` branches, in its own files. The branches don't have to track `main`, because some work is parked until it can be resumed, and separate files keep promotion (moving code into `main`, a minor bump) a file-level job. Cost: interface review happens before promotion, not after, and a long-parked branch may need rebuilding on a newer `main`.
