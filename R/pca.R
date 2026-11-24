@@ -140,7 +140,8 @@ pca.micropraxis_dataset <- function(x) {
   assemble_pca(
     x = x,
     main_pc_scores = main_pca$pc_scores,
-    proportion_explained = main_pca$proportion_explained
+    proportion_explained = main_pca$proportion_explained,
+    call = match.call()
   )
 }
 
@@ -161,14 +162,16 @@ assert_variance_present <- function(proportion_explained) {
   }
 }
 
-assemble_pca <- function(x, main_pc_scores, proportion_explained) {
+# `call` is the user's call to the pca() method, recorded in provenance.
+# match.call() here would record this helper's call instead.
+assemble_pca <- function(x, main_pc_scores, proportion_explained, call) {
   assert_variance_present(proportion_explained)
 
   new_pca(
     values = main_pc_scores,
     proportion_explained = proportion_explained,
     provenance = provenance(x) |>
-      append_step(step = "pca", args = list(), call = match.call())
+      append_step(step = "pca", args = list(), call = call)
   ) |>
     audit_pca()
 }

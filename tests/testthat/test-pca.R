@@ -21,6 +21,19 @@ describe("PCA", {
   })
 })
 
+describe("PCA provenance", {
+  it("records the call as written", {
+    result <- micropraxis(counts = test_counts()) |>
+      replace_zeros_pseudocount(value = 0.5) |>
+      clr(base = 2) |>
+      pca()
+
+    output <- capture.output(print(provenance(result)))
+
+    expect_identical(object = output[length(output)], expected = "  pca() ")
+  })
+})
+
 describe("PCA proportion of variance explained", {
   mpd <- micropraxis(
     counts = moving_pictures$counts[, 1:10],

@@ -96,6 +96,37 @@ describe("aitchison distance", {
       expect_length(provenance(result), 4)
       expect_provenance_step(result, step = "aitchison_distance", args = list())
     })
+
+    it("records the call as written for micropraxis objects", {
+      result <- micropraxis(counts = test_counts()) |>
+        replace_zeros_pseudocount(value = 0.5) |>
+        clr(base = 2) |>
+        aitchison_distance()
+
+      output <- capture.output(print(provenance(result)))
+
+      expect_identical(
+        object = output[length(output)],
+        expected = "  aitchison_distance() "
+      )
+    })
+
+    it("records the call as written for divnet community estimates", {
+      result <- micropraxis(
+        counts = test_counts(),
+        sample_data = test_sample_data()
+      ) |>
+        test_divnet_community_estimates(~group) |>
+        clr(base = 2) |>
+        aitchison_distance()
+
+      output <- capture.output(print(provenance(result)))
+
+      expect_identical(
+        object = output[length(output)],
+        expected = "  aitchison_distance() "
+      )
+    })
   })
 
   describe("correctness", {

@@ -46,7 +46,7 @@ shannon.micropraxis_dataset <- function(x, base) {
 
   main_shannon_values <- do_shannon(counts(x), base)
 
-  assemble_shannon(x, base, main_shannon_values)
+  assemble_shannon(x, base, main_shannon_values, call = match.call())
 }
 
 #' @rdname shannon
@@ -63,7 +63,8 @@ shannon.micropraxis_divnet_community_estimates <- function(x, base) {
     x = x,
     base = base,
     main_shannon_values = main_shannon_values,
-    replicate_shannon_values = replicate_shannon_values
+    replicate_shannon_values = replicate_shannon_values,
+    call = match.call()
   )
 }
 
@@ -84,11 +85,13 @@ replicate_shannon_values <- function(x, base) {
 }
 
 
-assemble_shannon <- function(x, base, main_shannon_values) {
+# `call` is the user's call to the shannon() method, recorded in provenance.
+# match.call() here would record this helper's call instead.
+assemble_shannon <- function(x, base, main_shannon_values, call) {
   names(main_shannon_values) <- sample_ids(x)
 
   provenance <- provenance(x) |>
-    append_step(step = "shannon", args = list(base = base), call = match.call())
+    append_step(step = "shannon", args = list(base = base), call = call)
 
   new_alpha(
     values = main_shannon_values,
@@ -102,7 +105,8 @@ assemble_quantified_shannon <- function(
   x,
   base,
   main_shannon_values,
-  replicate_shannon_values
+  replicate_shannon_values,
+  call
 ) {
   variances <- apply(replicate_shannon_values, 1, stats::var, na.rm = TRUE)
 
@@ -111,7 +115,7 @@ assemble_quantified_shannon <- function(
   }
 
   provenance <- provenance(x) |>
-    append_step(step = "shannon", args = list(base = base), call = match.call())
+    append_step(step = "shannon", args = list(base = base), call = call)
 
   new_quantified_alpha(
     values = main_shannon_values,

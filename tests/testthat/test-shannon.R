@@ -122,6 +122,36 @@ describe("provenance tracking for micropraxis objects", {
   })
 })
 
+describe("the call recorded in provenance", {
+  it("is the call as written for a dataset", {
+    result <- micropraxis(counts = test_counts()) |>
+      shannon(base = 2)
+
+    output <- capture.output(print(provenance(result)))
+
+    expect_identical(
+      object = output[length(output)],
+      expected = "  shannon(base = 2) "
+    )
+  })
+
+  it("is the call as written for divnet community estimates", {
+    result <- micropraxis(
+      counts = test_counts(),
+      sample_data = test_sample_data()
+    ) |>
+      test_divnet_community_estimates(~group) |>
+      shannon(base = 2)
+
+    output <- capture.output(print(provenance(result)))
+
+    expect_identical(
+      object = output[length(output)],
+      expected = "  shannon(base = 2) "
+    )
+  })
+})
+
 test_that("shannon extends the source community_estimates provenance chain", {
   # One prior step is recorded in the community_estimates before calling
   # shannon, so the result's provenance must have length 2 and end with the

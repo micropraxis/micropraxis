@@ -42,7 +42,7 @@ aitchison_distance.micropraxis_dataset <- function(x) {
 
   main_distances <- as.matrix(stats::dist(counts(x), method = "euclidean"))
 
-  assemble_aitchison_distance(x, main_distances)
+  assemble_aitchison_distance(x, main_distances, call = match.call())
 }
 
 #' @rdname aitchison_distance
@@ -59,7 +59,12 @@ aitchison_distance.micropraxis_divnet_community_estimates <- function(x) {
     method = "euclidean"
   ))
 
-  assemble_aitchison_distance_estimate(x, main_distances, replicate_distances)
+  assemble_aitchison_distance_estimate(
+    x,
+    main_distances,
+    replicate_distances,
+    call = match.call()
+  )
 }
 
 # Raw pairwise Aitchison distance calculation for a single sample-by-feature
@@ -77,10 +82,13 @@ replicate_distances <- function(x) {
 # Assembles the final dissimilarity object from precomputed main
 # and per-replicate distance matrices, handling variance, naming, and
 # provenance -- the dataset-aware machinery shared by both dispatch methods.
+# `call` is the user's call to the aitchison_distance() method, recorded in
+# provenance. match.call() here would record this helper's call instead.
 assemble_aitchison_distance_estimate <- function(
   x,
   main_distances,
-  replicate_distances
+  replicate_distances,
+  call
 ) {
   # Stack the list of n_samples X n_samples matrices into a single n_samples X
   # n_samples X n_replicates 3D array, then apply var() over MARGIN = c(1, 2) to
@@ -99,7 +107,7 @@ assemble_aitchison_distance_estimate <- function(
   colnames(variance_distances) <- sample_ids(x)
 
   provenance <- provenance(x) |>
-    append_step(step = "aitchison_distance", args = list(), call = match.call())
+    append_step(step = "aitchison_distance", args = list(), call = call)
 
   new_quantified_dissimilarity(
     values = main_distances,
@@ -113,7 +121,9 @@ assemble_aitchison_distance_estimate <- function(
 # Assembles the final dissimilarity object from precomputed main
 # and per-replicate distance matrices, handling variance, naming, and
 # provenance -- the dataset-aware machinery shared by both dispatch methods.
-assemble_aitchison_distance <- function(x, main_distances) {
+# `call` is the user's call to the aitchison_distance() method, recorded in
+# provenance. match.call() here would record this helper's call instead.
+assemble_aitchison_distance <- function(x, main_distances, call) {
   # dist() should preserve the row names in Labels attr, and as.matrix, should
   # preserve those too. Given that, this should be redundant, but let's be
   # explicit about it anyway.
@@ -122,7 +132,7 @@ assemble_aitchison_distance <- function(x, main_distances) {
   colnames(main_distances) <- sample_ids(x)
 
   provenance <- provenance(x) |>
-    append_step(step = "aitchison_distance", args = list(), call = match.call())
+    append_step(step = "aitchison_distance", args = list(), call = call)
 
   new_dissimilarity(
     values = main_distances,
