@@ -1,5 +1,5 @@
 Package: micropraxis
-Title: What the Package Does (One Line, Title Case)
+Title: Reproducible Analysis of Microbiome Data
 Version: 0.0.0.9000
 Authors@R:c(
     person("Ryan", "Moore", role = c("aut", "cre"),
@@ -7,7 +7,12 @@ Authors@R:c(
     person("Alexa", "Bennett", role = "aut",
            comment = c(ORCID = "0000-0002-7643-2868"))
   )
-Description: What the package does (one paragraph).
+Description: Opinionated, composable building blocks for microbiome count
+    data analysis. A deliberately small set of validated methods covers
+    each step, and the package keeps track of the analysis state so it can
+    refuse invalid operations. Every result records how it was produced,
+    including the methods' citations, so analyses can be reported and
+    reproduced. Dependencies are kept to a minimum.
 License: GPL (>= 3) + file LICENSE
 Depends:
     R (>= 4.1.0)
