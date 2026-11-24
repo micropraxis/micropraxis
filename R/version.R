@@ -58,13 +58,29 @@ audit_object_version <- function(x) {
 # Rebuilding works in both directions, but the way to keep using the object
 # differs: an object from an older major needs that older major reinstalled,
 # while one from a newer major needs micropraxis updated.
-version_error_message <- function(object_version, current_version) {
+#
+# read_provenance() passes suggest_read_provenance = FALSE when it can't read
+# the provenance either, so the message doesn't send the user back to it.
+version_error_message <- function(
+  object_version,
+  current_version,
+  suggest_read_provenance = TRUE
+) {
   installed_version <- micropraxis_version()
 
   keep_using <- if (object_version < current_version) {
     sprintf("install the latest micropraxis %d.x", object_version)
   } else {
     sprintf("update micropraxis to the latest %d.x", object_version)
+  }
+
+  closing_bullets <- if (suggest_read_provenance) {
+    paste0(
+      "* To see the steps that created it, use `read_provenance()`.\n",
+      sprintf("* To keep using it, %s.", keep_using)
+    )
+  } else {
+    sprintf("* To keep using it, or to see its provenance, %s.", keep_using)
   }
 
   paste0(
@@ -75,6 +91,6 @@ version_error_message <- function(object_version, current_version) {
       "* To rebuild it, rerun the code that created it with micropraxis %s.\n",
       installed_version
     ),
-    sprintf("* To keep using it, or to see its provenance, %s.", keep_using)
+    closing_bullets
   )
 }

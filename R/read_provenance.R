@@ -101,7 +101,11 @@ read_provenance.default <- function(x) {
     }
 
     stop_version(
-      message = version_error_message(object_version, current_version),
+      message = version_error_message(
+        object_version,
+        current_version,
+        suggest_read_provenance = FALSE
+      ),
       object_version = object_version,
       current_version = current_version,
       call = "read_provenance"

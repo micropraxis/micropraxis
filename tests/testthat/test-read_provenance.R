@@ -104,6 +104,19 @@ describe("read_provenance()", {
       expect_identical(object = error$object_version, expected = 3L)
       expect_identical(object = error$current_version, expected = 1L)
     })
+
+    # The usual version error points to read_provenance(), which has just
+    # failed, so this one points to the 3.x release instead.
+    it("says to update micropraxis to see the provenance", {
+      local_mocked_bindings(micropraxis_version = function() "1.2.0")
+      provenance <- structure(
+        list(list(name = "micropraxis", expression = quote(micropraxis()))),
+        class = c("micropraxis_provenance", "micropraxis"),
+        micropraxis_major_version = 3L
+      )
+
+      expect_snapshot(read_provenance(provenance), error = TRUE)
+    })
   })
 
   # Objects from before per-step versions were recorded have none.
