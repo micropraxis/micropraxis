@@ -127,9 +127,11 @@ These may change, even incompatibly, without any version increment:
 
 ### Saved objects
 
-Each object records the version that created it. A function that receives an
-object from an earlier major version stops with a message naming that version
-and how to rebuild the object. Rebuilding is the supported path.
+Each object records the major version that created it, and each step of its
+provenance records the full version that ran it. Every exported function that
+receives an object from a different major version, older or newer, stops with a
+message naming that version and how to rebuild the object. This includes
+printing and `provenance()`. Rebuilding is the supported path.
 
 ## Deprecation and removal
 

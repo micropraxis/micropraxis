@@ -66,7 +66,13 @@ Public fields are protected so that your code fails rather than quietly doing th
 - Assigning into an object with `$<-`, `[[<-`, or `[<-` is an error that names the function that makes the change.
 - Autocomplete offers only public fields.
 
-Each object records the version that created it. If a function receives an object made by an earlier major version, it stops with a message naming that version and how to rebuild the object. Rebuilding is the supported path, so prefer saving your input data and code over saving fitted objects across major versions.
+## Saved objects
+
+Objects saved with `saveRDS()` and loaded with `readRDS()` keep working as long as you stay on the same major version of micropraxis. Each object records the major version that created it, and every micropraxis function checks it, including printing and `provenance()`. Given an object from a different major version, older or newer, a function stops with an error naming both versions.
+
+To use such an object, either rerun the code that created it with the micropraxis you have installed, or install the latest release of the major version that created it. Rebuilding is the supported path, so to keep an analysis usable across major versions, save your input data and code rather than only the objects they produce.
+
+Each step of an object's provenance also records the exact micropraxis version that ran it. `print(provenance(x), method = "steps")` shows these versions, so you can check whether any step falls in a version range listed under "Known issues in earlier versions" in `NEWS.md`.
 
 ## Reading NEWS.md
 

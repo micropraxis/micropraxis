@@ -58,7 +58,7 @@ Let's try one other way to show provenance. This time, we will use the steps, an
 result |> provenance() |> print(method = "steps", argument_style = "compact")
 ```
 
-This time, you can see a step-by-step procedure. It uses a bit different format for the arguments, so that you can get an idea for what the "big" arguments like matrices and data frames were like in terms of there shapes. Also, it shows any relevant citations for each step of the pipeline.  
+This time, you can see a step-by-step procedure. It uses a bit different format for the arguments, so that you can get an idea for what the "big" arguments like matrices and data frames were like in terms of there shapes. Also, it shows any relevant citations for each step of the pipeline, and the version of micropraxis that ran each step.  
 
 _Note: the "steps" style output is a little messy at the moment. But we will clean it up soon!_
 
@@ -94,7 +94,7 @@ x <- permdisp(
 provenance(x)
 ```
 
-Isn't that cool?  It means that you could serialize some micropraxis artifact with something like `saveRDS`, send it to your colleague, they could read it with `readRDS`, and check out the provenance for themselves.
+Isn't that cool?  It means that you could serialize some micropraxis artifact with something like `saveRDS`, send it to your colleague, they could read it with `readRDS`, and check out the provenance for themselves. They need the same major version of micropraxis that created it, though; see the `reproducibility_versioning` vignette.
 
 ```{r}
 rds_file <- "x.rds"

@@ -34,8 +34,7 @@ describing the state that was found and the state the operation needs.
 \item \code{micropraxis_version_error}: the object was created by a different major
 version of micropraxis than the one installed, so it can't be used. Extra
 fields: \code{object_version} and \code{current_version}, integers giving the major
-version that created the object and the installed major version. An
-object with no recorded version has \code{object_version} 0.
+version that created the object and the installed major version.
 \item \code{micropraxis_dispatch_error}: a generic was called on an object it has no
 method for. Extra fields: \code{generic}, the generic's name, and
 \code{actual_class}, the class vector of the object passed.
