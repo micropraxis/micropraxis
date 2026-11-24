@@ -29,9 +29,7 @@ group_features_by_taxonomy.default <- function(x, level) {
 #' @rdname group_features_by_taxonomy
 #' @export
 group_features_by_taxonomy.micropraxis_dataset <- function(x, level) {
-  # TODO: this should probably call one of the micropraxis validators.
-
-  check_object_version(x, call = "group_features_by_taxonomy")
+  validate_dataset(x)
   assert_data_type(x, allowed = "counts", call = "group_features_by_taxonomy")
 
   refute_features_grouped_by_taxonomy(

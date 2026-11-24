@@ -646,6 +646,23 @@ test_that("factor data in the taxonomy is handled properly", {
   # TODO: probably only allow character data
 })
 
+describe("input validation", {
+  it("errors when the user has corrupted the dataset", {
+    x <- micropraxis(
+      counts = test_counts(),
+      sample_data = test_sample_data(),
+      taxonomy = test_taxonomy_data()
+    )
+    # Field protection does not exist yet, so this edit is still possible.
+    x$sample_ids[1] <- NA
+
+    expect_error(
+      group_features_by_taxonomy(x, level = "Genus"),
+      class = "micropraxis_assertion_error"
+    )
+  })
+})
+
 describe("s3 method", {
   it("throws dispatch error for community estimates objects", {
     x <- micropraxis(
