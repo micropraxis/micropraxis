@@ -20,5 +20,6 @@ community_estimate.default <- function(x) {
 #' @rdname community_estimate
 #' @export
 community_estimate.micropraxis_community_estimates <- function(x) {
+  check_object_version(x, call = "community_estimate")
   x$community_estimate
 }

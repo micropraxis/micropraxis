@@ -506,6 +506,7 @@ linda.micropraxis_dataset <- function(
 #' @export
 #'
 as.data.frame.micropraxis_linda <- function(x, row.names = NULL, ...) {
+  check_object_version(x, call = "as.data.frame")
   variable_levels <- names(x$output)
 
   col.names <- colnames(x$output[[1]])

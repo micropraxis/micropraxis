@@ -12,16 +12,23 @@ data_type <- function(x) UseMethod("data_type")
 #' @rdname data_type
 #' @export
 data_type.micropraxis_community_estimates <- function(x) {
+  check_object_version(x, call = "data_type")
   x$data_type
 }
 
 #' @rdname data_type
 #' @export
-data_type.micropraxis_dataset <- function(x) x$state$data_type
+data_type.micropraxis_dataset <- function(x) {
+  check_object_version(x, call = "data_type")
+  x$state$data_type
+}
 
 #' @rdname data_type
 #' @export
-data_type.micropraxis_state <- function(x) x$data_type
+data_type.micropraxis_state <- function(x) {
+  check_object_version(x, call = "data_type")
+  x$data_type
+}
 
 
 # Throws state error if x$state$data_type is not in `allowed`.

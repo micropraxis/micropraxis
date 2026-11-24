@@ -16,4 +16,7 @@ counts.default <- function(x) {
 
 #' @rdname counts
 #' @export
-counts.micropraxis_dataset <- function(x) x$counts
+counts.micropraxis_dataset <- function(x) {
+  check_object_version(x, call = "counts")
+  x$counts
+}

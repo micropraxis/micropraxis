@@ -36,6 +36,7 @@ provenance.default <- function(x) {
 #' @rdname provenance
 #' @export
 provenance.micropraxis_linda <- function(x) {
+  check_object_version(x, call = "provenance")
   x$provenance
 }
 
@@ -43,30 +44,35 @@ provenance.micropraxis_linda <- function(x) {
 #' @rdname provenance
 #' @export
 provenance.micropraxis_dissimilarity <- function(x) {
+  check_object_version(x, call = "provenance")
   x$provenance
 }
 
 #' @rdname provenance
 #' @export
 provenance.micropraxis_quantified_dissimilarity <- function(x) {
+  check_object_version(x, call = "provenance")
   x$provenance
 }
 
 #' @rdname provenance
 #' @export
 provenance.micropraxis_permanova <- function(x) {
+  check_object_version(x, call = "provenance")
   x$provenance
 }
 
 #' @rdname provenance
 #' @export
 provenance.micropraxis_permdisp <- function(x) {
+  check_object_version(x, call = "provenance")
   x$provenance
 }
 
 #' @rdname provenance
 #' @export
 provenance.micropraxis_proportionality <- function(x) {
+  check_object_version(x, call = "provenance")
   x$provenance
 }
 
@@ -94,6 +100,7 @@ add_step.default <- function(x, step, args, call) {
 #' @rdname add_step
 #' @export
 add_step.micropraxis_dataset <- function(x, step, args, call) {
+  check_object_version(x, call = "add_step")
   do_add_step(x, step, args, call)
 }
 
@@ -105,6 +112,7 @@ add_step.micropraxis_divnet_community_estimates <- function(
   args,
   call
 ) {
+  check_object_version(x, call = "add_step")
   do_add_step(x, step, args, call)
 }
 
@@ -156,6 +164,7 @@ append_step.default <- function(provenance, step, args, call) {
 #' @rdname append_step
 #' @export
 append_step.micropraxis_provenance <- function(provenance, step, args, call) {
+  check_object_version(provenance, call = "append_step")
   # Assign in place rather than rebuilding with structure(), which would keep
   # only the class and drop the provenance object's own version stamp.
   #
@@ -370,6 +379,7 @@ print.micropraxis_provenance <- function(
   argument_style = c("call", "compact", "full"),
   ...
 ) {
+  check_object_version(x, call = "print")
   method <- match.arg(method)
   argument_style <- match.arg(argument_style)
 

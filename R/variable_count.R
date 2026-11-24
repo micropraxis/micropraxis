@@ -26,6 +26,7 @@ variable_count.default <- function(x) {
 #' @export
 #'
 variable_count.micropraxis_dataset <- function(x) {
+  check_object_version(x, call = "variable_count")
   ncol(sample_data(x))
 }
 
@@ -33,5 +34,6 @@ variable_count.micropraxis_dataset <- function(x) {
 #' @export
 #'
 variable_count.micropraxis_community_estimates <- function(x) {
+  check_object_version(x, call = "variable_count")
   ncol(sample_data(x))
 }

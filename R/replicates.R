@@ -17,5 +17,6 @@ replicates.default <- function(x) {
 #' @rdname replicates
 #' @export
 replicates.micropraxis_community_estimates <- function(x) {
+  check_object_version(x, call = "replicates")
   x$replicates
 }

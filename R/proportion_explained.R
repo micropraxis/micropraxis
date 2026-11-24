@@ -29,5 +29,6 @@ proportion_explained.default <- function(x) {
 #' @rdname proportion_explained
 #' @export
 proportion_explained.micropraxis_pca <- function(x) {
+  check_object_version(x, call = "proportion_explained")
   x$proportion_explained
 }

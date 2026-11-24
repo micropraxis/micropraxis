@@ -16,4 +16,7 @@ taxonomy.default <- function(x) {
 
 #' @rdname taxonomy
 #' @export
-taxonomy.micropraxis_dataset <- function(x) x$taxonomy
+taxonomy.micropraxis_dataset <- function(x) {
+  check_object_version(x, call = "taxonomy")
+  x$taxonomy
+}

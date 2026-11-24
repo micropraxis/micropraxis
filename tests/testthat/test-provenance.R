@@ -357,6 +357,13 @@ describe("provenance", {
     )
   })
 
+  it("refuses an object from another major version", {
+    x <- micropraxis(counts = test_counts())
+    attr(x, "micropraxis_major_version") <- micropraxis_major_version() + 1L
+
+    expect_error(provenance(x), class = "micropraxis_version_error")
+  })
+
   it("returns the provenance chain of a phis result", {
     result <- phis(
       clr_dataset,

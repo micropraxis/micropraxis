@@ -73,6 +73,7 @@ is_micropraxis <- function(x) inherits(x, "micropraxis")
 #' @export
 #'
 print.micropraxis_dataset <- function(x, ...) {
+  check_object_version(x, call = "print")
   cat(
     "A micropraxis dataset:\n",
     # Data message
@@ -95,7 +96,10 @@ print.micropraxis_dataset <- function(x, ...) {
 
 #' @rdname provenance
 #' @export
-provenance.micropraxis_dataset <- function(x) x$provenance
+provenance.micropraxis_dataset <- function(x) {
+  check_object_version(x, call = "provenance")
+  x$provenance
+}
 
 check_taxonomy_table <- function(taxonomy, stop_fn) {
   if (is.null(taxonomy)) {
@@ -272,6 +276,9 @@ check_dataset_fields <- function(x, stop_fn) {
 # That is, the user has provided data that triggers one of these errors, so show
 # them an assertion error.
 validate_dataset <- function(x) {
+  # An object from another major may have a different structure, so check its
+  # version before its fields: a field error would hide the real cause.
+  check_object_version(x)
   check_dataset_fields(x, stop_fn = stop_assertion)
 }
 

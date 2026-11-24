@@ -530,6 +530,43 @@ test_that("audit_dataset throws internal_error for an unstamped object", {
   expect_error(audit_dataset(x), class = "micropraxis_internal_error")
 })
 
+# Objects from another major version --------------------------------------------
+
+# Setting the stamp directly simulates reading a saved object that another major
+# version of micropraxis built.
+describe("a dataset from another major version", {
+  other_major_dataset <- function() {
+    x <- micropraxis(counts = test_counts())
+    attr(x, "micropraxis_major_version") <- micropraxis_major_version() + 1L
+    x
+  }
+
+  # Its fields may follow another major's layout, so a field error would hide
+  # the real cause.
+  it("fails validation with a version error, not a field error", {
+    x <- other_major_dataset()
+    x$counts <- "not a matrix"
+
+    expect_error(validate_dataset(x), class = "micropraxis_version_error")
+  })
+
+  it("is refused by accessors, naming the accessor in the error", {
+    error <- expect_error(
+      counts(other_major_dataset()),
+      class = "micropraxis_version_error"
+    )
+
+    expect_identical(object = error$call, expected = "counts")
+  })
+
+  it("is refused by print", {
+    expect_error(
+      print(other_major_dataset()),
+      class = "micropraxis_version_error"
+    )
+  })
+})
+
 # tbh I'm not sure what this entails. If user provides some sample metadata as a
 # factor, then we should keep it a factor. If they provide it as character data,
 # then we should keep it like that too. Some downstream functions like grouping

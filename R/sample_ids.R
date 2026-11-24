@@ -19,10 +19,14 @@ sample_ids.default <- function(x) {
 
 #' @rdname sample_ids
 #' @export
-sample_ids.micropraxis_dataset <- function(x) x$sample_ids
+sample_ids.micropraxis_dataset <- function(x) {
+  check_object_version(x, call = "sample_ids")
+  x$sample_ids
+}
 
 #' @rdname sample_ids
 #' @export
 sample_ids.micropraxis_community_estimates <- function(x) {
+  check_object_version(x, call = "sample_ids")
   x$sample_ids
 }

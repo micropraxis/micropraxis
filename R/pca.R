@@ -78,6 +78,7 @@ audit_pca <- function(x) {
 #'
 #' @export
 as.data.frame.micropraxis_pca <- function(x, row.names = NULL, ...) {
+  check_object_version(x, call = "as.data.frame")
   result <- data.frame(
     Sample = rownames(x$values),
     x$values,
