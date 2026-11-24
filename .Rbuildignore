@@ -5,6 +5,7 @@
 ^.*\.Rproj$
 ^\.cache$
 ^\.clangd$
+^\.claude$
 ^\.DS_Store$
 ^\.github$
 ^\.lintr$
