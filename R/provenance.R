@@ -90,6 +90,8 @@ provenance.micropraxis_proportionality <- function(x) {
 # Return a copy of `x` with one step appended to its provenance.
 add_step <- function(x, step, args, call) UseMethod("add_step")
 
+#' @exportS3Method add_step default
+#' @noRd
 add_step.default <- function(x, step, args, call) {
   stop_dispatch(
     generic = "add_step",
@@ -98,11 +100,15 @@ add_step.default <- function(x, step, args, call) {
   )
 }
 
+#' @exportS3Method add_step micropraxis_dataset
+#' @noRd
 add_step.micropraxis_dataset <- function(x, step, args, call) {
   check_object_version(x, call = "add_step")
   do_add_step(x, step, args, call)
 }
 
+#' @exportS3Method add_step micropraxis_divnet_community_estimates
+#' @noRd
 add_step.micropraxis_divnet_community_estimates <- function(
   x,
   step,
@@ -139,6 +145,8 @@ append_step <- function(provenance, step, args, call) {
   UseMethod("append_step")
 }
 
+#' @exportS3Method append_step default
+#' @noRd
 append_step.default <- function(provenance, step, args, call) {
   stop_dispatch(
     generic = "append_step",
@@ -147,6 +155,8 @@ append_step.default <- function(provenance, step, args, call) {
   )
 }
 
+#' @exportS3Method append_step micropraxis_provenance
+#' @noRd
 append_step.micropraxis_provenance <- function(provenance, step, args, call) {
   check_object_version(provenance, call = "append_step")
   # Assign in place rather than rebuilding with structure(), which would keep
