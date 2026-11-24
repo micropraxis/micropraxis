@@ -35,6 +35,26 @@ check_object_version <- function(x, call = NULL) {
   invisible(x)
 }
 
+# For objects the running code just built. Every constructor stamps through
+# new_micropraxis_object(), so a missing or different stamp means a constructor
+# bypassed it: a package bug, not a user error.
+audit_object_version <- function(x) {
+  object_version <- attr(x, "micropraxis_major_version", exact = TRUE)
+  current_version <- micropraxis_major_version()
+
+  if (!identical(object_version, current_version)) {
+    stop_internal(
+      "Object is not stamped with the running major version.",
+      context = list(
+        object_version = object_version,
+        current_version = current_version
+      )
+    )
+  }
+
+  invisible(x)
+}
+
 # Rebuilding works in both directions, but the way to keep using the object
 # differs: an object from an older major needs that older major reinstalled,
 # while one from a newer major needs micropraxis updated.

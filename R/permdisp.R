@@ -11,7 +11,7 @@ new_permdisp <- function(
   p_value,
   provenance
 ) {
-  structure(
+  new_micropraxis_object(
     list(
       ordination = ordination,
       centroids = centroids,
@@ -21,10 +21,7 @@ new_permdisp <- function(
       p_value = p_value,
       provenance = provenance
     ),
-    class = c(
-      "micropraxis_permdisp",
-      "micropraxis"
-    )
+    class = "micropraxis_permdisp"
   )
 }
 

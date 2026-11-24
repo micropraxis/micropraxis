@@ -6,7 +6,7 @@
 #' @export
 #'
 new_provenance <- function() {
-  structure(list(), class = c("micropraxis_provenance", "micropraxis"))
+  new_micropraxis_object(list(), class = "micropraxis_provenance")
 }
 
 is_provenance <- function(x) inherits(x, "micropraxis_provenance")

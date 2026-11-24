@@ -521,6 +521,15 @@ test_that("audit_dataset throws internal_error for a malformed object", {
   expect_error(audit_dataset(x), class = "micropraxis_internal_error")
 })
 
+# Every constructor stamps through new_micropraxis_object(), so a dataset
+# without a stamp means a constructor bypassed it.
+test_that("audit_dataset throws internal_error for an unstamped object", {
+  x <- micropraxis(counts = test_counts())
+  attr(x, "micropraxis_major_version") <- NULL
+
+  expect_error(audit_dataset(x), class = "micropraxis_internal_error")
+})
+
 # tbh I'm not sure what this entails. If user provides some sample metadata as a
 # factor, then we should keep it a factor. If they provide it as character data,
 # then we should keep it like that too. Some downstream functions like grouping

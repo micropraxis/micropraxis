@@ -11,7 +11,7 @@ new_dataset <- function(
   state,
   provenance
 ) {
-  structure(
+  new_micropraxis_object(
     list(
       counts = counts,
       sample_data = sample_data,
@@ -23,7 +23,7 @@ new_dataset <- function(
       state = state,
       provenance = provenance
     ),
-    class = c("micropraxis_dataset", "micropraxis")
+    class = "micropraxis_dataset"
   )
 }
 
@@ -281,6 +281,7 @@ validate_dataset <- function(x) {
 # That is, we the package developers have made some mistake, or something else
 # unexpected has happened, so show the users an internal error.
 audit_dataset <- function(x) {
+  audit_object_version(x)
   check_dataset_fields(x, stop_fn = stop_internal)
 }
 

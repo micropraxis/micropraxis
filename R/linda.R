@@ -26,7 +26,7 @@ new_linda <- function(
   fit_diagnostics,
   provenance
 ) {
-  structure(
+  new_micropraxis_object(
     list(
       variables = variables,
       bias = bias,
@@ -34,7 +34,7 @@ new_linda <- function(
       fit_diagnostics = fit_diagnostics,
       provenance = provenance
     ),
-    class = c("micropraxis_linda", "micropraxis")
+    class = "micropraxis_linda"
   )
 }
 

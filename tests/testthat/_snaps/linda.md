@@ -39,6 +39,8 @@
       
       attr(,"class")
       [1] "micropraxis_linda" "micropraxis"      
+      attr(,"micropraxis_major_version")
+      [1] 1
 
 # linda / output format / without random effects / formats multiple coefficients from one categorical predictor
 
@@ -93,6 +95,8 @@
       
       attr(,"class")
       [1] "micropraxis_linda" "micropraxis"      
+      attr(,"micropraxis_major_version")
+      [1] 1
 
 # linda / output format / without random effects / formats coefficients from multiple fixed-effect predictors
 
@@ -159,6 +163,8 @@
       
       attr(,"class")
       [1] "micropraxis_linda" "micropraxis"      
+      attr(,"micropraxis_major_version")
+      [1] 1
 
 # linda / output format / with random effects / formats mixed-model results consistently with fixed-effect results
 
@@ -234,6 +240,8 @@
       
       attr(,"class")
       [1] "micropraxis_linda" "micropraxis"      
+      attr(,"micropraxis_major_version")
+      [1] 1
 
 # linda / output format / as.data.frame / outputs tidy data frame, e.g., for ggplot2
 

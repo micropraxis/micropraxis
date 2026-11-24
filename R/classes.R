@@ -69,3 +69,14 @@
 #'   micropraxis_provenance micropraxis_state
 #' @keywords classes
 NULL
+
+# Shared base constructor for every data and result object. It appends the
+# root class and stamps the object with the running major version, so no
+# constructor can forget either. Does no validation.
+new_micropraxis_object <- function(fields, class) {
+  structure(
+    fields,
+    class = c(class, "micropraxis"),
+    micropraxis_major_version = micropraxis_major_version()
+  )
+}

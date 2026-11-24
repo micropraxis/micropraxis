@@ -8,16 +8,13 @@ new_dissimilarity <- function(
   method,
   provenance
 ) {
-  structure(
+  new_micropraxis_object(
     list(
       values = values,
       method = method,
       provenance = provenance
     ),
-    class = c(
-      "micropraxis_dissimilarity",
-      "micropraxis"
-    )
+    class = "micropraxis_dissimilarity"
   )
 }
 
@@ -123,9 +120,11 @@ validate_quantified_dissimilarity <- function(x) {
 }
 
 audit_dissimilarity <- function(x) {
+  audit_object_version(x)
   check_dissimilarity_fields(x, stop_fn = stop_internal)
 }
 
 audit_quantified_dissimilarity <- function(x) {
+  audit_object_version(x)
   check_quantified_dissimilarity_fields(x, stop_fn = stop_internal)
 }

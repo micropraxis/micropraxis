@@ -8,17 +8,14 @@ new_permanova <- function(
   p_value,
   provenance
 ) {
-  structure(
+  new_micropraxis_object(
     list(
       f_value = f_value,
       f_values_null_distribution = f_values_null_distribution,
       p_value = p_value,
       provenance = provenance
     ),
-    class = c(
-      "micropraxis_permanova",
-      "micropraxis"
-    )
+    class = "micropraxis_permanova"
   )
 }
 

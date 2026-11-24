@@ -127,7 +127,7 @@ new_proportionality <- function(
   cutoff,
   provenance
 ) {
-  structure(
+  new_micropraxis_object(
     list(
       values = values,
       false_discovery_rates = false_discovery_rates,
@@ -135,10 +135,7 @@ new_proportionality <- function(
       method = "phis",
       provenance = provenance
     ),
-    class = c(
-      "micropraxis_proportionality",
-      "micropraxis"
-    )
+    class = "micropraxis_proportionality"
   )
 }
 

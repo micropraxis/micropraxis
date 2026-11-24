@@ -9,6 +9,53 @@ describe("micropraxis_major_version()", {
   })
 })
 
+describe("objects created by micropraxis", {
+  it("stamps a new dataset with the running major", {
+    x <- micropraxis(counts = test_counts())
+
+    expect_identical(
+      object = attr(x, "micropraxis_major_version"),
+      expected = micropraxis_major_version()
+    )
+  })
+
+  it("stamps a transformed dataset with the running major", {
+    x <- micropraxis(counts = test_counts()) |>
+      filter_features(where = c(TRUE, TRUE, FALSE))
+
+    expect_identical(
+      object = attr(x, "micropraxis_major_version"),
+      expected = micropraxis_major_version()
+    )
+  })
+
+  it("stamps a result with the running major", {
+    x <- micropraxis(counts = test_counts()) |>
+      shannon(base = 2)
+
+    expect_identical(
+      object = attr(x, "micropraxis_major_version"),
+      expected = micropraxis_major_version()
+    )
+  })
+
+  # Quantified results take their class vector from the unquantified
+  # constructor, so check that they keep its stamp too.
+  it("stamps a quantified result with the running major", {
+    x <- micropraxis(
+      counts = test_counts(),
+      sample_data = test_sample_data()
+    ) |>
+      test_divnet_community_estimates(~group) |>
+      shannon(base = 2)
+
+    expect_identical(
+      object = attr(x, "micropraxis_major_version"),
+      expected = micropraxis_major_version()
+    )
+  })
+})
+
 # The installed version is mocked so these tests, and the snapshots, don't
 # change with each release.
 describe("check_object_version()", {

@@ -18,11 +18,11 @@ Useful links:
 }
 }
 \author{
-\strong{Maintainer}: Ryan Moore (\href{https://orcid.org/0000-0003-3337-8184}{ORCID})
+\strong{Maintainer}: Ryan Moore \email{moorer@udel.edu} (\href{https://orcid.org/0000-0003-3337-8184}{ORCID})
 
 Authors:
 \itemize{
-  \item Ryan Moore (\href{https://orcid.org/0000-0003-3337-8184}{ORCID})
+  \item Ryan Moore \email{moorer@udel.edu} (\href{https://orcid.org/0000-0003-3337-8184}{ORCID})
   \item Alexa Bennett (\href{https://orcid.org/0000-0002-7643-2868}{ORCID})
 }
 

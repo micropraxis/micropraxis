@@ -13,7 +13,7 @@ new_state <- function(
   grouped_by,
   features_grouped_by_taxonomy_level
 ) {
-  structure(
+  new_micropraxis_object(
     list(
       data_type = data_type,
       log_base = log_base,
@@ -22,7 +22,7 @@ new_state <- function(
       grouped_by = grouped_by,
       features_grouped_by_taxonomy_level = features_grouped_by_taxonomy_level
     ),
-    class = c("micropraxis_state", "micropraxis")
+    class = "micropraxis_state"
   )
 }
 
@@ -130,6 +130,7 @@ validate_state <- function(x) {
 # Called at the end of state-producing functions to verify the package produced
 # a well-formed object. Throws internal_error on failure.
 audit_state <- function(x) {
+  audit_object_version(x)
   check_state_fields(x, stop_fn = stop_internal)
 }
 

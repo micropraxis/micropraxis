@@ -2,16 +2,13 @@
 # SPDX-FileCopyrightText: 2026 micropraxis authors
 
 new_pca <- function(values, proportion_explained, provenance) {
-  structure(
+  new_micropraxis_object(
     list(
       values = values,
       proportion_explained = proportion_explained,
       provenance = provenance
     ),
-    class = c(
-      "micropraxis_pca",
-      "micropraxis"
-    )
+    class = "micropraxis_pca"
   )
 }
 
@@ -59,6 +56,7 @@ check_pca_fields <- function(x, stop_fn) {
 # Called at the end of pca-producing functions to verify the package produced a
 # well-formed object. Throws internal_error on failure.
 audit_pca <- function(x) {
+  audit_object_version(x)
   check_pca_fields(x, stop_fn = stop_internal)
 }
 

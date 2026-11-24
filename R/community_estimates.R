@@ -13,7 +13,7 @@ new_divnet_community_estimates <- function(
   provenance,
   log_base = NULL
 ) {
-  structure(
+  new_micropraxis_object(
     list(
       community_estimate = community_estimate,
       replicates = replicates,
@@ -26,8 +26,7 @@ new_divnet_community_estimates <- function(
     ),
     class = c(
       "micropraxis_divnet_community_estimates",
-      "micropraxis_community_estimates",
-      "micropraxis"
+      "micropraxis_community_estimates"
     )
   )
 }
@@ -151,5 +150,6 @@ validate_community_estimates <- function(x) {
 # Called at the end of community_estimates-producing functions (e.g. shannon) to verify
 # the package produced a well-formed object. Throws internal_error on failure.
 audit_community_estimates <- function(x) {
+  audit_object_version(x)
   check_community_estimates_fields(x, stop_fn = stop_internal)
 }

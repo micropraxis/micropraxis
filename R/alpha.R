@@ -7,13 +7,13 @@ new_alpha <- function(
   method,
   provenance
 ) {
-  structure(
+  new_micropraxis_object(
     list(
       values = values,
       method = method,
       provenance = provenance
     ),
-    class = c("micropraxis_alpha", "micropraxis")
+    class = "micropraxis_alpha"
   )
 }
 
@@ -117,10 +117,12 @@ validate_quantified_alpha <- function(x) {
 }
 
 audit_alpha <- function(x) {
+  audit_object_version(x)
   check_alpha_fields(x, stop_fn = stop_internal)
 }
 
 audit_quantified_alpha <- function(x) {
+  audit_object_version(x)
   check_quantified_alpha_fields(x, stop_fn = stop_internal)
 }
 
