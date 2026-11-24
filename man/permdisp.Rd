@@ -15,11 +15,15 @@ permdisp(x, grouping_variable, permutation_count, ordination_max_dimensions)
 \arguments{
 \item{x}{An object}
 
-\item{grouping_variable}{TODO}
+\item{grouping_variable}{The name of the sample data column whose levels
+define the groups. It needs at least two levels, each with at least two
+samples.}
 
 \item{permutation_count}{The number of permutations to use}
 
-\item{ordination_max_dimensions}{TODO}
+\item{ordination_max_dimensions}{The maximum number of principal
+coordinate axes to keep in the ordination. Values above the number of
+samples minus one are reduced to that.}
 }
 \description{
 PERMDISP: Test for Homogeneity of Multivariate Groups Disperisons

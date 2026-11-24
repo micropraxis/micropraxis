@@ -30,11 +30,15 @@ new_permdisp <- function(
 #'
 #' @param x An object
 #'
-#' @param grouping_variable TODO
+#' @param grouping_variable The name of the sample data column whose levels
+#'   define the groups. It needs at least two levels, each with at least two
+#'   samples.
 #'
 #' @param permutation_count The number of permutations to use
 #'
-#' @param ordination_max_dimensions TODO
+#' @param ordination_max_dimensions The maximum number of principal
+#'   coordinate axes to keep in the ordination. Values above the number of
+#'   samples minus one are reduced to that.
 #'
 #' @section Validation:
 #' The distance-based test for homogeneity of multivariate dispersions is
