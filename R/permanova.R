@@ -69,7 +69,6 @@ permanova.micropraxis_dataset <- function(
 ) {
   validate_dataset(x)
 
-  # TODO: I think this should only be Aitchison distance, so require CLR values here.
   assert_data_type(x, allowed = "clr", call = "permanova")
 
   # Make a tiny metadata table that we will use for the permanova
