@@ -93,7 +93,7 @@ add_step.default <- function(x, step, args, call) {
 
 #' @rdname add_step
 #' @export
-add_step.micropraxis_mpd <- function(x, step, args, call) {
+add_step.micropraxis_dataset <- function(x, step, args, call) {
   do_add_step(x, step, args, call)
 }
 

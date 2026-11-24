@@ -7,7 +7,7 @@
 #' prior hyper-paramters using geometric mean for `s` and a leave-one-out
 #' estimate for `t`. Hence the "geometric" and "Bayesian" part of the name.
 #'
-#' @param x An `mpd` object.
+#' @param x A micropraxis dataset.
 #'
 #' @references Martín-Fernández, Josep-Antoni, Karel Hron, Matthias Templ, Peter
 #' Filzmoser, and Javier Palarea-Albaladejo. 2015. "Bayesian-Multiplicative
@@ -35,8 +35,8 @@ replace_zeros_cmult_gbm.default <- function(x) {
 
 #' @rdname replace_zeros_cmult_gbm
 #' @export
-replace_zeros_cmult_gbm.micropraxis_mpd <- function(x) {
-  validate_mpd(x)
+replace_zeros_cmult_gbm.micropraxis_dataset <- function(x) {
+  validate_dataset(x)
 
   assert_data_type(x, allowed = "counts", call = "replace_zeros_pseudocount")
   assert_zeros_present(x, call = "replace_zeros_pseudocount")
@@ -53,5 +53,5 @@ replace_zeros_cmult_gbm.micropraxis_mpd <- function(x) {
   # TRUE: go through the access functions
   x$state$user_replaced_zeros <- TRUE
 
-  audit_mpd(x)
+  audit_dataset(x)
 }

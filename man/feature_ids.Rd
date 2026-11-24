@@ -3,7 +3,7 @@
 \name{feature_ids}
 \alias{feature_ids}
 \alias{feature_ids.default}
-\alias{feature_ids.micropraxis_mpd}
+\alias{feature_ids.micropraxis_dataset}
 \alias{feature_ids.micropraxis_community_estimates}
 \title{Extract or replace feature IDs}
 \usage{
@@ -11,7 +11,7 @@ feature_ids(x)
 
 \method{feature_ids}{default}(x)
 
-\method{feature_ids}{micropraxis_mpd}(x)
+\method{feature_ids}{micropraxis_dataset}(x)
 
 \method{feature_ids}{micropraxis_community_estimates}(x)
 }

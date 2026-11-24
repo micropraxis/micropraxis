@@ -25,7 +25,7 @@ run_divnet_community_estimates <- function(x, formula) {
 test_that("divnet_community_estimates throws state_error when data is not counts", {
   # TODO: there are other types of data than transformed, but use CLR for this
   # one test.
-  x <- test_mpd_clr()
+  x <- test_dataset_clr()
 
   expect_error(
     run_divnet_community_estimates(x, ~group),
@@ -68,8 +68,8 @@ test_that("it stores the sample data", {
 
 # Provenance
 
-test_that("divnet_community_estimates extends the source mpd provenance chain", {
-  # Zero prior steps are recorded in the mpd before calling the function, so the
+test_that("divnet_community_estimates extends the source dataset provenance chain", {
+  # Zero prior steps are recorded in the dataset before calling the function, so the
   # result's provenance must have length 1 and be only the aitchison_distance
   # step.
 
@@ -116,7 +116,7 @@ describe("weird-ish inputs", {
 
   it("works when there is only one sample", {})
 
-  test_that("divnet_community_estimates requires mpd data", {
+  test_that("divnet_community_estimates requires a dataset", {
     x <- test_counts()
 
     expect_error(
@@ -125,7 +125,7 @@ describe("weird-ish inputs", {
     )
   })
 
-  it("throws dispatch error if input data class isn't micropraxis mpd", {
+  it("throws dispatch error if input data class isn't a micropraxis dataset", {
     x <- basic_divnet_start_data() |> run_divnet_community_estimates(~group)
 
     expect_error(

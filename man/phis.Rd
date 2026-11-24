@@ -3,14 +3,14 @@
 \name{phis}
 \alias{phis}
 \alias{phis.default}
-\alias{phis.micropraxis_mpd}
+\alias{phis.micropraxis_dataset}
 \title{Phi_s proportionality measure}
 \usage{
 phis(x, cutoffs, permutation_count, target_false_discovery_rate)
 
 \method{phis}{default}(x, cutoffs, permutation_count, target_false_discovery_rate)
 
-\method{phis}{micropraxis_mpd}(x, cutoffs, permutation_count, target_false_discovery_rate)
+\method{phis}{micropraxis_dataset}(x, cutoffs, permutation_count, target_false_discovery_rate)
 }
 \arguments{
 \item{x}{An object}

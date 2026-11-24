@@ -6,7 +6,7 @@
 
 #' Replace zeros with the pseudocount specified by `value`.
 #'
-#' @param x An `mpd` object.
+#' @param x A micropraxis dataset.
 #' @param value A numeric value with which any zeros in `counts` will be
 #'   replaced.
 #'
@@ -28,8 +28,8 @@ replace_zeros_pseudocount.default <- function(x, value) {
 
 #' @rdname replace_zeros_pseudocount
 #' @export
-replace_zeros_pseudocount.micropraxis_mpd <- function(x, value) {
-  validate_mpd(x)
+replace_zeros_pseudocount.micropraxis_dataset <- function(x, value) {
+  validate_dataset(x)
 
   assert_data_type(x, allowed = "counts", call = "replace_zeros_pseudocount")
   assert_zeros_present(x, call = "replace_zeros_pseudocount")
@@ -46,5 +46,5 @@ replace_zeros_pseudocount.micropraxis_mpd <- function(x, value) {
   # TRUE: go through the access functions
   x$state$user_replaced_zeros <- TRUE
 
-  audit_mpd(x)
+  audit_dataset(x)
 }

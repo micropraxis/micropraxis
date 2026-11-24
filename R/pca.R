@@ -98,8 +98,8 @@ as.data.frame.micropraxis_pca <- function(x, row.names = NULL, ...) {
 #'
 #' The input must have the `"clr"` data type; otherwise an error is raised.
 #'
-#' @param x An object to analyze. Must be a `micropraxis_mpd` with the `"clr"`
-#' data type.
+#' @param x An object to analyze. Must be a `micropraxis_dataset` with the
+#' `"clr"` data type.
 #'
 #' @section Proportion of variance explained:
 #'
@@ -128,8 +128,8 @@ pca.default <- function(x) {
 
 #' @rdname pca
 #' @export
-pca.micropraxis_mpd <- function(x) {
-  validate_mpd(x)
+pca.micropraxis_dataset <- function(x) {
+  validate_dataset(x)
   assert_data_type(x, allowed = "clr", call = "pca")
 
   main_pca <- do_pca(

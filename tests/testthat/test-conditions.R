@@ -184,7 +184,7 @@ describe("errors", {
     })
 
     test_that("new_internal_error carries context field", {
-      ctx <- list(fn = "audit_mpd", slot = "counts")
+      ctx <- list(fn = "audit_dataset", slot = "counts")
       e <- new_internal_error("invariant violated", context = ctx)
 
       expect_identical(e$context, ctx)
@@ -194,11 +194,11 @@ describe("errors", {
       e <- new_dispatch_error(
         "bad type",
         generic = "aitchison_distance",
-        actual_class = c("micropraxis_mpd", "micropraxis")
+        actual_class = c("micropraxis_dataset", "micropraxis")
       )
 
       expect_identical(e$generic, "aitchison_distance")
-      expect_identical(e$actual_class, c("micropraxis_mpd", "micropraxis"))
+      expect_identical(e$actual_class, c("micropraxis_dataset", "micropraxis"))
     })
   })
 
@@ -229,9 +229,9 @@ describe("errors", {
       expect_error(
         stop_dispatch(
           "aitchison_distance",
-          c("micropraxis_mpd", "micropraxis")
+          c("micropraxis_dataset", "micropraxis")
         ),
-        regexp = "`aitchison_distance\\(\\)`.*micropraxis_mpd, micropraxis",
+        regexp = "`aitchison_distance\\(\\)`.*micropraxis_dataset, micropraxis",
         class = "micropraxis_dispatch_error"
       )
     })

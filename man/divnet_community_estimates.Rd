@@ -3,7 +3,7 @@
 \name{divnet_community_estimates}
 \alias{divnet_community_estimates}
 \alias{divnet_community_estimates.default}
-\alias{divnet_community_estimates.micropraxis_mpd}
+\alias{divnet_community_estimates.micropraxis_dataset}
 \title{Generate community estimates using DivNet}
 \usage{
 divnet_community_estimates(
@@ -32,7 +32,7 @@ divnet_community_estimates(
   bootstrap_replicates
 )
 
-\method{divnet_community_estimates}{micropraxis_mpd}(
+\method{divnet_community_estimates}{micropraxis_dataset}(
   x,
   formula,
   base_taxa_index,
@@ -46,7 +46,7 @@ divnet_community_estimates(
 )
 }
 \arguments{
-\item{x}{An \code{mpd} object}
+\item{x}{A micropraxis dataset}
 
 \item{formula}{A formula object specifying covariates}
 

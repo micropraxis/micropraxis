@@ -32,7 +32,7 @@ describe("replacing zeros with pseudocount", {
   })
 
   test_that("replace_zeros_pseudocount throws state_error on CLR-transformed data", {
-    x <- test_mpd_clr()
+    x <- test_dataset_clr()
 
     expect_error(
       replace_zeros_pseudocount(x, value = 0.5),
@@ -105,7 +105,7 @@ describe("replacing zeros with pseudocount", {
 
   # NA handling ----------------------------------------------------------------
 
-  test_that("replace_zeros_pseudocount throws with bad mpd object", {
+  test_that("replace_zeros_pseudocount throws with bad dataset", {
     x <- micropraxis(counts = test_counts())
     x$counts[1, 1] <- NA
 

@@ -11,8 +11,8 @@
 # Last upstream update based on: 11fb6e01f271c11bd8f6f1a97ad5a13908ab19a0
 #                                (2026-06-06)
 #
-# The main changes include getting it to work with `mpd` objects, vendoring
-# modeest functionality, switching from lmerTest to nlme package to reduce
+# The main changes include getting it to work with micropraxis datasets,
+# vendoring modeest functionality, switching from lmerTest to nlme package to reduce
 # dependencies, and removing the parallel option, removing a bunch of the
 # pre-processing stuff (as they become explicit steps in our pkg), and
 # rescaling CLR input to base 2 before fitting.
@@ -122,7 +122,7 @@ bind_lm_summary_coefs <- function(fit) {
 
 #' Linear (Lin) model for differential abundance (DA) analysis
 #'
-#' @param x An `mpd` object
+#' @param x A micropraxis dataset
 #'
 #' @param fixed_effects A one-sided formula specifying the fixed effects of the
 #'   model, such as `~ Day + Dose`.
@@ -179,14 +179,14 @@ linda.default <- function(
 
 #' @rdname linda
 #' @export
-linda.micropraxis_mpd <- function(
+linda.micropraxis_dataset <- function(
   x,
   fixed_effects,
   # TODO: default args.....
   random_effects = NULL,
   p_adjustment_method = "BH"
 ) {
-  validate_mpd(x)
+  validate_dataset(x)
 
   # TODO: this call should be linda
   assert_data_type(x, allowed = "clr", call = "linda")
@@ -211,7 +211,7 @@ linda.micropraxis_mpd <- function(
   # TODO: remove samples with zero total (handle this in filtering functions)
   # TODO: Filter features based on prevalence, mean abundance, and maximum abundance (handle in filtering functions)
   # TODO: early return if all features were filtered out (handle in filtering functions)
-  # TODO: Warn about features with less than 3 nonzero values (handle in filtering functions and on mpd creation)
+  # TODO: Warn about features with less than 3 nonzero values (handle in filtering functions and on dataset creation)
 
   # Set up the original variable names as the original linda function for now.
   feature.dat <- t(x$counts)
@@ -311,7 +311,7 @@ linda.micropraxis_mpd <- function(
   # it how they want to do it.
   #
   # There are two methods that it provides. We should include these as zero
-  # replacement options too, but in the normal mpd way.
+  # replacement options too, but in the normal dataset way.
   #
   # Then the code does the CLR transformation. But we also assume the user has
   # done this already.

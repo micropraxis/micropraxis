@@ -3,7 +3,7 @@
 \name{aitchison_distance}
 \alias{aitchison_distance}
 \alias{aitchison_distance.default}
-\alias{aitchison_distance.micropraxis_mpd}
+\alias{aitchison_distance.micropraxis_dataset}
 \alias{aitchison_distance.micropraxis_divnet_community_estimates}
 \title{Aitchison distance}
 \usage{
@@ -11,7 +11,7 @@ aitchison_distance(x)
 
 \method{aitchison_distance}{default}(x)
 
-\method{aitchison_distance}{micropraxis_mpd}(x)
+\method{aitchison_distance}{micropraxis_dataset}(x)
 
 \method{aitchison_distance}{micropraxis_divnet_community_estimates}(x)
 }
@@ -32,6 +32,6 @@ CLR-transformed space:
 \details{
 \code{d(x, y) = sqrt(sum((clr(x) - clr(y))^2))}
 
-The \code{mpd} object must have CLR-transformed counts applied via
+The dataset must have CLR-transformed counts applied via
 \code{\link[=clr]{clr()}} before calling this function.
 }

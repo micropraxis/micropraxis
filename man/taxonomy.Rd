@@ -3,14 +3,14 @@
 \name{taxonomy}
 \alias{taxonomy}
 \alias{taxonomy.default}
-\alias{taxonomy.micropraxis_mpd}
+\alias{taxonomy.micropraxis_dataset}
 \title{Extract or replace taxonomy}
 \usage{
 taxonomy(x)
 
 \method{taxonomy}{default}(x)
 
-\method{taxonomy}{micropraxis_mpd}(x)
+\method{taxonomy}{micropraxis_dataset}(x)
 }
 \arguments{
 \item{x}{An object from which to extract taxonomy.}

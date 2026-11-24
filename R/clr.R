@@ -34,8 +34,8 @@ clr <- function(x, base) UseMethod("clr")
 
 #' @rdname clr
 #' @export
-clr.micropraxis_mpd <- function(x, base) {
-  validate_mpd(x)
+clr.micropraxis_dataset <- function(x, base) {
+  validate_dataset(x)
 
   assert_data_type(
     x,
@@ -55,7 +55,7 @@ clr.micropraxis_mpd <- function(x, base) {
 
   x <- add_step(x, step = "clr", args = list(base = base), call = match.call())
 
-  audit_mpd(x)
+  audit_dataset(x)
 }
 
 #' @rdname clr

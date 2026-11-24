@@ -2,7 +2,7 @@
 % Please edit documentation in R/micropraxis.R
 \name{micropraxis}
 \alias{micropraxis}
-\title{Constructor for micropraxis \code{mpd} objects.}
+\title{Constructor for micropraxis datasets.}
 \usage{
 micropraxis(
   counts,
@@ -41,12 +41,12 @@ raised if all-zero features are present otherwise. Independent of
 after dropping.}
 }
 \value{
-An object of class \code{c("micropraxis_mpd", "micropraxis")}. See
+An object of class \code{c("micropraxis_dataset", "micropraxis")}. See
 \link{micropraxis_classes}.
 }
 \description{
-Creates a validated \code{mpd} object. \code{counts} must have row names (sample IDs)
-and column names (feature IDs). If supplied, \code{sample_data}, must describe the
+Creates a validated micropraxis dataset. \code{counts} must have row names
+(sample IDs) and column names (feature IDs). If supplied, \code{sample_data}, must describe the
 same samples as are present in \code{counts}. The rows of \code{sample_data} will be
 reordered, with a message, to match the ordering in \code{coutns}. The \code{taxonomy}
 data is handled the same way: its row names (feature IDs) must match the

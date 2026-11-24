@@ -21,7 +21,7 @@ describe("feature_count getters", {
     )
   )
 
-  it("works for micropraxis_mpd objects", {
+  it("works for micropraxis_dataset objects", {
     expect_equal(feature_count(x), nfeatures)
   })
 

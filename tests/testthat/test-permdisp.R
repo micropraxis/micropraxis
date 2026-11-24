@@ -145,7 +145,7 @@ describe("group_by", {
 
 
 describe("permdisp", {
-  example_mpd_object <- micropraxis(
+  example_dataset <- micropraxis(
     counts = moving_pictures$counts[, 1:20],
     sample_data = moving_pictures$sample_data[
       rownames(moving_pictures$counts),
@@ -153,7 +153,7 @@ describe("permdisp", {
   )
 
   describe("with micropraxis objects", {
-    x <- example_mpd_object |>
+    x <- example_dataset |>
       replace_zeros_pseudocount(0.5) |>
       clr(base = exp(1))
 

@@ -4,7 +4,7 @@
 describe("checking data and state conditions", {
   it("throws if data isn't counts", {
     # Some log transformed data
-    x <- test_mpd_clr()
+    x <- test_dataset_clr()
 
     expect_error(
       winsorize(x, outlier_percentage = 0.03),

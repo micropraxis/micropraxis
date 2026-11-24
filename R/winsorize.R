@@ -69,8 +69,8 @@ winsorize.default <- function(x, outlier_percentage) {
 
 #' @rdname winsorize
 #' @export
-winsorize.micropraxis_mpd <- function(x, outlier_percentage) {
-  validate_mpd(x)
+winsorize.micropraxis_dataset <- function(x, outlier_percentage) {
+  validate_dataset(x)
 
   assert_data_type(x, allowed = c("counts", "proportions"), call = "winsorize")
 
@@ -82,7 +82,7 @@ winsorize.micropraxis_mpd <- function(x, outlier_percentage) {
 
   # TODO: check if counts or proportions. For now, pretend all are counts.
   y <- winsorize_counts(
-    # Internal count table for mpd is samples X features. So it must be
+    # Internal count table for datasets is samples X features. So it must be
     # transposed.
     counts = t(x$counts),
     winsorization_quantile = 1 - outlier_percentage
@@ -99,5 +99,5 @@ winsorize.micropraxis_mpd <- function(x, outlier_percentage) {
     call = match.call()
   )
 
-  audit_mpd(x)
+  audit_dataset(x)
 }

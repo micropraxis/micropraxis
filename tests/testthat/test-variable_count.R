@@ -22,7 +22,7 @@ describe("variable_count getters", {
     )
   )
 
-  it("works for micropraxis_mpd objects", {
+  it("works for micropraxis_dataset objects", {
     expect_equal(variable_count(x), nvariables)
   })
 

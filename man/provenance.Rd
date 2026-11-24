@@ -3,7 +3,7 @@
 %   R/provenance.R
 \name{provenance.micropraxis_community_estimates}
 \alias{provenance.micropraxis_community_estimates}
-\alias{provenance.micropraxis_mpd}
+\alias{provenance.micropraxis_dataset}
 \alias{provenance}
 \alias{provenance.default}
 \alias{provenance.micropraxis_linda}
@@ -16,7 +16,7 @@
 \usage{
 \method{provenance}{micropraxis_community_estimates}(x)
 
-\method{provenance}{micropraxis_mpd}(x)
+\method{provenance}{micropraxis_dataset}(x)
 
 provenance(x)
 

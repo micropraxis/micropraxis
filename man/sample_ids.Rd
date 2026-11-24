@@ -3,7 +3,7 @@
 \name{sample_ids}
 \alias{sample_ids}
 \alias{sample_ids.default}
-\alias{sample_ids.micropraxis_mpd}
+\alias{sample_ids.micropraxis_dataset}
 \alias{sample_ids.micropraxis_community_estimates}
 \title{Extract or replace sample IDs}
 \usage{
@@ -11,7 +11,7 @@ sample_ids(x)
 
 \method{sample_ids}{default}(x)
 
-\method{sample_ids}{micropraxis_mpd}(x)
+\method{sample_ids}{micropraxis_dataset}(x)
 
 \method{sample_ids}{micropraxis_community_estimates}(x)
 }

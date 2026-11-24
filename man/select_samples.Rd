@@ -3,14 +3,14 @@
 \name{select_samples}
 \alias{select_samples}
 \alias{select_samples.default}
-\alias{select_samples.micropraxis_mpd}
+\alias{select_samples.micropraxis_dataset}
 \title{Select samples}
 \usage{
 select_samples(x, keep, drop_empty = TRUE)
 
 \method{select_samples}{default}(x, keep, drop_empty = TRUE)
 
-\method{select_samples}{micropraxis_mpd}(x, keep, drop_empty = TRUE)
+\method{select_samples}{micropraxis_dataset}(x, keep, drop_empty = TRUE)
 }
 \arguments{
 \item{x}{An object}

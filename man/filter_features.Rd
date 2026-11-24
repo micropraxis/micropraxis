@@ -3,14 +3,14 @@
 \name{filter_features}
 \alias{filter_features}
 \alias{filter_features.default}
-\alias{filter_features.micropraxis_mpd}
+\alias{filter_features.micropraxis_dataset}
 \title{Filter Features}
 \usage{
 filter_features(x, where, drop_empty = TRUE)
 
 \method{filter_features}{default}(x, where, drop_empty = TRUE)
 
-\method{filter_features}{micropraxis_mpd}(x, where, drop_empty = TRUE)
+\method{filter_features}{micropraxis_dataset}(x, where, drop_empty = TRUE)
 }
 \arguments{
 \item{x}{An object}

@@ -102,3 +102,8 @@ This is a decision log: the reasoning behind changes, and what changed, in the o
 - Condition classes no longer end in `micropraxis`.
   - With it, `inherits(e, "micropraxis")` was `TRUE` for a caught error, so the package guard (and `is_micropraxis()`) matched conditions as well as data and result objects. `micropraxis_error`, `micropraxis_warning` and `micropraxis_message` are the condition roots.
   - It also sat after `condition`, which by convention is the last class of a condition.
+- Renamed the main data class from `micropraxis_mpd` to `micropraxis_dataset`, along with its internal helpers (`new_dataset()`, `validate_dataset()`, `audit_dataset()`, `subset_dataset()`, `is_dataset()`, `check_dataset_fields()`).
+  - "mpd" abbreviated "micropraxis data", so it named only the package, and users met it in the print header, help text, and dispatch errors. "Dataset" says what the object is: a sample-by-feature table bundled with the sample data, taxonomy, state, and provenance that describe it. `micropraxis()` creates a micropraxis dataset.
+  - Rejected `counts` and `table` (too narrow: after `clr()` it holds neither counts nor only a table), `community` (would read as the observed counterpart of `micropraxis_community_estimates`), `experiment` (implies a design structure the object doesn't have), and `data` (too vague, and overloaded in R).
+  - Done before 1.0.0 because the class attribute is stored in saved objects, so a later rename would break dispatch on them. No bundled data or test fixtures store the class.
+  - Earlier entries still say "mpd"; they record what was true at the time. Test-local variables named `mpd` keep their name.

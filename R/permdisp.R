@@ -68,13 +68,13 @@ permdisp.default <- function(
 
 #' @rdname permdisp
 #' @export
-permdisp.micropraxis_mpd <- function(
+permdisp.micropraxis_dataset <- function(
   x,
   grouping_variable,
   permutation_count,
   ordination_max_dimensions
 ) {
-  validate_mpd(x)
+  validate_dataset(x)
 
   assert_data_type(x, allowed = "clr", call = "permdisp")
 

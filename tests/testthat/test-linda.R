@@ -196,7 +196,7 @@ describe("linda", {
   )
   test_linda__counts[test_linda__counts == 0] <- 1
 
-  test_linda__make_mpd <- function() {
+  test_linda__make_dataset <- function() {
     micropraxis(
       counts = test_linda__counts,
       sample_data = test_linda__sample_data
@@ -207,7 +207,7 @@ describe("linda", {
 
   describe("CLR log base", {
     fit_linda <- function(base, random_effects = NULL) {
-      test_linda__make_mpd() |>
+      test_linda__make_dataset() |>
         clr(base = base) |>
         linda(
           fixed_effects = ~Group,
@@ -235,7 +235,7 @@ describe("linda", {
     })
 
     it("rejects CLR data without a recorded base before fitting", {
-      x <- test_linda__make_mpd() |> clr(base = 2)
+      x <- test_linda__make_dataset() |> clr(base = 2)
       x$state$log_base <- NULL
 
       expect_error(
@@ -277,7 +277,7 @@ describe("linda", {
 
   describe("effects formulas", {
     it("accepts one-sided fixed-effects formulas", {
-      x <- test_linda__make_mpd() |> clr(base = 2)
+      x <- test_linda__make_dataset() |> clr(base = 2)
 
       result <- linda(x, fixed_effects = ~Group)
 
@@ -285,7 +285,7 @@ describe("linda", {
     })
 
     it("accepts NULL random effects", {
-      x <- test_linda__make_mpd() |> clr(base = 2)
+      x <- test_linda__make_dataset() |> clr(base = 2)
 
       result <- linda(
         x,
@@ -300,7 +300,7 @@ describe("linda", {
     })
 
     it("rejects character fixed effects", {
-      x <- test_linda__make_mpd() |> clr(base = 2)
+      x <- test_linda__make_dataset() |> clr(base = 2)
 
       expect_error(
         linda(x, fixed_effects = "~ Group"),
@@ -310,7 +310,7 @@ describe("linda", {
     })
 
     it("rejects two-sided fixed-effects formulas", {
-      x <- test_linda__make_mpd() |> clr(base = 2)
+      x <- test_linda__make_dataset() |> clr(base = 2)
 
       expect_error(
         linda(x, fixed_effects = response ~ Group),
@@ -320,7 +320,7 @@ describe("linda", {
     })
 
     it("rejects character random effects", {
-      x <- test_linda__make_mpd() |> clr(base = 2)
+      x <- test_linda__make_dataset() |> clr(base = 2)
 
       expect_error(
         linda(
@@ -334,7 +334,7 @@ describe("linda", {
     })
 
     it("rejects two-sided random-effects formulas", {
-      x <- test_linda__make_mpd() |> clr(base = 2)
+      x <- test_linda__make_dataset() |> clr(base = 2)
 
       expect_error(
         linda(
@@ -348,7 +348,7 @@ describe("linda", {
     })
 
     it("uses functions from the fixed-effects formula environment", {
-      x <- test_linda__make_mpd() |> clr(base = 2)
+      x <- test_linda__make_dataset() |> clr(base = 2)
       identity_effect <- function(value) value
       fixed_effects <- ~ identity_effect(Days)
 
@@ -359,7 +359,7 @@ describe("linda", {
   })
 
   test_that("linda throws if any counts are NA", {
-    x <- test_linda__make_mpd()
+    x <- test_linda__make_dataset()
     x |> clr(base = 2)
 
     # User messes with the internal table data
@@ -378,7 +378,7 @@ describe("linda", {
   })
 
   test_that("linda throws if fixed_effects has good & bad variables", {
-    x <- test_linda__make_mpd() |> clr(base = 2)
+    x <- test_linda__make_dataset() |> clr(base = 2)
 
     expect_error(
       # Group is in there BadVar is not
@@ -388,7 +388,7 @@ describe("linda", {
   })
 
   test_that("linda throws if fixed_effects has only bad variables", {
-    x <- test_linda__make_mpd() |> clr(base = 2)
+    x <- test_linda__make_dataset() |> clr(base = 2)
 
     expect_error(
       # Group is in there BadVar is not
@@ -398,7 +398,7 @@ describe("linda", {
   })
 
   test_that("linda throws if random_effects has good & bad variables", {
-    x <- test_linda__make_mpd() |> clr(base = 2)
+    x <- test_linda__make_dataset() |> clr(base = 2)
 
     expect_error(
       # Group is in there BadVar is not
@@ -412,7 +412,7 @@ describe("linda", {
   })
 
   test_that("linda throws if random_effects has only bad variables", {
-    x <- test_linda__make_mpd() |> clr(base = 2)
+    x <- test_linda__make_dataset() |> clr(base = 2)
 
     expect_error(
       # Group is in there BadVar is not
@@ -426,7 +426,7 @@ describe("linda", {
   })
 
   test_that("linda throws state_error when data is not CLR-transformed", {
-    x <- test_linda__make_mpd()
+    x <- test_linda__make_dataset()
 
     expect_error(
       linda(x, fixed_effects = test_linda__basic_fixed_effects),
@@ -437,7 +437,7 @@ describe("linda", {
   test_that("NA in sample data are handled correctly", {
     # This is something the user should filter out
     # TODO: docs
-    # TODO: is this a state or assertion error? Probably assertion, because the state error is for validation of mpd object itself. And the mpd object isn't in a bad state, just what the user wants to do with it.
+    # TODO: is this a state or assertion error? Probably assertion, because the state error is for validation of dataset itself. And the dataset isn't in a bad state, just what the user wants to do with it.
 
     # We do it like this so we can mess with the internals for the tests.
     make_test_data <- function() {
@@ -496,7 +496,7 @@ describe("linda", {
   })
 
   test_that("linda objects have the correct class hierarchy", {
-    result <- test_linda__make_mpd() |>
+    result <- test_linda__make_dataset() |>
       clr(base = 2) |>
       linda(
         fixed_effects = ~Group,
@@ -509,7 +509,7 @@ describe("linda", {
   })
 
   test_that("linda extends the provenance chain", {
-    result <- test_linda__make_mpd() |>
+    result <- test_linda__make_dataset() |>
       clr(base = 2) |>
       linda(
         fixed_effects = ~Group,
@@ -647,7 +647,7 @@ describe("linda", {
       )
     )
 
-    it("only works with micropraxis mpd objects", {
+    it("only works with micropraxis datasets", {
       y <- x |>
         test_divnet_community_estimates(~dose) |>
         clr(base = 2)

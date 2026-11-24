@@ -2,7 +2,7 @@
 % Please edit documentation in R/classes.R
 \name{micropraxis_classes}
 \alias{micropraxis_classes}
-\alias{micropraxis_mpd}
+\alias{micropraxis_dataset}
 \alias{micropraxis_community_estimates}
 \alias{micropraxis_divnet_community_estimates}
 \alias{micropraxis_alpha}
@@ -36,7 +36,7 @@ Extension packages can write S3 methods for these classes, for example
 \section{Data objects}{
 \tabular{lll}{
    Class \tab Created by \tab Class vector \cr
-   \code{micropraxis_mpd} \tab \code{\link[=micropraxis]{micropraxis()}} \tab \code{c("micropraxis_mpd", "micropraxis")} \cr
+   \code{micropraxis_dataset} \tab \code{\link[=micropraxis]{micropraxis()}} \tab \code{c("micropraxis_dataset", "micropraxis")} \cr
    \code{micropraxis_divnet_community_estimates} \tab \code{\link[=divnet_community_estimates]{divnet_community_estimates()}} \tab \code{c("micropraxis_divnet_community_estimates", "micropraxis_community_estimates", "micropraxis")} \cr
 }
 
@@ -48,9 +48,9 @@ estimates from any method. Test for it to accept all of them.
 \section{Result objects}{
 \tabular{lll}{
    Class \tab Created by \tab Class vector \cr
-   \code{micropraxis_alpha} \tab \code{\link[=shannon]{shannon()}} on an mpd \tab \code{c("micropraxis_alpha", "micropraxis")} \cr
+   \code{micropraxis_alpha} \tab \code{\link[=shannon]{shannon()}} on a dataset \tab \code{c("micropraxis_alpha", "micropraxis")} \cr
    \code{micropraxis_quantified_alpha} \tab \code{\link[=shannon]{shannon()}} on DivNet community estimates \tab \code{c("micropraxis_quantified_alpha", "micropraxis_alpha", "micropraxis")} \cr
-   \code{micropraxis_dissimilarity} \tab \code{\link[=aitchison_distance]{aitchison_distance()}} on an mpd \tab \code{c("micropraxis_dissimilarity", "micropraxis")} \cr
+   \code{micropraxis_dissimilarity} \tab \code{\link[=aitchison_distance]{aitchison_distance()}} on a dataset \tab \code{c("micropraxis_dissimilarity", "micropraxis")} \cr
    \code{micropraxis_quantified_dissimilarity} \tab \code{\link[=aitchison_distance]{aitchison_distance()}} on DivNet community estimates \tab \code{c("micropraxis_quantified_dissimilarity", "micropraxis_dissimilarity", "micropraxis")} \cr
    \code{micropraxis_pca} \tab \code{\link[=pca]{pca()}} \tab \code{c("micropraxis_pca", "micropraxis")} \cr
    \code{micropraxis_permanova} \tab \code{\link[=permanova]{permanova()}} \tab \code{c("micropraxis_permanova", "micropraxis")} \cr
@@ -70,7 +70,7 @@ the quantified class first.
 \tabular{lll}{
    Class \tab Created by \tab Class vector \cr
    \code{micropraxis_provenance} \tab \code{\link[=provenance]{provenance()}} extracts it from any object above \tab \code{c("micropraxis_provenance", "micropraxis")} \cr
-   \code{micropraxis_state} \tab Part of an mpd, describing its transformations so far \tab \code{c("micropraxis_state", "micropraxis")} \cr
+   \code{micropraxis_state} \tab Part of a dataset, describing its transformations so far \tab \code{c("micropraxis_state", "micropraxis")} \cr
 }
 }
 

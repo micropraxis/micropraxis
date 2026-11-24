@@ -74,13 +74,13 @@ phis.default <- function(
 #' @rdname phis
 #' @export
 #'
-phis.micropraxis_mpd <- function(
+phis.micropraxis_dataset <- function(
   x,
   cutoffs,
   permutation_count,
   target_false_discovery_rate
 ) {
-  validate_mpd(x)
+  validate_dataset(x)
   assert_data_type(x, allowed = "clr", call = "phis")
 
   tmp <- counts(x)

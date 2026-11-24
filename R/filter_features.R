@@ -31,8 +31,8 @@ filter_features.default <- function(x, where, drop_empty = TRUE) {
 #' @rdname filter_features
 #' @export
 #'
-filter_features.micropraxis_mpd <- function(x, where, drop_empty = TRUE) {
-  validate_mpd(x)
+filter_features.micropraxis_dataset <- function(x, where, drop_empty = TRUE) {
+  validate_dataset(x)
 
   # TODO: assert data type, and other restrictions
 
@@ -45,14 +45,14 @@ filter_features.micropraxis_mpd <- function(x, where, drop_empty = TRUE) {
       args = list(where = where, drop_empty = drop_empty),
       call = match.call()
     ) |>
-    audit_mpd()
+    audit_dataset()
 }
 
 # Core feature-filtering machinery, shared by filter_features() and
 # select_features(). Owns all the shape/edge-case checking (bad types, wrong
 # length, all-TRUE/all-FALSE, zero-count stuff) and the actual subsetting.
 #
-# Does *not* call validate_mpd()/audit_mpd() or touch
+# Does *not* call validate_dataset()/audit_dataset() or touch
 # provenance. Those stay the responsibility of whichever public generic
 # calls this, since only the caller knows the "real" user-facing argument
 # (e.g. `keep` vs `where`) that should be recorded.
@@ -100,7 +100,7 @@ do_filter_features <- function(x, where, drop_empty) {
   }
 
   # This handles the taxonomy as well
-  filtered_x <- subset_mpd(
+  filtered_x <- subset_dataset(
     x,
     # We don't drop samples here
     keep_samples = rep(TRUE, times = nrow(counts(x))),

@@ -16,7 +16,7 @@ sample_data.default <- function(x) {
 
 #' @rdname sample_data
 #' @export
-sample_data.micropraxis_mpd <- function(x) x$sample_data
+sample_data.micropraxis_dataset <- function(x) x$sample_data
 
 #' @rdname sample_data
 #' @export

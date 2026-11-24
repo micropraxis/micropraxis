@@ -3,17 +3,17 @@
 \name{replace_zeros_cmult_gbm}
 \alias{replace_zeros_cmult_gbm}
 \alias{replace_zeros_cmult_gbm.default}
-\alias{replace_zeros_cmult_gbm.micropraxis_mpd}
+\alias{replace_zeros_cmult_gbm.micropraxis_dataset}
 \title{Compositional multinomial zero replacement}
 \usage{
 replace_zeros_cmult_gbm(x)
 
 \method{replace_zeros_cmult_gbm}{default}(x)
 
-\method{replace_zeros_cmult_gbm}{micropraxis_mpd}(x)
+\method{replace_zeros_cmult_gbm}{micropraxis_dataset}(x)
 }
 \arguments{
-\item{x}{An \code{mpd} object.}
+\item{x}{A micropraxis dataset.}
 }
 \description{
 Uses "GBM" method from zCompositions::cmutlRepl. That is, it picks Dirichlet

@@ -3,14 +3,14 @@
 \name{group_features_by_taxonomy}
 \alias{group_features_by_taxonomy}
 \alias{group_features_by_taxonomy.default}
-\alias{group_features_by_taxonomy.micropraxis_mpd}
+\alias{group_features_by_taxonomy.micropraxis_dataset}
 \title{Group features by taxonomy}
 \usage{
 group_features_by_taxonomy(x, level)
 
 \method{group_features_by_taxonomy}{default}(x, level)
 
-\method{group_features_by_taxonomy}{micropraxis_mpd}(x, level)
+\method{group_features_by_taxonomy}{micropraxis_dataset}(x, level)
 }
 \arguments{
 \item{x}{A \code{micropraxis} object.}

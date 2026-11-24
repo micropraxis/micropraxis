@@ -1,13 +1,13 @@
 # SPDX-License-Identifier: GPL-3.0
 # SPDX-FileCopyrightText: 2026 micropraxis authors
 
-test_that("mpd has correct class hierarchy", {
+test_that("dataset has correct class hierarchy", {
   x <- micropraxis(counts = test_counts(), sample_data = test_sample_data())
-  expect_s3_class(x, "micropraxis_mpd")
+  expect_s3_class(x, "micropraxis_dataset")
   expect_s3_class(x, "micropraxis")
 })
 
-test_that("mpd stores fields correctly", {
+test_that("dataset stores fields correctly", {
   counts <- test_counts()
   sample_data <- test_sample_data()
 
@@ -41,7 +41,7 @@ test_that("it starts the provenance chain", {
 
 # State initialisation -------------------------------------------------------
 
-test_that("mpd initialises data_type to 'counts'", {
+test_that("dataset initialises data_type to 'counts'", {
   x <- micropraxis(counts = test_counts())
   expect_identical(data_type(x), "counts")
 })
@@ -511,14 +511,14 @@ test_that("Rownames are synchronised properly", {
   })
 })
 
-# audit_mpd ------------------------------------------------------------------
+# audit_dataset ------------------------------------------------------------------
 
-test_that("audit_mpd throws internal_error for a malformed object", {
-  # Directly corrupt an mpd object to simulate a package bug.
+test_that("audit_dataset throws internal_error for a malformed object", {
+  # Directly corrupt a dataset to simulate a package bug.
   x <- micropraxis(counts = test_counts())
   x$counts <- "not a matrix"
 
-  expect_error(audit_mpd(x), class = "micropraxis_internal_error")
+  expect_error(audit_dataset(x), class = "micropraxis_internal_error")
 })
 
 # tbh I'm not sure what this entails. If user provides some sample metadata as a
@@ -584,22 +584,22 @@ test_that("data field accessors", {
       count_data <- mpd |> counts()
       count_data[1, 1] <- new_count_1_1
 
-      # Both the counts stored in the mpd object and the one "returned" from the
-      # mpd object are still the same.
+      # Both the counts stored in the dataset and the one "returned" from the
+      # dataset are still the same.
       expect_identical(mpd$counts[1, 1], original_count_1_1)
       expect_identical(count_data[1, 1], new_count_1_1)
     })
   })
 })
 
-describe("check_mpd_fields", {
+describe("check_dataset_fields", {
   it("throws if user tries to manually corrupt a micropraxis object", {
     mpd <- micropraxis(counts = test_counts(), sample_data = test_sample_data())
 
     rownames(mpd$counts) <- rep("AAA", times = nrow(mpd$counts))
 
     expect_error(
-      check_mpd_fields(mpd, stop_fn = stop_assertion),
+      check_dataset_fields(mpd, stop_fn = stop_assertion),
       class = "micropraxis_assertion_error"
     )
   })
@@ -610,7 +610,7 @@ describe("check_mpd_fields", {
     rownames(mpd$sample_data) <- c("other_1", "other_2")
 
     expect_error(
-      check_mpd_fields(mpd, stop_fn = stop_assertion),
+      check_dataset_fields(mpd, stop_fn = stop_assertion),
       regexp = "rownames(sample_data) must be identical to sample_ids",
       fixed = TRUE,
       class = "micropraxis_assertion_error"
@@ -623,7 +623,7 @@ describe("check_mpd_fields", {
     colnames(mpd$counts) <- c("other_1", "other_2", "other_3")
 
     expect_error(
-      check_mpd_fields(mpd, stop_fn = stop_assertion),
+      check_dataset_fields(mpd, stop_fn = stop_assertion),
       regexp = "colnames(counts) must be identical to feature_ids",
       fixed = TRUE,
       class = "micropraxis_assertion_error"
@@ -640,7 +640,7 @@ describe("check_mpd_fields", {
     rownames(mpd$taxonomy) <- c("asv_3", "asv_2", "asv_1")
 
     expect_error(
-      check_mpd_fields(mpd, stop_fn = stop_assertion),
+      check_dataset_fields(mpd, stop_fn = stop_assertion),
       regexp = "rownames(x$taxonomy) must be identical to feature_ids",
       fixed = TRUE,
       class = "micropraxis_assertion_error"
@@ -654,13 +654,13 @@ describe("check_mpd_fields", {
     mpd$feature_ids <- colnames(mpd$counts)
 
     expect_error(
-      object = audit_mpd(mpd),
+      object = audit_dataset(mpd),
       regexp = "counts must contain at least two features",
       class = "micropraxis_internal_error"
     )
   })
 
-  # TODO: would be nice to ensure the check_mpd hits every invariant that we care about...
+  # TODO: would be nice to ensure the check_dataset hits every invariant that we care about...
 })
 
 test_that("taxonomy data can be provided as a matrix", {
@@ -705,7 +705,7 @@ describe("handling count tables with weird dimensions", {
 })
 
 describe("printing", {
-  it("prints a summary of the mpd", {
+  it("prints a summary of the dataset", {
     x <- micropraxis(
       counts = matrix(
         c(10.0, 0.0, 5.0, 3.0, 8.0, 1.0),
@@ -931,13 +931,13 @@ describe("dropping empty samples and features", {
         )
       })
 
-      it("returns an object that passes audit_mpd with the new counts", {
+      it("returns an object that passes audit_dataset with the new counts", {
         x <- micropraxis(
           counts_with_empties(),
           drop_empty_samples = TRUE,
           drop_empty_features = TRUE
         )
-        expect_no_error(audit_mpd(x))
+        expect_no_error(audit_dataset(x))
         expect_equal(object = sample_count(x), expected = 3)
         expect_equal(object = feature_count(x), expected = 3)
       })
@@ -1139,8 +1139,8 @@ describe("dropping empty samples and features", {
     })
   })
 
-  describe("subset_mpd()", {
-    full_mpd <- function() {
+  describe("subset_dataset()", {
+    full_dataset <- function() {
       micropraxis(
         test_counts(),
         sample_data = test_sample_data(),
@@ -1149,8 +1149,8 @@ describe("dropping empty samples and features", {
     }
 
     it("subsets counts, sample_data, taxonomy, and ids consistently", {
-      y <- subset_mpd(
-        full_mpd(),
+      y <- subset_dataset(
+        full_dataset(),
         keep_samples = c(FALSE, TRUE),
         keep_features = c(TRUE, FALSE, TRUE)
       )
@@ -1166,7 +1166,7 @@ describe("dropping empty samples and features", {
 
     it("works with a NULL taxonomy", {
       x <- micropraxis(test_counts(), sample_data = test_sample_data())
-      y <- subset_mpd(
+      y <- subset_dataset(
         x,
         keep_samples = c(TRUE, TRUE),
         keep_features = c(TRUE, FALSE, TRUE)
@@ -1175,9 +1175,9 @@ describe("dropping empty samples and features", {
       expect_equal(object = y$feature_ids, expected = c("asv_1", "asv_3"))
     })
 
-    it("returns an equal mpd for all-TRUE keep vectors", {
-      x <- full_mpd()
-      y <- subset_mpd(
+    it("returns an equal dataset for all-TRUE keep vectors", {
+      x <- full_dataset()
+      y <- subset_dataset(
         x,
         keep_samples = c(TRUE, TRUE),
         keep_features = c(TRUE, TRUE, TRUE)
@@ -1186,8 +1186,8 @@ describe("dropping empty samples and features", {
     })
 
     it("leaves state and provenance unchanged", {
-      x <- full_mpd()
-      y <- subset_mpd(
+      x <- full_dataset()
+      y <- subset_dataset(
         x,
         keep_samples = c(TRUE, TRUE),
         keep_features = c(TRUE, FALSE, TRUE)

@@ -25,7 +25,7 @@ feature_count.default <- function(x) {
 #' @rdname feature_count
 #' @export
 #'
-feature_count.micropraxis_mpd <- function(x) {
+feature_count.micropraxis_dataset <- function(x) {
   ncol(counts(x))
 }
 

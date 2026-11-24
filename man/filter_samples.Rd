@@ -3,14 +3,14 @@
 \name{filter_samples}
 \alias{filter_samples}
 \alias{filter_samples.default}
-\alias{filter_samples.micropraxis_mpd}
+\alias{filter_samples.micropraxis_dataset}
 \title{Filter samples}
 \usage{
 filter_samples(x, where, drop_empty = TRUE)
 
 \method{filter_samples}{default}(x, where, drop_empty = TRUE)
 
-\method{filter_samples}{micropraxis_mpd}(x, where, drop_empty = TRUE)
+\method{filter_samples}{micropraxis_dataset}(x, where, drop_empty = TRUE)
 }
 \arguments{
 \item{x}{An object}

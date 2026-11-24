@@ -3,7 +3,7 @@
 \name{shannon}
 \alias{shannon}
 \alias{shannon.default}
-\alias{shannon.micropraxis_mpd}
+\alias{shannon.micropraxis_dataset}
 \alias{shannon.micropraxis_divnet_community_estimates}
 \title{Shannon diversity index}
 \usage{
@@ -11,7 +11,7 @@ shannon(x, base)
 
 \method{shannon}{default}(x, base)
 
-\method{shannon}{micropraxis_mpd}(x, base)
+\method{shannon}{micropraxis_dataset}(x, base)
 
 \method{shannon}{micropraxis_divnet_community_estimates}(x, base)
 }

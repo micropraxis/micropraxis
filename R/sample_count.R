@@ -25,7 +25,7 @@ sample_count.default <- function(x) {
 #' @rdname sample_count
 #' @export
 #'
-sample_count.micropraxis_mpd <- function(x) {
+sample_count.micropraxis_dataset <- function(x) {
   nrow(counts(x))
 }
 

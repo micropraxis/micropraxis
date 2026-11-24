@@ -24,7 +24,7 @@
 #'
 #' | Class | Created by | Class vector |
 #' |---|---|---|
-#' | `micropraxis_mpd` | [micropraxis()] | `c("micropraxis_mpd", "micropraxis")` |
+#' | `micropraxis_dataset` | [micropraxis()] | `c("micropraxis_dataset", "micropraxis")` |
 #' | `micropraxis_divnet_community_estimates` | [divnet_community_estimates()] | `c("micropraxis_divnet_community_estimates", "micropraxis_community_estimates", "micropraxis")` |
 #'
 #' `micropraxis_community_estimates` is the parent class of community
@@ -34,9 +34,9 @@
 #'
 #' | Class | Created by | Class vector |
 #' |---|---|---|
-#' | `micropraxis_alpha` | [shannon()] on an mpd | `c("micropraxis_alpha", "micropraxis")` |
+#' | `micropraxis_alpha` | [shannon()] on a dataset | `c("micropraxis_alpha", "micropraxis")` |
 #' | `micropraxis_quantified_alpha` | [shannon()] on DivNet community estimates | `c("micropraxis_quantified_alpha", "micropraxis_alpha", "micropraxis")` |
-#' | `micropraxis_dissimilarity` | [aitchison_distance()] on an mpd | `c("micropraxis_dissimilarity", "micropraxis")` |
+#' | `micropraxis_dissimilarity` | [aitchison_distance()] on a dataset | `c("micropraxis_dissimilarity", "micropraxis")` |
 #' | `micropraxis_quantified_dissimilarity` | [aitchison_distance()] on DivNet community estimates | `c("micropraxis_quantified_dissimilarity", "micropraxis_dissimilarity", "micropraxis")` |
 #' | `micropraxis_pca` | [pca()] | `c("micropraxis_pca", "micropraxis")` |
 #' | `micropraxis_permanova` | [permanova()] | `c("micropraxis_permanova", "micropraxis")` |
@@ -54,14 +54,14 @@
 #' | Class | Created by | Class vector |
 #' |---|---|---|
 #' | `micropraxis_provenance` | [provenance()] extracts it from any object above | `c("micropraxis_provenance", "micropraxis")` |
-#' | `micropraxis_state` | Part of an mpd, describing its transformations so far | `c("micropraxis_state", "micropraxis")` |
+#' | `micropraxis_state` | Part of a dataset, describing its transformations so far | `c("micropraxis_state", "micropraxis")` |
 #'
 #' @section Conditions:
 #' Errors, warnings and messages have their own classes, which don't end in
 #' `micropraxis`. See [micropraxis_conditions].
 #'
 #' @name micropraxis_classes
-#' @aliases micropraxis_mpd micropraxis_community_estimates
+#' @aliases micropraxis_dataset micropraxis_community_estimates
 #'   micropraxis_divnet_community_estimates micropraxis_alpha
 #'   micropraxis_quantified_alpha micropraxis_dissimilarity
 #'   micropraxis_quantified_dissimilarity micropraxis_pca micropraxis_permanova

@@ -2,13 +2,13 @@
 % Please edit documentation in R/clr.R
 \name{clr}
 \alias{clr}
-\alias{clr.micropraxis_mpd}
+\alias{clr.micropraxis_dataset}
 \alias{clr.micropraxis_community_estimates}
 \title{CLR transform}
 \usage{
 clr(x, base)
 
-\method{clr}{micropraxis_mpd}(x, base)
+\method{clr}{micropraxis_dataset}(x, base)
 
 \method{clr}{micropraxis_community_estimates}(x, base)
 }

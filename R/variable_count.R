@@ -25,7 +25,7 @@ variable_count.default <- function(x) {
 #' @rdname variable_count
 #' @export
 #'
-variable_count.micropraxis_mpd <- function(x) {
+variable_count.micropraxis_dataset <- function(x) {
   ncol(sample_data(x))
 }
 

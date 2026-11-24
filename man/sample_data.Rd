@@ -3,7 +3,7 @@
 \name{sample_data}
 \alias{sample_data}
 \alias{sample_data.default}
-\alias{sample_data.micropraxis_mpd}
+\alias{sample_data.micropraxis_dataset}
 \alias{sample_data.micropraxis_community_estimates}
 \title{Extract or replace sample data}
 \usage{
@@ -11,7 +11,7 @@ sample_data(x)
 
 \method{sample_data}{default}(x)
 
-\method{sample_data}{micropraxis_mpd}(x)
+\method{sample_data}{micropraxis_dataset}(x)
 
 \method{sample_data}{micropraxis_community_estimates}(x)
 }

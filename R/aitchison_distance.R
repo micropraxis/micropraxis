@@ -9,7 +9,7 @@
 #'
 #' `d(x, y) = sqrt(sum((clr(x) - clr(y))^2))`
 #'
-#' The `mpd` object must have CLR-transformed counts applied via
+#' The dataset must have CLR-transformed counts applied via
 #' [micropraxis::clr()] before calling this function.
 #'
 #' @param x An object with `data_type` `"clr"`.
@@ -35,8 +35,8 @@ aitchison_distance.default <- function(x) {
 
 #' @rdname aitchison_distance
 #' @export
-aitchison_distance.micropraxis_mpd <- function(x) {
-  validate_mpd(x)
+aitchison_distance.micropraxis_dataset <- function(x) {
+  validate_dataset(x)
 
   assert_data_type(x, allowed = "clr", call = "aitchison_distance")
 
@@ -63,7 +63,7 @@ aitchison_distance.micropraxis_divnet_community_estimates <- function(x) {
 }
 
 # Raw pairwise Aitchison distance calculation for a single sample-by-feature
-# matrix of CLR-transformed values. Ignores mpd machinery entirely.
+# matrix of CLR-transformed values. Ignores dataset machinery entirely.
 do_aitchison_distance <- function(sample_by_feature_matrix) {
   as.matrix(stats::dist(sample_by_feature_matrix, method = "euclidean"))
 }
@@ -76,7 +76,7 @@ replicate_distances <- function(x) {
 
 # Assembles the final dissimilarity object from precomputed main
 # and per-replicate distance matrices, handling variance, naming, and
-# provenance -- the mpd-aware machinery shared by both dispatch methods.
+# provenance -- the dataset-aware machinery shared by both dispatch methods.
 assemble_aitchison_distance_estimate <- function(
   x,
   main_distances,
@@ -112,7 +112,7 @@ assemble_aitchison_distance_estimate <- function(
 
 # Assembles the final dissimilarity object from precomputed main
 # and per-replicate distance matrices, handling variance, naming, and
-# provenance -- the mpd-aware machinery shared by both dispatch methods.
+# provenance -- the dataset-aware machinery shared by both dispatch methods.
 assemble_aitchison_distance <- function(x, main_distances) {
   # dist() should preserve the row names in Labels attr, and as.matrix, should
   # preserve those too. Given that, this should be redundant, but let's be

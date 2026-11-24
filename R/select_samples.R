@@ -32,8 +32,8 @@ select_samples.default <- function(x, keep, drop_empty = TRUE) {
 #' @rdname select_samples
 #' @export
 #'
-select_samples.micropraxis_mpd <- function(x, keep, drop_empty = TRUE) {
-  validate_mpd(x)
+select_samples.micropraxis_dataset <- function(x, keep, drop_empty = TRUE) {
+  validate_dataset(x)
 
   if (is.function(keep)) {
     stop_assertion(
@@ -92,5 +92,5 @@ select_samples.micropraxis_mpd <- function(x, keep, drop_empty = TRUE) {
       args = list(keep = keep, drop_empty = drop_empty),
       call = match.call()
     ) |>
-    audit_mpd()
+    audit_dataset()
 }

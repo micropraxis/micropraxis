@@ -3,7 +3,7 @@
 
 describe("proportion_explained", {
   it("returns the proportion_explained field of a PCA result", {
-    result <- test_mpd_clr() |> pca()
+    result <- test_dataset_clr() |> pca()
 
     expect_identical(
       object = proportion_explained(result),

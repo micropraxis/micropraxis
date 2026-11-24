@@ -1,8 +1,8 @@
 # SPDX-License-Identifier: GPL-3.0
 # SPDX-FileCopyrightText: 2026 micropraxis authors
 
-# Internal `mpd` object constructor. Does no validation.
-new_mpd <- function(
+# Internal dataset constructor. Does no validation.
+new_dataset <- function(
   counts,
   sample_data,
   taxonomy,
@@ -23,18 +23,18 @@ new_mpd <- function(
       state = state,
       provenance = provenance
     ),
-    class = c("micropraxis_mpd", "micropraxis")
+    class = c("micropraxis_dataset", "micropraxis")
   )
 }
 
-# Internal helper that subsets an mpd by sample and feature, keeping counts,
+# Internal helper that subsets a dataset by sample and feature, keeping counts,
 # sample_data, taxonomy, and the stored IDs consistent. `keep_samples` and
 # `keep_features` are full-length logical vectors (all TRUE for a margin that is
 # not being subset). Callers own all validation of the vectors and any
 # empty-margin policy. State and provenance are left untouched.
 #
 # Precondition: taxonomy rows are in the same order as the feature IDs.
-subset_mpd <- function(x, keep_samples, keep_features) {
+subset_dataset <- function(x, keep_samples, keep_features) {
   filtered_counts <- x$counts[keep_samples, keep_features, drop = FALSE]
 
   filtered_x <- x
@@ -60,21 +60,21 @@ subset_mpd <- function(x, keep_samples, keep_features) {
   filtered_x
 }
 
-is_mpd <- function(x) inherits(x, "micropraxis_mpd")
+is_dataset <- function(x) inherits(x, "micropraxis_dataset")
 
 is_micropraxis <- function(x) inherits(x, "micropraxis")
 
-#' Print method for `micropraxis_mpd` objects.
+#' Print method for `micropraxis_dataset` objects.
 #'
-#' @param x A `micropraxis_mpd` object.
+#' @param x A `micropraxis_dataset` object.
 #' @param ... Additional arguments passed to `print()`.
 #'
 #' @rdname print
 #' @export
 #'
-print.micropraxis_mpd <- function(x, ...) {
+print.micropraxis_dataset <- function(x, ...) {
   cat(
-    "A micropraxis_mpd object:\n",
+    "A micropraxis dataset:\n",
     # Data message
     "     count data -- ",
     sample_count(x),
@@ -95,7 +95,7 @@ print.micropraxis_mpd <- function(x, ...) {
 
 #' @rdname provenance
 #' @export
-provenance.micropraxis_mpd <- function(x) x$provenance
+provenance.micropraxis_dataset <- function(x) x$provenance
 
 check_taxonomy_table <- function(taxonomy, stop_fn) {
   if (is.null(taxonomy)) {
@@ -124,7 +124,7 @@ check_taxonomy_table <- function(taxonomy, stop_fn) {
 }
 
 
-# Shared invariant checks for mpd objects. stop_fn is called with a single
+# Shared invariant checks for datasets. stop_fn is called with a single
 # message string; callers pass stop_assertion (user context) or stop_internal
 # (post-transform audit context) to control which error class is thrown.
 #
@@ -133,11 +133,11 @@ check_taxonomy_table <- function(taxonomy, stop_fn) {
 # think they did something wrong if it is an internal error.
 #
 # TODO: we want to collect all errors and show them all to the user
-check_mpd_fields <- function(x, stop_fn) {
+check_dataset_fields <- function(x, stop_fn) {
   # TODO: need to check the taxonomy table
 
-  if (!is_mpd(x)) {
-    stop_fn("x must be a micropraxis_mpd object")
+  if (!is_dataset(x)) {
+    stop_fn("x must be a micropraxis_dataset object")
   }
 
   counts <- x$counts
@@ -271,8 +271,8 @@ check_mpd_fields <- function(x, stop_fn) {
 #
 # That is, the user has provided data that triggers one of these errors, so show
 # them an assertion error.
-validate_mpd <- function(x) {
-  check_mpd_fields(x, stop_fn = stop_assertion)
+validate_dataset <- function(x) {
+  check_dataset_fields(x, stop_fn = stop_assertion)
 }
 
 # Called at the end of transform functions to verify the package produced a
@@ -280,8 +280,8 @@ validate_mpd <- function(x) {
 #
 # That is, we the package developers have made some mistake, or something else
 # unexpected has happened, so show the users an internal error.
-audit_mpd <- function(x) {
-  check_mpd_fields(x, stop_fn = stop_internal)
+audit_dataset <- function(x) {
+  check_dataset_fields(x, stop_fn = stop_internal)
 }
 
 
@@ -315,10 +315,10 @@ describe_empty_ids <- function(kind, ids, argument, shown = 10) {
   )
 }
 
-#' Constructor for micropraxis `mpd` objects.
+#' Constructor for micropraxis datasets.
 #'
-#' Creates a validated `mpd` object. `counts` must have row names (sample IDs)
-#' and column names (feature IDs). If supplied, `sample_data`, must describe the
+#' Creates a validated micropraxis dataset. `counts` must have row names
+#' (sample IDs) and column names (feature IDs). If supplied, `sample_data`, must describe the
 #' same samples as are present in `counts`. The rows of `sample_data` will be
 #' reordered, with a message, to match the ordering in `coutns`. The `taxonomy`
 #' data is handled the same way: its row names (feature IDs) must match the
@@ -356,7 +356,7 @@ describe_empty_ids <- function(kind, ids, argument, shown = 10) {
 #' Dropped samples and features are not yet listed in provenance, but the
 #' recorded call and the original (pre-drop) inputs are.
 #'
-#' @return An object of class `c("micropraxis_mpd", "micropraxis")`. See
+#' @return An object of class `c("micropraxis_dataset", "micropraxis")`. See
 #'   [micropraxis_classes].
 #'
 #' @export
@@ -456,7 +456,7 @@ micropraxis <- function(
   # Taxonomy rows are features, so they are aligned to the counts columns the
   # same way sample_data rows are aligned to the counts rows. Doing it here,
   # before any dropping, also guarantees the positional subsetting in
-  # subset_mpd() can never misalign taxonomy and features.
+  # subset_dataset() can never misalign taxonomy and features.
   if (!is.null(taxonomy)) {
     if (is.null(rownames(taxonomy))) {
       stop_assertion(
@@ -596,7 +596,7 @@ micropraxis <- function(
   ) |>
     audit_state()
 
-  result <- new_mpd(
+  result <- new_dataset(
     counts = counts,
     sample_data = sample_data,
     taxonomy = taxonomy,
@@ -620,10 +620,10 @@ micropraxis <- function(
       )
   )
 
-  # Provenance above holds the original, pre-drop inputs; subset_mpd() leaves
-  # provenance untouched.
+  # Provenance above holds the original, pre-drop inputs; subset_dataset()
+  # leaves provenance untouched.
   if (drop_anything) {
-    result <- subset_mpd(
+    result <- subset_dataset(
       result,
       keep_samples = keep_samples,
       keep_features = keep_features
@@ -631,8 +631,8 @@ micropraxis <- function(
   }
 
   # Normally we call audit_blah at the end of pipelines, but since this one is
-  # the "original" construction of the mpd object, it is taking all user data,
+  # the "original" construction of the dataset, it is taking all user data,
   # so any errors (other than bugs) are ones that come from bad user data. And
   # so, we use the validate rather than the audit.
-  result |> validate_mpd()
+  result |> validate_dataset()
 }

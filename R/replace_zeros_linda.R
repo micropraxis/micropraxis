@@ -24,10 +24,10 @@
 #' less powerful than pseudocount when library size was not correlated with the
 #' covariate of interest.
 #'
-#' @param x An `mpd` object with data type `"counts"` that contains at
+#' @param x A micropraxis dataset with data type `"counts"` that contains at
 #'   least one zero.
 #'
-#' @return The input `mpd` object with zeros replaced in the count
+#' @return The input dataset with zeros replaced in the count
 #'   matrix and a `"replace_zeros_linda"` step appended to the audit
 #'   log.
 #'
@@ -51,8 +51,8 @@ replace_zeros_linda.default <- function(x) {
 
 #' @rdname replace_zeros_linda
 #' @export
-replace_zeros_linda.micropraxis_mpd <- function(x) {
-  validate_mpd(x)
+replace_zeros_linda.micropraxis_dataset <- function(x) {
+  validate_dataset(x)
 
   assert_data_type(x, allowed = "counts", call = "replace_zeros_pseudocount")
   assert_zeros_present(x, call = "replace_zeros_pseudocount")
@@ -69,7 +69,7 @@ replace_zeros_linda.micropraxis_mpd <- function(x) {
   # TRUE: go through the access functions
   x$state$user_replaced_zeros <- TRUE
 
-  audit_mpd(x)
+  audit_dataset(x)
 }
 
 do_replace_zeros_linda <- function(sample_by_feature_counts) {

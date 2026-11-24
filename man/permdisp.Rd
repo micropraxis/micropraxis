@@ -3,14 +3,14 @@
 \name{permdisp}
 \alias{permdisp}
 \alias{permdisp.default}
-\alias{permdisp.micropraxis_mpd}
+\alias{permdisp.micropraxis_dataset}
 \title{PERMDISP: Test for Homogeneity of Multivariate Groups Disperisons}
 \usage{
 permdisp(x, grouping_variable, permutation_count, ordination_max_dimensions)
 
 \method{permdisp}{default}(x, grouping_variable, permutation_count, ordination_max_dimensions)
 
-\method{permdisp}{micropraxis_mpd}(x, grouping_variable, permutation_count, ordination_max_dimensions)
+\method{permdisp}{micropraxis_dataset}(x, grouping_variable, permutation_count, ordination_max_dimensions)
 }
 \arguments{
 \item{x}{An object}

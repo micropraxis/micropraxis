@@ -21,7 +21,7 @@ describe("sample_count getters", {
     )
   )
 
-  it("works for micropraxis_mpd objects", {
+  it("works for micropraxis_dataset objects", {
     expect_equal(sample_count(x), nsamples)
   })
 

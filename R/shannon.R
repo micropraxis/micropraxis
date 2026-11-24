@@ -36,8 +36,8 @@ shannon.default <- function(x, base) {
 
 #' @rdname shannon
 #' @export
-shannon.micropraxis_mpd <- function(x, base) {
-  validate_mpd(x)
+shannon.micropraxis_dataset <- function(x, base) {
+  validate_dataset(x)
   assert_data_type(
     x,
     allowed = c("counts", "proportions"),

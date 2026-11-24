@@ -3,14 +3,14 @@
 \name{winsorize}
 \alias{winsorize}
 \alias{winsorize.default}
-\alias{winsorize.micropraxis_mpd}
+\alias{winsorize.micropraxis_dataset}
 \title{Apply Winsorization to the data}
 \usage{
 winsorize(x, outlier_percentage)
 
 \method{winsorize}{default}(x, outlier_percentage)
 
-\method{winsorize}{micropraxis_mpd}(x, outlier_percentage)
+\method{winsorize}{micropraxis_dataset}(x, outlier_percentage)
 }
 \arguments{
 \item{x}{An object}

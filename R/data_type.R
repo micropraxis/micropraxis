@@ -17,7 +17,7 @@ data_type.micropraxis_community_estimates <- function(x) {
 
 #' @rdname data_type
 #' @export
-data_type.micropraxis_mpd <- function(x) x$state$data_type
+data_type.micropraxis_dataset <- function(x) x$state$data_type
 
 #' @rdname data_type
 #' @export
@@ -26,7 +26,7 @@ data_type.micropraxis_state <- function(x) x$data_type
 
 # Throws state error if x$state$data_type is not in `allowed`.
 # Throws internal_error if x$state$data_type is NULL, which indicates
-# the mpd was constructed without state initialisation.
+# the dataset was constructed without state initialisation.
 assert_data_type <- function(x, allowed, call) {
   current <- data_type(x)
 

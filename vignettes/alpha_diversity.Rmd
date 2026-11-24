@@ -43,10 +43,10 @@ elapsed_time <- function(ts) {
 }
 ```
 
-Create a micropraxis data object (`mpd`) from the example data.
+Create a micropraxis dataset from the example data.
 
-```{r create_mpd}
-mpd <- micropraxis(
+```{r create_dataset}
+dataset <- micropraxis(
   counts = micropraxis::moving_pictures$counts[, 1:100],
   sample_data = micropraxis::moving_pictures$sample_data
 )
@@ -63,7 +63,7 @@ This should take a few moments.
 ```{r run_community_estimates}
 ts <- Sys.time()
 community_estimates <- divnet_community_estimates(
-  x = mpd,
+  x = dataset,
   formula = ~BodySite,
   base_taxa_index = 1,
   em_iterations = 10,
@@ -97,7 +97,7 @@ A better visualization for this would show the estimated diversity for only thos
 For comparison, you can also calculate the Shannon index directly on the observed counts, without modeling the community first.
 
 ```{r}
-shannon <- shannon(x = mpd, base = exp(1))
+shannon <- shannon(x = dataset, base = exp(1))
 plot(
   shannon$values,
   xlab = "Sample",

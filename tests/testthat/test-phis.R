@@ -13,7 +13,7 @@ describe("phis", {
     cutoffs <- seq(from = 0.01, to = 1, by = 0.01)
     names(cutoffs) <- cutoffs
 
-    it("gives correct class when running on micropraxis mpd objects", {
+    it("gives correct class when running on micropraxis datasets", {
       x <- x |>
         replace_zeros_pseudocount(0.5) |>
         clr(base = exp(1)) |>
@@ -32,14 +32,14 @@ describe("phis", {
       dimnames = list(c("sample_1", "sample_2"), c("asv_1", "asv_2", "asv_3"))
     )
     mpd <- micropraxis(counts = counts)
-    clr_mpd <- mpd |> clr(base = 2)
+    clr_dataset <- mpd |> clr(base = 2)
     cutoffs <- c("0.5" = 0.5)
 
     it("requires a positive whole-number permutation count", {
       for (invalid_count in list(0, 1.5, NA_real_, Inf)) {
         expect_error(
           phis(
-            clr_mpd,
+            clr_dataset,
             cutoffs = cutoffs,
             permutation_count = invalid_count,
             target_false_discovery_rate = 0.1
@@ -104,7 +104,7 @@ describe("phis", {
 
 describe("phis cutoff ordering", {
   # Keep the CLR input fixed so only the cutoff order varies.
-  x <- test_mpd_clr()
+  x <- test_dataset_clr()
 
   it("rejects decreasing cutoffs", {
     cutoff_values <- c(1, 0.5, 0.1)

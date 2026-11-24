@@ -16,4 +16,4 @@ taxonomy.default <- function(x) {
 
 #' @rdname taxonomy
 #' @export
-taxonomy.micropraxis_mpd <- function(x) x$taxonomy
+taxonomy.micropraxis_dataset <- function(x) x$taxonomy

@@ -2,7 +2,7 @@
 # SPDX-FileCopyrightText: 2026 micropraxis authors
 
 test_that("clr works", {
-  test_that("clr on mpd objects works", {
+  test_that("clr on datasets works", {
     # State guards ---------------------------------------------------------------
 
     test_that("clr throws state_error when zeros exist and have not been replaced", {
@@ -36,7 +36,7 @@ test_that("clr works", {
     })
 
     test_that("clr throws state_error when data is already CLR-transformed", {
-      x <- test_mpd_clr()
+      x <- test_dataset_clr()
 
       expect_error(clr(x, base = 2), class = "micropraxis_state_error")
     })
@@ -44,7 +44,7 @@ test_that("clr works", {
     # State mutations ------------------------------------------------------------
 
     test_that("clr sets data_type to 'clr'", {
-      x <- test_mpd_clr()
+      x <- test_dataset_clr()
 
       expect_identical(data_type(x), "clr")
     })
@@ -324,7 +324,7 @@ describe("handling count tables of all dimensions", {
       )
     )
 
-    it("works okay with clr on mpd objects", {
+    it("works okay with clr on datasets", {
       result <- micropraxis(counts) |> clr(base = 2)
 
       expect_equal(sample_count(result), 5)

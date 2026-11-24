@@ -3,21 +3,21 @@
 \name{replace_zeros_linda}
 \alias{replace_zeros_linda}
 \alias{replace_zeros_linda.default}
-\alias{replace_zeros_linda.micropraxis_mpd}
+\alias{replace_zeros_linda.micropraxis_dataset}
 \title{Replace zeros using LinDA's imputation method}
 \usage{
 replace_zeros_linda(x)
 
 \method{replace_zeros_linda}{default}(x)
 
-\method{replace_zeros_linda}{micropraxis_mpd}(x)
+\method{replace_zeros_linda}{micropraxis_dataset}(x)
 }
 \arguments{
-\item{x}{An \code{mpd} object with data type \code{"counts"} that contains at
+\item{x}{A micropraxis dataset with data type \code{"counts"} that contains at
 least one zero.}
 }
 \value{
-The input \code{mpd} object with zeros replaced in the count
+The input dataset with zeros replaced in the count
 matrix and a \code{"replace_zeros_linda"} step appended to the audit
 log.
 }

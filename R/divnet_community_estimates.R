@@ -3,7 +3,7 @@
 
 #' Generate community estimates using DivNet
 #'
-#' @param x An `mpd` object
+#' @param x A micropraxis dataset
 #'
 #' @param formula A formula object specifying covariates
 #'
@@ -69,7 +69,7 @@ divnet_community_estimates.default <- function(
 
 #' @rdname divnet_community_estimates
 #' @export
-divnet_community_estimates.micropraxis_mpd <- function(
+divnet_community_estimates.micropraxis_dataset <- function(
   x,
   formula,
   base_taxa_index,
@@ -81,7 +81,7 @@ divnet_community_estimates.micropraxis_mpd <- function(
   zero_replacement_value,
   bootstrap_replicates
 ) {
-  validate_mpd(x)
+  validate_dataset(x)
 
   assert_data_type(
     x,

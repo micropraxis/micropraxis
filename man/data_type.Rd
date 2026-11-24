@@ -3,7 +3,7 @@
 \name{data_type}
 \alias{data_type}
 \alias{data_type.micropraxis_community_estimates}
-\alias{data_type.micropraxis_mpd}
+\alias{data_type.micropraxis_dataset}
 \alias{data_type.micropraxis_state}
 \title{Extract data type}
 \usage{
@@ -11,7 +11,7 @@ data_type(x)
 
 \method{data_type}{micropraxis_community_estimates}(x)
 
-\method{data_type}{micropraxis_mpd}(x)
+\method{data_type}{micropraxis_dataset}(x)
 
 \method{data_type}{micropraxis_state}(x)
 }

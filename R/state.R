@@ -136,7 +136,7 @@ audit_state <- function(x) {
 
 # TODO: worth writing a comment or two about what "stop" is (ie the function)
 
-# TODO: slightly confusing that these assertions work on the mpd object and not the state object. Probably should make them all work on the state object.
+# TODO: slightly confusing that these assertions work on the dataset and not the state object. Probably should make them all work on the state object.
 
 assert_zeros_absent <- function(x, call) {
   if (isTRUE(has_zeros(x$counts))) {

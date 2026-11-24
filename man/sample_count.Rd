@@ -3,7 +3,7 @@
 \name{sample_count}
 \alias{sample_count}
 \alias{sample_count.default}
-\alias{sample_count.micropraxis_mpd}
+\alias{sample_count.micropraxis_dataset}
 \alias{sample_count.micropraxis_community_estimates}
 \title{Return the number of samples an object contains}
 \usage{
@@ -11,7 +11,7 @@ sample_count(x)
 
 \method{sample_count}{default}(x)
 
-\method{sample_count}{micropraxis_mpd}(x)
+\method{sample_count}{micropraxis_dataset}(x)
 
 \method{sample_count}{micropraxis_community_estimates}(x)
 }

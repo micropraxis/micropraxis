@@ -3,7 +3,7 @@
 \name{add_step}
 \alias{add_step}
 \alias{add_step.default}
-\alias{add_step.micropraxis_mpd}
+\alias{add_step.micropraxis_dataset}
 \alias{add_step.micropraxis_divnet_community_estimates}
 \title{Add a step to the provenance}
 \usage{
@@ -11,7 +11,7 @@ add_step(x, step, args, call)
 
 \method{add_step}{default}(x, step, args, call)
 
-\method{add_step}{micropraxis_mpd}(x, step, args, call)
+\method{add_step}{micropraxis_dataset}(x, step, args, call)
 
 \method{add_step}{micropraxis_divnet_community_estimates}(x, step, args, call)
 }

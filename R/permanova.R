@@ -52,12 +52,12 @@ permanova.default <- function(x, grouping_variable, permutation_count) {
 #' @rdname permanova
 #' @export
 #'
-permanova.micropraxis_mpd <- function(
+permanova.micropraxis_dataset <- function(
   x,
   grouping_variable,
   permutation_count
 ) {
-  validate_mpd(x)
+  validate_dataset(x)
 
   # TODO: I think this should only be Aitchison distance, so require CLR values here.
   assert_data_type(x, allowed = "clr", call = "permanova")

@@ -3,7 +3,7 @@
 \name{variable_count}
 \alias{variable_count}
 \alias{variable_count.default}
-\alias{variable_count.micropraxis_mpd}
+\alias{variable_count.micropraxis_dataset}
 \alias{variable_count.micropraxis_community_estimates}
 \title{Return the number of variables in an object's sample data}
 \usage{
@@ -11,7 +11,7 @@ variable_count(x)
 
 \method{variable_count}{default}(x)
 
-\method{variable_count}{micropraxis_mpd}(x)
+\method{variable_count}{micropraxis_dataset}(x)
 
 \method{variable_count}{micropraxis_community_estimates}(x)
 }

@@ -3,17 +3,17 @@
 \name{linda}
 \alias{linda}
 \alias{linda.default}
-\alias{linda.micropraxis_mpd}
+\alias{linda.micropraxis_dataset}
 \title{Linear (Lin) model for differential abundance (DA) analysis}
 \usage{
 linda(x, fixed_effects, random_effects = NULL, p_adjustment_method = "BH")
 
 \method{linda}{default}(x, fixed_effects, random_effects = NULL, p_adjustment_method = "BH")
 
-\method{linda}{micropraxis_mpd}(x, fixed_effects, random_effects = NULL, p_adjustment_method = "BH")
+\method{linda}{micropraxis_dataset}(x, fixed_effects, random_effects = NULL, p_adjustment_method = "BH")
 }
 \arguments{
-\item{x}{An \code{mpd} object}
+\item{x}{A micropraxis dataset}
 
 \item{fixed_effects}{A one-sided formula specifying the fixed effects of the
 model, such as \code{~ Day + Dose}.}

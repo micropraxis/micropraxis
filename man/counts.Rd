@@ -3,14 +3,14 @@
 \name{counts}
 \alias{counts}
 \alias{counts.default}
-\alias{counts.micropraxis_mpd}
+\alias{counts.micropraxis_dataset}
 \title{Extract or replace the counts matrix}
 \usage{
 counts(x)
 
 \method{counts}{default}(x)
 
-\method{counts}{micropraxis_mpd}(x)
+\method{counts}{micropraxis_dataset}(x)
 }
 \arguments{
 \item{x}{An object from which to extract a counts matrix.}

@@ -181,7 +181,7 @@ describe("as.data.frame for PCA results", {
   })
 
   it("matches the scores of a PCA run on real data", {
-    result <- test_mpd_clr() |> pca()
+    result <- test_dataset_clr() |> pca()
 
     df <- as.data.frame(result)
     scores <- as.matrix(df[, -1, drop = FALSE])

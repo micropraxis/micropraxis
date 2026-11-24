@@ -1,7 +1,7 @@
-describe("log_base on mpd objects", {
+describe("log_base on datasets", {
   x <- micropraxis(counts = test_counts(), sample_data = test_sample_data())
 
-  it("returns NULL on a fresh mpd object", {
+  it("returns NULL on a fresh dataset", {
     expect_null(log_base(x))
     expect_null(log_base(x$state))
   })

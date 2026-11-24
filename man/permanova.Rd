@@ -3,14 +3,14 @@
 \name{permanova}
 \alias{permanova}
 \alias{permanova.default}
-\alias{permanova.micropraxis_mpd}
+\alias{permanova.micropraxis_dataset}
 \title{PERMANOVA: Permutational Multivariate Analysis of Variance}
 \usage{
 permanova(x, grouping_variable, permutation_count)
 
 \method{permanova}{default}(x, grouping_variable, permutation_count)
 
-\method{permanova}{micropraxis_mpd}(x, grouping_variable, permutation_count)
+\method{permanova}{micropraxis_dataset}(x, grouping_variable, permutation_count)
 }
 \arguments{
 \item{x}{An object}

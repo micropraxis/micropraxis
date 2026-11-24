@@ -3,18 +3,18 @@
 \name{pca}
 \alias{pca}
 \alias{pca.default}
-\alias{pca.micropraxis_mpd}
+\alias{pca.micropraxis_dataset}
 \title{PCA -- Principal Component Analysis}
 \usage{
 pca(x)
 
 \method{pca}{default}(x)
 
-\method{pca}{micropraxis_mpd}(x)
+\method{pca}{micropraxis_dataset}(x)
 }
 \arguments{
-\item{x}{An object to analyze. Must be a \code{micropraxis_mpd} with the \code{"clr"}
-data type.}
+\item{x}{An object to analyze. Must be a \code{micropraxis_dataset} with the
+\code{"clr"} data type.}
 }
 \value{
 A \code{micropraxis_pca} object holding the principal component scores

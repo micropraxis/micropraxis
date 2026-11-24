@@ -3,14 +3,14 @@
 \name{select_features}
 \alias{select_features}
 \alias{select_features.default}
-\alias{select_features.micropraxis_mpd}
+\alias{select_features.micropraxis_dataset}
 \title{Select features}
 \usage{
 select_features(x, keep, drop_empty = TRUE)
 
 \method{select_features}{default}(x, keep, drop_empty = TRUE)
 
-\method{select_features}{micropraxis_mpd}(x, keep, drop_empty = TRUE)
+\method{select_features}{micropraxis_dataset}(x, keep, drop_empty = TRUE)
 }
 \arguments{
 \item{x}{An object}

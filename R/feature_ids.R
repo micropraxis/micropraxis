@@ -19,7 +19,7 @@ feature_ids.default <- function(x) {
 
 #' @rdname feature_ids
 #' @export
-feature_ids.micropraxis_mpd <- function(x) x$feature_ids
+feature_ids.micropraxis_dataset <- function(x) x$feature_ids
 
 #' @rdname feature_ids
 #' @export

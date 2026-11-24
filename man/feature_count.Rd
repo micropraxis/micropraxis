@@ -3,7 +3,7 @@
 \name{feature_count}
 \alias{feature_count}
 \alias{feature_count.default}
-\alias{feature_count.micropraxis_mpd}
+\alias{feature_count.micropraxis_dataset}
 \alias{feature_count.micropraxis_community_estimates}
 \title{Return the number of features an object contains}
 \usage{
@@ -11,7 +11,7 @@ feature_count(x)
 
 \method{feature_count}{default}(x)
 
-\method{feature_count}{micropraxis_mpd}(x)
+\method{feature_count}{micropraxis_dataset}(x)
 
 \method{feature_count}{micropraxis_community_estimates}(x)
 }

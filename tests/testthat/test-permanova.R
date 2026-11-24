@@ -2,7 +2,7 @@
 # SPDX-FileCopyrightText: 2026 micropraxis authors
 
 describe("permanova", {
-  example_mpd_object <- micropraxis(
+  example_dataset <- micropraxis(
     counts = moving_pictures$counts[, 1:20],
     sample_data = moving_pictures$sample_data[
       rownames(moving_pictures$counts),
@@ -11,7 +11,7 @@ describe("permanova", {
 
   it("fails to run on divnet community estimates", {
     x <- suppressMessages(divnet_community_estimates(
-      example_mpd_object,
+      example_dataset,
       formula = ~BodySite,
       base_taxa_index = 1,
       em_iterations = 10,
@@ -33,7 +33,7 @@ describe("permanova", {
   })
 
   it("has the correct class hierarchy when run on micropraxis objects", {
-    result <- example_mpd_object |>
+    result <- example_dataset |>
       replace_zeros_pseudocount(0.5) |>
       clr(base = exp(1)) |>
       permanova(
