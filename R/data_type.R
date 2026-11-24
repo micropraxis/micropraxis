@@ -3,7 +3,6 @@
 
 #' Extract data type
 #' @param x An object from which to extract data type.
-#' @param value The new data type value to assign.
 #' @return A data type
 #' @export
 data_type <- function(x) UseMethod("data_type")
