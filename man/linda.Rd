@@ -41,18 +41,14 @@ the base used by \code{\link[=clr]{clr()}}. \code{LogFoldChange}, \code{LogFoldC
 the \code{bias} estimates are in log2 units.
 }
 \section{Validation}{
-
-LinDA's false discovery rate control is shown asymptotically and by
-simulation in Zhou et al. (2022). This implementation is tested against the
-original LinDA implementation on a reference dataset with a mixed-effects
-model. Bias estimates, base means, log fold changes, their standard errors,
-and test statistics agree to a relative tolerance of 1e-5, p-values to 1e-3,
-and adjusted p-values to 1e-2. The same features are rejected at an adjusted
-p-value cutoff of 0.1.
-
-Mixed-effects models are fit with nlme rather than with lme4 and lmerTest,
-so degrees of freedom are estimated differently. This accounts for the
-larger differences in p-values.
+ LinDA's false discovery rate control is shown in Zhou et
+al. (2022). This implementation is tested against the original LinDA
+implementation on a reference dataset with a mixed-effects model. Bias
+estimates, base means, log fold changes, their standard errors, and test
+statistics agree to the relative tolerances specified in the tests.
+Mixed-effects models are fit with nlme rather than with lme4 and lmerTest, so
+degrees of freedom are estimated differently. This accounts for the
+differences in p-values.
 }
 
 \references{

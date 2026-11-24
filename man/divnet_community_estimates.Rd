@@ -80,13 +80,11 @@ Generate community estimates using DivNet
 DivNet's diversity estimates and their bootstrap variances are described
 and evaluated in Willis and Martin (2022). The model fit and parametric
 bootstrap behind this function are tested against the original DivNet
-implementation on a reference dataset. Across repeated fits with different
-seeds, paired t-tests with Benjamini-Hochberg adjustment find no difference
-at the 0.05 level in any sample's Shannon diversity estimate or in its
-bootstrap variance.
+implementation on a reference dataset.
 }
 
 \references{
-Willis, Amy D., and Bryan D. Martin. 2022. "Estimating Diversity
-in Networked Ecological Communities." Biostatistics 23 (1): 207-222.
+Willis, Amy D., and Bryan D. Martin. 2022. “Estimating Diversity
+in Networked Ecological Communities.” Biostatistics (Oxford, England) 23 (1):
+207–22.
 }

@@ -32,25 +32,14 @@ PERMDISP: Test for Homogeneity of Multivariate Groups Disperisons
 
 The distance-based test for homogeneity of multivariate dispersions is
 described and evaluated by simulation in Anderson (2006). This
-implementation follows scikit-bio's (Aton et al. 2026). It ordinates the
-Aitchison distances between samples with principal coordinates analysis,
-computes each sample's distance to its group centroid, and compares those
-distances between groups with a one-way ANOVA F statistic. The p-value comes
-from permuting the group labels of the distances.
-
-Two details differ from the tests Anderson (2006) evaluated. The ordination
-keeps at most \code{ordination_max_dimensions} axes, so distances to centroids
-match those in the full space only when no axis with a positive eigenvalue
-is dropped (keeping all \code{n - 1} axes for \code{n} samples is always enough). And
-Anderson (2006) obtains p-values by permuting residuals rather than group
-labels.
+implementation follows scikit-bio's (Aton et al. 2026).
 }
 
 \references{
-Anderson, Marti J. 2006. "Distance-Based Tests for Homogeneity
-of Multivariate Dispersions." Biometrics 62 (1): 245-253.
+Anderson, Marti J. 2006. “Distance-Based Tests for Homogeneity of
+Multivariate Dispersions.” Biometrics 62 (1): 245–53.
 
-Aton, Matthew, Daniel McDonald, et al. 2026. "Scikit-bio: A Fundamental
-Python Library for Biological Omic Data Analysis." Nature Methods 23 (2):
-274-276.
+Aton, Matthew, Daniel McDonald, Jorge Cañardo Alastuey, et al. 2026.
+“Scikit-Bio: A Fundamental Python Library for Biological Omic Data Analysis.”
+Nature Methods 23 (2): 274–76.
 }
