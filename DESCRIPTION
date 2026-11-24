@@ -21,7 +21,8 @@ Imports:
     mgcv,
     nlme,
     Rcpp,
-    stats
+    stats,
+    utils
 Suggests:
     circlize,
     ComplexHeatmap,

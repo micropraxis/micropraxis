@@ -5,6 +5,7 @@
 \alias{micropraxis_error}
 \alias{micropraxis_assertion_error}
 \alias{micropraxis_state_error}
+\alias{micropraxis_version_error}
 \alias{micropraxis_dispatch_error}
 \alias{micropraxis_internal_error}
 \alias{micropraxis_warning}
@@ -30,6 +31,11 @@ formula naming variables that aren't in the sample data.
 operation, for example Aitchison distance on data that isn't CLR
 transformed. Extra fields: \code{current} and \code{expected}, character vectors
 describing the state that was found and the state the operation needs.
+\item \code{micropraxis_version_error}: the object was created by a different major
+version of micropraxis than the one installed, so it can't be used. Extra
+fields: \code{object_version} and \code{current_version}, integers giving the major
+version that created the object and the installed major version. An
+object with no recorded version has \code{object_version} 0.
 \item \code{micropraxis_dispatch_error}: a generic was called on an object it has no
 method for. Extra fields: \code{generic}, the generic's name, and
 \code{actual_class}, the class vector of the object passed.

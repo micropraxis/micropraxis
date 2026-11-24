@@ -22,6 +22,11 @@
 #'   operation, for example Aitchison distance on data that isn't CLR
 #'   transformed. Extra fields: `current` and `expected`, character vectors
 #'   describing the state that was found and the state the operation needs.
+#' - `micropraxis_version_error`: the object was created by a different major
+#'   version of micropraxis than the one installed, so it can't be used. Extra
+#'   fields: `object_version` and `current_version`, integers giving the major
+#'   version that created the object and the installed major version. An
+#'   object with no recorded version has `object_version` 0.
 #' - `micropraxis_dispatch_error`: a generic was called on an object it has no
 #'   method for. Extra fields: `generic`, the generic's name, and
 #'   `actual_class`, the class vector of the object passed.
@@ -47,7 +52,8 @@
 #'
 #' @name micropraxis_conditions
 #' @aliases micropraxis_error micropraxis_assertion_error
-#'   micropraxis_state_error micropraxis_dispatch_error
+#'   micropraxis_state_error micropraxis_version_error
+#'   micropraxis_dispatch_error
 #'   micropraxis_internal_error micropraxis_warning micropraxis_message
 #' @keywords classes
 NULL
@@ -79,6 +85,32 @@ new_state_error <- function(message, current, expected, call = NULL) {
       "condition"
     ),
     list(message = message, current = current, expected = expected, call = call)
+  )
+}
+
+# Version errors are when an object was created by a different major version
+# of micropraxis than the one running. As with state errors, the caller builds
+# the message; object_version and current_version are the two major versions,
+# carried as integers for programmatic inspection.
+new_version_error <- function(
+  message,
+  object_version,
+  current_version,
+  call = NULL
+) {
+  structure(
+    class = c(
+      "micropraxis_version_error",
+      "micropraxis_error",
+      "error",
+      "condition"
+    ),
+    list(
+      message = message,
+      object_version = object_version,
+      current_version = current_version,
+      call = call
+    )
   )
 }
 
@@ -126,6 +158,20 @@ stop_state <- function(message, current, expected, call = NULL) {
     message,
     current = current,
     expected = expected,
+    call = call
+  ))
+}
+
+stop_version <- function(
+  message,
+  object_version,
+  current_version,
+  call = NULL
+) {
+  stop(new_version_error(
+    message,
+    object_version = object_version,
+    current_version = current_version,
     call = call
   ))
 }

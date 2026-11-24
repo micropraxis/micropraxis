@@ -132,6 +132,29 @@ describe("errors", {
       )
     })
 
+    test_that("new_version_error produces correct class hierarchy", {
+      e <- new_version_error(
+        "wrong version",
+        object_version = 1L,
+        current_version = 2L
+      )
+
+      expect_s3_class(e, "micropraxis_version_error")
+      expect_s3_class(e, "micropraxis_error")
+      expect_s3_class(e, "error")
+      expect_s3_class(e, "condition")
+      expect_false(inherits(e, "micropraxis"))
+      expect_identical(
+        class(e),
+        c(
+          "micropraxis_version_error",
+          "micropraxis_error",
+          "error",
+          "condition"
+        )
+      )
+    })
+
     test_that("new_internal_error produces correct class hierarchy", {
       e <- new_internal_error("invariant violated")
 
@@ -183,6 +206,17 @@ describe("errors", {
       expect_identical(e$expected, c("clr", "relative_abundance"))
     })
 
+    test_that("new_version_error carries object and current versions", {
+      e <- new_version_error(
+        "wrong version",
+        object_version = 1L,
+        current_version = 2L
+      )
+
+      expect_identical(e$object_version, 1L)
+      expect_identical(e$current_version, 2L)
+    })
+
     test_that("new_internal_error carries context field", {
       ctx <- list(fn = "audit_dataset", slot = "counts")
       e <- new_internal_error("invariant violated", context = ctx)
@@ -211,6 +245,13 @@ describe("errors", {
       expect_error(
         stop_state("wrong state", current = "counts", expected = "clr"),
         class = "micropraxis_state_error"
+      )
+    })
+
+    test_that("stop_version throws version_error", {
+      expect_error(
+        stop_version("wrong version", object_version = 1L, current_version = 2L),
+        class = "micropraxis_version_error"
       )
     })
 
@@ -245,6 +286,13 @@ describe("errors", {
     test_that("state_error is catchable as micropraxis_error", {
       expect_error(
         stop_state("wrong state", current = "a", expected = "b"),
+        class = "micropraxis_error"
+      )
+    })
+
+    test_that("version_error is catchable as micropraxis_error", {
+      expect_error(
+        stop_version("wrong version", object_version = 1L, current_version = 2L),
         class = "micropraxis_error"
       )
     })

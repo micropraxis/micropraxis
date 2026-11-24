@@ -1,0 +1,60 @@
+# SPDX-License-Identifier: GPL-3.0
+# SPDX-FileCopyrightText: 2026 micropraxis authors
+
+# The running package's version, e.g. "1.3.1.9000". This is the only place the
+# version is read, so tests can fake another version by mocking this function.
+micropraxis_version <- function() {
+  as.character(utils::packageVersion("micropraxis"))
+}
+
+micropraxis_major_version <- function() {
+  package_version(micropraxis_version())$major
+}
+
+# Objects without a stamp were created before stamping was added, during 1.0.0
+# development, so they are treated as major 0.
+object_major_version <- function(x) {
+  version <- attr(x, "micropraxis_major_version", exact = TRUE)
+  if (is.null(version)) 0L else version
+}
+
+# Stops with a version error when `x` was created by a different major version.
+check_object_version <- function(x, call = NULL) {
+  object_version <- object_major_version(x)
+  current_version <- micropraxis_major_version()
+
+  if (object_version != current_version) {
+    stop_version(
+      message = version_error_message(object_version, current_version),
+      object_version = object_version,
+      current_version = current_version,
+      call = call
+    )
+  }
+
+  invisible(x)
+}
+
+# Rebuilding works in both directions, but the way to keep using the object
+# differs: an object from an older major needs that older major reinstalled,
+# while one from a newer major needs micropraxis updated.
+version_error_message <- function(object_version, current_version) {
+  installed_version <- micropraxis_version()
+
+  keep_using <- if (object_version < current_version) {
+    sprintf("install the latest micropraxis %d.x", object_version)
+  } else {
+    sprintf("update micropraxis to the latest %d.x", object_version)
+  }
+
+  paste0(
+    sprintf("This object was created by micropraxis %d.x, ", object_version),
+    sprintf("but micropraxis %s is installed. ", installed_version),
+    "Objects can't be used across major versions.\n",
+    sprintf(
+      "* To rebuild it, rerun the code that created it with micropraxis %s.\n",
+      installed_version
+    ),
+    sprintf("* To keep using it, or to see its provenance, %s.", keep_using)
+  )
+}
