@@ -6,6 +6,8 @@
 \alias{provenance.micropraxis_dataset}
 \alias{provenance}
 \alias{provenance.default}
+\alias{provenance.micropraxis_alpha}
+\alias{provenance.micropraxis_pca}
 \alias{provenance.micropraxis_linda}
 \alias{provenance.micropraxis_dissimilarity}
 \alias{provenance.micropraxis_quantified_dissimilarity}
@@ -21,6 +23,10 @@
 provenance(x)
 
 \method{provenance}{default}(x)
+
+\method{provenance}{micropraxis_alpha}(x)
+
+\method{provenance}{micropraxis_pca}(x)
 
 \method{provenance}{micropraxis_linda}(x)
 

@@ -35,6 +35,20 @@ provenance.default <- function(x) {
 
 #' @rdname provenance
 #' @export
+provenance.micropraxis_alpha <- function(x) {
+  check_object_version(x, call = "provenance")
+  x$provenance
+}
+
+#' @rdname provenance
+#' @export
+provenance.micropraxis_pca <- function(x) {
+  check_object_version(x, call = "provenance")
+  x$provenance
+}
+
+#' @rdname provenance
+#' @export
 provenance.micropraxis_linda <- function(x) {
   check_object_version(x, call = "provenance")
   x$provenance

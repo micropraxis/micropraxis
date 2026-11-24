@@ -330,6 +330,41 @@ describe("provenance", {
     replace_zeros_pseudocount(0.5) |>
     clr(base = exp(1))
 
+  it("returns the provenance chain of a shannon result", {
+    result <- micropraxis(counts = test_counts()) |>
+      shannon(base = 2)
+
+    expect_identical(
+      object = vapply(provenance(result), `[[`, character(1), "step"),
+      expected = c("micropraxis", "shannon")
+    )
+  })
+
+  # Quantified alpha results inherit from micropraxis_alpha, so they get the
+  # same method.
+  it("returns the provenance chain of a quantified shannon result", {
+    result <- micropraxis(
+      counts = test_counts(),
+      sample_data = test_sample_data()
+    ) |>
+      test_divnet_community_estimates(~group) |>
+      shannon(base = 2)
+
+    expect_identical(
+      object = provenance(result)[[length(provenance(result))]]$step,
+      expected = "shannon"
+    )
+  })
+
+  it("returns the provenance chain of a pca result", {
+    result <- pca(clr_dataset)
+
+    expect_identical(
+      object = provenance(result)[[length(provenance(clr_dataset)) + 1]]$step,
+      expected = "pca"
+    )
+  })
+
   it("returns the provenance chain of a permanova result", {
     result <- permanova(
       clr_dataset,
