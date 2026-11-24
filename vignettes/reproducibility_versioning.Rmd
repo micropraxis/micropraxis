@@ -91,11 +91,11 @@ If you pinned a version, you never receive later fixes. The last heading names t
 
 ## Function lifecycle
 
-Exported functions without a label are stable. Only functions that are on their way out carry a label, shown as a badge on the first line of the help page and listed on `?micropraxis-lifecycle`:
+Exported functions without a label are stable. Only functions that are on their way out carry a label, shown on the first line of the help page:
 
 - **superseded**: still sound, but a better method exists; no new features
 - **deprecated**: warns when used, and is removed in the next major version
-- **defunct**: removed; calling it stops with the reason and the replacement, and it is listed on `?micropraxis-defunct`
+- **defunct**: removed; calling it stops with the reason and the replacement
 
 When a method is superseded but sound, you get a warning in a minor release before it is removed in the next major. When a method is obsolete or incorrect, it can be removed (or its results changed) in the next major
 without a prior warning, with the explanation in `NEWS.md`.

@@ -153,9 +153,8 @@ old method still gives sound results.
   with no prior deprecation. The explanation goes in `NEWS.md`.
 - **Stubs.** A removed function stays as a defunct stub that stops with the
   reason and the replacement, so users see why it went instead of "could not
-  find function". Stubs are kept indefinitely and documented on one help page
-  (`?micropraxis-defunct`). A removed name may be reused only in a major
-  release, with a `NEWS.md` entry.
+  find function". Stubs are kept indefinitely. A removed name may be reused
+  only in a major release, with a `NEWS.md` entry.
 - **Errors in earlier releases.** Users who pinned a version never see the fix.
   `NEWS.md` gets a "Known issues in earlier versions" entry naming the affected
   functions and version range, and the GitHub release notes for those versions
@@ -172,12 +171,7 @@ by every rule in this document. Only non-stable functions carry a label.
 | deprecated | Warns on use; removed in the next major                   |
 | defunct    | Removed; a stub stops with the reason and the replacement |
 
-Where labels live:
-
-- A badge on the first line of the function's help page
-- One table inside the package that generates a lifecycle help page
-  (`?micropraxis-lifecycle`)
-- A test that fails if the table and the help-page badges disagree
+A function's label goes on the first line of its help page.
 
 ## Evidence rule and experimental branches
 
@@ -266,7 +260,8 @@ experimental files into their `main` counterparts (`R/experimental-pca.R` into
    changes, Deprecations, New features, Fixes, Known issues in earlier
    versions. Each breaking entry says what changed, what old code now does,
    and how to migrate. `NEWS.md` stays cumulative.
-4. Update the lifecycle table and help-page badges.
+4. Update the lifecycle label on the help page of any function whose status
+   changed.
 5. Check that the minimum R version in `DESCRIPTION` matches the README.
 6. Run the full checks (the "Test everything" sequence in the README).
 7. Set the version in `DESCRIPTION`.
