@@ -101,7 +101,7 @@ Every release is a git tag and is archived on Zenodo with a DOI, so a cited vers
 
 ```{r}
 # Install the exact version you cite
-remotes::install_github("micropraxis/micropraxis@v1.0.0")
+remotes::install_github("micropraxis/micropraxis@1.0.0")
 
 # Once micropraxis is on CRAN, the archive keeps old versions too
 remotes::install_version("micropraxis", version = "1.0.0")

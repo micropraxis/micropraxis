@@ -240,7 +240,7 @@ experimental files into their `main` counterparts (`R/experimental-pca.R` into
   release and requires a major bump with a `NEWS.md` entry. These tests enforce
   this policy, but they cannot see changes smaller than their tolerance (see the
   notes under the bump table).
-- **Permanent releases.** Every release is a git tag (`v1.2.3`) and is archived
+- **Permanent releases.** Every release is a git tag (`1.2.3`) and is archived
   on Zenodo with a DOI. The CRAN archive keeps old tarballs.
 - **Papers and tutorials pin the version.** They cite the exact version and DOI
   and show how to install it.
