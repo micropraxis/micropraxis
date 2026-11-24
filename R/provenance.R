@@ -1,10 +1,7 @@
 # SPDX-License-Identifier: GPL-3.0
 # SPDX-FileCopyrightText: 2026 micropraxis authors
 
-#' Create a new provenance object
-#'
-#' @export
-#'
+# Create an empty provenance record.
 new_provenance <- function() {
   new_micropraxis_object(list(), class = "micropraxis_provenance")
 }
@@ -90,19 +87,9 @@ provenance.micropraxis_proportionality <- function(x) {
   x$provenance
 }
 
-#' Add a step to the provenance
-#'
-#' @param x An object with a `provenance` field.
-#' @param step A character string representing the step name.
-#' @param args A list of arguments for the step.
-#' @param call The call that generated this step.
-#'
-#' @export
-#'
+# Return a copy of `x` with one step appended to its provenance.
 add_step <- function(x, step, args, call) UseMethod("add_step")
 
-#' @rdname add_step
-#' @export
 add_step.default <- function(x, step, args, call) {
   stop_dispatch(
     generic = "add_step",
@@ -111,15 +98,11 @@ add_step.default <- function(x, step, args, call) {
   )
 }
 
-#' @rdname add_step
-#' @export
 add_step.micropraxis_dataset <- function(x, step, args, call) {
   check_object_version(x, call = "add_step")
   do_add_step(x, step, args, call)
 }
 
-#' @rdname add_step
-#' @export
 add_step.micropraxis_divnet_community_estimates <- function(
   x,
   step,
@@ -151,22 +134,11 @@ do_add_step <- function(x, step, args, call) {
   x
 }
 
-#' Append a step to the provenance
-#'
-#' @param provenance A `micropraxis_provenance` object.
-#' @param step A character string representing the step name.
-#' @param args A list of arguments for the step.
-#' @param call The call that generated this step.
-#'
-#' @rdname append_step
-#' @export
+# Return a copy of `provenance` with one step appended.
 append_step <- function(provenance, step, args, call) {
   UseMethod("append_step")
 }
 
-
-#' @rdname append_step
-#' @export
 append_step.default <- function(provenance, step, args, call) {
   stop_dispatch(
     generic = "append_step",
@@ -175,8 +147,6 @@ append_step.default <- function(provenance, step, args, call) {
   )
 }
 
-#' @rdname append_step
-#' @export
 append_step.micropraxis_provenance <- function(provenance, step, args, call) {
   check_object_version(provenance, call = "append_step")
   # Assign in place rather than rebuilding with structure(), which would keep
