@@ -21,7 +21,8 @@
 
 \item{method}{Which layout to use when printing provenance. \code{"pipeline"}
 (the default) renders the steps as a single \verb{|>} chain. \code{"steps"} renders
-them as a numbered list, one step per line.}
+them as a numbered list, one step per line, with the micropraxis version
+that ran each step.}
 
 \item{argument_style}{How to render each step's arguments. \code{"call"} (the
 default) shows the original unevaluated call, e.g. variable names as

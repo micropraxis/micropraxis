@@ -156,10 +156,19 @@ append_step.default <- function(provenance, step, args, call) {
 #' @rdname append_step
 #' @export
 append_step.micropraxis_provenance <- function(provenance, step, args, call) {
-  structure(
-    append(provenance, list(list(step = step, args = args, call = call))),
-    class = class(provenance)
+  # Assign in place rather than rebuilding with structure(), which would keep
+  # only the class and drop the provenance object's own version stamp.
+  #
+  # Each step records the full version that ran it. Unlike the object's major
+  # version stamp, it is written once and never needs updating, so it shows
+  # exactly which version ran each step of a saved object.
+  provenance[[length(provenance) + 1L]] <- list(
+    step = step,
+    args = args,
+    call = call,
+    version = micropraxis_version()
   )
+  provenance
 }
 
 
@@ -312,9 +321,10 @@ format_provenance_steps <- function(
   entries <- Map(
     function(entry, i, first_call) {
       header <- sprintf(
-        "%d. %s",
+        "%d. %s [micropraxis %s]",
         i,
-        format_step_entry(entry, first_call, argument_style)
+        format_step_entry(entry, first_call, argument_style),
+        entry$version
       )
 
       citation_lines <- step_citation_text(entry$step)
@@ -343,7 +353,8 @@ format_provenance_steps <- function(
 #' @param x A `micropraxis_provenance` object to print.
 #' @param method Which layout to use when printing provenance. `"pipeline"`
 #'   (the default) renders the steps as a single `|>` chain. `"steps"` renders
-#'   them as a numbered list, one step per line.
+#'   them as a numbered list, one step per line, with the micropraxis version
+#'   that ran each step.
 #' @param argument_style How to render each step's arguments. `"call"` (the
 #'   default) shows the original unevaluated call, e.g. variable names as
 #'   written in the user's code. `"compact"` summarizes each evaluated

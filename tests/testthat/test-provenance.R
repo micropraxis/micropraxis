@@ -138,8 +138,10 @@ describe("print.micropraxis_provenance", {
     })
   })
 
+  # Tests that compare whole lines mock the version, since each step shows it.
   describe("method = 'steps'", {
     it("renders a numbered list, one step per line", {
+      local_mocked_bindings(micropraxis_version = function() "1.2.0")
       x <- provenance_chain()
 
       output <- capture.output(print(provenance(x), method = "steps"))
@@ -148,14 +150,36 @@ describe("print.micropraxis_provenance", {
       expect_identical(
         object = output[1:3],
         expected = c(
-          "1. micropraxis(counts = test_counts())",
-          "2. replace_zeros_pseudocount(value = 0.5)",
-          "3. clr(base = 2)"
+          "1. micropraxis(counts = test_counts()) [micropraxis 1.2.0]",
+          "2. replace_zeros_pseudocount(value = 0.5) [micropraxis 1.2.0]",
+          "3. clr(base = 2) [micropraxis 1.2.0]"
         )
       )
 
       # but the third step does
       expect_match(output[4], "^ +Aitchison J \\(1982\\)\\.")
+    })
+
+    it("shows the version that ran each step", {
+      x <- with_mocked_bindings(
+        micropraxis(counts = test_counts()),
+        micropraxis_version = function() "1.2.0"
+      )
+      x <- with_mocked_bindings(
+        replace_zeros_pseudocount(x, value = 0.5),
+        micropraxis_version = function() "1.3.1"
+      )
+
+      output <- capture.output(print(provenance(x), method = "steps"))
+
+      # print() ends the last line with a space, from cat(text, "\n").
+      expect_identical(
+        object = output,
+        expected = c(
+          "1. micropraxis(counts = test_counts()) [micropraxis 1.2.0]",
+          "2. replace_zeros_pseudocount(value = 0.5) [micropraxis 1.3.1] "
+        )
+      )
     })
 
     it("combines with argument_style = 'compact'", {
@@ -182,6 +206,7 @@ describe("print.micropraxis_provenance", {
       })
 
       it("leaves steps without known citations unannotated", {
+        local_mocked_bindings(micropraxis_version = function() "1.2.0")
         x <- provenance_chain()
 
         output <- capture.output(print(provenance(x), method = "steps"))
@@ -189,7 +214,7 @@ describe("print.micropraxis_provenance", {
         # "replace_zeros_pseudocount" (step 2) has no citations/*.bib file.
         expect_identical(
           object = output[2],
-          expected = "2. replace_zeros_pseudocount(value = 0.5)"
+          expected = "2. replace_zeros_pseudocount(value = 0.5) [micropraxis 1.2.0]"
         )
       })
 
@@ -241,6 +266,32 @@ describe("append_step", {
     )
 
     expect_s3_class(object = result, class = "micropraxis")
+  })
+
+  it("records the running version on the step as a string", {
+    local_mocked_bindings(micropraxis_version = function() "1.3.1")
+
+    result <- append_step(
+      new_provenance(),
+      step = "my_step",
+      args = list(),
+      call = NULL
+    )
+
+    expect_identical(object = result[[1]]$version, expected = "1.3.1")
+  })
+
+  # regression test: rebuilding the object with structure(..., class = ...)
+  # kept the class but dropped every other attribute, including the stamp
+  it("preserves the provenance object's version stamp", {
+    original <- new_provenance()
+
+    result <- append_step(original, step = "my_step", args = list(), call = NULL)
+
+    expect_identical(
+      object = attr(result, "micropraxis_major_version"),
+      expected = attr(original, "micropraxis_major_version")
+    )
   })
 
   it("accumulates steps in call order", {
