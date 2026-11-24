@@ -14,7 +14,7 @@
 #'
 #' @param x An object with `data_type` `"clr"`.
 #'
-#' @return A `dissimilarity` object whose `distances` matrix
+#' @return A `dissimilarity` object whose `values` matrix
 #'   has rows and columns corresponding to the samples in `x`.
 #'
 #' @export

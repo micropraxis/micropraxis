@@ -19,7 +19,7 @@ aitchison_distance(x)
 \item{x}{An object with \code{data_type} \code{"clr"}.}
 }
 \value{
-A \code{dissimilarity} object whose \code{distances} matrix
+A \code{dissimilarity} object whose \code{values} matrix
 has rows and columns corresponding to the samples in \code{x}.
 }
 \description{
