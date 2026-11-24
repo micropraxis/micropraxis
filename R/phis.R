@@ -142,16 +142,6 @@ new_proportionality <- function(
   )
 }
 
-#' Test whether an object is a proportionality result.
-#'
-#' @param x An object to test.
-#' @return A logical scalar.
-#' @export
-is_proportionality <- function(x) {
-  inherits(x, "micropraxis_proportionality")
-}
-
-
 # TODO: make sure these checks are documented.
 validate_phis_inputs <- function(
   sample_x_feature_clr,

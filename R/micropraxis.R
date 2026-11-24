@@ -60,18 +60,8 @@ subset_mpd <- function(x, keep_samples, keep_features) {
   filtered_x
 }
 
-#' Test whether an object is a micropraxis data object.
-#'
-#' @param x An object to test.
-#' @return A logical scalar.
-#' @export
 is_mpd <- function(x) inherits(x, "micropraxis_mpd")
 
-#' Test whether an object is a micropraxis object.
-#'
-#' @param x An object to test.
-#' @return A logical scalar.
-#' @export
 is_micropraxis <- function(x) inherits(x, "micropraxis")
 
 #' Print method for `micropraxis_mpd` objects.

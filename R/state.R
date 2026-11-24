@@ -26,11 +26,6 @@ new_state <- function(
   )
 }
 
-#' Test whether an object is a micropraxis state object.
-#'
-#' @param x An object to test.
-#' @return A logical scalar.
-#' @export
 is_state <- function(x) inherits(x, "micropraxis_state")
 
 # TODO: this is really checking the state object as a whole too, not just fields.

@@ -34,22 +34,6 @@ new_quantified_dissimilarity <- function(
   base
 }
 
-#' Test whether an object is a dissimilarity object.
-#'
-#' @param x An object to test.
-#' @return A logical scalar.
-#' @export
-is_dissimilarity <- function(x) inherits(x, "micropraxis_dissimilarity")
-
-#' Test whether an object is a quantified dissimilarity object.
-#'
-#' @param x An object to test.
-#' @return A logical scalar.
-#' @export
-is_quantified_dissimilarity <- function(x) {
-  inherits(x, "micropraxis_quantified_dissimilarity")
-}
-
 # Shared invariant checks for all dissimilarity objects. stop_fn controls
 # which error class is thrown.
 check_dissimilarity_fields <- function(x, stop_fn) {

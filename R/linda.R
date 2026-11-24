@@ -38,14 +38,6 @@ new_linda <- function(
   )
 }
 
-#' Test whether an object is a LinDA result.
-#'
-#' @param x An object to test.
-#' @return A logical scalar.
-#' @export
-is_linda <- function(x) inherits(x, "micropraxis_linda")
-
-
 # Given how the current linda code works, this _should_ be all we need to
 # process the output from lme such that it behaves like the output from
 # lmerTest.

@@ -93,6 +93,12 @@ This is a decision log: the reasoning behind changes, and what changed, in the o
   - Raising the minimum R version is minor: installation fails loudly, and no results change silently.
   - Public fields sit behind an allowlist (unknown names error with a suggestion; integer indexing and assignment error), so internals can change without a version bump. Integer indexing errors because positions shift when fields change.
   - Deferred: coordinating breaking releases with reverse dependencies, until one exists.
+- Unexported all `is_*` predicates (22: 15 class predicates, 7 condition predicates). Class names, tested with `inherits()`, are the public type contract instead. Supersedes the 2026-08-24 naming entry.
+  - The class names were already public: S3 methods (`print.micropraxis_alpha`), `tryCatch(micropraxis_state_error = )` handlers, and `expect_error(class = )` all need the string. Exporting a predicate per class committed to two names for one fact.
+  - Predicates were added because class names were hard to remember. `?micropraxis_classes` and `?micropraxis_conditions` now solve that by listing every class vector, what creates it, and (for conditions) the structured fields.
+  - Before 1.0.0 the costs are asymmetric: unexporting now is free, while re-exporting later is additive (minor). Removing after 1.0.0 would need a major bump and a defunct stub.
+  - `is_mpd`, `is_state`, `is_provenance` and `is_micropraxis` stay as unexported helpers, since package code uses them. The rest were deleted, along with `test-predicates.R`, which only tested `inherits()` on hand-built objects.
+  - Kept the `micropraxis_` prefix on class names. Unprefixed names like `alpha` or `pca` risk silent mis-dispatch with other packages, and the class attribute is stored in saved objects, so a rename after 1.0.0 would break dispatch on every saved object.
 - Condition classes no longer end in `micropraxis`.
   - With it, `inherits(e, "micropraxis")` was `TRUE` for a caught error, so the package guard (and `is_micropraxis()`) matched conditions as well as data and result objects. `micropraxis_error`, `micropraxis_warning` and `micropraxis_message` are the condition roots.
   - It also sat after `condition`, which by convention is the last class of a condition.

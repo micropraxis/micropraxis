@@ -62,13 +62,6 @@ audit_pca <- function(x) {
   check_pca_fields(x, stop_fn = stop_internal)
 }
 
-#' Test whether an object is a PCA result.
-#'
-#' @param x An object to test.
-#' @return A logical scalar.
-#' @export
-is_pca <- function(x) inherits(x, "micropraxis_pca")
-
 #' Convert a PCA result to a data frame
 #'
 #' Returns the principal component scores as a data frame with one row per

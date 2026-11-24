@@ -9,11 +9,6 @@ new_provenance <- function() {
   structure(list(), class = c("micropraxis_provenance", "micropraxis"))
 }
 
-#' Test whether an object is a provenance object.
-#'
-#' @param x An object to test.
-#' @return A logical scalar.
-#' @export
 is_provenance <- function(x) inherits(x, "micropraxis_provenance")
 
 
