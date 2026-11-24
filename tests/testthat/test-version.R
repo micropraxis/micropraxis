@@ -1,6 +1,15 @@
 # SPDX-License-Identifier: GPL-3.0
 # SPDX-FileCopyrightText: 2026 micropraxis authors
 
+describe("micropraxis_version()", {
+  it("returns the installed version as a single unnamed string", {
+    expect_identical(
+      object = micropraxis_version(),
+      expected = as.character(utils::packageVersion("micropraxis"))
+    )
+  })
+})
+
 describe("micropraxis_major_version()", {
   it("returns the major of a development version as an integer", {
     local_mocked_bindings(micropraxis_version = function() "2.3.0.9000")

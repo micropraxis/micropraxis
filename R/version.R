@@ -3,8 +3,10 @@
 
 # The running package's version, e.g. "1.3.1.9000". This is the only place the
 # version is read, so tests can fake another version by mocking this function.
+# It is read from the loaded namespace, not from disk with packageVersion(), so
+# it matches the running code even after a reinstall in the same session.
 micropraxis_version <- function() {
-  as.character(utils::packageVersion("micropraxis"))
+  unname(getNamespaceVersion("micropraxis"))
 }
 
 micropraxis_major_version <- function() {
