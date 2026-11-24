@@ -60,10 +60,6 @@ subset_dataset <- function(x, keep_samples, keep_features) {
   filtered_x
 }
 
-is_dataset <- function(x) inherits(x, "micropraxis_dataset")
-
-is_micropraxis <- function(x) inherits(x, "micropraxis")
-
 #' Print method for `micropraxis_dataset` objects.
 #'
 #' @param x A `micropraxis_dataset` object.
@@ -140,7 +136,7 @@ check_taxonomy_table <- function(taxonomy, stop_fn) {
 check_dataset_fields <- function(x, stop_fn) {
   # TODO: need to check the taxonomy table
 
-  if (!is_dataset(x)) {
+  if (!inherits(x, "micropraxis_dataset")) {
     stop_fn("x must be a micropraxis_dataset object")
   }
 

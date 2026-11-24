@@ -26,13 +26,11 @@ new_state <- function(
   )
 }
 
-is_state <- function(x) inherits(x, "micropraxis_state")
-
 # TODO: this is really checking the state object as a whole too, not just fields.
 check_state_fields <- function(x, stop_fn) {
   errors <- character(0)
 
-  class_good <- is_state(x)
+  class_good <- inherits(x, "micropraxis_state")
   if (!class_good) {
     errors <- append(errors, "state must be an object with class 'state'")
   }

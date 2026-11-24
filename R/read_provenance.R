@@ -51,7 +51,7 @@ read_provenance <- function(x) UseMethod("read_provenance")
 #' @rdname read_provenance
 #' @export
 read_provenance.default <- function(x) {
-  if (!is_micropraxis(x)) {
+  if (!inherits(x, "micropraxis")) {
     stop_dispatch(
       generic = "read_provenance",
       actual_class = class(x),

@@ -115,3 +115,5 @@ This is a decision log: the reasoning behind changes, and what changed, in the o
   - `provenance_readers` maps each major to a layout reader, chosen by the object's stamp, so the layout can still change in a major. Trying readers until one succeeds was rejected: a reader can succeed on the wrong layout.
   - With no reader for the major (newer, or unstamped), the layout 1 reader is tried with a warning; if that fails, the usual version error.
   - One fixture per major, never regenerated, which deliberately stores class names.
+- Removed the internal `is_dataset`, `is_state`, `is_provenance`, and `is_micropraxis` helpers; package code calls `inherits()` directly. Supersedes the 2026-11-23 note keeping them.
+  - Each was a one-line alias for `inherits()`, so it added a name to learn without hiding any logic, and package code now checks classes the same way users are told to.
