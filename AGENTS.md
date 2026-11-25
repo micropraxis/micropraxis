@@ -9,7 +9,7 @@ covers mechanics specific to AI coding assistants.
 
 In source files (R, C++, headers), restrict all code, identifiers, and comments
 to ASCII. No smart quotes, em-dashes, or non-breaking spaces. Unicode is only
-permitted in user-facing string literals when explicitly required.
+permitted in user-facing string literals when explicitly required, or in citations/references in function docs.
 
 ## Code Style
 
