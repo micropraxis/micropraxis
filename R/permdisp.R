@@ -38,7 +38,10 @@ new_permdisp <- function(
 #'
 #' @param ordination_max_dimensions The maximum number of principal
 #'   coordinate axes to keep in the ordination. Values above the number of
-#'   samples minus one are reduced to that.
+#'   samples minus one are reduced to that. Axes the data do not span, whose
+#'   eigenvalues are zero, are dropped, so the ordination can have fewer axes
+#'   than this. For CLR data, that happens when it exceeds the number of
+#'   features minus one. Dropping them does not change the result.
 #'
 #' @section Validation:
 #' The distance-based test for homogeneity of multivariate dispersions is
@@ -137,15 +140,17 @@ permdisp.micropraxis_dataset <- function(
 
   points <- permdisp_info$ordination$points
 
-  # Gives group levels as rows and the "point" axes as columns
-  centroids <- group_by(
+  group_centroids <- group_by(
     points,
     metadata = sample_data(x),
     variable = grouping_variable
   ) |>
-    lapply(centroid) |>
-    simplify2array() |>
-    t()
+    lapply(centroid)
+
+  # Gives group levels as rows and the "point" axes as columns. rbind() rather
+  # than simplify2array(), which returns a vector, not a matrix, when the
+  # ordination has a single axis.
+  centroids <- do.call(rbind, group_centroids)
 
   distances <- permdisp_info$distances
   groups <- permdisp_info$groups
@@ -199,7 +204,13 @@ do_cmdscale <- function(distances, max_dimensions) {
     stop_internal("max_dimensions must be >= 1")
   }
 
-  result <- stats::cmdscale(distances, k = max_dimensions, eig = TRUE)
+  # cmdscale() drops the axes whose eigenvalue is not positive and warns that it
+  # did. With these arguments that is its only warning, and it would also fire
+  # for eigenvalues that are zero up to rounding error, so it is suppressed and
+  # the eigenvalues are checked below instead.
+  result <- suppressWarnings(
+    stats::cmdscale(distances, k = max_dimensions, eig = TRUE)
+  )
 
   eigen_values <- result$eig[seq_len(max_dimensions)]
 
@@ -208,25 +219,35 @@ do_cmdscale <- function(distances, max_dimensions) {
     stop_internal("expected eigen values to be sorted")
   }
 
-  # TODO: might want to do a "very small" check
-  negative_eigen_value_indices <- which(eigen_values < 0)
-  if (length(negative_eigen_value_indices) > 0) {
-    warning(
-      "There were negative eigen values. These eigen values and their corresponding dimensions in the ordination will be zeroed. This can happen when your distances aren't quite Euclidean.  Check your output!"
+  # Eigenvalues this small relative to the largest are zero up to rounding
+  # error, and may come out slightly negative depending on the platform. They
+  # occur whenever max_dimensions exceeds the number of dimensions the data
+  # span, e.g., the number of features minus one for CLR data.
+  #
+  # sqrt(.Machine$double.eps), about 1.5e-8, is the relative tolerance that
+  # all.equal() uses by default.
+  tolerance <- sqrt(.Machine$double.eps) * max(abs(result$eig))
+
+  # Checks every eigenvalue, not only the kept ones: the distances are not
+  # Euclidean however many axes are kept.
+  if (any(result$eig < -tolerance)) {
+    warn_micropraxis(
+      paste(
+        "Some eigenvalues were negative, which happens when the distances are",
+        "not Euclidean. Their axes are not used in the ordination."
+      ),
+      call = "permdisp"
     )
-    # We have some negative eigen values that we need to deal with
-    first_negative_eigen_value <- negative_eigen_value_indices[[1]]
-
-    if (first_negative_eigen_value == 1) {
-      stop_assertion("all eigen values were negative")
-    }
-
-    eigen_values[negative_eigen_value_indices] <- 0
-
-    result$points[, negative_eigen_value_indices] <- 0
   }
 
-  result$eig <- eigen_values
+  # Sorted decreasing, so the axes to keep come first.
+  axis_count <- sum(eigen_values > tolerance)
+  if (axis_count == 0) {
+    stop_assertion("no eigenvalues were positive", call = "permdisp")
+  }
+
+  result$points <- result$points[, seq_len(axis_count), drop = FALSE]
+  result$eig <- eigen_values[seq_len(axis_count)]
 
   result
 }

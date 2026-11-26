@@ -179,6 +179,87 @@ describe("permdisp", {
     })
   })
 
+  describe("when ordination_max_dimensions exceeds the axes the data span", {
+    # CLR values of four features span three dimensions, so axes four and five
+    # have eigenvalues that are zero up to rounding error. Whether those come
+    # out slightly positive or slightly negative depends on the platform.
+    #
+    # (The CLR values of a sample sum to zero, so n features span at most
+    # n - 1 dimensions.)
+    counts <- matrix(
+      # fmt: skip
+      c(
+        10, 20, 30, 40,
+        12, 18, 35, 30,
+        25, 5, 40, 22,
+        50, 10, 5, 8,
+        30, 40, 2, 15,
+        60, 3, 9, 30
+      ),
+      nrow = 6,
+      byrow = TRUE,
+      dimnames = list(paste0("sample_", 1:6), paste0("feature_", 1:4))
+    )
+    sample_data <- data.frame(
+      group = c("a", "a", "a", "b", "b", "b"),
+      row.names = paste0("sample_", 1:6)
+    )
+    x <- micropraxis(counts = counts, sample_data = sample_data) |>
+      clr(base = exp(1))
+
+    it("drops the extra axes without warning", {
+      expect_no_warning(
+        result <- permdisp(
+          x,
+          grouping_variable = "group",
+          permutation_count = 10,
+          ordination_max_dimensions = 5
+        )
+      )
+
+      expect_equal(object = ncol(result$ordination), expected = 3)
+      expect_equal(object = ncol(result$centroids), expected = 3)
+    })
+
+    it("gives the same F as keeping only the axes the data span", {
+      result_five <- permdisp(
+        x,
+        grouping_variable = "group",
+        permutation_count = 10,
+        ordination_max_dimensions = 5
+      )
+      result_three <- permdisp(
+        x,
+        grouping_variable = "group",
+        permutation_count = 10,
+        ordination_max_dimensions = 3
+      )
+
+      expect_equal(
+        object = result_five$f_value,
+        expected = result_three$f_value
+      )
+    })
+  })
+
+  describe("when the ordination has a single axis", {
+    it("returns the centroids as a one-column matrix", {
+      x <- example_dataset |>
+        replace_zeros_pseudocount(0.5) |>
+        clr(base = exp(1))
+
+      result <- permdisp(
+        x,
+        grouping_variable = "BodySite",
+        permutation_count = 10,
+        ordination_max_dimensions = 1
+      )
+
+      # One row for each of gut, left palm, right palm, and tongue.
+      expect_equal(object = dim(result$centroids), expected = c(4L, 1L))
+    })
+  })
+
   describe("grouping variable requirements", {
     # Moving pictures samples: L1S8, L1S57, and L1S76 are gut; L2S155, L2S175,
     # and L2S204 are left palm.
@@ -312,5 +393,46 @@ describe("dispersion_f_value", {
     groups <- c("a", "b", "a", "b", "a", "b")
 
     expect_equal(object = dispersion_f_value(points, groups), expected = 1.6)
+  })
+})
+
+describe("do_cmdscale", {
+  # Three points 2 apart, each 1 from a fourth point. These distances are not
+  # Euclidean. The three points form an equilateral triangle with side 2, and
+  # the point closest to all three corners at once is the triangle's center,
+  # 2 / sqrt(3) (about 1.15) from each. Leaving the triangle's plane only moves
+  # a point farther from the corners, so no Euclidean space has a point 1 from
+  # all three.
+  #
+  # Classical scaling shows distances that are not Euclidean as negative
+  # eigenvalues. Here the eigenvalues are 2, 2, zero up to rounding error, and
+  # -0.25.
+  non_euclidean_distances <- stats::as.dist(matrix(
+    # fmt: skip
+    c(
+      0, 2, 2, 1,
+      2, 0, 2, 1,
+      2, 2, 0, 1,
+      1, 1, 1, 0
+    ),
+    nrow = 4
+  ))
+
+  it("drops the axis whose eigenvalue is zero up to rounding error", {
+    # The negative eigenvalue warns; that is tested below.
+    result <- suppressWarnings(
+      do_cmdscale(non_euclidean_distances, max_dimensions = 3)
+    )
+
+    expect_equal(object = result$eig, expected = c(2, 2))
+    expect_equal(object = ncol(result$points), expected = 2)
+  })
+
+  it("warns about a negative eigenvalue beyond the axes asked for", {
+    # The negative eigenvalue is the fourth, and only two axes are asked for.
+    expect_warning(
+      do_cmdscale(non_euclidean_distances, max_dimensions = 2),
+      class = "micropraxis_warning"
+    )
   })
 })

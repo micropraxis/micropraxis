@@ -23,7 +23,10 @@ samples.}
 
 \item{ordination_max_dimensions}{The maximum number of principal
 coordinate axes to keep in the ordination. Values above the number of
-samples minus one are reduced to that.}
+samples minus one are reduced to that. Axes the data do not span, whose
+eigenvalues are zero, are dropped, so the ordination can have fewer axes
+than this. For CLR data, that happens when it exceeds the number of
+features minus one. Dropping them does not change the result.}
 }
 \description{
 PERMDISP: Test for Homogeneity of Multivariate Groups Disperisons
