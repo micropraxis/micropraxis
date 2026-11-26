@@ -43,7 +43,11 @@ new_permdisp <- function(
 #' @section Validation:
 #' The distance-based test for homogeneity of multivariate dispersions is
 #' described and evaluated by simulation in Anderson (2006). This
-#' implementation follows scikit-bio's (Aton et al. 2026).
+#' implementation follows scikit-bio's (Aton et al. 2026), with two differences
+#' in defaults. It measures dispersion around group centroids, which matches
+#' scikit-bio's `test = "centroid"`; scikit-bio defaults to the spatial median
+#' (`test = "median"`). And scikit-bio keeps 10 ordination axes by default
+#' (`dimensions = 10`), while `ordination_max_dimensions` has no default.
 #'
 #' @references Anderson, Marti J. 2006. “Distance-Based Tests for Homogeneity of
 #' Multivariate Dispersions.” Biometrics 62 (1): 245–53.
@@ -144,27 +148,17 @@ permdisp.micropraxis_dataset <- function(
     simplify2array() |>
     t()
 
-  group_names <- names(permdisp_info$group_data)
+  distances <- permdisp_info$distances
+  groups <- permdisp_info$groups
 
-  group_distances <- lapply(group_names, function(group_name) {
-    permdisp_info$group_data[[group_name]]$distances
-  })
-
-  # make sure the names in the list are the group names
-  names(group_distances) <- group_names
-
-  group_distances_table <- Reduce(
-    rbind,
-    lapply(names(group_distances), function(name) {
-      distances <- group_distances[[name]]
-
-      data.frame(
-        group = name,
-        sample = names(distances),
-        distance = distances
-      )
-    })
-  )
+  # Rows are grouped by level, with the levels in the order split() gives them,
+  # as in the centroids. order() is stable, so samples within a level keep their
+  # order.
+  group_distances_table <- data.frame(
+    group = as.character(groups),
+    sample = names(distances),
+    distance = distances
+  )[order(factor(groups)), , drop = FALSE]
 
   dimension_names <- paste0("PC", seq_len(ncol(points)))
 
@@ -279,10 +273,30 @@ centroid <- function(data) {
   apply(data, 2, mean)
 }
 
-`%not_in` <- function(x, y) {
-  !(x %in% y)
+# Each sample's distance to the centroid of its own group, named by sample.
+distances_to_group_centroids <- function(points, groups) {
+  # Row i is the centroid of sample i's group: ave() replaces each value on an
+  # axis with the mean of that axis over the sample's group.
+  own_group_centroids <- apply(points, 2, stats::ave, groups)
+
+  sqrt(rowSums((points - own_group_centroids)^2))
 }
 
+# The permdisp test statistic: the one-way ANOVA F of each point's distance to
+# the centroid of its group.
+#
+# Permutations pass shuffled `groups`, so the centroids and distances are
+# recomputed from the shuffled labels, as in scikit-bio. Computing the
+# distances once and shuffling only their labels would leave each sample with
+# its distance to the centroid of a group it no longer belongs to, which is not
+# a draw from the null distribution.
+dispersion_f_value <- function(points, groups) {
+  distances <- distances_to_group_centroids(points, groups)
+
+  # A one-way ANOVA F of the distances across groups
+  # (i.e., permdisp: Anderson 2006)
+  stats::anova(stats::lm(distances ~ factor(groups)))$`F value`[[1]]
+}
 
 do_permdisp <- function(
   counts,
@@ -298,75 +312,21 @@ do_permdisp <- function(
     max_dimensions = ordination_max_dimensions
   )
 
-  grouped_points <- ordination$points |>
-    group_by(metadata = sample_data, variable = grouping_variable)
+  points <- ordination$points
+  groups <- sample_data[rownames(points), grouping_variable]
 
-  group_centroids <- lapply(grouped_points, centroid)
+  anova_f_value <- dispersion_f_value(points, groups)
 
-  # If these don't match then we've messed something up
-  if (!isTRUE(all.equal(names(grouped_points), names(group_centroids)))) {
-    stop_internal(
-      "names don't match between grouped_points and group_centroids"
-    )
-  }
-
-  # Returns the points, centroids, distances, and a table of all points to that centroid for each level of the grouping variable
-
-  group_data <- sapply(
-    names(grouped_points),
-    function(name) {
-      points <- grouped_points[[name]]
-      centroid <- group_centroids[[name]]
-
-      distances <- apply(points, 1, function(point) {
-        stats::dist(rbind(point, centroid), method = "euclidean")
-      })
-
-      list(
-        points = points,
-        centroid = centroid,
-        distances = distances,
-        group = name,
-        anova_data = data.frame(
-          group = name,
-          sample = names(distances),
-          distance = distances
-        )
-      )
-    },
-    simplify = FALSE,
-    USE.NAMES = TRUE
-  )
-
-  anova_data <- Reduce(
-    rbind,
-    lapply(group_data, function(x) {
-      x$anova_data
-    })
-  )
-  anova_formula <- stats::reformulate(
-    intercept = TRUE,
-    response = "distance",
-    termlabels = "group"
-  )
-  anova_f_value <- stats::anova(stats::lm(
-    anova_formula,
-    data = anova_data
-  ))$`F value`[[1]]
-
-  f_value_null_distribution <- sapply(
+  f_value_null_distribution <- vapply(
     seq_len(permutation_count),
-    function(i) {
-      stats::anova(stats::lm(
-        anova_formula,
-        data = permute_column(anova_data, "group")
-      ))$`F value`[[1]]
-    }
+    function(i) dispersion_f_value(points, sample(groups)),
+    FUN.VALUE = numeric(1L)
   )
 
   list(
     ordination = ordination,
-    group_data = group_data,
+    groups = groups,
+    distances = distances_to_group_centroids(points, groups),
     f_value = anova_f_value,
     f_value_null_distribution = f_value_null_distribution
   )

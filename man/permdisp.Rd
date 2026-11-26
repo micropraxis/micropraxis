@@ -32,7 +32,11 @@ PERMDISP: Test for Homogeneity of Multivariate Groups Disperisons
 
 The distance-based test for homogeneity of multivariate dispersions is
 described and evaluated by simulation in Anderson (2006). This
-implementation follows scikit-bio's (Aton et al. 2026).
+implementation follows scikit-bio's (Aton et al. 2026), with two differences
+in defaults. It measures dispersion around group centroids, which matches
+scikit-bio's \code{test = "centroid"}; scikit-bio defaults to the spatial median
+(\code{test = "median"}). And scikit-bio keeps 10 ordination axes by default
+(\code{dimensions = 10}), while \code{ordination_max_dimensions} has no default.
 }
 
 \references{

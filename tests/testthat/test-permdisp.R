@@ -101,9 +101,9 @@ describe("group_by", {
         )
       )
 
-      it("only includes present levels in the names", {
-        expect_equal(names(result), c("A", "B"))
-      })
+      # TODO: pull this out into its own assertion (it)
+      # only includes present levels in the names
+      expect_equal(names(result), c("A", "B"))
     })
   })
 
@@ -286,5 +286,29 @@ describe("permdisp", {
         class = "micropraxis_dispatch_error"
       )
     })
+  })
+})
+
+describe("dispersion_f_value", {
+  # Points on a line. Group a is 0, 1, 2 with centroid 1, and group b is 10,
+  # 13, 16 with centroid 13, so the distances to the centroids are 1, 0, 1 and
+  # 3, 0, 3. Their group means are 2/3 and 2, and the grand mean is 4/3.
+  #
+  #   between-group SS = 3 * (2/3 - 4/3)^2 + 3 * (2 - 4/3)^2 = 8/3, on 1 df
+  #   within-group SS = (1/9 + 4/9 + 1/9) + (1 + 4 + 1) = 20/3, on 4 df
+  #   F = (8/3 / 1) / (20/3 / 4) = 1.6
+  it("is the ANOVA F of the distances to the group centroids", {
+    points <- matrix(c(0, 1, 2, 10, 13, 16), ncol = 1)
+    groups <- c("a", "a", "a", "b", "b", "b")
+
+    expect_equal(object = dispersion_f_value(points, groups), expected = 1.6)
+  })
+
+  it("measures each sample from its own group's centroid in any sample order", {
+    # The same points and groups as above, with the groups interleaved.
+    points <- matrix(c(0, 10, 1, 13, 2, 16), ncol = 1)
+    groups <- c("a", "b", "a", "b", "a", "b")
+
+    expect_equal(object = dispersion_f_value(points, groups), expected = 1.6)
   })
 })
