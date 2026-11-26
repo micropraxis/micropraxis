@@ -31,7 +31,7 @@ new_permdisp <- function(
 #' @param x An object
 #'
 #' @param grouping_variable The name of the sample data column whose levels
-#'   define the groups. It needs at least two levels, each with at least two
+#'   define the groups. It needs at least two levels, each with at least three
 #'   samples.
 #'
 #' @param permutation_count The number of permutations to use
@@ -104,25 +104,24 @@ permdisp.micropraxis_dataset <- function(
     stop_assertion("permdisp needs at least 2 levels in the grouping variable")
   }
 
-  # There must be at least two samples with each level of the grouping variable
+  # There must be at least three samples with each level of the grouping
+  # variable. Two samples are always the same distance from their centroid
+  # (half the distance between them), so a group of two has no spread, in the
+  # data or in any permutation.
   sample_count_per_grouping_level <- sample_data(x)[, grouping_variable] |>
     table()
-  if (any(sample_count_per_grouping_level < 2)) {
+  if (any(sample_count_per_grouping_level < 3)) {
     bad_levels <- names(sample_count_per_grouping_level[
-      sample_count_per_grouping_level < 2
+      sample_count_per_grouping_level < 3
     ]) |>
       paste(collapse = ", ")
 
     msg <- paste0(
-      "Each level of the grouping variable must have at least two samples. These didn't: ",
+      "Each level of the grouping variable must have at least three samples. These didn't: ",
       bad_levels,
       collapse = ""
     )
     stop_assertion(msg)
-  }
-
-  if (sample_count < 2) {
-    stop_assertion("permdisp needs at least 2 samples")
   }
 
   # Adjust the `k` param for cmdscale

@@ -16,7 +16,7 @@ permdisp(x, grouping_variable, permutation_count, ordination_max_dimensions)
 \item{x}{An object}
 
 \item{grouping_variable}{The name of the sample data column whose levels
-define the groups. It needs at least two levels, each with at least two
+define the groups. It needs at least two levels, each with at least three
 samples.}
 
 \item{permutation_count}{The number of permutations to use}

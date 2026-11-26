@@ -180,8 +180,8 @@ describe("permdisp", {
   })
 
   describe("grouping variable requirements", {
-    # Moving pictures samples: L1S8 and L1S57 are gut, L2S155 and L2S175 are
-    # left palm.
+    # Moving pictures samples: L1S8, L1S57, and L1S76 are gut; L2S155, L2S175,
+    # and L2S204 are left palm.
     #
     # The pseudocount goes on the raw counts because small subsets have
     # all-zero features (rejected by micropraxis()), and once those are
@@ -243,8 +243,8 @@ describe("permdisp", {
         )
       })
 
-      it("fails and names the level if only one level has a single sample", {
-        x <- clr_subset(c("L1S8", "L1S57", "L2S155"))
+      it("fails and names the level if only one level has two samples", {
+        x <- clr_subset(c("L1S8", "L1S57", "L1S76", "L2S155", "L2S175"))
 
         expect_error(
           permdisp(
@@ -258,8 +258,10 @@ describe("permdisp", {
         )
       })
 
-      it("runs when each level has at least two samples", {
-        x <- clr_subset(c("L1S8", "L1S57", "L2S155", "L2S175"))
+      it("runs when each level has at least three samples", {
+        x <- clr_subset(
+          c("L1S8", "L1S57", "L1S76", "L2S155", "L2S175", "L2S204")
+        )
 
         # The ANOVA warns a lot on so few samples; only errors are under test.
         expect_no_error(suppressWarnings(permdisp(
