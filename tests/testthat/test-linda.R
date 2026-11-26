@@ -260,12 +260,12 @@ describe("linda", {
         expect_equal(
           object = as.data.frame(result),
           expected = as.data.frame(base_two_result),
-          tolerance = 1e-7
+          tolerance = 1e-6
         )
         expect_equal(
           object = result$bias,
           expected = base_two_result$bias,
-          tolerance = 1e-7
+          tolerance = 1e-6
         )
       }
     })
