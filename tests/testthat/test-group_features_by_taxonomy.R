@@ -101,7 +101,9 @@ test_that("group features by taxonomy works", {
           row.names = paste0("Phylum_", 1:3)
         )
       )
-      expected$state$features_grouped_by_taxonomy_level <- "Phylum"
+      state <- attr(expected, "micropraxis_state", exact = TRUE)
+      state$features_grouped_by_taxonomy_level <- "Phylum"
+      attr(expected, "micropraxis_state") <- state
 
       result <- group_features_by_taxonomy(mpd, level = "Phylum")
 
@@ -186,7 +188,9 @@ test_that("group features by taxonomy works", {
           )
         )
       )
-      expected$state$features_grouped_by_taxonomy_level <- "Genus"
+      state <- attr(expected, "micropraxis_state", exact = TRUE)
+      state$features_grouped_by_taxonomy_level <- "Genus"
+      attr(expected, "micropraxis_state") <- state
       result <- group_features_by_taxonomy(mpd, level = "Genus")
 
       expect_equal_ignoring(
@@ -267,7 +271,9 @@ test_that("group features by taxonomy works", {
             "Phylum_3;Genus_5;Species_6"
           ))
       )
-      expected$state$features_grouped_by_taxonomy_level <- "Species"
+      state <- attr(expected, "micropraxis_state", exact = TRUE)
+      state$features_grouped_by_taxonomy_level <- "Species"
+      attr(expected, "micropraxis_state") <- state
 
       expect_equal_ignoring(
         result,
@@ -353,7 +359,9 @@ test_that("group features by taxonomy works", {
         )
       )
     )
-    expected$state$features_grouped_by_taxonomy_level <- "Genus"
+    state <- attr(expected, "micropraxis_state", exact = TRUE)
+    state$features_grouped_by_taxonomy_level <- "Genus"
+    attr(expected, "micropraxis_state") <- state
 
     expect_equal_ignoring(
       actual,
@@ -477,7 +485,9 @@ test_that("taxonomy rank names that include the separator don't break", {
           row.names = c("apple;1", "apple 2")
         )
       )
-      expected$state$features_grouped_by_taxonomy_level <- "apple"
+      state <- attr(expected, "micropraxis_state", exact = TRUE)
+      state$features_grouped_by_taxonomy_level <- "apple"
+      attr(expected, "micropraxis_state") <- state
 
       expect_equal_ignoring(
         actual,
@@ -536,7 +546,9 @@ test_that("taxonomy rank names that include the separator don't break", {
           row.names = c("apple;1;;piee_1", "apple 2;;pi;e2")
         )
       )
-      expected$state$features_grouped_by_taxonomy_level <- "pie"
+      state <- attr(expected, "micropraxis_state", exact = TRUE)
+      state$features_grouped_by_taxonomy_level <- "pie"
+      attr(expected, "micropraxis_state") <- state
 
       expect_equal_ignoring(
         actual,
@@ -596,7 +608,9 @@ test_that("taxonomy rank names that include the separator don't break", {
           row.names = c("apple;;1", "apple 2")
         )
       )
-      expected$state$features_grouped_by_taxonomy_level <- "apple"
+      state <- attr(expected, "micropraxis_state", exact = TRUE)
+      state$features_grouped_by_taxonomy_level <- "apple"
+      attr(expected, "micropraxis_state") <- state
 
       expect_equal_ignoring(
         actual,
@@ -653,7 +667,9 @@ test_that("taxonomy rank names that include the separator don't break", {
           row.names = c("apple;;1;;;piee_1", "apple 2;;;pi;;e2")
         )
       )
-      expected$state$features_grouped_by_taxonomy_level <- "pie"
+      state <- attr(expected, "micropraxis_state", exact = TRUE)
+      state$features_grouped_by_taxonomy_level <- "pie"
+      attr(expected, "micropraxis_state") <- state
 
       actual <- group_features_by_taxonomy(mpd, "pie")
 

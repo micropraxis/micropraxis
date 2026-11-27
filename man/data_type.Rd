@@ -5,7 +5,6 @@
 \alias{data_type.default}
 \alias{data_type.micropraxis_community_estimates}
 \alias{data_type.micropraxis_dataset}
-\alias{data_type.micropraxis_state}
 \title{Extract data type}
 \usage{
 data_type(x)
@@ -15,8 +14,6 @@ data_type(x)
 \method{data_type}{micropraxis_community_estimates}(x)
 
 \method{data_type}{micropraxis_dataset}(x)
-
-\method{data_type}{micropraxis_state}(x)
 }
 \arguments{
 \item{x}{An object from which to extract data type.}

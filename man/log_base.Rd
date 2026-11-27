@@ -3,7 +3,6 @@
 \name{log_base}
 \alias{log_base}
 \alias{log_base.default}
-\alias{log_base.micropraxis_state}
 \alias{log_base.micropraxis_dataset}
 \alias{log_base.micropraxis_community_estimates}
 \title{Get the logarithm base}
@@ -12,14 +11,12 @@ log_base(x)
 
 \method{log_base}{default}(x)
 
-\method{log_base}{micropraxis_state}(x)
-
 \method{log_base}{micropraxis_dataset}(x)
 
 \method{log_base}{micropraxis_community_estimates}(x)
 }
 \arguments{
-\item{x}{A micropraxis dataset, community estimates, or state object.}
+\item{x}{A micropraxis dataset or community estimates.}
 }
 \value{
 The CLR logarithm base, or \code{NULL} when the data are not CLR

@@ -1,8 +1,8 @@
 # SPDX-License-Identifier: GPL-3.0
 # SPDX-FileCopyrightText: 2026 micropraxis authors
 
-# I'm still not sure whether "state" will be considered an internal class or
-# not. I'm leaning towards not exposing it to the user.
+# State is internal: a dataset stores it in its `micropraxis_state` attribute,
+# so it is not part of the public API.
 
 # Internal state object constructor. Does no validation.
 new_state <- function(
@@ -36,9 +36,9 @@ check_state_fields <- function(x, stop_fn) {
   }
 
   allowed_data_types <- c("counts", "proportions", "clr")
-  data_type_good <- is.character(data_type(x)) &&
-    length(data_type(x)) == 1 &&
-    data_type(x) %in% allowed_data_types
+  data_type_good <- is.character(x$data_type) &&
+    length(x$data_type) == 1 &&
+    x$data_type %in% allowed_data_types
   if (!data_type_good) {
     errors <- append(
       errors,

@@ -58,8 +58,10 @@ clr.micropraxis_dataset <- function(x, base) {
 
   x$counts <- do_clr(x$counts, base)
 
-  x$state$data_type <- "clr"
-  x$state$log_base <- base
+  state <- attr(x, "micropraxis_state", exact = TRUE)
+  state$data_type <- "clr"
+  state$log_base <- base
+  attr(x, "micropraxis_state") <- state
 
   x <- add_step(x, step = "clr", args = list(base = base), call = match.call())
 

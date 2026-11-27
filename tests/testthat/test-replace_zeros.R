@@ -51,10 +51,10 @@ describe("replacing zeros with pseudocount", {
 
   test_that("replace_zeros_pseudocount sets user_replaced_zeros", {
     x <- micropraxis(counts = test_counts())
-    expect_false(x$state$user_replaced_zeros)
+    expect_false(attr(x, "micropraxis_state", exact = TRUE)$user_replaced_zeros)
 
     x <- x |> replace_zeros_pseudocount(value = 0.5)
-    expect_true(x$state$user_replaced_zeros)
+    expect_true(attr(x, "micropraxis_state", exact = TRUE)$user_replaced_zeros)
   })
 
   # Provenance -----------------------------------------------------------------

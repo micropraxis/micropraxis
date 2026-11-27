@@ -54,7 +54,6 @@
 #' | Class | Created by | Class vector |
 #' |---|---|---|
 #' | `micropraxis_provenance` | [provenance()] extracts it from any object above | `c("micropraxis_provenance", "micropraxis")` |
-#' | `micropraxis_state` | Part of a dataset, describing its transformations so far | `c("micropraxis_state", "micropraxis")` |
 #'
 #' @section Conditions:
 #' Errors, warnings and messages have their own classes, which don't end in
@@ -66,7 +65,7 @@
 #'   micropraxis_quantified_alpha micropraxis_dissimilarity
 #'   micropraxis_quantified_dissimilarity micropraxis_pca micropraxis_permanova
 #'   micropraxis_permdisp micropraxis_linda micropraxis_proportionality
-#'   micropraxis_provenance micropraxis_state
+#'   micropraxis_provenance
 #' @keywords classes
 NULL
 

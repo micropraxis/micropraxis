@@ -28,19 +28,12 @@ data_type.micropraxis_community_estimates <- function(x) {
 #' @export
 data_type.micropraxis_dataset <- function(x) {
   check_object_version(x, call = "data_type")
-  x$state$data_type
-}
-
-#' @rdname data_type
-#' @export
-data_type.micropraxis_state <- function(x) {
-  check_object_version(x, call = "data_type")
-  x$data_type
+  attr(x, "micropraxis_state", exact = TRUE)$data_type
 }
 
 
-# Throws state error if x$state$data_type is not in `allowed`.
-# Throws internal_error if x$state$data_type is NULL, which indicates
+# Throws state error if data_type(x) is not in `allowed`.
+# Throws internal_error if data_type(x) is NULL, which indicates
 # the dataset was constructed without state initialisation.
 assert_data_type <- function(x, allowed, call) {
   current <- data_type(x)

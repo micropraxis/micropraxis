@@ -3,7 +3,6 @@ describe("log_base on datasets", {
 
   it("returns NULL on a fresh dataset", {
     expect_null(log_base(x))
-    expect_null(log_base(x$state))
   })
 
   it("reports a dispatch error for unsupported objects", {

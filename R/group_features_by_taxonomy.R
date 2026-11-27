@@ -33,7 +33,7 @@ group_features_by_taxonomy.micropraxis_dataset <- function(x, level) {
   assert_data_type(x, allowed = "counts", call = "group_features_by_taxonomy")
 
   refute_features_grouped_by_taxonomy(
-    x$state,
+    attr(x, "micropraxis_state", exact = TRUE),
     call = "group_features_by_taxonomy"
   )
 
@@ -151,7 +151,9 @@ group_features_by_taxonomy.micropraxis_dataset <- function(x, level) {
     call = match.call()
   )
   # TODO: This is a good example of why it would be nice to have setters....
-  new_x$state$features_grouped_by_taxonomy_level <- level
+  state <- attr(new_x, "micropraxis_state", exact = TRUE)
+  state$features_grouped_by_taxonomy_level <- level
+  attr(new_x, "micropraxis_state") <- state
 
   new_x |> audit_dataset()
 }

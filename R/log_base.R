@@ -6,7 +6,7 @@
 #' Returns the base used to create CLR-transformed data. Returns `NULL` when
 #' the data are not CLR transformed.
 #'
-#' @param x A micropraxis dataset, community estimates, or state object.
+#' @param x A micropraxis dataset or community estimates.
 #'
 #' @return The CLR logarithm base, or `NULL` when the data are not CLR
 #'   transformed.
@@ -26,16 +26,9 @@ log_base.default <- function(x) {
 
 #' @rdname log_base
 #' @export
-log_base.micropraxis_state <- function(x) {
-  check_object_version(x, call = "log_base")
-  x$log_base
-}
-
-#' @rdname log_base
-#' @export
 log_base.micropraxis_dataset <- function(x) {
   check_object_version(x, call = "log_base")
-  log_base(x$state)
+  attr(x, "micropraxis_state", exact = TRUE)$log_base
 }
 
 #' @rdname log_base

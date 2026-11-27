@@ -50,7 +50,7 @@ describe("read_provenance()", {
       x <- micropraxis(counts = test_counts())
 
       expect_error(
-        read_provenance(unclass(x)$state),
+        read_provenance(attr(x, "micropraxis_state", exact = TRUE)),
         class = "micropraxis_assertion_error"
       )
     })

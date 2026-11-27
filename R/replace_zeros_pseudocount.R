@@ -44,7 +44,9 @@ replace_zeros_pseudocount.micropraxis_dataset <- function(x, value) {
   )
 
   # TRUE: go through the access functions
-  x$state$user_replaced_zeros <- TRUE
+  state <- attr(x, "micropraxis_state", exact = TRUE)
+  state$user_replaced_zeros <- TRUE
+  attr(x, "micropraxis_state") <- state
 
   audit_dataset(x)
 }

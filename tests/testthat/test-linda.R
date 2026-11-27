@@ -236,7 +236,9 @@ describe("linda", {
 
     it("rejects CLR data without a recorded base before fitting", {
       x <- test_linda__make_dataset() |> clr(base = 2)
-      x$state$log_base <- NULL
+      state <- attr(x, "micropraxis_state", exact = TRUE)
+      state$log_base <- NULL
+      attr(x, "micropraxis_state") <- state
 
       expect_error(
         linda(x, fixed_effects = ~Group),

@@ -1238,7 +1238,10 @@ describe("dropping empty samples and features", {
         keep_samples = c(TRUE, TRUE),
         keep_features = c(TRUE, FALSE, TRUE)
       )
-      expect_identical(object = y$state, expected = x$state)
+      expect_identical(
+        object = attr(y, "micropraxis_state", exact = TRUE),
+        expected = attr(x, "micropraxis_state", exact = TRUE)
+      )
       expect_identical(object = provenance(y), expected = provenance(x))
     })
   })

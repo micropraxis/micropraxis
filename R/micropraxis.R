@@ -19,11 +19,13 @@ new_dataset <- function(
       # Sample and Feature IDs are stored explicitly so that we can ensure no
       # operations mess them up, drop them unexpectedly, etc.
       sample_ids = sample_ids,
-      feature_ids = feature_ids,
-      state = state
+      feature_ids = feature_ids
     ),
     class = "micropraxis_dataset",
-    attributes = list(micropraxis_provenance = provenance)
+    attributes = list(
+      micropraxis_state = state,
+      micropraxis_provenance = provenance
+    )
   )
 }
 
@@ -259,7 +261,10 @@ check_dataset_fields <- function(x, stop_fn) {
 
   # State checks -------------------------------------------------------------
 
-  check_state_fields(x$state, stop_fn = stop_fn)
+  check_state_fields(
+    attr(x, "micropraxis_state", exact = TRUE),
+    stop_fn = stop_fn
+  )
 
   # All good! ----------------------------------------------------------------
 

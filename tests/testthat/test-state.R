@@ -45,7 +45,9 @@ test_that("assert_data_type state_error carries current and expected", {
 # here.
 test_that("assert_data_type throws internal_error when data_type is NULL", {
   x <- micropraxis(counts = test_counts())
-  x$state$data_type <- NULL
+  state <- attr(x, "micropraxis_state", exact = TRUE)
+  state$data_type <- NULL
+  attr(x, "micropraxis_state") <- state
 
   expect_error(
     assert_data_type(x, allowed = "counts", call = "test"),

@@ -15,7 +15,6 @@
 \alias{micropraxis_linda}
 \alias{micropraxis_proportionality}
 \alias{micropraxis_provenance}
-\alias{micropraxis_state}
 \title{Classes of micropraxis objects}
 \description{
 Every data and result object micropraxis creates is an S3 object. Its class
@@ -70,7 +69,6 @@ the quantified class first.
 \tabular{lll}{
    Class \tab Created by \tab Class vector \cr
    \code{micropraxis_provenance} \tab \code{\link[=provenance]{provenance()}} extracts it from any object above \tab \code{c("micropraxis_provenance", "micropraxis")} \cr
-   \code{micropraxis_state} \tab Part of a dataset, describing its transformations so far \tab \code{c("micropraxis_state", "micropraxis")} \cr
 }
 }
 

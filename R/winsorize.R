@@ -74,9 +74,11 @@ winsorize.micropraxis_dataset <- function(x, outlier_percentage) {
 
   assert_data_type(x, allowed = c("counts", "proportions"), call = "winsorize")
 
-  refute_winsorized(x$state, "winsorize")
+  state <- attr(x, "micropraxis_state", exact = TRUE)
 
-  refute_user_replaced_zeros(x$state, "winsorize")
+  refute_winsorized(state, "winsorize")
+
+  refute_user_replaced_zeros(state, "winsorize")
 
   # TODO: check the outlier_percentage argument
 
@@ -90,7 +92,8 @@ winsorize.micropraxis_dataset <- function(x, outlier_percentage) {
 
   x$counts <- t(y)
 
-  x$state$winsorized <- TRUE
+  state$winsorized <- TRUE
+  attr(x, "micropraxis_state") <- state
 
   x <- add_step(
     x,

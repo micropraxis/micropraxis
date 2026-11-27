@@ -99,7 +99,10 @@ divnet_community_estimates.micropraxis_dataset <- function(
     call = "divnet_community_estimates"
   )
 
-  refute_user_replaced_zeros(x$state, call = "divnet_community_estimates")
+  refute_user_replaced_zeros(
+    attr(x, "micropraxis_state", exact = TRUE),
+    call = "divnet_community_estimates"
+  )
 
   covariates <- formula_to_covariate_matrix(formula, x)
 
