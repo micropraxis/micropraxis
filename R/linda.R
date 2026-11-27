@@ -139,10 +139,31 @@ bind_lm_summary_coefs <- function(fit) {
 #' the base used by [clr()]. `LogFoldChange`, `LogFoldChangeStandardError`, and
 #' the `bias` estimates are in log2 units.
 #'
-#' @return A LinDA result containing per-variable tables with `BaseMean`,
-#' `LogFoldChange`, `LogFoldChangeStandardError`, `Statistic`, `PValue`,
-#' `AdjustedPValue`, and `DegreesOfFreedom` columns. Fold changes, their
-#' standard errors, and `bias` are in log2 units.
+#' @return A `micropraxis_linda` object (see [micropraxis_classes]), a list
+#'   with these fields:
+#'   \describe{
+#'     \item{`variables`}{A character vector of the model's coefficients
+#'       other than the intercept, such as `"doseLow"` for level `Low` of a
+#'       `dose` factor.}
+#'     \item{`bias`}{A numeric vector of the estimated compositional bias for
+#'       each coefficient, in log2 units, named by `variables`. It has been
+#'       subtracted from `LogFoldChange`.}
+#'     \item{`output`}{A list of data frames, one per coefficient, named by
+#'       `variables`. Each has one row per feature, with the feature IDs as row
+#'       names, and the numeric columns `BaseMean`, `LogFoldChange`,
+#'       `LogFoldChangeStandardError`, `Statistic`, `PValue`,
+#'       `AdjustedPValue`, and `DegreesOfFreedom`. Fold changes and their
+#'       standard errors are in log2 units.}
+#'     \item{`fit_diagnostics`}{A list describing the model fits, with
+#'       `model_type` (`"linear fixed-effects model"` or `"linear
+#'       mixed-effects model"`) and `feature_count` (the number of features
+#'       fit). For mixed-effects models it also has `singular_count` and
+#'       `convergence_count` (the number of features whose fit warned of a
+#'       singular fit or of a convergence problem) and `warning_messages` (a
+#'       character vector of the distinct warnings from all fits, or `NULL`
+#'       when there were none).}
+#'   }
+#'   The provenance is available with [provenance()].
 #'
 #' @section Validation: LinDA's false discovery rate control is shown in Zhou et
 #' al. (2022). This implementation is tested against the original LinDA

@@ -365,8 +365,25 @@ describe_empty_ids <- function(kind, ids, argument, shown = 10) {
 #' Dropped samples and features are not yet listed in provenance, but the
 #' recorded call and the original (pre-drop) inputs are.
 #'
-#' @return An object of class `c("micropraxis_dataset", "micropraxis")`. See
-#'   [micropraxis_classes].
+#' @return An object of class `c("micropraxis_dataset", "micropraxis")` (see
+#'   [micropraxis_classes]), a list with these fields:
+#'   \describe{
+#'     \item{`counts`}{A numeric matrix (storage mode double) with one row per
+#'       sample and one column per feature. Row names are the sample IDs and
+#'       column names the feature IDs. It holds the data in its current form:
+#'       counts, or the values left by transformations such as [clr()] (see
+#'       [data_type()]).}
+#'     \item{`sample_data`}{A data frame with one row per sample, in the same
+#'       order as the rows of `counts`, with the sample IDs as row names. When
+#'       `sample_data` is `NULL`, it has a single `sample_id` column.}
+#'     \item{`taxonomy`}{The taxonomy table as supplied (a data frame or
+#'       character matrix), with one row per feature, in the same order as the
+#'       columns of `counts`, the feature IDs as row names, and one column per
+#'       taxonomy level. `NULL` when no taxonomy was supplied.}
+#'   }
+#'   The sample and feature IDs, data type, log base, and provenance are
+#'   available with [sample_ids()], [feature_ids()], [data_type()],
+#'   [log_base()], and [provenance()].
 #'
 #' @export
 #'

@@ -26,10 +26,30 @@ effects. The default is \code{NULL}.}
 function p.adjust. Default is 'BH'.}
 }
 \value{
-A LinDA result containing per-variable tables with \code{BaseMean},
-\code{LogFoldChange}, \code{LogFoldChangeStandardError}, \code{Statistic}, \code{PValue},
-\code{AdjustedPValue}, and \code{DegreesOfFreedom} columns. Fold changes, their
-standard errors, and \code{bias} are in log2 units.
+A \code{micropraxis_linda} object (see \link{micropraxis_classes}), a list
+with these fields:
+\describe{
+\item{\code{variables}}{A character vector of the model's coefficients
+other than the intercept, such as \code{"doseLow"} for level \code{Low} of a
+\code{dose} factor.}
+\item{\code{bias}}{A numeric vector of the estimated compositional bias for
+each coefficient, in log2 units, named by \code{variables}. It has been
+subtracted from \code{LogFoldChange}.}
+\item{\code{output}}{A list of data frames, one per coefficient, named by
+\code{variables}. Each has one row per feature, with the feature IDs as row
+names, and the numeric columns \code{BaseMean}, \code{LogFoldChange},
+\code{LogFoldChangeStandardError}, \code{Statistic}, \code{PValue},
+\code{AdjustedPValue}, and \code{DegreesOfFreedom}. Fold changes and their
+standard errors are in log2 units.}
+\item{\code{fit_diagnostics}}{A list describing the model fits, with
+\code{model_type} (\code{"linear fixed-effects model"} or \code{"linear mixed-effects model"}) and \code{feature_count} (the number of features
+fit). For mixed-effects models it also has \code{singular_count} and
+\code{convergence_count} (the number of features whose fit warned of a
+singular fit or of a convergence problem) and \code{warning_messages} (a
+character vector of the distinct warnings from all fits, or \code{NULL}
+when there were none).}
+}
+The provenance is available with \code{\link[=provenance]{provenance()}}.
 }
 \description{
 Linear (Lin) model for differential abundance (DA) analysis

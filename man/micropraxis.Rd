@@ -41,8 +41,25 @@ raised if all-zero features are present otherwise. Independent of
 after dropping.}
 }
 \value{
-An object of class \code{c("micropraxis_dataset", "micropraxis")}. See
-\link{micropraxis_classes}.
+An object of class \code{c("micropraxis_dataset", "micropraxis")} (see
+\link{micropraxis_classes}), a list with these fields:
+\describe{
+\item{\code{counts}}{A numeric matrix (storage mode double) with one row per
+sample and one column per feature. Row names are the sample IDs and
+column names the feature IDs. It holds the data in its current form:
+counts, or the values left by transformations such as \code{\link[=clr]{clr()}} (see
+\code{\link[=data_type]{data_type()}}).}
+\item{\code{sample_data}}{A data frame with one row per sample, in the same
+order as the rows of \code{counts}, with the sample IDs as row names. When
+\code{sample_data} is \code{NULL}, it has a single \code{sample_id} column.}
+\item{\code{taxonomy}}{The taxonomy table as supplied (a data frame or
+character matrix), with one row per feature, in the same order as the
+columns of \code{counts}, the feature IDs as row names, and one column per
+taxonomy level. \code{NULL} when no taxonomy was supplied.}
+}
+The sample and feature IDs, data type, log base, and provenance are
+available with \code{\link[=sample_ids]{sample_ids()}}, \code{\link[=feature_ids]{feature_ids()}}, \code{\link[=data_type]{data_type()}},
+\code{\link[=log_base]{log_base()}}, and \code{\link[=provenance]{provenance()}}.
 }
 \description{
 Creates a validated micropraxis dataset. \code{counts} must have row names

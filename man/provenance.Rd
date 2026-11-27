@@ -44,7 +44,19 @@ provenance(x)
 \item{x}{An object from which to extract provenance.}
 }
 \value{
-A list of provenance metadata.
+A \code{micropraxis_provenance} object (see \link{micropraxis_classes}): an
+unnamed list with one element per step that made \code{x}, in the order the
+steps ran, starting with \code{\link[=micropraxis]{micropraxis()}}. Each step is a list with these
+fields:
+\describe{
+\item{\code{step}}{The name of the function that ran the step, a single
+string, such as \code{"clr"}.}
+\item{\code{args}}{A named list of the evaluated arguments of the step,
+other than the object it was applied to.}
+\item{\code{call}}{The call that ran the step, as an unevaluated call.}
+\item{\code{version}}{The full version of micropraxis that ran the step, a
+single string, such as \code{"1.0.0"}.}
+}
 }
 \description{
 Extract or replace provenance metadata

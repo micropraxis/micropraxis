@@ -53,6 +53,20 @@ test_that("divnet_community_estimates returns an object with correct class hiera
   expect_s3_class(result, "micropraxis")
 })
 
+# Every list element is a public field, so changing these names is a versioned
+# change and must be deliberate.
+describe("divnet community estimates fields", {
+  it("are exactly community_estimate, replicates, and sample_data", {
+    result <- basic_divnet_start_data() |>
+      run_divnet_community_estimates(~group)
+
+    expect_named(
+      object = unclass(result),
+      expected = c("community_estimate", "replicates", "sample_data")
+    )
+  })
+})
+
 test_that("it stores the data type", {})
 test_that("it stores the sample IDs", {})
 test_that("it stores the feature IDs", {})

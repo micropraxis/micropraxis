@@ -19,6 +19,20 @@ permanova(x, grouping_variable, permutation_count)
 
 \item{permutation_count}{The number of permutations to use}
 }
+\value{
+A \code{micropraxis_permanova} object (see \link{micropraxis_classes}), a list
+with these fields:
+\describe{
+\item{\code{f_value}}{The pseudo-F statistic of the observed grouping, a
+single number.}
+\item{\code{f_values_null_distribution}}{A numeric vector of the pseudo-F
+statistics with the grouping permuted, one per permutation.}
+\item{\code{p_value}}{The permutation p-value, a single number: the share of
+the observed and permuted statistics that are at least \code{f_value},
+\code{(sum(f_values_null_distribution >= f_value) + 1) / (permutation_count + 1)}.}
+}
+The provenance is available with \code{\link[=provenance]{provenance()}}.
+}
 \description{
 PERMANOVA: Permutational Multivariate Analysis of Variance
 }

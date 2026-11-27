@@ -17,8 +17,20 @@
 #'   `10` for decimal digits, or `exp(1)` for nats.
 #'
 #' @return A `micropraxis_alpha` object, or a `micropraxis_quantified_alpha`
-#'   object when `x` holds DivNet community estimates. See
-#'   [micropraxis_classes].
+#'   object when `x` holds DivNet community estimates (see
+#'   [micropraxis_classes]). Both are lists with these fields:
+#'   \describe{
+#'     \item{`values`}{A numeric vector of Shannon diversity, one entry per
+#'       sample, named by sample ID.}
+#'     \item{`method`}{The name of the diversity index, `"shannon"`.}
+#'   }
+#'   A `micropraxis_quantified_alpha` object also has:
+#'   \describe{
+#'     \item{`variances`}{A numeric vector of the variance of each sample's
+#'       diversity across the bootstrap replicates of the estimates, in the
+#'       same order and with the same names as `values`.}
+#'   }
+#'   The provenance is available with [provenance()].
 #'
 #' @export
 #'

@@ -17,6 +17,19 @@ test_that("dataset stores fields correctly", {
   expect_identical(x$sample_data, sample_data)
 })
 
+# Every list element is a public field, so changing these names is a versioned
+# change and must be deliberate.
+describe("dataset fields", {
+  it("are exactly counts, sample_data, and taxonomy", {
+    x <- micropraxis(counts = test_counts(), sample_data = test_sample_data())
+
+    expect_named(
+      object = unclass(x),
+      expected = c("counts", "sample_data", "taxonomy")
+    )
+  })
+})
+
 test_that("it starts the provenance chain", {
   x <- micropraxis(counts = test_counts(), sample_data = test_sample_data())
   expect_identical(

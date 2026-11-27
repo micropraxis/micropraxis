@@ -28,6 +28,20 @@ new_permanova <- function(
 #'
 #' @param permutation_count The number of permutations to use
 #'
+#' @return A `micropraxis_permanova` object (see [micropraxis_classes]), a list
+#'   with these fields:
+#'   \describe{
+#'     \item{`f_value`}{The pseudo-F statistic of the observed grouping, a
+#'       single number.}
+#'     \item{`f_values_null_distribution`}{A numeric vector of the pseudo-F
+#'       statistics with the grouping permuted, one per permutation.}
+#'     \item{`p_value`}{The permutation p-value, a single number: the share of
+#'       the observed and permuted statistics that are at least `f_value`,
+#'       `(sum(f_values_null_distribution >= f_value) + 1) /
+#'       (permutation_count + 1)`.}
+#'   }
+#'   The provenance is available with [provenance()].
+#'
 #' @section Validation: PERMANOVA and its permutation p-value are described in
 #' Anderson (2001). This implementation follows scikit-bio's (Aton et al. 2026).
 #'

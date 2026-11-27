@@ -44,6 +44,12 @@ describe("aitchison distance", {
         expect_equal(rownames(result$values), sample_ids(x))
         expect_equal(colnames(result$values), sample_ids(x))
       })
+
+      # Every list element is a public field, so changing these names is a
+      # versioned change and must be deliberate.
+      it("has exactly the fields values and method", {
+        expect_named(object = unclass(result), expected = c("values", "method"))
+      })
     })
 
     describe("when run on divnet community estimates objects", {
@@ -66,6 +72,13 @@ describe("aitchison distance", {
       it("sets names for variances distances matrix rows and columns to sample IDs", {
         expect_equal(rownames(result$variances), sample_ids(x))
         expect_equal(colnames(result$variances), sample_ids(x))
+      })
+
+      it("has exactly the fields values, method, and variances", {
+        expect_named(
+          object = unclass(result),
+          expected = c("values", "method", "variances")
+        )
       })
     })
   })

@@ -76,6 +76,12 @@ describe("output structure", {
     it("names values with sample IDs", {
       expect_identical(object = names(result$values), expected = sample_ids(x))
     })
+
+    # Every list element is a public field, so changing these names is a
+    # versioned change and must be deliberate.
+    it("has exactly the fields values and method", {
+      expect_named(object = unclass(result), expected = c("values", "method"))
+    })
   })
 
   describe("when run on quantified community estimates", {
@@ -85,6 +91,13 @@ describe("output structure", {
       expect_s3_class(result, "micropraxis_quantified_alpha")
       expect_s3_class(result, "micropraxis_alpha")
       expect_s3_class(result, "micropraxis")
+    })
+
+    it("has exactly the fields values, method, and variances", {
+      expect_named(
+        object = unclass(result),
+        expected = c("values", "method", "variances")
+      )
     })
   })
 })

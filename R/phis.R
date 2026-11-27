@@ -48,6 +48,24 @@ cutoffs <- function(from, to, by) {
 #' Degenerate pairs, including constant or exactly/near anti-correlated
 #' features, are returned as `Inf` and are never counted as discoveries.
 #'
+#' @return A `micropraxis_proportionality` object (see [micropraxis_classes]),
+#'   a list with these fields:
+#'   \describe{
+#'     \item{`values`}{A numeric matrix of the phi_s value of each pair of
+#'       features, with one row and one column per feature and the feature IDs
+#'       as row and column names.}
+#'     \item{`false_discovery_rates`}{A data frame with one row per cutoff, in
+#'       the order of `cutoffs`, and the numeric columns `Cutoff` (read from
+#'       the names of `cutoffs`) and `FalseDiscoveryRate` (its estimated false
+#'       discovery rate).}
+#'     \item{`cutoff`}{The cutoff just before the first one whose false
+#'       discovery rate is at least `target_false_discovery_rate`, a single
+#'       number read from the names of `cutoffs`. `NULL` when the first cutoff
+#'       already reaches the target, or when no cutoff does.}
+#'     \item{`method`}{The name of the proportionality measure, `"phis"`.}
+#'   }
+#'   The provenance is available with [provenance()].
+#'
 #' @export
 #'
 phis <- function(x, cutoffs, permutation_count, target_false_discovery_rate) {

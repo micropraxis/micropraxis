@@ -17,9 +17,17 @@ pca(x)
 \code{"clr"} data type.}
 }
 \value{
-A \code{micropraxis_pca} object holding the principal component scores
-(samples in rows, components in columns), the proportion of variance
-explained by each component, and provenance. See \link{micropraxis_classes}.
+A \code{micropraxis_pca} object (see \link{micropraxis_classes}), a list with
+these fields:
+\describe{
+\item{\code{values}}{A numeric matrix of principal component scores, with one
+row per sample and one column per component. Row names are the sample
+IDs and column names \code{PC1}, \code{PC2}, and so on.}
+\item{\code{proportion_explained}}{A named numeric vector of the proportion
+of variance explained by each component, as described above. Also
+available with \code{\link[=proportion_explained]{proportion_explained()}}.}
+}
+The provenance is available with \code{\link[=provenance]{provenance()}}.
 }
 \description{
 Perform principal component analysis (PCA) on centered log-ratio (CLR)

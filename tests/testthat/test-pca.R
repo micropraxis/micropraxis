@@ -18,6 +18,15 @@ describe("PCA", {
       expect_s3_class(result, "micropraxis_pca")
       expect_s3_class(result, "micropraxis")
     })
+
+    # Every list element is a public field, so changing these names is a
+    # versioned change and must be deliberate.
+    it("has exactly the fields values and proportion_explained", {
+      expect_named(
+        object = unclass(pca(x)),
+        expected = c("values", "proportion_explained")
+      )
+    })
   })
 })
 

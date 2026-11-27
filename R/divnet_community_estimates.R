@@ -29,6 +29,24 @@
 #'
 #' @param bootstrap_replicates The number of bootstrap replicates to perform.
 #'
+#' @return An object of class `c("micropraxis_divnet_community_estimates",
+#'   "micropraxis_community_estimates", "micropraxis")` (see
+#'   [micropraxis_classes]), a list with these fields:
+#'   \describe{
+#'     \item{`community_estimate`}{A numeric matrix of the estimated
+#'       composition of each sample, with one row per sample and one column per
+#'       feature. Row names are the sample IDs and column names the feature
+#'       IDs. Each row holds proportions until the estimates are transformed,
+#'       for example with [clr()] (see [data_type()]).}
+#'     \item{`replicates`}{A list with one matrix per bootstrap replicate, each
+#'       with the same shape, dimnames, and data type as `community_estimate`.}
+#'     \item{`sample_data`}{The sample data of `x`, a data frame with one row
+#'       per sample.}
+#'   }
+#'   The sample and feature IDs, data type, log base, and provenance are
+#'   available with [sample_ids()], [feature_ids()], [data_type()],
+#'   [log_base()], and [provenance()].
+#'
 #' @section Validation:
 #' DivNet's diversity estimates and their bootstrap variances are described
 #' and evaluated in Willis and Martin (2022). The model fit and parametric

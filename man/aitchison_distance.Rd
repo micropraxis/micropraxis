@@ -19,10 +19,23 @@ aitchison_distance(x)
 \item{x}{An object with \code{data_type} \code{"clr"}.}
 }
 \value{
-A \code{micropraxis_dissimilarity} object whose \code{values} matrix
-has rows and columns corresponding to the samples in \code{x}, or a
+A \code{micropraxis_dissimilarity} object, or a
 \code{micropraxis_quantified_dissimilarity} object when \code{x} holds DivNet
-community estimates. See \link{micropraxis_classes}.
+community estimates (see \link{micropraxis_classes}). Both are lists with these
+fields:
+\describe{
+\item{\code{values}}{A symmetric numeric matrix of the Aitchison distance
+between each pair of samples, with one row and one column per sample
+and the sample IDs as row and column names. The diagonal is zero.}
+\item{\code{method}}{The name of the distance, \code{"aitchison"}.}
+}
+A \code{micropraxis_quantified_dissimilarity} object also has:
+\describe{
+\item{\code{variances}}{A numeric matrix of the variance of each distance
+across the bootstrap replicates of the estimates, with the same shape
+and dimnames as \code{values}.}
+}
+The provenance is available with \code{\link[=provenance]{provenance()}}.
 }
 \description{
 Computes the Aitchison distance between all pairs of samples in an community

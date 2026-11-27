@@ -10,7 +10,19 @@ new_provenance <- function() {
 #' Extract or replace provenance metadata
 #'
 #' @param x An object from which to extract provenance.
-#' @return A list of provenance metadata.
+#' @return A `micropraxis_provenance` object (see [micropraxis_classes]): an
+#'   unnamed list with one element per step that made `x`, in the order the
+#'   steps ran, starting with [micropraxis()]. Each step is a list with these
+#'   fields:
+#'   \describe{
+#'     \item{`step`}{The name of the function that ran the step, a single
+#'       string, such as `"clr"`.}
+#'     \item{`args`}{A named list of the evaluated arguments of the step,
+#'       other than the object it was applied to.}
+#'     \item{`call`}{The call that ran the step, as an unevaluated call.}
+#'     \item{`version`}{The full version of micropraxis that ran the step, a
+#'       single string, such as `"1.0.0"`.}
+#'   }
 #'
 #' @export
 #'

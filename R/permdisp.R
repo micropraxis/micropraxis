@@ -43,6 +43,32 @@ new_permdisp <- function(
 #'   than this. For CLR data, that happens when it exceeds the number of
 #'   features minus one. Dropping them does not change the result.
 #'
+#' @return A `micropraxis_permdisp` object (see [micropraxis_classes]), a list
+#'   with these fields:
+#'   \describe{
+#'     \item{`ordination`}{A numeric matrix of the principal coordinates of the
+#'       samples, with one row per sample and one column per kept axis. Row
+#'       names are the sample IDs and column names `PC1`, `PC2`, and so on.}
+#'     \item{`centroids`}{A numeric matrix of the centroid of each group in
+#'       the ordination, with one row per level of `grouping_variable`, named
+#'       by level, and the same columns as `ordination`.}
+#'     \item{`group_distances`}{A data frame with one row per sample and the
+#'       columns `group` (character, the sample's level of
+#'       `grouping_variable`), `sample` (character, the sample ID), and
+#'       `distance` (numeric, the sample's distance to its group's centroid).
+#'       Rows are grouped by level, in the same order as the rows of
+#'       `centroids`.}
+#'     \item{`f_value`}{The F statistic comparing the groups' distances to
+#'       their centroids, a single number.}
+#'     \item{`f_values_null_distribution`}{A numeric vector of the F
+#'       statistics with the grouping permuted, one per permutation.}
+#'     \item{`p_value`}{The permutation p-value, a single number: the share of
+#'       the observed and permuted statistics that are at least `f_value`,
+#'       `(sum(f_values_null_distribution >= f_value) + 1) /
+#'       (permutation_count + 1)`.}
+#'   }
+#'   The provenance is available with [provenance()].
+#'
 #' @section Validation:
 #' The distance-based test for homogeneity of multivariate dispersions is
 #' described and evaluated by simulation in Anderson (2006). This

@@ -10,6 +10,19 @@ describe("provenance class hierarchy", {
   })
 })
 
+# The step layout is public, so changing these names is a versioned change and
+# must be deliberate. read_provenance() also depends on them.
+describe("provenance step fields", {
+  it("are exactly step, args, call, and version", {
+    x <- micropraxis(counts = test_counts())
+
+    expect_named(
+      object = provenance(x)[[1]],
+      expected = c("step", "args", "call", "version")
+    )
+  })
+})
+
 test_that("provenance accumulates", {
   x <- micropraxis(counts = test_counts(), sample_data = test_sample_data())
 

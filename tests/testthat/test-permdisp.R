@@ -177,6 +177,29 @@ describe("permdisp", {
         )
       )
     })
+
+    # Every list element is a public field, so changing these names is a
+    # versioned change and must be deliberate.
+    it("has exactly the documented fields", {
+      result <- permdisp(
+        x,
+        grouping_variable = "BodySite",
+        permutation_count = 10,
+        ordination_max_dimensions = 10
+      )
+
+      expect_named(
+        object = unclass(result),
+        expected = c(
+          "ordination",
+          "centroids",
+          "group_distances",
+          "f_value",
+          "f_values_null_distribution",
+          "p_value"
+        )
+      )
+    })
   })
 
   describe("when ordination_max_dimensions exceeds the axes the data span", {

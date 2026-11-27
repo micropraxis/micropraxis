@@ -23,8 +23,20 @@ shannon(x, base)
 }
 \value{
 A \code{micropraxis_alpha} object, or a \code{micropraxis_quantified_alpha}
-object when \code{x} holds DivNet community estimates. See
-\link{micropraxis_classes}.
+object when \code{x} holds DivNet community estimates (see
+\link{micropraxis_classes}). Both are lists with these fields:
+\describe{
+\item{\code{values}}{A numeric vector of Shannon diversity, one entry per
+sample, named by sample ID.}
+\item{\code{method}}{The name of the diversity index, \code{"shannon"}.}
+}
+A \code{micropraxis_quantified_alpha} object also has:
+\describe{
+\item{\code{variances}}{A numeric vector of the variance of each sample's
+diversity across the bootstrap replicates of the estimates, in the
+same order and with the same names as \code{values}.}
+}
+The provenance is available with \code{\link[=provenance]{provenance()}}.
 }
 \description{
 Computes the Shannon diversity index for each sample in a micropraxis object.

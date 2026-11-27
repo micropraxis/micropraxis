@@ -26,6 +26,25 @@ these.)}
 \item{target_false_discovery_rate}{The target false discovery rate (e.g.,
 0.05)}
 }
+\value{
+A \code{micropraxis_proportionality} object (see \link{micropraxis_classes}),
+a list with these fields:
+\describe{
+\item{\code{values}}{A numeric matrix of the phi_s value of each pair of
+features, with one row and one column per feature and the feature IDs
+as row and column names.}
+\item{\code{false_discovery_rates}}{A data frame with one row per cutoff, in
+the order of \code{cutoffs}, and the numeric columns \code{Cutoff} (read from
+the names of \code{cutoffs}) and \code{FalseDiscoveryRate} (its estimated false
+discovery rate).}
+\item{\code{cutoff}}{The cutoff just before the first one whose false
+discovery rate is at least \code{target_false_discovery_rate}, a single
+number read from the names of \code{cutoffs}. \code{NULL} when the first cutoff
+already reaches the target, or when no cutoff does.}
+\item{\code{method}}{The name of the proportionality measure, \code{"phis"}.}
+}
+The provenance is available with \code{\link[=provenance]{provenance()}}.
+}
 \description{
 Phi_s proportionality measure
 }

@@ -510,6 +510,23 @@ describe("linda", {
     expect_s3_class(result, "micropraxis")
   })
 
+  # Every list element is a public field, so changing these names is a
+  # versioned change and must be deliberate.
+  it("has exactly the documented fields", {
+    result <- test_linda__make_dataset() |>
+      clr(base = 2) |>
+      linda(
+        fixed_effects = ~Group,
+        random_effects = NULL,
+        p_adjustment_method = "BH"
+      )
+
+    expect_named(
+      object = unclass(result),
+      expected = c("variables", "bias", "output", "fit_diagnostics")
+    )
+  })
+
   test_that("linda extends the provenance chain", {
     result <- test_linda__make_dataset() |>
       clr(base = 2) |>

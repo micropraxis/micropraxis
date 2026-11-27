@@ -44,4 +44,21 @@ describe("permanova", {
     expect_s3_class(result, "micropraxis_permanova")
     expect_s3_class(result, "micropraxis")
   })
+
+  # Every list element is a public field, so changing these names is a
+  # versioned change and must be deliberate.
+  it("has exactly the documented fields", {
+    result <- example_dataset |>
+      replace_zeros_pseudocount(0.5) |>
+      clr(base = exp(1)) |>
+      permanova(
+        grouping_variable = "BodySite",
+        permutation_count = 3
+      )
+
+    expect_named(
+      object = unclass(result),
+      expected = c("f_value", "f_values_null_distribution", "p_value")
+    )
+  })
 })

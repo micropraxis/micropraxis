@@ -28,6 +28,32 @@ eigenvalues are zero, are dropped, so the ordination can have fewer axes
 than this. For CLR data, that happens when it exceeds the number of
 features minus one. Dropping them does not change the result.}
 }
+\value{
+A \code{micropraxis_permdisp} object (see \link{micropraxis_classes}), a list
+with these fields:
+\describe{
+\item{\code{ordination}}{A numeric matrix of the principal coordinates of the
+samples, with one row per sample and one column per kept axis. Row
+names are the sample IDs and column names \code{PC1}, \code{PC2}, and so on.}
+\item{\code{centroids}}{A numeric matrix of the centroid of each group in
+the ordination, with one row per level of \code{grouping_variable}, named
+by level, and the same columns as \code{ordination}.}
+\item{\code{group_distances}}{A data frame with one row per sample and the
+columns \code{group} (character, the sample's level of
+\code{grouping_variable}), \code{sample} (character, the sample ID), and
+\code{distance} (numeric, the sample's distance to its group's centroid).
+Rows are grouped by level, in the same order as the rows of
+\code{centroids}.}
+\item{\code{f_value}}{The F statistic comparing the groups' distances to
+their centroids, a single number.}
+\item{\code{f_values_null_distribution}}{A numeric vector of the F
+statistics with the grouping permuted, one per permutation.}
+\item{\code{p_value}}{The permutation p-value, a single number: the share of
+the observed and permuted statistics that are at least \code{f_value},
+\code{(sum(f_values_null_distribution >= f_value) + 1) / (permutation_count + 1)}.}
+}
+The provenance is available with \code{\link[=provenance]{provenance()}}.
+}
 \description{
 PERMDISP: Test for Homogeneity of Multivariate Groups Disperisons
 }

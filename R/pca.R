@@ -108,9 +108,17 @@ as.data.frame.micropraxis_pca <- function(x, row.names = NULL, ...) {
 #' Each entry is in \[0, 1\], and the entries sum to 1 when all components are
 #' kept.
 #'
-#' @return A `micropraxis_pca` object holding the principal component scores
-#' (samples in rows, components in columns), the proportion of variance
-#' explained by each component, and provenance. See [micropraxis_classes].
+#' @return A `micropraxis_pca` object (see [micropraxis_classes]), a list with
+#'   these fields:
+#'   \describe{
+#'     \item{`values`}{A numeric matrix of principal component scores, with one
+#'       row per sample and one column per component. Row names are the sample
+#'       IDs and column names `PC1`, `PC2`, and so on.}
+#'     \item{`proportion_explained`}{A named numeric vector of the proportion
+#'       of variance explained by each component, as described above. Also
+#'       available with [proportion_explained()].}
+#'   }
+#'   The provenance is available with [provenance()].
 #'
 #' @export
 pca <- function(x) UseMethod("pca")

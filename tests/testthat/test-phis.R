@@ -22,6 +22,20 @@ describe("phis", {
       expect_s3_class(x, "micropraxis_proportionality")
       expect_s3_class(x, "micropraxis")
     })
+
+    # Every list element is a public field, so changing these names is a
+    # versioned change and must be deliberate.
+    it("has exactly the documented fields", {
+      result <- x |>
+        replace_zeros_pseudocount(0.5) |>
+        clr(base = exp(1)) |>
+        phis(cutoffs, permutation_count = 10, target_false_discovery_rate = 0.1)
+
+      expect_named(
+        object = unclass(result),
+        expected = c("values", "false_discovery_rates", "cutoff", "method")
+      )
+    })
   })
 
   describe("input validation", {

@@ -14,10 +14,23 @@
 #'
 #' @param x An object with `data_type` `"clr"`.
 #'
-#' @return A `micropraxis_dissimilarity` object whose `values` matrix
-#'   has rows and columns corresponding to the samples in `x`, or a
+#' @return A `micropraxis_dissimilarity` object, or a
 #'   `micropraxis_quantified_dissimilarity` object when `x` holds DivNet
-#'   community estimates. See [micropraxis_classes].
+#'   community estimates (see [micropraxis_classes]). Both are lists with these
+#'   fields:
+#'   \describe{
+#'     \item{`values`}{A symmetric numeric matrix of the Aitchison distance
+#'       between each pair of samples, with one row and one column per sample
+#'       and the sample IDs as row and column names. The diagonal is zero.}
+#'     \item{`method`}{The name of the distance, `"aitchison"`.}
+#'   }
+#'   A `micropraxis_quantified_dissimilarity` object also has:
+#'   \describe{
+#'     \item{`variances`}{A numeric matrix of the variance of each distance
+#'       across the bootstrap replicates of the estimates, with the same shape
+#'       and dimnames as `values`.}
+#'   }
+#'   The provenance is available with [provenance()].
 #'
 #' @export
 #'
