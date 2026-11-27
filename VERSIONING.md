@@ -59,7 +59,7 @@ Examples of changes and what type of version bump they require.
 | Reordering positional arguments                                                                                                          | Major                                                 |
 | Changing a default value, even from 0.2 to 0.22                                                                                          | Major                                                 |
 | Narrowing accepted input, or turning a warning into an error                                                                             | Major                                                 |
-| Tightening the public-field allowlist, or retyping a public field                                                                        | Major                                                 |
+| Retyping a public field                                                                                                                  | Major                                                 |
 | Changing the structure of a return value: class, field or column names, order, dimensions, types                                         | Major                                                 |
 | Any change to what micropraxis computes (results for the same inputs, seed, and environment), including bug fixes and method corrections | Major                                                 |
 | Changing how many random numbers a function draws, or in what order                                                                      | Major                                                 |
@@ -86,7 +86,6 @@ Notes:
 - Raising the minimum R version is minor because installation should fail
   and so no results change silently. Never do it in a patch, and change
   `Depends` in `DESCRIPTION` and the README's minimum-R section together.
-- Loosening the public-field allowlist is not a breaking change.
 
 ## Public interface
 
@@ -96,8 +95,8 @@ Changes to these follow the version bump table:
 
 - Exported functions: names, arguments, argument order, defaults, accepted
   input, and return structure
-- Public fields: a documented allowlist per class, each with a name, type,
-  shape, and meaning
+- Public fields: every list element of a micropraxis object, documented per
+  class with a name, type, shape, and meaning
 - Class names, as used by `inherits()` and S3 dispatch
 - Bundled datasets
 
@@ -110,21 +109,21 @@ These may change, even incompatibly, without any version increment:
   messages (users should use accessors for anything they depend on)
 - Serialized objects (`saveRDS()`) loaded across major versions, including
   what `read_provenance()` returns for them
+- Modifying an object in place, for example with `$<-`, `[[<-`, or `attr<-`;
+  micropraxis functions may reject an edited object
 
-### Field protection
+### Public fields and internal data
 
-- `$` and `[[` read public fields by name.
-- An unknown name is an error that lists the public fields and suggests the
-  closest match, so a typo never returns `NULL`.
-- Integer indexing such as `x[[2]]` is an error, because positions change when
-  fields do.
-- `$<-`, `[[<-`, and `[<-` are errors that name the function that makes the
-  change, so objects cannot be edited into an invalid state.
-- Autocomplete (`.DollarNames`) offers only public fields.
-- A test fails if the allowlist and the documented fields differ.
-- Adding a public field is minor. Removing, renaming, or retyping one is major.
-  A public field may be computed from different internal storage, so internals
-  can change freely.
+- Every list element of a micropraxis object is a public field. Read fields
+  by name with `$` or `[[`. Each class documents its fields on the help page
+  of the function that creates it.
+- Internal data is stored in attributes whose names start with
+  `micropraxis_`. Attributes are not covered.
+- Adding a public field is minor. Removing, renaming, or retyping one is
+  major, and so is moving a field's data into an attribute.
+- Each class has a test that pins its field names.
+- Indexing by position, such as `x[[2]]`, is not covered, because positions
+  change when fields are added.
 
 ### Saved objects
 
@@ -224,8 +223,8 @@ experimental files into their `main` counterparts (`R/experimental-pca.R` into
 - A reference test with stored fixed-seed output
 - Used in at least one vignette or tutorial
 - Interface reviewed: argument names (full words, per AGENTS.md), defaults,
-  return structure, S3 generic and class naming, and its public-field allowlist
-  entry
+  return structure, S3 generic and class naming, and its documented public
+  fields
 
 ## Reproducibility commitments
 

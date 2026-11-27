@@ -77,6 +77,11 @@ helpers are fine but stay unexported. When adding, renaming, or changing the
 class vector of a class, update `?micropraxis_classes` (`R/classes.R`), or
 `?micropraxis_conditions` (`R/conditions.R`) for conditions and their fields.
 
+List elements of a package object are public fields, covered by
+VERSIONING.md. Store internal data (state, provenance, stored IDs) in
+attributes named `micropraxis_*`, set through `new_micropraxis_object()`,
+and read it with `attr(x, name, exact = TRUE)` or the existing accessor.
+
 ## File Organization
 
 Organize files according to conceptual responsibility rather than arbitrary

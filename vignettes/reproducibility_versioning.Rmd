@@ -47,7 +47,7 @@ A result change here means a change to what micropraxis computes: an algorithm, 
 The version number protects the public interface:
 
 - Exported functions: names, arguments, argument order, defaults, accepted input, and the structure of what they return
-- Documented public fields of micropraxis objects
+- Public fields: every list element of a micropraxis object, as documented on the help page of the function that creates it
 - Class names, as used by `inherits()` and S3 dispatch
 - Bundled datasets
 
@@ -59,12 +59,7 @@ It does not cover things that may change without any version increment:
 
 ## Working with micropraxis objects
 
-Public fields are protected so that your code fails rather than quietly doing the wrong thing.
-
-- `$` and `[[` read fields by name. An unknown name is an error that lists the available fields and suggests the closest match, so a typo never returns `NULL`.
-- Indexing by position, such as `x[[2]]`, is an error, because positions change when fields do.
-- Assigning into an object with `$<-`, `[[<-`, or `[<-` is an error that names the function that makes the change.
-- Autocomplete offers only public fields.
+Read results through their documented fields with `$` or `[[`, or through accessor functions such as `counts()` and `provenance()`. Each function's help page lists the fields of the object it returns. Use field names rather than positions, since positions change when fields are added. Don't edit objects in place: micropraxis functions check their inputs and may reject an edited object. Create a new object with micropraxis functions instead.
 
 ## Saved objects
 

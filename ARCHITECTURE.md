@@ -117,3 +117,13 @@ This is a decision log: the reasoning behind changes, and what changed, in the o
   - One fixture per major, never regenerated, which deliberately stores class names.
 - Removed the internal `is_dataset`, `is_state`, `is_provenance`, and `is_micropraxis` helpers; package code calls `inherits()` directly. Supersedes the 2026-11-23 note keeping them.
   - Each was a one-line alias for `inherits()`, so it added a name to learn without hiding any logic, and package code now checks classes the same way users are told to.
+
+### 2026-11-26
+
+- Dropped field protection (custom `$`, `[[`, assignment methods, and an allowlist). Rule now: list elements are public fields; internal data lives in `micropraxis_*` attributes, which are not covered (rule: VERSIONING.md, Public fields and internal data). Supersedes the allowlist bullet of 2026-11-23 and the "stays out of the field allowlist" wording of 2026-11-24.
+  - Protection needed `$` to tell package code from user code (`topenv(parent.frame())`), since package code reads and writes fields in ~300 places. That is implicit and slows every `$`.
+  - A strict `[[` broke ordinary R: `str()`, default `summary()`/`format()`, and `lapply()`/`Map()` over objects, including the package's own `Map()` over provenance steps. It also isn't what users expect from S3 lists.
+  - Users will read anything reachable with `$`, so every list element is treated as public rather than distinguishing documented from undocumented fields. `attr()` is a visible line, and VERSIONING.md already excluded it.
+  - Moved to attributes: provenance, dataset state, sample/feature IDs, and community estimates' `data_type`/`log_base`. The latter stay plain attributes, not a state object, so folding them into one later is non-breaking.
+  - Editing objects in place is unsupported rather than blocked. Entry-point validation is the protection; stored IDs let it catch edits to `counts`.
+  - Enforcement can still be added later; it would only break uncovered usage.
