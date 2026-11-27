@@ -17,8 +17,6 @@ new_divnet_community_estimates <- function(
     list(
       community_estimate = community_estimate,
       replicates = replicates,
-      data_type = data_type,
-      log_base = log_base,
       sample_data = sample_data
     ),
     class = c(
@@ -26,6 +24,8 @@ new_divnet_community_estimates <- function(
       "micropraxis_community_estimates"
     ),
     attributes = list(
+      micropraxis_data_type = data_type,
+      micropraxis_log_base = log_base,
       micropraxis_sample_ids = sample_ids,
       micropraxis_feature_ids = feature_ids,
       micropraxis_provenance = provenance
@@ -90,10 +90,11 @@ check_community_estimates_fields <- function(x, stop_fn) {
     stop_fn("data_type must be one of 'proportions', 'clr'")
   }
 
+  current_log_base <- log_base(x)
   log_base_good <- if (identical(current_data_type, "clr")) {
-    !is.null(x$log_base) && !is_invalid_log_base(x$log_base)
+    !is.null(current_log_base) && !is_invalid_log_base(current_log_base)
   } else {
-    is.null(x$log_base)
+    is.null(current_log_base)
   }
   if (!log_base_good) {
     stop_fn(

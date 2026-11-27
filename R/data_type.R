@@ -21,7 +21,7 @@ data_type.default <- function(x) {
 #' @export
 data_type.micropraxis_community_estimates <- function(x) {
   check_object_version(x, call = "data_type")
-  x$data_type
+  attr(x, "micropraxis_data_type", exact = TRUE)
 }
 
 #' @rdname data_type

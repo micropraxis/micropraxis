@@ -88,8 +88,8 @@ clr.micropraxis_community_estimates <- function(x, base) {
 
   x$replicates <- lapply(x$replicates, do_clr, base = base)
 
-  x$data_type <- "clr"
-  x$log_base <- base
+  attr(x, "micropraxis_data_type") <- "clr"
+  attr(x, "micropraxis_log_base") <- base
 
   x <- add_step(x, step = "clr", args = list(base = base), call = match.call())
 

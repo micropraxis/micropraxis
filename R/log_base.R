@@ -35,5 +35,5 @@ log_base.micropraxis_dataset <- function(x) {
 #' @export
 log_base.micropraxis_community_estimates <- function(x) {
   check_object_version(x, call = "log_base")
-  x$log_base
+  attr(x, "micropraxis_log_base", exact = TRUE)
 }
