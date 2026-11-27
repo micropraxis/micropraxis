@@ -7,7 +7,7 @@ new_permdisp <- function(
   centroids,
   group_distances,
   f_value,
-  f_values_null_distribution,
+  f_value_null_distribution,
   p_value,
   provenance
 ) {
@@ -17,7 +17,7 @@ new_permdisp <- function(
       centroids = centroids,
       group_distances = group_distances,
       f_value = f_value,
-      f_values_null_distribution = f_values_null_distribution,
+      f_value_null_distribution = f_value_null_distribution,
       p_value = p_value
     ),
     class = "micropraxis_permdisp",
@@ -60,11 +60,11 @@ new_permdisp <- function(
 #'       `centroids`.}
 #'     \item{`f_value`}{The F statistic comparing the groups' distances to
 #'       their centroids, a single number.}
-#'     \item{`f_values_null_distribution`}{A numeric vector of the F
+#'     \item{`f_value_null_distribution`}{A numeric vector of the F
 #'       statistics with the grouping permuted, one per permutation.}
 #'     \item{`p_value`}{The permutation p-value, a single number: the share of
 #'       the observed and permuted statistics that are at least `f_value`,
-#'       `(sum(f_values_null_distribution >= f_value) + 1) /
+#'       `(sum(f_value_null_distribution >= f_value) + 1) /
 #'       (permutation_count + 1)`.}
 #'   }
 #'   The provenance is available with [provenance()].
@@ -204,7 +204,7 @@ permdisp.micropraxis_dataset <- function(
     centroids = centroids |> `colnames<-`(dimension_names),
     group_distances = group_distances_table,
     f_value = f_value,
-    f_values_null_distribution = f_null,
+    f_value_null_distribution = f_null,
     p_value = p_value,
     provenance = provenance(x) |>
       append_step(

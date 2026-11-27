@@ -46,11 +46,11 @@ Rows are grouped by level, in the same order as the rows of
 \code{centroids}.}
 \item{\code{f_value}}{The F statistic comparing the groups' distances to
 their centroids, a single number.}
-\item{\code{f_values_null_distribution}}{A numeric vector of the F
+\item{\code{f_value_null_distribution}}{A numeric vector of the F
 statistics with the grouping permuted, one per permutation.}
 \item{\code{p_value}}{The permutation p-value, a single number: the share of
 the observed and permuted statistics that are at least \code{f_value},
-\code{(sum(f_values_null_distribution >= f_value) + 1) / (permutation_count + 1)}.}
+\code{(sum(f_value_null_distribution >= f_value) + 1) / (permutation_count + 1)}.}
 }
 The provenance is available with \code{\link[=provenance]{provenance()}}.
 }

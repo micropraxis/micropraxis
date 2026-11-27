@@ -72,7 +72,7 @@ That's less than the commonly used critical value of 0.05, so we reject the null
 If you want to take a look at the null distribution of F-values you can do that. The histogram shows the permuted F-values.  The dashed line is the observed F-value.
 
 ```{r}
-data.frame(f_null = y$f_values_null_distribution) |>
+data.frame(f_null = y$f_value_null_distribution) |>
   ggplot(aes(x = f_null)) +
   geom_histogram() +
   geom_vline(
@@ -151,7 +151,7 @@ timer$stop()
 Like permdisp, we could view the F-values and the null distribution of F-values if you want to get an idea of how it looks:
 
 ```{r}
-data.frame(f_null = z$f_values_null_distribution) |>
+data.frame(f_null = z$f_value_null_distribution) |>
   ggplot(aes(x = f_null)) +
   geom_histogram() +
   geom_vline(

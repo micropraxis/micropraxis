@@ -4,14 +4,14 @@
 # Internal `permanova` object constructor. Does no validation.
 new_permanova <- function(
   f_value,
-  f_values_null_distribution,
+  f_value_null_distribution,
   p_value,
   provenance
 ) {
   new_micropraxis_object(
     list(
       f_value = f_value,
-      f_values_null_distribution = f_values_null_distribution,
+      f_value_null_distribution = f_value_null_distribution,
       p_value = p_value
     ),
     class = "micropraxis_permanova",
@@ -33,11 +33,11 @@ new_permanova <- function(
 #'   \describe{
 #'     \item{`f_value`}{The pseudo-F statistic of the observed grouping, a
 #'       single number.}
-#'     \item{`f_values_null_distribution`}{A numeric vector of the pseudo-F
+#'     \item{`f_value_null_distribution`}{A numeric vector of the pseudo-F
 #'       statistics with the grouping permuted, one per permutation.}
 #'     \item{`p_value`}{The permutation p-value, a single number: the share of
 #'       the observed and permuted statistics that are at least `f_value`,
-#'       `(sum(f_values_null_distribution >= f_value) + 1) /
+#'       `(sum(f_value_null_distribution >= f_value) + 1) /
 #'       (permutation_count + 1)`.}
 #'   }
 #'   The provenance is available with [provenance()].
@@ -119,7 +119,7 @@ permanova.micropraxis_dataset <- function(
 
   new_permanova(
     f_value = the_permanova$f_value,
-    f_values_null_distribution = f_null,
+    f_value_null_distribution = f_null,
     p_value = do_p_value(the_permanova$f_value, f_null),
     provenance = provenance(x) |>
       append_step(

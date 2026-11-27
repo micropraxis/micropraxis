@@ -58,7 +58,7 @@ describe("permanova", {
 
     expect_named(
       object = unclass(result),
-      expected = c("f_value", "f_values_null_distribution", "p_value")
+      expected = c("f_value", "f_value_null_distribution", "p_value")
     )
   })
 })

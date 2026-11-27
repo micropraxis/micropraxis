@@ -173,7 +173,7 @@ describe("permdisp", {
         object = result$p_value,
         expected = do_p_value(
           f_value = result$f_value,
-          f_null = result$f_values_null_distribution
+          f_null = result$f_value_null_distribution
         )
       )
     })
@@ -195,7 +195,7 @@ describe("permdisp", {
           "centroids",
           "group_distances",
           "f_value",
-          "f_values_null_distribution",
+          "f_value_null_distribution",
           "p_value"
         )
       )
