@@ -370,7 +370,7 @@ format_provenance_steps <- function(
 #'
 #' @rdname print
 #'
-#' @param x A `micropraxis_provenance` object to print.
+#' @param x A micropraxis object to print.
 #' @param method Which layout to use when printing provenance. `"pipeline"`
 #'   (the default) renders the steps as a single `|>` chain. `"steps"` renders
 #'   them as a numbered list, one step per line, with the micropraxis version

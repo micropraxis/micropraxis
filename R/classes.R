@@ -120,3 +120,72 @@ check_internal_attribute_names <- function(attributes) {
 
   invisible(attributes)
 }
+
+#' Print micropraxis objects
+#'
+#' @description
+#' Every micropraxis object prints a short summary rather than its full
+#' contents. Classes without a print method of their own list each public
+#' field, the elements you can read with `$`, along with its size or value.
+#' Internal attributes, such as provenance, are not shown; use [provenance()]
+#' to see how an object was made.
+#'
+#' Use `str(unclass(x))` to see the complete underlying list.
+#'
+#' @return `x`, invisibly.
+#'
+#' @rdname print
+#' @export
+print.micropraxis <- function(x, ...) {
+  check_object_version(x, call = "print")
+
+  fields <- unclass(x)
+
+  if (length(fields) == 0L) {
+    cat(sprintf("A %s object with no fields.\n", class(x)[1]))
+    return(invisible(x))
+  }
+
+  field_labels <- format(paste0("$", names(fields)))
+  field_summaries <- vapply(fields, format_field_summary, character(1))
+
+  cat(
+    sprintf("A %s object with fields:\n", class(x)[1]),
+    paste0("  ", field_labels, "  ", field_summaries, "\n"),
+    sep = ""
+  )
+  invisible(x)
+}
+
+# One-line summary of a field value for print.micropraxis(). Single plain
+# values are shown as-is, since they are usually the answer the user wants
+# (a p-value, a method name); anything larger is shown by shape only, so
+# printing never floods the console.
+format_field_summary <- function(value) {
+  if (is.null(value)) {
+    return("NULL")
+  }
+
+  if (is.data.frame(value)) {
+    return(sprintf("<%d x %d data.frame>", nrow(value), ncol(value)))
+  }
+
+  if (is.matrix(value)) {
+    return(sprintf("<%d x %d matrix>", nrow(value), ncol(value)))
+  }
+
+  if (inherits(value, "micropraxis")) {
+    return(sprintf("<%s>", class(value)[1]))
+  }
+
+  # is.object() excludes factors, dates, and other classed vectors, whose
+  # format() output would not say what kind of value they are.
+  if (is.atomic(value) && length(value) == 1L && !is.object(value)) {
+    if (is.character(value)) {
+      return(encodeString(value, quote = "\""))
+    }
+    return(format(value, digits = 4L))
+  }
+
+  sprintf("<%s, length %d>", class(value)[1], length(value))
+}

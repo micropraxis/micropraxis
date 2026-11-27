@@ -64,9 +64,6 @@ subset_dataset <- function(x, keep_samples, keep_features) {
 
 #' Print method for `micropraxis_dataset` objects.
 #'
-#' @param x A `micropraxis_dataset` object.
-#' @param ... Additional arguments passed to `print()`.
-#'
 #' @rdname print
 #' @export
 #'

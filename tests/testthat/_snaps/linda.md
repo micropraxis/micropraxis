@@ -32,8 +32,6 @@
       [1] 4
       
       
-      attr(,"class")
-      [1] "micropraxis_linda" "micropraxis"      
       attr(,"micropraxis_major_version")
       [1] 1
       attr(,"micropraxis_provenance")
@@ -87,8 +85,6 @@
       [1] 4
       
       
-      attr(,"class")
-      [1] "micropraxis_linda" "micropraxis"      
       attr(,"micropraxis_major_version")
       [1] 1
       attr(,"micropraxis_provenance")
@@ -154,8 +150,6 @@
       [1] 4
       
       
-      attr(,"class")
-      [1] "micropraxis_linda" "micropraxis"      
       attr(,"micropraxis_major_version")
       [1] 1
       attr(,"micropraxis_provenance")
@@ -230,8 +224,6 @@
       character(0)
       
       
-      attr(,"class")
-      [1] "micropraxis_linda" "micropraxis"      
       attr(,"micropraxis_major_version")
       [1] 1
       attr(,"micropraxis_provenance")

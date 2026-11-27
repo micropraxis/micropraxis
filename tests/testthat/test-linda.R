@@ -13,7 +13,9 @@ describe("linda", {
       })
     })
 
-    y
+    # Unclassed so the snapshot pins the result values, which the class's
+    # print method summarizes away.
+    unclass(y)
   }
 
   test_that("this linda impl matches original", {
