@@ -18,10 +18,10 @@ new_permdisp <- function(
       group_distances = group_distances,
       f_value = f_value,
       f_values_null_distribution = f_values_null_distribution,
-      p_value = p_value,
-      provenance = provenance
+      p_value = p_value
     ),
-    class = "micropraxis_permdisp"
+    class = "micropraxis_permdisp",
+    attributes = list(micropraxis_provenance = provenance)
   )
 }
 

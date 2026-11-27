@@ -132,10 +132,10 @@ new_proportionality <- function(
       values = values,
       false_discovery_rates = false_discovery_rates,
       cutoff = cutoff,
-      method = "phis",
-      provenance = provenance
+      method = "phis"
     ),
-    class = "micropraxis_proportionality"
+    class = "micropraxis_proportionality",
+    attributes = list(micropraxis_provenance = provenance)
   )
 }
 

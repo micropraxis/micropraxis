@@ -11,10 +11,10 @@ new_dissimilarity <- function(
   new_micropraxis_object(
     list(
       values = values,
-      method = method,
-      provenance = provenance
+      method = method
     ),
-    class = "micropraxis_dissimilarity"
+    class = "micropraxis_dissimilarity",
+    attributes = list(micropraxis_provenance = provenance)
   )
 }
 
@@ -36,7 +36,7 @@ new_quantified_dissimilarity <- function(
 check_dissimilarity_fields <- function(x, stop_fn) {
   values <- x$values
   method <- x$method
-  provenance <- x$provenance
+  provenance <- attr(x, "micropraxis_provenance", exact = TRUE)
 
   # Type checks --------------------------------------------------------------
 

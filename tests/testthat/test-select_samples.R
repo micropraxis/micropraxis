@@ -116,7 +116,11 @@ describe("selecting", {
         taxonomy = test_taxonomy()
       )
 
-      expect_equal_ignoring(actual, expected, fields = "provenance")
+      expect_equal_ignoring(
+        actual,
+        expected,
+        attributes = "micropraxis_provenance"
+      )
     })
 
     it("works with sample indices", {
@@ -130,7 +134,11 @@ describe("selecting", {
         taxonomy = test_taxonomy()
       )
 
-      expect_equal_ignoring(actual, expected, fields = "provenance")
+      expect_equal_ignoring(
+        actual,
+        expected,
+        attributes = "micropraxis_provenance"
+      )
     })
 
     it("gives the same result with indices and IDs", {
@@ -139,7 +147,7 @@ describe("selecting", {
       expect_equal_ignoring(
         select_samples(x, c("Sample_1", "Sample_3")),
         select_samples(x, c(1, 3)),
-        fields = "provenance"
+        attributes = "micropraxis_provenance"
       )
     })
 
@@ -154,7 +162,11 @@ describe("selecting", {
         taxonomy = test_taxonomy()
       )
 
-      expect_equal_ignoring(actual, expected, fields = "provenance")
+      expect_equal_ignoring(
+        actual,
+        expected,
+        attributes = "micropraxis_provenance"
+      )
     })
 
     it("works if no taxonomy info is present", {})
@@ -256,7 +268,11 @@ describe("selecting", {
 
         expected <- select_samples(x, c("Sample_1", "Sample_3"))
 
-        expect_equal_ignoring(tmp$actual, expected, fields = "provenance")
+        expect_equal_ignoring(
+          tmp$actual,
+          expected,
+          attributes = "micropraxis_provenance"
+        )
       })
 
       it("warns if user passes in the same sample index more than once", {
@@ -272,7 +288,7 @@ describe("selecting", {
         expect_equal_ignoring(
           tmp$actual,
           select_samples(x, c(1, 3)),
-          fields = "provenance"
+          attributes = "micropraxis_provenance"
         )
       })
 
@@ -425,7 +441,11 @@ describe("selecting", {
           taxonomy = taxonomy[3:4, , drop = FALSE]
         )
 
-        expect_equal_ignoring(result, expected, fields = "provenance")
+        expect_equal_ignoring(
+          result,
+          expected,
+          attributes = "micropraxis_provenance"
+        )
       })
 
       it("gives the same result as removing the first two features for this example", {
@@ -440,7 +460,7 @@ describe("selecting", {
             3:4,
             drop_empty = TRUE
           ),
-          fields = "provenance"
+          attributes = "micropraxis_provenance"
         )
       })
     })

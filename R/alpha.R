@@ -10,10 +10,10 @@ new_alpha <- function(
   new_micropraxis_object(
     list(
       values = values,
-      method = method,
-      provenance = provenance
+      method = method
     ),
-    class = "micropraxis_alpha"
+    class = "micropraxis_alpha",
+    attributes = list(micropraxis_provenance = provenance)
   )
 }
 
@@ -38,7 +38,7 @@ new_quantified_alpha <- function(
 check_alpha_fields <- function(x, stop_fn) {
   values <- x$values
   method <- x$method
-  provenance <- x$provenance
+  provenance <- attr(x, "micropraxis_provenance", exact = TRUE)
 
   # Type checks --------------------------------------------------------------
 

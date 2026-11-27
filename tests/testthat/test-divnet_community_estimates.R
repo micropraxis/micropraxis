@@ -89,7 +89,7 @@ test_that("divnet_community_estimates extends the source dataset provenance chai
     )
   )
 
-  expect_length(result$provenance, 2)
+  expect_length(provenance(result), 2)
   expect_provenance_step(
     result,
     step = "divnet_community_estimates",

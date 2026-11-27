@@ -942,7 +942,7 @@ describe("dropping empty samples and features", {
         expect_equal_ignoring(
           object = dropped,
           expected = cleaned,
-          fields = "provenance"
+          attributes = "micropraxis_provenance"
         )
       })
 
@@ -956,7 +956,7 @@ describe("dropping empty samples and features", {
         expect_equal_ignoring(
           object = with_flags,
           expected = without_flags,
-          fields = "provenance"
+          attributes = "micropraxis_provenance"
         )
       })
 

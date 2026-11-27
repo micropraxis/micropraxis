@@ -4,13 +4,13 @@
 #' Checks that the most recent provenance step matches expectations.
 #'
 expect_provenance_step <- function(x, step, args = list()) {
-  n <- length(x$provenance)
+  n <- length(provenance(x))
 
   if (n == 0) {
     testthat::fail("Provenance is empty. No steps have been recorded.")
   }
 
-  last <- x$provenance[[n]]
+  last <- provenance(x)[[n]]
 
   testthat::expect_equal(
     object = last$step,

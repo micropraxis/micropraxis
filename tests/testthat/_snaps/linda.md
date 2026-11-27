@@ -32,15 +32,14 @@
       [1] 4
       
       
-      $provenance
-      micropraxis(counts = matrix(runif(1, 100, n = nsamples * nfeatures), nrow = nsamples, ncol = nfeatures, dimnames = list(paste0("sample_", seq_len(nsamples)), paste0("feature_", seq_len(nfeatures)))), sample_data = data.frame(day = rep(c(0, 7, 14), each = 9), dose = rep(rep(c("Low", "Medium", "High"), each = 3), times = 3), subject = rep(paste0("Subj_", seq_len(9)), times = 3), row.names = paste0("sample_", seq_len(27)))) |>
-        clr(base = 2) |>
-        linda(fixed_effects = ~day) 
-      
       attr(,"class")
       [1] "micropraxis_linda" "micropraxis"      
       attr(,"micropraxis_major_version")
       [1] 1
+      attr(,"micropraxis_provenance")
+      micropraxis(counts = matrix(runif(1, 100, n = nsamples * nfeatures), nrow = nsamples, ncol = nfeatures, dimnames = list(paste0("sample_", seq_len(nsamples)), paste0("feature_", seq_len(nfeatures)))), sample_data = data.frame(day = rep(c(0, 7, 14), each = 9), dose = rep(rep(c("Low", "Medium", "High"), each = 3), times = 3), subject = rep(paste0("Subj_", seq_len(9)), times = 3), row.names = paste0("sample_", seq_len(27)))) |>
+        clr(base = 2) |>
+        linda(fixed_effects = ~day) 
 
 # linda / output format / without random effects / formats multiple coefficients from one categorical predictor
 
@@ -88,15 +87,14 @@
       [1] 4
       
       
-      $provenance
-      micropraxis(counts = matrix(runif(1, 100, n = nsamples * nfeatures), nrow = nsamples, ncol = nfeatures, dimnames = list(paste0("sample_", seq_len(nsamples)), paste0("feature_", seq_len(nfeatures)))), sample_data = data.frame(day = rep(c(0, 7, 14), each = 9), dose = rep(rep(c("Low", "Medium", "High"), each = 3), times = 3), subject = rep(paste0("Subj_", seq_len(9)), times = 3), row.names = paste0("sample_", seq_len(27)))) |>
-        clr(base = 2) |>
-        linda(fixed_effects = ~dose) 
-      
       attr(,"class")
       [1] "micropraxis_linda" "micropraxis"      
       attr(,"micropraxis_major_version")
       [1] 1
+      attr(,"micropraxis_provenance")
+      micropraxis(counts = matrix(runif(1, 100, n = nsamples * nfeatures), nrow = nsamples, ncol = nfeatures, dimnames = list(paste0("sample_", seq_len(nsamples)), paste0("feature_", seq_len(nfeatures)))), sample_data = data.frame(day = rep(c(0, 7, 14), each = 9), dose = rep(rep(c("Low", "Medium", "High"), each = 3), times = 3), subject = rep(paste0("Subj_", seq_len(9)), times = 3), row.names = paste0("sample_", seq_len(27)))) |>
+        clr(base = 2) |>
+        linda(fixed_effects = ~dose) 
 
 # linda / output format / without random effects / formats coefficients from multiple fixed-effect predictors
 
@@ -156,15 +154,14 @@
       [1] 4
       
       
-      $provenance
-      micropraxis(counts = matrix(runif(1, 100, n = nsamples * nfeatures), nrow = nsamples, ncol = nfeatures, dimnames = list(paste0("sample_", seq_len(nsamples)), paste0("feature_", seq_len(nfeatures)))), sample_data = data.frame(day = rep(c(0, 7, 14), each = 9), dose = rep(rep(c("Low", "Medium", "High"), each = 3), times = 3), subject = rep(paste0("Subj_", seq_len(9)), times = 3), row.names = paste0("sample_", seq_len(27)))) |>
-        clr(base = 2) |>
-        linda(fixed_effects = ~day + dose) 
-      
       attr(,"class")
       [1] "micropraxis_linda" "micropraxis"      
       attr(,"micropraxis_major_version")
       [1] 1
+      attr(,"micropraxis_provenance")
+      micropraxis(counts = matrix(runif(1, 100, n = nsamples * nfeatures), nrow = nsamples, ncol = nfeatures, dimnames = list(paste0("sample_", seq_len(nsamples)), paste0("feature_", seq_len(nfeatures)))), sample_data = data.frame(day = rep(c(0, 7, 14), each = 9), dose = rep(rep(c("Low", "Medium", "High"), each = 3), times = 3), subject = rep(paste0("Subj_", seq_len(9)), times = 3), row.names = paste0("sample_", seq_len(27)))) |>
+        clr(base = 2) |>
+        linda(fixed_effects = ~day + dose) 
 
 # linda / output format / with random effects / formats mixed-model results consistently with fixed-effect results
 
@@ -233,15 +230,14 @@
       character(0)
       
       
-      $provenance
-      micropraxis(counts = matrix(runif(1, 100, n = nsamples * nfeatures), nrow = nsamples, ncol = nfeatures, dimnames = list(paste0("sample_", seq_len(nsamples)), paste0("feature_", seq_len(nfeatures)))), sample_data = data.frame(day = rep(c(0, 7, 14), each = 9), dose = rep(rep(c("Low", "Medium", "High"), each = 3), times = 3), subject = rep(paste0("Subj_", seq_len(9)), times = 3), row.names = paste0("sample_", seq_len(27)))) |>
-        clr(base = 2) |>
-        linda(fixed_effects = ~day + dose, random_effects = ~1 | subject) 
-      
       attr(,"class")
       [1] "micropraxis_linda" "micropraxis"      
       attr(,"micropraxis_major_version")
       [1] 1
+      attr(,"micropraxis_provenance")
+      micropraxis(counts = matrix(runif(1, 100, n = nsamples * nfeatures), nrow = nsamples, ncol = nfeatures, dimnames = list(paste0("sample_", seq_len(nsamples)), paste0("feature_", seq_len(nfeatures)))), sample_data = data.frame(day = rep(c(0, 7, 14), each = 9), dose = rep(rep(c("Low", "Medium", "High"), each = 3), times = 3), subject = rep(paste0("Subj_", seq_len(9)), times = 3), row.names = paste0("sample_", seq_len(27)))) |>
+        clr(base = 2) |>
+        linda(fixed_effects = ~day + dose, random_effects = ~1 | subject) 
 
 # linda / output format / as.data.frame / outputs tidy data frame, e.g., for ggplot2
 

@@ -20,10 +20,10 @@ new_dataset <- function(
       # operations mess them up, drop them unexpectedly, etc.
       sample_ids = sample_ids,
       feature_ids = feature_ids,
-      state = state,
-      provenance = provenance
+      state = state
     ),
-    class = "micropraxis_dataset"
+    class = "micropraxis_dataset",
+    attributes = list(micropraxis_provenance = provenance)
   )
 }
 
@@ -94,7 +94,7 @@ print.micropraxis_dataset <- function(x, ...) {
 #' @export
 provenance.micropraxis_dataset <- function(x) {
   check_object_version(x, call = "provenance")
-  x$provenance
+  attr(x, "micropraxis_provenance", exact = TRUE)
 }
 
 check_taxonomy_table <- function(taxonomy, stop_fn) {

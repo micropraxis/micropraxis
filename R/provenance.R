@@ -32,21 +32,21 @@ provenance.default <- function(x) {
 #' @export
 provenance.micropraxis_alpha <- function(x) {
   check_object_version(x, call = "provenance")
-  x$provenance
+  attr(x, "micropraxis_provenance", exact = TRUE)
 }
 
 #' @rdname provenance
 #' @export
 provenance.micropraxis_pca <- function(x) {
   check_object_version(x, call = "provenance")
-  x$provenance
+  attr(x, "micropraxis_provenance", exact = TRUE)
 }
 
 #' @rdname provenance
 #' @export
 provenance.micropraxis_linda <- function(x) {
   check_object_version(x, call = "provenance")
-  x$provenance
+  attr(x, "micropraxis_provenance", exact = TRUE)
 }
 
 
@@ -54,35 +54,35 @@ provenance.micropraxis_linda <- function(x) {
 #' @export
 provenance.micropraxis_dissimilarity <- function(x) {
   check_object_version(x, call = "provenance")
-  x$provenance
+  attr(x, "micropraxis_provenance", exact = TRUE)
 }
 
 #' @rdname provenance
 #' @export
 provenance.micropraxis_quantified_dissimilarity <- function(x) {
   check_object_version(x, call = "provenance")
-  x$provenance
+  attr(x, "micropraxis_provenance", exact = TRUE)
 }
 
 #' @rdname provenance
 #' @export
 provenance.micropraxis_permanova <- function(x) {
   check_object_version(x, call = "provenance")
-  x$provenance
+  attr(x, "micropraxis_provenance", exact = TRUE)
 }
 
 #' @rdname provenance
 #' @export
 provenance.micropraxis_permdisp <- function(x) {
   check_object_version(x, call = "provenance")
-  x$provenance
+  attr(x, "micropraxis_provenance", exact = TRUE)
 }
 
 #' @rdname provenance
 #' @export
 provenance.micropraxis_proportionality <- function(x) {
   check_object_version(x, call = "provenance")
-  x$provenance
+  attr(x, "micropraxis_provenance", exact = TRUE)
 }
 
 # Return a copy of `x` with one step appended to its provenance.
@@ -119,21 +119,18 @@ add_step.micropraxis_divnet_community_estimates <- function(
 
 # Return a copy of `x` with the added step. Doesn't modify x.
 do_add_step <- function(x, step, args, call) {
-  if (utils::hasName(x, name = "provenance")) {
-    x$provenance <- append_step(
-      x$provenance,
-      step = step,
-      args = args,
-      call = call
-    )
-  } else {
-    x$provenance <- append_step(
-      new_provenance(),
-      step = step,
-      args = args,
-      call = call
-    )
+  provenance <- attr(x, "micropraxis_provenance", exact = TRUE)
+
+  if (is.null(provenance)) {
+    provenance <- new_provenance()
   }
+
+  attr(x, "micropraxis_provenance") <- append_step(
+    provenance,
+    step = step,
+    args = args,
+    call = call
+  )
 
   x
 }

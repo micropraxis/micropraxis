@@ -124,7 +124,11 @@ describe("filtering", {
           taxonomy = test_taxonomy()[c(1, 2, 6), ]
         )
 
-        expect_equal_ignoring(actual, expected, fields = "provenance")
+        expect_equal_ignoring(
+          actual,
+          expected,
+          attributes = "micropraxis_provenance"
+        )
       })
 
       it("handles 'fancy' filtering...it's just a logical after all", {
@@ -147,7 +151,11 @@ describe("filtering", {
           taxonomy = test_taxonomy()[3:6, ]
         )
 
-        expect_equal_ignoring(actual, expected, fields = "provenance")
+        expect_equal_ignoring(
+          actual,
+          expected,
+          attributes = "micropraxis_provenance"
+        )
       })
 
       describe("filtering by taxonomy", {
@@ -165,7 +173,7 @@ describe("filtering", {
                 sample_data = test_sample_data(),
                 taxonomy = test_taxonomy()[1:3, ]
               ),
-              fields = "provenance"
+              attributes = "micropraxis_provenance"
             )
 
             expect_equal_ignoring(
@@ -178,7 +186,7 @@ describe("filtering", {
                 sample_data = test_sample_data(),
                 taxonomy = test_taxonomy()[4:5, ]
               ),
-              fields = "provenance"
+              attributes = "micropraxis_provenance"
             )
           })
 
@@ -195,7 +203,7 @@ describe("filtering", {
                 sample_data = test_sample_data(),
                 taxonomy = test_taxonomy()[1:2, ]
               ),
-              fields = "provenance"
+              attributes = "micropraxis_provenance"
             )
 
             expect_equal_ignoring(
@@ -209,7 +217,7 @@ describe("filtering", {
                 sample_data = test_sample_data(),
                 taxonomy = test_taxonomy()[4:5, ]
               ),
-              fields = "provenance"
+              attributes = "micropraxis_provenance"
             )
           })
 
@@ -227,7 +235,7 @@ describe("filtering", {
                 sample_data = test_sample_data(),
                 taxonomy = test_taxonomy()[1:2, ]
               ),
-              fields = "provenance"
+              attributes = "micropraxis_provenance"
             )
 
             expect_equal_ignoring(
@@ -241,7 +249,7 @@ describe("filtering", {
                 sample_data = test_sample_data(),
                 taxonomy = test_taxonomy()[3:4, ]
               ),
-              fields = "provenance"
+              attributes = "micropraxis_provenance"
             )
           })
         })
@@ -307,7 +315,11 @@ describe("filtering", {
               taxonomy = taxonomy[1:3, ]
             )
 
-            expect_equal_ignoring(actual, expected, fields = "provenance")
+            expect_equal_ignoring(
+              actual,
+              expected,
+              attributes = "micropraxis_provenance"
+            )
           })
         })
       })
@@ -328,7 +340,11 @@ describe("filtering", {
           taxonomy = test_taxonomy()[3:6, ]
         )
 
-        expect_equal_ignoring(actual, expected, fields = "provenance")
+        expect_equal_ignoring(
+          actual,
+          expected,
+          attributes = "micropraxis_provenance"
+        )
       })
     })
 
@@ -347,7 +363,11 @@ describe("filtering", {
             where = c(FALSE, TRUE, FALSE, FALSE, TRUE, FALSE)
           )
 
-          expect_equal_ignoring(actual, expected, fields = "provenance")
+          expect_equal_ignoring(
+            actual,
+            expected,
+            attributes = "micropraxis_provenance"
+          )
         })
 
         it("works if no taxonomy info is present", {})
@@ -577,7 +597,11 @@ describe("filtering", {
           taxonomy = taxonomy[3:4, , drop = FALSE]
         )
 
-        expect_equal_ignoring(result, expected, fields = "provenance")
+        expect_equal_ignoring(
+          result,
+          expected,
+          attributes = "micropraxis_provenance"
+        )
       })
 
       it("gives the same result as removing the first two samples for this example", {
@@ -592,7 +616,7 @@ describe("filtering", {
             c(FALSE, FALSE, TRUE, TRUE, TRUE),
             drop_empty = TRUE
           ),
-          fields = "provenance"
+          attributes = "micropraxis_provenance"
         )
       })
     })

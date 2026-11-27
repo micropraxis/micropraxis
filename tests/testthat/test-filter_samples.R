@@ -124,7 +124,11 @@ describe("filtering", {
         actual <- x |>
           filter_samples(where = c(TRUE, TRUE, FALSE, FALSE))
 
-        expect_equal_ignoring(actual, expected, fields = "provenance")
+        expect_equal_ignoring(
+          actual,
+          expected,
+          attributes = "micropraxis_provenance"
+        )
       })
 
       it("handles 'fancy' filtering...it's just a logical after all", {
@@ -145,7 +149,11 @@ describe("filtering", {
           taxonomy = test_taxonomy()
         )
 
-        expect_equal_ignoring(actual, expected, fields = "provenance")
+        expect_equal_ignoring(
+          actual,
+          expected,
+          attributes = "micropraxis_provenance"
+        )
       })
 
       it("can work with sample metadata in the base R way", {
@@ -161,7 +169,7 @@ describe("filtering", {
             sample_data = test_sample_data()[c(1, 4), , drop = FALSE],
             taxonomy = test_taxonomy()
           ),
-          fields = "provenance"
+          attributes = "micropraxis_provenance"
         )
 
         expect_equal_ignoring(
@@ -174,7 +182,7 @@ describe("filtering", {
             sample_data = test_sample_data()[1, , drop = FALSE],
             taxonomy = test_taxonomy()
           ),
-          fields = "provenance"
+          attributes = "micropraxis_provenance"
         )
 
         it("can filter out samples with NA for some variable", {
@@ -190,7 +198,7 @@ describe("filtering", {
               sample_data = test_sample_data()[c(1, 2, 4), , drop = FALSE],
               taxonomy = test_taxonomy()
             ),
-            fields = "provenance"
+            attributes = "micropraxis_provenance"
           )
 
           expect_equal_ignoring(
@@ -203,7 +211,7 @@ describe("filtering", {
               sample_data = test_sample_data()[c(1, 2, 4), , drop = FALSE],
               taxonomy = test_taxonomy()
             ),
-            fields = "provenance"
+            attributes = "micropraxis_provenance"
           )
 
           # "Fancy" metadata filtering
@@ -225,7 +233,7 @@ describe("filtering", {
               sample_data = test_sample_data()[c(1, 4), , drop = FALSE],
               taxonomy = test_taxonomy()
             ),
-            fields = "provenance"
+            attributes = "micropraxis_provenance"
           )
         })
       })
@@ -245,7 +253,11 @@ describe("filtering", {
           taxonomy = test_taxonomy()
         )
 
-        expect_equal_ignoring(actual, expected, fields = "provenance")
+        expect_equal_ignoring(
+          actual,
+          expected,
+          attributes = "micropraxis_provenance"
+        )
       })
     })
 
@@ -265,7 +277,11 @@ describe("filtering", {
             taxonomy = test_taxonomy()
           )
 
-          expect_equal_ignoring(actual, expected, fields = "provenance")
+          expect_equal_ignoring(
+            actual,
+            expected,
+            attributes = "micropraxis_provenance"
+          )
         })
 
         it("treats NA the same as false", {
@@ -281,7 +297,11 @@ describe("filtering", {
             where = c(FALSE, TRUE, FALSE, TRUE)
           )
 
-          expect_equal_ignoring(actual, expected, fields = "provenance")
+          expect_equal_ignoring(
+            actual,
+            expected,
+            attributes = "micropraxis_provenance"
+          )
         })
 
         it("works if no taxonomy info is present", {})
@@ -476,7 +496,11 @@ describe("filtering", {
           taxonomy = taxonomy[3:4, , drop = FALSE]
         )
 
-        expect_equal_ignoring(result, expected, fields = "provenance")
+        expect_equal_ignoring(
+          result,
+          expected,
+          attributes = "micropraxis_provenance"
+        )
       })
 
       it("gives the same result as removing the first two features for this example", {
@@ -491,7 +515,7 @@ describe("filtering", {
             c(FALSE, FALSE, TRUE, TRUE),
             drop_empty = TRUE
           ),
-          fields = "provenance"
+          attributes = "micropraxis_provenance"
         )
       })
     })

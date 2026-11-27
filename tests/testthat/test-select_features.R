@@ -116,7 +116,11 @@ describe("selecting", {
         taxonomy = test_taxonomy()[c(1, 3), ]
       )
 
-      expect_equal_ignoring(actual, expected, fields = "provenance")
+      expect_equal_ignoring(
+        actual,
+        expected,
+        attributes = "micropraxis_provenance"
+      )
     })
 
     it("works with feature indices", {
@@ -130,7 +134,11 @@ describe("selecting", {
         taxonomy = test_taxonomy()[c(1, 3), ]
       )
 
-      expect_equal_ignoring(actual, expected, fields = "provenance")
+      expect_equal_ignoring(
+        actual,
+        expected,
+        attributes = "micropraxis_provenance"
+      )
     })
 
     it("gives the same result with indices and IDs", {
@@ -139,7 +147,7 @@ describe("selecting", {
       expect_equal_ignoring(
         select_features(x, c("Feature_1", "Feature_3")),
         select_features(x, c(1, 3)),
-        fields = "provenance"
+        attributes = "micropraxis_provenance"
       )
     })
 
@@ -264,7 +272,7 @@ describe("selecting", {
         expect_equal_ignoring(
           tmp$actual,
           select_features(x, c("Feature_1", "Feature_3")),
-          fields = "provenance"
+          attributes = "micropraxis_provenance"
         )
       })
 
@@ -284,7 +292,7 @@ describe("selecting", {
         expect_equal_ignoring(
           tmp$actual,
           select_features(x, c(1, 3)),
-          fields = "provenance"
+          attributes = "micropraxis_provenance"
         )
       })
 
@@ -436,7 +444,11 @@ describe("selecting", {
           taxonomy = taxonomy[3:4, , drop = FALSE]
         )
 
-        expect_equal_ignoring(result, expected, fields = "provenance")
+        expect_equal_ignoring(
+          result,
+          expected,
+          attributes = "micropraxis_provenance"
+        )
       })
 
       it("gives the same result as removing the first two samples for this example", {
@@ -451,7 +463,7 @@ describe("selecting", {
             3:5,
             drop_empty = TRUE
           ),
-          fields = "provenance"
+          attributes = "micropraxis_provenance"
         )
       })
     })

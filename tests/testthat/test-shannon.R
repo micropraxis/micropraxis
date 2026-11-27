@@ -117,7 +117,7 @@ describe("provenance tracking for micropraxis objects", {
 
     result <- shannon(x, base = 2)
 
-    expect_length(result$provenance, 2)
+    expect_length(provenance(result), 2)
     expect_provenance_step(result, step = "shannon", args = list(base = 2))
   })
 })
@@ -180,7 +180,7 @@ test_that("shannon extends the source community_estimates provenance chain", {
 
   result <- shannon(ce, base = 2)
 
-  expect_length(result$provenance, 2)
+  expect_length(provenance(result), 2)
   expect_provenance_step(result, step = "shannon", args = list(base = 2))
 })
 

@@ -105,7 +105,11 @@ test_that("group features by taxonomy works", {
 
       result <- group_features_by_taxonomy(mpd, level = "Phylum")
 
-      expect_equal_ignoring(result, expected, fields = "provenance")
+      expect_equal_ignoring(
+        result,
+        expected,
+        attributes = "micropraxis_provenance"
+      )
       expect_identical(
         object = feature_ids(result),
         expected = paste0("Phylum_", 1:3)
@@ -185,7 +189,11 @@ test_that("group features by taxonomy works", {
       expected$state$features_grouped_by_taxonomy_level <- "Genus"
       result <- group_features_by_taxonomy(mpd, level = "Genus")
 
-      expect_equal_ignoring(result, expected, fields = "provenance")
+      expect_equal_ignoring(
+        result,
+        expected,
+        attributes = "micropraxis_provenance"
+      )
       expect_identical(
         object = feature_ids(result),
         expected = c(
@@ -261,7 +269,11 @@ test_that("group features by taxonomy works", {
       )
       expected$state$features_grouped_by_taxonomy_level <- "Species"
 
-      expect_equal_ignoring(result, expected, fields = "provenance")
+      expect_equal_ignoring(
+        result,
+        expected,
+        attributes = "micropraxis_provenance"
+      )
     })
   })
 
@@ -343,7 +355,11 @@ test_that("group features by taxonomy works", {
     )
     expected$state$features_grouped_by_taxonomy_level <- "Genus"
 
-    expect_equal_ignoring(actual, expected, fields = "provenance")
+    expect_equal_ignoring(
+      actual,
+      expected,
+      attributes = "micropraxis_provenance"
+    )
   })
 
   test_that("it raises if 'level' isn't valid", {
@@ -400,7 +416,7 @@ test_that("group features by taxonomy works", {
       replace_zeros_pseudocount(value = 0.5) |>
       group_features_by_taxonomy(level = "Genus")
 
-    expect_length(x$provenance, 3)
+    expect_length(provenance(x), 3)
 
     expect_provenance_step(
       x,
@@ -463,7 +479,11 @@ test_that("taxonomy rank names that include the separator don't break", {
       )
       expected$state$features_grouped_by_taxonomy_level <- "apple"
 
-      expect_equal_ignoring(actual, expected, fields = "provenance")
+      expect_equal_ignoring(
+        actual,
+        expected,
+        attributes = "micropraxis_provenance"
+      )
     })
 
     test_that("group by bottom level", {
@@ -518,7 +538,11 @@ test_that("taxonomy rank names that include the separator don't break", {
       )
       expected$state$features_grouped_by_taxonomy_level <- "pie"
 
-      expect_equal_ignoring(actual, expected, fields = "provenance")
+      expect_equal_ignoring(
+        actual,
+        expected,
+        attributes = "micropraxis_provenance"
+      )
     })
   })
 
@@ -574,7 +598,11 @@ test_that("taxonomy rank names that include the separator don't break", {
       )
       expected$state$features_grouped_by_taxonomy_level <- "apple"
 
-      expect_equal_ignoring(actual, expected, fields = "provenance")
+      expect_equal_ignoring(
+        actual,
+        expected,
+        attributes = "micropraxis_provenance"
+      )
     })
 
     test_that("group by bottom level", {
@@ -629,7 +657,11 @@ test_that("taxonomy rank names that include the separator don't break", {
 
       actual <- group_features_by_taxonomy(mpd, "pie")
 
-      expect_equal_ignoring(actual, expected, fields = "provenance")
+      expect_equal_ignoring(
+        actual,
+        expected,
+        attributes = "micropraxis_provenance"
+      )
     })
   })
 })

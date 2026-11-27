@@ -36,11 +36,11 @@ describe("checking data and state conditions", {
 describe("provenance tracking", {
   it("extends the provenance chain", {
     x <- micropraxis(counts = test_counts())
-    expect_length(x$provenance, 1)
+    expect_length(provenance(x), 1)
 
     x <- x |> winsorize(outlier_percentage = 0.03)
 
-    expect_length(x$provenance, 2)
+    expect_length(provenance(x), 2)
     expect_provenance_step(
       x,
       step = "winsorize",

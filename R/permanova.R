@@ -12,10 +12,10 @@ new_permanova <- function(
     list(
       f_value = f_value,
       f_values_null_distribution = f_values_null_distribution,
-      p_value = p_value,
-      provenance = provenance
+      p_value = p_value
     ),
-    class = "micropraxis_permanova"
+    class = "micropraxis_permanova",
+    attributes = list(micropraxis_provenance = provenance)
   )
 }
 

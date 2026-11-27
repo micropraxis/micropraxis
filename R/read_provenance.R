@@ -63,13 +63,13 @@ read_provenance.default <- function(x) {
   current_version <- micropraxis_major_version()
   same_major <- object_version == current_version
 
-  # unclass() so that reading never goes through methods (such as field
-  # protection) that assume the installed version's structure.
-  fields <- unclass(x)
+  # unclass() so that reading never goes through methods that assume the
+  # installed version's structure.
   steps <- if (inherits(x, "micropraxis_provenance")) {
-    fields
-  } else if (is.list(fields)) {
-    fields[["provenance"]]
+    unclass(x)
+  } else {
+    provenance <- attr(x, "micropraxis_provenance", exact = TRUE)
+    if (!is.null(provenance)) unclass(provenance)
   }
 
   if (is.null(steps) && same_major) {

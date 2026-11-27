@@ -21,13 +21,13 @@ new_divnet_community_estimates <- function(
       log_base = log_base,
       sample_ids = sample_ids,
       feature_ids = feature_ids,
-      sample_data = sample_data,
-      provenance = provenance
+      sample_data = sample_data
     ),
     class = c(
       "micropraxis_divnet_community_estimates",
       "micropraxis_community_estimates"
-    )
+    ),
+    attributes = list(micropraxis_provenance = provenance)
   )
 }
 
@@ -35,7 +35,7 @@ new_divnet_community_estimates <- function(
 #' @export
 provenance.micropraxis_community_estimates <- function(x) {
   check_object_version(x, call = "provenance")
-  x$provenance
+  attr(x, "micropraxis_provenance", exact = TRUE)
 }
 
 # Shared invariant checks for community_estimates objects. stop_fn controls which error
@@ -53,7 +53,7 @@ check_community_estimates_fields <- function(x, stop_fn) {
 
   sample_ids <- x$sample_ids
   feature_ids <- x$feature_ids
-  provenance <- x$provenance
+  provenance <- attr(x, "micropraxis_provenance", exact = TRUE)
 
   # Type checks --------------------------------------------------------------
 

@@ -5,10 +5,10 @@ new_pca <- function(values, proportion_explained, provenance) {
   new_micropraxis_object(
     list(
       values = values,
-      proportion_explained = proportion_explained,
-      provenance = provenance
+      proportion_explained = proportion_explained
     ),
-    class = "micropraxis_pca"
+    class = "micropraxis_pca",
+    attributes = list(micropraxis_provenance = provenance)
   )
 }
 

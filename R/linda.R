@@ -31,10 +31,10 @@ new_linda <- function(
       variables = variables,
       bias = bias,
       output = output,
-      fit_diagnostics = fit_diagnostics,
-      provenance = provenance
+      fit_diagnostics = fit_diagnostics
     ),
-    class = "micropraxis_linda"
+    class = "micropraxis_linda",
+    attributes = list(micropraxis_provenance = provenance)
   )
 }
 

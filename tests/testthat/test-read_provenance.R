@@ -155,8 +155,9 @@ describe("read_provenance()", {
   })
 })
 
-# Objects saved by each released major version, made once by `just
-# generate_provenance_fixture` and never regenerated. The running version is
+# Objects saved by each released major version, made by `just
+# generate_provenance_fixture` and frozen from that major's release tag (for
+# major 1, the 1.0.0 tag). The running version is
 # mocked to the fixture's major so these check its reader, not the warning for
 # other majors, which is tested above.
 describe("read_provenance() on saved objects", {
