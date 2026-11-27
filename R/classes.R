@@ -73,10 +73,51 @@ NULL
 # Shared base constructor for every data and result object. It appends the
 # root class and stamps the object with the running major version, so no
 # constructor can forget either. Does no validation.
-new_micropraxis_object <- function(fields, class) {
-  structure(
+#
+# List elements of the result are public fields. Internal data goes in
+# `attributes`, a named list of full `micropraxis_*` attribute names, which
+# keeps it off the public surface and clear of attributes R itself uses.
+new_micropraxis_object <- function(fields, class, attributes = list()) {
+  check_internal_attribute_names(attributes)
+
+  object <- structure(
     fields,
     class = c(class, "micropraxis"),
     micropraxis_major_version = micropraxis_major_version()
   )
+
+  for (name in names(attributes)) {
+    attr(object, name) <- attributes[[name]]
+  }
+
+  object
+}
+
+# A bad name here is always a package bug, since only constructors pass
+# internal attributes. The version stamp is reserved because
+# new_micropraxis_object() owns it.
+check_internal_attribute_names <- function(attributes) {
+  if (length(attributes) == 0L) {
+    return(invisible(attributes))
+  }
+
+  attribute_names <- names(attributes)
+
+  if (
+    is.null(attribute_names) ||
+      anyNA(attribute_names) ||
+      !all(startsWith(attribute_names, "micropraxis_")) ||
+      anyDuplicated(attribute_names) > 0L ||
+      "micropraxis_major_version" %in% attribute_names
+  ) {
+    stop_internal(
+      paste(
+        "Internal attributes must have unique names starting with",
+        "`micropraxis_`, other than `micropraxis_major_version`."
+      ),
+      context = list(attribute_names = attribute_names)
+    )
+  }
+
+  invisible(attributes)
 }
