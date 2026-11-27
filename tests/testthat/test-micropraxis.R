@@ -771,6 +771,20 @@ describe("printing", {
 
     expect_snapshot(print(x))
   })
+
+  it("returns the dataset invisibly", {
+    x <- micropraxis(
+      counts = matrix(
+        c(10.0, 0.0, 5.0, 3.0),
+        nrow = 2,
+        ncol = 2,
+        dimnames = list(c("sample_1", "sample_2"), c("asv_1", "asv_2"))
+      )
+    )
+
+    capture.output(result <- expect_invisible(print(x)))
+    expect_identical(object = result, expected = x)
+  })
 })
 
 # Dropping empty samples and features ----------------------------------------

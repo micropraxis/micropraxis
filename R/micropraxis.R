@@ -86,10 +86,11 @@ print.micropraxis_dataset <- function(x, ...) {
     " variables\n",
     # Taxonomy data message
     "  taxonomy data -- ",
-    ifelse(is.null(x$taxonomy), "none", "present"),
+    if (is.null(x$taxonomy)) "none" else "present",
     "\n",
     sep = ""
   )
+  invisible(x)
 }
 
 #' @rdname provenance
