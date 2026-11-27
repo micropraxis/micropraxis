@@ -27,7 +27,7 @@ variable_count.default <- function(x) {
 #'
 variable_count.micropraxis_dataset <- function(x) {
   check_object_version(x, call = "variable_count")
-  ncol(sample_data(x))
+  ncol(x$sample_data)
 }
 
 #' @rdname variable_count
@@ -35,5 +35,5 @@ variable_count.micropraxis_dataset <- function(x) {
 #'
 variable_count.micropraxis_community_estimates <- function(x) {
   check_object_version(x, call = "variable_count")
-  ncol(sample_data(x))
+  ncol(x$sample_data)
 }

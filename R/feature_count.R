@@ -27,7 +27,7 @@ feature_count.default <- function(x) {
 #'
 feature_count.micropraxis_dataset <- function(x) {
   check_object_version(x, call = "feature_count")
-  ncol(counts(x))
+  ncol(x$counts)
 }
 
 #' @rdname feature_count
@@ -35,5 +35,5 @@ feature_count.micropraxis_dataset <- function(x) {
 #'
 feature_count.micropraxis_community_estimates <- function(x) {
   check_object_version(x, call = "feature_count")
-  ncol(community_estimate(x))
+  ncol(x$community_estimate)
 }

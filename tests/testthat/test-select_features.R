@@ -88,11 +88,11 @@ describe("selecting", {
         expected = paste0("Sample_", 1:4)
       )
       expect_identical(
-        object = rownames(taxonomy(result)),
+        object = rownames(result$taxonomy),
         expected = c("Feature_2", "Feature_5")
       )
       expect_identical(
-        object = colnames(taxonomy(result)),
+        object = colnames(result$taxonomy),
         expected = c("Phylum", "Genus", "Species")
       )
     })
@@ -186,7 +186,7 @@ describe("selecting", {
         expect_error(
           # Can't "select" with a function
           select_features(x, function(feature) {
-            abundance_in_spain <- feature[sample_data(x)$Location %in% "Spain"]
+            abundance_in_spain <- feature[x$sample_data$Location %in% "Spain"]
             sum(abundance_in_spain) > 50
           }),
           class = "micropraxis_assertion_error"

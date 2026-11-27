@@ -64,8 +64,9 @@ audit_pca <- function(x) {
 #'
 #' Returns the principal component scores as a data frame with one row per
 #' sample, ready for plotting (e.g., with ggplot2). Join it to sample data by
-#' the `Sample` column to annotate the plot. Use [proportion_explained()] for
-#' the per-component proportion of variance explained (e.g., for axis labels).
+#' the `Sample` column to annotate the plot. Use the result's
+#' `proportion_explained` field for the per-component proportion of variance
+#' explained (e.g., for axis labels).
 #'
 #' @param x A `micropraxis_pca` object, as returned by [pca()].
 #'
@@ -103,7 +104,7 @@ as.data.frame.micropraxis_pca <- function(x, row.names = NULL, ...) {
 #' @section Proportion of variance explained:
 #'
 #' Every result carries the proportion of total variance explained by each
-#' principal component, available with [proportion_explained()]. It is a named
+#' principal component, in the `proportion_explained` field. It is a named
 #' numeric vector (`PC1`, `PC2`, ...) with one entry per column of the scores.
 #' Each entry is in \[0, 1\], and the entries sum to 1 when all components are
 #' kept.
@@ -115,8 +116,7 @@ as.data.frame.micropraxis_pca <- function(x, row.names = NULL, ...) {
 #'       row per sample and one column per component. Row names are the sample
 #'       IDs and column names `PC1`, `PC2`, and so on.}
 #'     \item{`proportion_explained`}{A named numeric vector of the proportion
-#'       of variance explained by each component, as described above. Also
-#'       available with [proportion_explained()].}
+#'       of variance explained by each component, as described above.}
 #'   }
 #'   The provenance is available with [provenance()].
 #'
@@ -140,7 +140,7 @@ pca.micropraxis_dataset <- function(x) {
   assert_data_type(x, allowed = "clr", call = "pca")
 
   main_pca <- do_pca(
-    counts(x),
+    x$counts,
     scale_data = FALSE,
     max_pc = Inf
   )

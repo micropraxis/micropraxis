@@ -57,28 +57,28 @@ describe("PCA proportion of variance explained", {
     result <- pca(x)
 
     it("matches the eigenvalue shares of the CLR counts", {
-      eigenvalues <- stats::prcomp(counts(x))$sdev^2
+      eigenvalues <- stats::prcomp(x$counts)$sdev^2
 
       expect_equal(
-        object = unname(proportion_explained(result)),
+        object = unname(result$proportion_explained),
         expected = eigenvalues / sum(eigenvalues)
       )
     })
 
     it("has one entry per PC, named like the score columns", {
       expect_equal(
-        object = names(proportion_explained(result)),
+        object = names(result$proportion_explained),
         expected = colnames(result$values)
       )
     })
 
     it("sums to 1", {
-      expect_equal(object = sum(proportion_explained(result)), expected = 1)
+      expect_equal(object = sum(result$proportion_explained), expected = 1)
     })
   })
 
   describe("when fewer PCs are kept than are available", {
-    data <- counts(clr(mpd, base = 2))
+    data <- clr(mpd, base = 2)$counts
     result <- do_pca(data, scale_data = FALSE, max_pc = 3)
 
     it("is truncated to match the score columns", {

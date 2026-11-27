@@ -199,7 +199,7 @@ divnet_community_estimates.micropraxis_dataset <- function(
     data_type = "proportions",
     sample_ids = sample_ids(x),
     feature_ids = feature_ids(x),
-    sample_data = sample_data(x),
+    sample_data = x$sample_data,
     provenance = provenance
   )
 }

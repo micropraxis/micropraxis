@@ -88,11 +88,11 @@ describe("selecting", {
         expected = paste0("Feature_", 1:6)
       )
       expect_identical(
-        object = rownames(taxonomy(result)),
+        object = rownames(result$taxonomy),
         expected = paste0("Feature_", 1:6)
       )
       expect_identical(
-        object = colnames(taxonomy(result)),
+        object = colnames(result$taxonomy),
         expected = c("Phylum", "Genus", "Species")
       )
     })

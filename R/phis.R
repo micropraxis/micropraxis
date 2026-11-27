@@ -101,7 +101,7 @@ phis.micropraxis_dataset <- function(
   validate_dataset(x)
   assert_data_type(x, allowed = "clr", call = "phis")
 
-  tmp <- counts(x)
+  tmp <- x$counts
   validate_phis_inputs(
     sample_x_feature_clr = tmp,
     permutation_count = permutation_count,

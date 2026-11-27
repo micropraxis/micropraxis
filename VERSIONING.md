@@ -106,7 +106,7 @@ These may change, even incompatibly, without any version increment:
 
 - Non-exported code, and anything reached with `:::`, `unclass()`, or `attr()`
 - Text from `print`, `format`, and `summary` methods, and the wording of
-  messages (users should use accessors for anything they depend on)
+  messages (users should use fields or accessors for anything they depend on)
 - Serialized objects (`saveRDS()`) loaded across major versions, including
   what `read_provenance()` returns for them
 - Modifying an object in place, for example with `$<-`, `[[<-`, or `attr<-`;
@@ -119,6 +119,9 @@ These may change, even incompatibly, without any version increment:
   of the function that creates it.
 - Internal data is stored in attributes whose names start with
   `micropraxis_`. Attributes are not covered.
+- A field has no accessor function. Exported accessors exist only to read
+  internal data (`sample_ids()`, `provenance()`) or to compute a value
+  (`sample_count()`).
 - Adding a public field is minor. Removing, renaming, or retyping one is
   major, and so is moving a field's data into an attribute.
 - Each class has a test that pins its field names.

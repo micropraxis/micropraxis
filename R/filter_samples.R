@@ -58,10 +58,10 @@ filter_samples.micropraxis_dataset <- function(x, where, drop_empty = TRUE) {
 # calls this, since only the caller knows the "real" user-facing argument
 # (e.g. `keep` vs `where`) that should be recorded.
 do_filter_samples <- function(x, where, drop_empty) {
-  nsamples <- nrow(counts(x))
+  nsamples <- nrow(x$counts)
 
   if (is.function(where)) {
-    where <- apply(counts(x), 1, where)
+    where <- apply(x$counts, 1, where)
   }
 
   if (!is.vector(where)) {
@@ -96,9 +96,9 @@ do_filter_samples <- function(x, where, drop_empty) {
     x,
     keep_samples = where,
     # We don't drop features here
-    keep_features = rep(TRUE, times = ncol(counts(x)))
+    keep_features = rep(TRUE, times = ncol(x$counts))
   )
-  filtered_counts <- counts(filtered_x)
+  filtered_counts <- filtered_x$counts
 
   # We need to see if removing samples caused any features to drop out.
   #

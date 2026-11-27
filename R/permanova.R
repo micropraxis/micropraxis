@@ -87,13 +87,13 @@ permanova.micropraxis_dataset <- function(
 
   # Make a tiny metadata table that we will use for the permanova
   metadata <- data.frame(
-    Sample = rownames(sample_data(x)),
+    Sample = rownames(x$sample_data),
     # TODO: assert that the grouping variable is present
-    Variable = sample_data(x)[, grouping_variable, drop = FALSE],
-    row.names = rownames(sample_data(x))
+    Variable = x$sample_data[, grouping_variable, drop = FALSE],
+    row.names = rownames(x$sample_data)
   )
 
-  sample_distances <- stats::dist(counts(x), method = "euclidean")
+  sample_distances <- stats::dist(x$counts, method = "euclidean")
 
   the_permanova <- do_permanova(
     sample_distances = sample_distances,

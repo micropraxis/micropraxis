@@ -127,3 +127,8 @@ This is a decision log: the reasoning behind changes, and what changed, in the o
   - Moved to attributes: provenance, dataset state, sample/feature IDs, and community estimates' `data_type`/`log_base`. The latter stay plain attributes, not a state object, so folding them into one later is non-breaking.
   - Editing objects in place is unsupported rather than blocked. Entry-point validation is the protection; stored IDs let it catch edits to `counts`.
   - Enforcement can still be added later; it would only break uncovered usage.
+- Removed accessors that only returned a field. Rule now: fields are read with `$`, and exported accessors exist only for internal data or computed values (rule: VERSIONING.md, Public fields and internal data).
+  - Fields are already public and frozen by VERSIONING.md, so a getter couldn't hide a storage change; it only added a second public name per field, each with its own docs, tests, and major-version cost to remove.
+  - Most result classes (`linda`, `permanova`, `permdisp`, ...) never had field getters, so keeping them for a few classes was inconsistent.
+  - The getter's version check isn't lost protection: `$` reads were never checked, and every exported function that uses an object still checks it.
+  - Package code also reads fields with `$`, which drops a redundant version check on each internal read.

@@ -56,7 +56,7 @@ shannon.micropraxis_dataset <- function(x, base) {
     call = "shannon"
   )
 
-  main_shannon_values <- do_shannon(counts(x), base)
+  main_shannon_values <- do_shannon(x$counts, base)
 
   assemble_shannon(x, base, main_shannon_values, call = match.call())
 }
@@ -69,7 +69,7 @@ shannon.micropraxis_divnet_community_estimates <- function(x, base) {
 
   replicate_shannon_values <- replicate_shannon_values(x, base)
 
-  main_shannon_values <- do_shannon(community_estimate(x), base)
+  main_shannon_values <- do_shannon(x$community_estimate, base)
 
   assemble_quantified_shannon(
     x = x,
@@ -81,7 +81,7 @@ shannon.micropraxis_divnet_community_estimates <- function(x, base) {
 }
 
 replicate_shannon_values <- function(x, base) {
-  replicate_shannon_values <- sapply(replicates(x), do_shannon, base = base)
+  replicate_shannon_values <- sapply(x$replicates, do_shannon, base = base)
   # When x has only one sample, sapply returns a vector instead of a matrix.
   # Force it to a matrix so that apply() works correctly in both cases.
   if (!is.matrix(replicate_shannon_values)) {

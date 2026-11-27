@@ -86,7 +86,7 @@ print.micropraxis_dataset <- function(x, ...) {
     " variables\n",
     # Taxonomy data message
     "  taxonomy data -- ",
-    ifelse(is.null(taxonomy(x)), "none", "present"),
+    ifelse(is.null(x$taxonomy), "none", "present"),
     "\n",
     sep = ""
   )

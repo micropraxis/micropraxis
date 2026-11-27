@@ -1,8 +1,6 @@
 # SPDX-License-Identifier: GPL-3.0
 # SPDX-FileCopyrightText: 2026 micropraxis authors
 
-# TODO: this function should use the getters/setters for the `x` data structure
-
 #' Group features by taxonomy
 #'
 #' @param x A `micropraxis` object.

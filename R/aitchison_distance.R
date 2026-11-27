@@ -53,7 +53,7 @@ aitchison_distance.micropraxis_dataset <- function(x) {
 
   assert_data_type(x, allowed = "clr", call = "aitchison_distance")
 
-  main_distances <- as.matrix(stats::dist(counts(x), method = "euclidean"))
+  main_distances <- as.matrix(stats::dist(x$counts, method = "euclidean"))
 
   assemble_aitchison_distance(x, main_distances, call = match.call())
 }
@@ -68,7 +68,7 @@ aitchison_distance.micropraxis_divnet_community_estimates <- function(x) {
   replicate_distances <- replicate_distances(x)
 
   main_distances <- as.matrix(stats::dist(
-    community_estimate(x),
+    x$community_estimate,
     method = "euclidean"
   ))
 
@@ -89,7 +89,7 @@ do_aitchison_distance <- function(sample_by_feature_matrix) {
 # Computes do_aitchison_distance() for each replicate in x, returning a list
 # of n_samples x n_samples matrices, one per replicate.
 replicate_distances <- function(x) {
-  replicates(x) |> lapply(do_aitchison_distance)
+  x$replicates |> lapply(do_aitchison_distance)
 }
 
 # Assembles the final dissimilarity object from precomputed main

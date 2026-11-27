@@ -85,11 +85,11 @@ describe("filtering", {
         expected = paste0("Sample_", 1:4)
       )
       expect_identical(
-        object = rownames(taxonomy(result)),
+        object = rownames(result$taxonomy),
         expected = c("Feature_2", "Feature_3", "Feature_6")
       )
       expect_identical(
-        object = colnames(taxonomy(result)),
+        object = colnames(result$taxonomy),
         expected = c("Phylum", "Genus", "Species")
       )
     })
@@ -137,9 +137,9 @@ describe("filtering", {
         # Features whose total count in Spain samples is greater than 50
         actual <- filter_features(
           x,
-          where = counts(x) |>
+          where = x$counts |>
             apply(2, function(feature) {
-              sample_is_spain <- sample_data(x)$Location %in% "Spain"
+              sample_is_spain <- x$sample_data$Location %in% "Spain"
 
               sum(feature[sample_is_spain]) > 50
             })
@@ -166,7 +166,7 @@ describe("filtering", {
             expect_equal_ignoring(
               object = filter_features(
                 x,
-                where = taxonomy(x)[, "Phylum"] == "Phylum_1"
+                where = x$taxonomy[, "Phylum"] == "Phylum_1"
               ),
               expected = micropraxis(
                 counts = test_count_table()[, 1:3],
@@ -179,7 +179,7 @@ describe("filtering", {
             expect_equal_ignoring(
               object = filter_features(
                 x,
-                where = taxonomy(x)[, "Phylum"] == "Phylum_2"
+                where = x$taxonomy[, "Phylum"] == "Phylum_2"
               ),
               expected = micropraxis(
                 counts = test_count_table()[, 4:5],
@@ -196,7 +196,7 @@ describe("filtering", {
             expect_equal_ignoring(
               object = filter_features(
                 x,
-                where = taxonomy(x)[, "Genus"] == "Genus_1"
+                where = x$taxonomy[, "Genus"] == "Genus_1"
               ),
               expected = micropraxis(
                 counts = test_count_table()[, 1:2],
@@ -209,7 +209,7 @@ describe("filtering", {
             expect_equal_ignoring(
               object = filter_features(
                 x,
-                where = taxonomy(x)[, "Genus"] %in%
+                where = x$taxonomy[, "Genus"] %in%
                   c("Genus_3", "Genus_4")
               ),
               expected = micropraxis(
@@ -227,7 +227,7 @@ describe("filtering", {
             expect_equal_ignoring(
               object = filter_features(
                 x,
-                where = taxonomy(x)[, "Species"] %in%
+                where = x$taxonomy[, "Species"] %in%
                   c("Species_1", "Species_2")
               ),
               expected = micropraxis(
@@ -241,7 +241,7 @@ describe("filtering", {
             expect_equal_ignoring(
               object = filter_features(
                 x,
-                where = taxonomy(x)[, "Species"] %in%
+                where = x$taxonomy[, "Species"] %in%
                   c("Species_3", "Species_4")
               ),
               expected = micropraxis(
@@ -307,7 +307,7 @@ describe("filtering", {
 
             actual <- filter_features(
               x,
-              where = taxonomy(x)[, "Genus"] == "Genus_1"
+              where = x$taxonomy[, "Genus"] == "Genus_1"
             )
 
             expected <- micropraxis(
@@ -330,7 +330,7 @@ describe("filtering", {
         x <- test_micropraxis_object()
 
         actual <- filter_features(x, where = function(feature) {
-          abundance_in_spain <- feature[sample_data(x)$Location %in% "Spain"]
+          abundance_in_spain <- feature[x$sample_data$Location %in% "Spain"]
           sum(abundance_in_spain) > 50
         })
 

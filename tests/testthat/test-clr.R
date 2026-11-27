@@ -425,9 +425,9 @@ describe("CLR log-base consistency", {
 
         # The point and first replicate should have identical CLR values.
         # The second replicate should have twice those values.
-        expect_equal(object = community_estimate(result), expected = expected)
-        expect_equal(object = replicates(result)[[1]], expected = expected)
-        expect_equal(object = replicates(result)[[2]], expected = 2 * expected)
+        expect_equal(object = result$community_estimate, expected = expected)
+        expect_equal(object = result$replicates[[1]], expected = expected)
+        expect_equal(object = result$replicates[[2]], expected = 2 * expected)
 
         # Confirm that the object is now marked as CLR-transformed.
         expect_equal(object = data_type(result), expected = "clr")

@@ -121,11 +121,11 @@ test_that("group features by taxonomy works", {
         expected = paste0("Sample_", 1:4)
       )
       expect_identical(
-        object = rownames(taxonomy(result)),
+        object = rownames(result$taxonomy),
         expected = paste0("Phylum_", 1:3)
       )
       expect_identical(
-        object = colnames(taxonomy(result)),
+        object = colnames(result$taxonomy),
         expected = "Phylum"
       )
     })
@@ -213,11 +213,11 @@ test_that("group features by taxonomy works", {
         expected = paste0("Sample_", 1:4)
       )
       expect_identical(
-        object = rownames(taxonomy(result)),
+        object = rownames(result$taxonomy),
         expected = feature_ids(result)
       )
       expect_identical(
-        object = colnames(taxonomy(result)),
+        object = colnames(result$taxonomy),
         expected = c("Phylum", "Genus")
       )
     })

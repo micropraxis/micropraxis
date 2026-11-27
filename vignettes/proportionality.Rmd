@@ -231,8 +231,7 @@ connected_components <- igraph::components(graph)
 stopifnot(all(names(connected_components$membership) %in% keep_these_features))
 
 
-x |>
-  counts() |>
+x$counts |>
   as.data.frame() |>
   rownames_to_column("Sample") |>
   as_tibble() |>

@@ -98,7 +98,7 @@ ordination_data <- data.frame(
   row.names = rownames(y$ordination)
 )
 
-ordination_data <- merge(ordination_data, sample_data(x), by = "row.names")
+ordination_data <- merge(ordination_data, x$sample_data, by = "row.names")
 
 centroid_data <- data.frame(
   BodySite = rownames(y$centroids),

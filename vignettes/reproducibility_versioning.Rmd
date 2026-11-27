@@ -59,7 +59,7 @@ It does not cover things that may change without any version increment:
 
 ## Working with micropraxis objects
 
-Read results through their documented fields with `$` or `[[`, or through accessor functions such as `counts()` and `provenance()`. Each function's help page lists the fields of the object it returns. Use field names rather than positions, since positions change when fields are added. Don't edit objects in place: micropraxis functions check their inputs and may reject an edited object. Create a new object with micropraxis functions instead.
+Read results through their documented fields with `$` or `[[`, or through accessor functions such as `sample_ids()` and `provenance()` for information that is not stored as a field. Each function's help page lists the fields of the object it returns. Use field names rather than positions, since positions change when fields are added. Don't edit objects in place: micropraxis functions check their inputs and may reject an edited object. Create a new object with micropraxis functions instead.
 
 ## Saved objects
 

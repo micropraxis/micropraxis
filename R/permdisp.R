@@ -124,10 +124,10 @@ permdisp.micropraxis_dataset <- function(
 
   assert_data_type(x, allowed = "clr", call = "permdisp")
 
-  sample_count <- nrow(counts(x))
+  sample_count <- nrow(x$counts)
 
   # There must be at least two levels in the grouping variable
-  unique_levels_in_grouping_variable <- sample_data(x)[, grouping_variable] |>
+  unique_levels_in_grouping_variable <- x$sample_data[, grouping_variable] |>
     unique()
   if (length(unique_levels_in_grouping_variable) < 2) {
     stop_assertion("permdisp needs at least 2 levels in the grouping variable")
@@ -137,7 +137,7 @@ permdisp.micropraxis_dataset <- function(
   # variable. Two samples are always the same distance from their centroid
   # (half the distance between them), so a group of two has no spread, in the
   # data or in any permutation.
-  sample_count_per_grouping_level <- sample_data(x)[, grouping_variable] |>
+  sample_count_per_grouping_level <- x$sample_data[, grouping_variable] |>
     table()
   if (any(sample_count_per_grouping_level < 3)) {
     bad_levels <- names(sample_count_per_grouping_level[
@@ -157,8 +157,8 @@ permdisp.micropraxis_dataset <- function(
   ordination_max_dimensions <- min(ordination_max_dimensions, sample_count - 1)
 
   permdisp_info <- do_permdisp(
-    counts = counts(x),
-    sample_data = sample_data(x),
+    counts = x$counts,
+    sample_data = x$sample_data,
     grouping_variable = grouping_variable,
     permutation_count = permutation_count,
     ordination_max_dimensions = ordination_max_dimensions
@@ -168,7 +168,7 @@ permdisp.micropraxis_dataset <- function(
 
   group_centroids <- group_by(
     points,
-    metadata = sample_data(x),
+    metadata = x$sample_data,
     variable = grouping_variable
   ) |>
     lapply(centroid)

@@ -85,11 +85,11 @@ describe("filtering", {
         expected = paste0("Feature_", 1:6)
       )
       expect_identical(
-        object = rownames(taxonomy(result)),
+        object = rownames(result$taxonomy),
         expected = paste0("Feature_", 1:6)
       )
       expect_identical(
-        object = colnames(taxonomy(result)),
+        object = colnames(result$taxonomy),
         expected = c("Phylum", "Genus", "Species")
       )
     })
@@ -137,7 +137,7 @@ describe("filtering", {
         # Samples whose counts in features 3 through 5 are greater than 15000
         actual <- filter_samples(
           x,
-          where = counts(x) |>
+          where = x$counts |>
             apply(1, function(sample) {
               sum(sample[3:5]) > 15000
             })
@@ -162,7 +162,7 @@ describe("filtering", {
         expect_equal_ignoring(
           object = filter_samples(
             x,
-            where = sample_data(x)$Location %in% "Spain"
+            where = x$sample_data$Location %in% "Spain"
           ),
           expected = micropraxis(
             counts = test_count_table()[c(1, 4), , drop = FALSE],
@@ -175,7 +175,7 @@ describe("filtering", {
         expect_equal_ignoring(
           object = filter_samples(
             x,
-            where = sample_data(x)$Season %in% "Summer"
+            where = x$sample_data$Season %in% "Summer"
           ),
           expected = micropraxis(
             counts = test_count_table()[1, , drop = FALSE],
@@ -191,7 +191,7 @@ describe("filtering", {
           expect_equal_ignoring(
             object = filter_samples(
               x,
-              where = !is.na(sample_data(x)$Location)
+              where = !is.na(x$sample_data$Location)
             ),
             expected = micropraxis(
               counts = test_count_table()[c(1, 2, 4), , drop = FALSE],
@@ -204,7 +204,7 @@ describe("filtering", {
           expect_equal_ignoring(
             object = filter_samples(
               x,
-              where = !is.na(sample_data(x)$Season)
+              where = !is.na(x$sample_data$Season)
             ),
             expected = micropraxis(
               counts = test_count_table()[c(1, 2, 4), , drop = FALSE],
@@ -215,7 +215,7 @@ describe("filtering", {
           )
 
           # "Fancy" metadata filtering
-          sample_count_per_location <- table(sample_data(x)$Location)
+          sample_count_per_location <- table(x$sample_data$Location)
           locations_with_at_least_two_samples <- Filter(
             isTRUE,
             sample_count_per_location >= 2
@@ -225,7 +225,7 @@ describe("filtering", {
           expect_equal_ignoring(
             object = filter_samples(
               x,
-              where = sample_data(x)$Location %in%
+              where = x$sample_data$Location %in%
                 locations_with_at_least_two_samples
             ),
             expected = micropraxis(

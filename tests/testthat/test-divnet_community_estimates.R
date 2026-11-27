@@ -76,7 +76,7 @@ test_that("it stores the sample data", {
 
   result <- x |> run_divnet_community_estimates(~group)
 
-  expect_equal(sample_data(result), sample_data(x))
+  expect_equal(result$sample_data, x$sample_data)
 })
 
 

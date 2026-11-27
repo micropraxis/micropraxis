@@ -20,6 +20,7 @@ principal component (\code{PC1}, \code{PC2}, ...).
 \description{
 Returns the principal component scores as a data frame with one row per
 sample, ready for plotting (e.g., with ggplot2). Join it to sample data by
-the \code{Sample} column to annotate the plot. Use \code{\link[=proportion_explained]{proportion_explained()}} for
-the per-component proportion of variance explained (e.g., for axis labels).
+the \code{Sample} column to annotate the plot. Use the result's
+\code{proportion_explained} field for the per-component proportion of variance
+explained (e.g., for axis labels).
 }

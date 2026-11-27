@@ -451,12 +451,12 @@ describe("taxonomy is aligned with the features in the counts", {
         class = "micropraxis_message"
       )
       expect_identical(
-        object = rownames(taxonomy(obj)),
+        object = rownames(obj$taxonomy),
         expected = c("asv_1", "asv_2", "asv_3")
       )
       # Each feature keeps its own taxonomy, not just its position.
       expect_equal(
-        object = taxonomy(obj)[, "Genus"],
+        object = obj$taxonomy[, "Genus"],
         expected = c(asv_1 = "genus_1", asv_2 = "genus_2", asv_3 = "genus_3")
       )
     })
@@ -565,11 +565,11 @@ describe("a dataset from another major version", {
 
   it("is refused by accessors, naming the accessor in the error", {
     error <- expect_error(
-      counts(other_major_dataset()),
+      sample_ids(other_major_dataset()),
       class = "micropraxis_version_error"
     )
 
-    expect_identical(object = error$call, expected = "counts")
+    expect_identical(object = error$call, expected = "sample_ids")
   })
 
   it("is refused by print", {
@@ -586,20 +586,20 @@ describe("a dataset from another major version", {
 # and stuff does need to be aware if the groups are factors or not though.
 test_that("micropraxis handles factors properly", {})
 
-test_that("data field accessors", {
-  test_that("counts() returns the counts matrix", {
+test_that("data fields and ID accessors", {
+  test_that("the counts field holds the counts matrix", {
     counts_mat <- test_counts()
     mpd <- micropraxis(counts = counts_mat, sample_data = test_sample_data())
-    expect_identical(counts(mpd), counts_mat)
+    expect_identical(mpd$counts, counts_mat)
   })
 
-  test_that("sample_data() returns the sample data frame", {
+  test_that("the sample_data field holds the sample data frame", {
     sd <- test_sample_data()
     mpd <- micropraxis(counts = test_counts(), sample_data = sd)
-    expect_identical(sample_data(mpd), sd)
+    expect_identical(mpd$sample_data, sd)
   })
 
-  test_that("taxonomy() returns the correct taxonomy data", {
+  test_that("the taxonomy field holds the taxonomy as a matrix", {
     td <- test_taxonomy_data()
     mpd <- micropraxis(
       counts = test_counts(),
@@ -607,7 +607,7 @@ test_that("data field accessors", {
       taxonomy = td
     )
 
-    expect_identical(taxonomy(mpd), as.matrix(td))
+    expect_identical(mpd$taxonomy, as.matrix(td))
   })
 
   test_that("sample_ids() returns the sample IDs", {
@@ -622,32 +622,14 @@ test_that("data field accessors", {
     expect_identical(feature_ids(mpd), colnames(counts_mat))
   })
 
-  test_that("sample_ids() is consistent with rownames of counts()", {
+  test_that("sample_ids() is consistent with rownames of the counts field", {
     mpd <- micropraxis(counts = test_counts(), sample_data = test_sample_data())
-    expect_identical(sample_ids(mpd), rownames(counts(mpd)))
+    expect_identical(sample_ids(mpd), rownames(mpd$counts))
   })
 
-  test_that("feature_ids() is consistent with colnames of counts()", {
+  test_that("feature_ids() is consistent with colnames of the counts field", {
     mpd <- micropraxis(counts = test_counts(), sample_data = test_sample_data())
-    expect_identical(feature_ids(mpd), colnames(counts(mpd)))
-  })
-
-  test_that("normal R copy semantics...", {
-    test_that("the matrix returned by counts doesn't break normal R copy semantics", {
-      counts_mat <- test_counts()
-      original_count_1_1 <- counts_mat[1, 1]
-      new_count_1_1 <- original_count_1_1 * 10
-
-      mpd <- micropraxis(counts = counts_mat, sample_data = test_sample_data())
-
-      count_data <- mpd |> counts()
-      count_data[1, 1] <- new_count_1_1
-
-      # Both the counts stored in the dataset and the one "returned" from the
-      # dataset are still the same.
-      expect_identical(mpd$counts[1, 1], original_count_1_1)
-      expect_identical(count_data[1, 1], new_count_1_1)
-    })
+    expect_identical(feature_ids(mpd), colnames(mpd$counts))
   })
 })
 
