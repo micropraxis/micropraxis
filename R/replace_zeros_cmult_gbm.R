@@ -46,7 +46,7 @@ replace_zeros_cmult_gbm.micropraxis_dataset <- function(x) {
   x <- add_step(
     x,
     step = "replace_zeros_cmult_gbm",
-    args = list(),
+    arguments = list(),
     call = match.call()
   )
 

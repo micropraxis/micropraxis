@@ -17,7 +17,7 @@ new_provenance <- function() {
 #'   \describe{
 #'     \item{`step`}{The name of the function that ran the step, a single
 #'       string, such as `"clr"`.}
-#'     \item{`args`}{A named list of the evaluated arguments of the step,
+#'     \item{`arguments`}{A named list of the evaluated arguments of the step,
 #'       other than the object it was applied to.}
 #'     \item{`call`}{The call that ran the step, as an unevaluated call.}
 #'     \item{`version`}{The full version of micropraxis that ran the step, a
@@ -98,11 +98,11 @@ provenance.micropraxis_proportionality <- function(x) {
 }
 
 # Return a copy of `x` with one step appended to its provenance.
-add_step <- function(x, step, args, call) UseMethod("add_step")
+add_step <- function(x, step, arguments, call) UseMethod("add_step")
 
 #' @exportS3Method add_step default
 #' @noRd
-add_step.default <- function(x, step, args, call) {
+add_step.default <- function(x, step, arguments, call) {
   stop_dispatch(
     generic = "add_step",
     actual_class = class(x),
@@ -112,9 +112,9 @@ add_step.default <- function(x, step, args, call) {
 
 #' @exportS3Method add_step micropraxis_dataset
 #' @noRd
-add_step.micropraxis_dataset <- function(x, step, args, call) {
+add_step.micropraxis_dataset <- function(x, step, arguments, call) {
   check_object_version(x, call = "add_step")
-  do_add_step(x, step, args, call)
+  do_add_step(x, step, arguments, call)
 }
 
 #' @exportS3Method add_step micropraxis_divnet_community_estimates
@@ -122,15 +122,15 @@ add_step.micropraxis_dataset <- function(x, step, args, call) {
 add_step.micropraxis_divnet_community_estimates <- function(
   x,
   step,
-  args,
+  arguments,
   call
 ) {
   check_object_version(x, call = "add_step")
-  do_add_step(x, step, args, call)
+  do_add_step(x, step, arguments, call)
 }
 
 # Return a copy of `x` with the added step. Doesn't modify x.
-do_add_step <- function(x, step, args, call) {
+do_add_step <- function(x, step, arguments, call) {
   provenance <- attr(x, "micropraxis_provenance", exact = TRUE)
 
   if (is.null(provenance)) {
@@ -140,7 +140,7 @@ do_add_step <- function(x, step, args, call) {
   attr(x, "micropraxis_provenance") <- append_step(
     provenance,
     step = step,
-    args = args,
+    arguments = arguments,
     call = call
   )
 
@@ -148,13 +148,13 @@ do_add_step <- function(x, step, args, call) {
 }
 
 # Return a copy of `provenance` with one step appended.
-append_step <- function(provenance, step, args, call) {
+append_step <- function(provenance, step, arguments, call) {
   UseMethod("append_step")
 }
 
 #' @exportS3Method append_step default
 #' @noRd
-append_step.default <- function(provenance, step, args, call) {
+append_step.default <- function(provenance, step, arguments, call) {
   stop_dispatch(
     generic = "append_step",
     actual_class = class(provenance),
@@ -164,7 +164,7 @@ append_step.default <- function(provenance, step, args, call) {
 
 #' @exportS3Method append_step micropraxis_provenance
 #' @noRd
-append_step.micropraxis_provenance <- function(provenance, step, args, call) {
+append_step.micropraxis_provenance <- function(provenance, step, arguments, call) {
   check_object_version(provenance, call = "append_step")
   # Assign in place rather than rebuilding with structure(), which would keep
   # only the class and drop the provenance object's own version stamp.
@@ -174,7 +174,7 @@ append_step.micropraxis_provenance <- function(provenance, step, args, call) {
   # exactly which version ran each step of a saved object.
   provenance[[length(provenance) + 1L]] <- list(
     step = step,
-    args = args,
+    arguments = arguments,
     call = call,
     version = micropraxis_version()
   )
@@ -243,7 +243,7 @@ format_argument_full <- function(x) {
   paste(deparse(x), collapse = "\n")
 }
 
-# Render a list of evaluated arguments (entry$args) as "name = value, ..."
+# Render a list of evaluated arguments (entry$arguments) as "name = value, ..."
 # text, using `format_fn` to render each individual value. Shared by both the
 # pipeline and steps layouts for argument_style %in% c("compact", "full").
 format_step_arguments <- function(args, format_fn) {
@@ -282,7 +282,7 @@ format_step_entry <- function(entry, first_call, argument_style) {
     full = format_argument_full
   )
 
-  sprintf("%s(%s)", entry$step, format_step_arguments(entry$args, format_fn))
+  sprintf("%s(%s)", entry$step, format_step_arguments(entry$arguments, format_fn))
 }
 
 format_provenance <- function(

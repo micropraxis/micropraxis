@@ -13,12 +13,12 @@ describe("provenance class hierarchy", {
 # The step layout is public, so changing these names is a versioned change and
 # must be deliberate. read_provenance() also depends on them.
 describe("provenance step fields", {
-  it("are exactly step, args, call, and version", {
+  it("are exactly step, arguments, call, and version", {
     x <- micropraxis(counts = test_counts())
 
     expect_named(
       object = provenance(x)[[1]],
-      expected = c("step", "args", "call", "version")
+      expected = c("step", "arguments", "call", "version")
     )
   })
 })
@@ -31,33 +31,33 @@ test_that("provenance accumulates", {
   expect_provenance_step(
     x,
     step = "replace_zeros_pseudocount",
-    args = list(value = 0.5)
+    arguments = list(value = 0.5)
   )
 
   x <- clr(x, base = 2)
   expect_length(provenance(x), 3)
-  expect_provenance_step(x, step = "clr", args = list(base = 2))
+  expect_provenance_step(x, step = "clr", arguments = list(base = 2))
 })
 
 test_that("add step works", {
   test_that("add_step appends a step record to provenance", {
     obj <- micropraxis(counts = test_counts(), sample_data = test_sample_data())
-    obj2 <- add_step(obj, step = "my_step", args = list(a = 1), call = NULL)
+    obj2 <- add_step(obj, step = "my_step", arguments = list(a = 1), call = NULL)
     expect_length(provenance(obj2), 2L)
     expect_identical(provenance(obj2)[[2]]$step, "my_step")
-    expect_identical(provenance(obj2)[[2]]$args, list(a = 1))
+    expect_identical(provenance(obj2)[[2]]$arguments, list(a = 1))
   })
 
-  test_that("add_step with no args defaults to an empty list", {
+  test_that("add_step with no arguments defaults to an empty list", {
     obj <- micropraxis(counts = test_counts(), sample_data = test_sample_data())
-    obj2 <- add_step(obj, step = "my_step", args = list(), call = NULL)
-    expect_identical(provenance(obj2)[[2]]$args, list())
+    obj2 <- add_step(obj, step = "my_step", arguments = list(), call = NULL)
+    expect_identical(provenance(obj2)[[2]]$arguments, list())
   })
 
   test_that("add_step does not mutate the original object", {
     obj <- micropraxis(counts = test_counts(), sample_data = test_sample_data())
     provenance_before <- provenance(obj)
-    add_step(obj, step = "my_step", args = list(), call = NULL)
+    add_step(obj, step = "my_step", arguments = list(), call = NULL)
 
     expect_length(provenance(obj), 1L)
     expect_identical(provenance(obj), provenance_before)
@@ -284,24 +284,24 @@ describe("print.micropraxis_provenance", {
 })
 
 describe("append_step", {
-  it("appends a list containing the step and args", {
+  it("appends a list containing the step and arguments", {
     result <- append_step(
       new_provenance(),
       step = "my_step",
-      args = list(a = 1),
+      arguments = list(a = 1),
       call = NULL
     )
 
     expect_length(object = result, n = 1L)
     expect_identical(object = result[[1]]$step, expected = "my_step")
-    expect_identical(object = result[[1]]$args, expected = list(a = 1))
+    expect_identical(object = result[[1]]$arguments, expected = list(a = 1))
   })
 
   it("preserves the micropraxis_provenance class", {
     result <- append_step(
       new_provenance(),
       step = "my_step",
-      args = list(),
+      arguments = list(),
       call = NULL
     )
 
@@ -314,7 +314,7 @@ describe("append_step", {
     result <- append_step(
       new_provenance(),
       step = "my_step",
-      args = list(),
+      arguments = list(),
       call = NULL
     )
 
@@ -327,7 +327,7 @@ describe("append_step", {
     result <- append_step(
       new_provenance(),
       step = "my_step",
-      args = list(),
+      arguments = list(),
       call = NULL
     )
 
@@ -339,7 +339,7 @@ describe("append_step", {
   it("preserves the provenance object's version stamp", {
     original <- new_provenance()
 
-    result <- append_step(original, step = "my_step", args = list(), call = NULL)
+    result <- append_step(original, step = "my_step", arguments = list(), call = NULL)
 
     expect_identical(
       object = attr(result, "micropraxis_major_version"),
@@ -349,8 +349,8 @@ describe("append_step", {
 
   it("accumulates steps in call order", {
     result <- new_provenance() |>
-      append_step(step = "first_step", args = list(), call = NULL) |>
-      append_step(step = "second_step", args = list(), call = NULL)
+      append_step(step = "first_step", arguments = list(), call = NULL) |>
+      append_step(step = "second_step", arguments = list(), call = NULL)
 
     expect_length(object = result, n = 2L)
     expect_identical(object = result[[1]]$step, expected = "first_step")
@@ -359,7 +359,7 @@ describe("append_step", {
 
   it("does not mutate the original provenance object", {
     original <- new_provenance()
-    append_step(original, step = "my_step", args = list(), call = NULL)
+    append_step(original, step = "my_step", arguments = list(), call = NULL)
 
     expect_length(object = original, n = 0L)
   })
@@ -367,7 +367,7 @@ describe("append_step", {
   describe("when called on a non-provenance object", {
     it("errors via stop_dispatch", {
       expect_error(
-        object = append_step(list(), step = "my_step", args = list())
+        object = append_step(list(), step = "my_step", arguments = list())
       )
     })
   })

@@ -37,7 +37,7 @@ test_that("it starts the provenance chain", {
     new_provenance() |>
       append_step(
         step = "micropraxis",
-        args = list(
+        arguments = list(
           counts = test_counts(),
           sample_data = test_sample_data(),
           taxonomy = NULL,
@@ -1166,13 +1166,13 @@ describe("dropping empty samples and features", {
           drop_empty_samples = TRUE,
           drop_empty_features = TRUE
         )
-        args <- provenance(x)[[1]]$args
-        expect_true(args$drop_empty_samples)
-        expect_true(args$drop_empty_features)
-        # The original counts are in the args, NOT the filtered ones
-        expect_equal(object = args$counts, expected = counts_with_empties())
+        arguments <- provenance(x)[[1]]$arguments
+        expect_true(arguments$drop_empty_samples)
+        expect_true(arguments$drop_empty_features)
+        # The original counts are in the arguments, NOT the filtered ones
+        expect_equal(object = arguments$counts, expected = counts_with_empties())
         expect_equal(
-          object = args$sample_data,
+          object = arguments$sample_data,
           expected = sample_data_with_empties()
         )
         expect_equal(object = nrow(x$counts), expected = 3)

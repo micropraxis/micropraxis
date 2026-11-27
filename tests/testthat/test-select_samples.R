@@ -339,7 +339,7 @@ describe("selecting", {
         expect_provenance_step(
           result,
           step = "select_samples",
-          args = list(
+          arguments = list(
             keep = c("Sample_1", "Sample_3", "Sample_4"),
             drop_empty = TRUE
           )
@@ -350,7 +350,7 @@ describe("selecting", {
         expect_provenance_step(
           result,
           step = "select_samples",
-          args = list(keep = 2:3, drop_empty = TRUE)
+          arguments = list(keep = 2:3, drop_empty = TRUE)
         )
 
         result <- select_samples(result, keep = "Sample_3")
@@ -358,7 +358,7 @@ describe("selecting", {
         expect_provenance_step(
           result,
           step = "select_samples",
-          args = list(keep = "Sample_3", drop_empty = TRUE)
+          arguments = list(keep = "Sample_3", drop_empty = TRUE)
         )
       })
     })

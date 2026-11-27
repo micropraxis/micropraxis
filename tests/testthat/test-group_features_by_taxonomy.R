@@ -429,7 +429,7 @@ test_that("group features by taxonomy works", {
     expect_provenance_step(
       x,
       step = "group_features_by_taxonomy",
-      args = list(level = "Genus")
+      arguments = list(level = "Genus")
     )
   })
 })

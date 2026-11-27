@@ -51,7 +51,7 @@ fields:
 \describe{
 \item{\code{step}}{The name of the function that ran the step, a single
 string, such as \code{"clr"}.}
-\item{\code{args}}{A named list of the evaluated arguments of the step,
+\item{\code{arguments}}{A named list of the evaluated arguments of the step,
 other than the object it was applied to.}
 \item{\code{call}}{The call that ran the step, as an unevaluated call.}
 \item{\code{version}}{The full version of micropraxis that ran the step, a

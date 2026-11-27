@@ -209,7 +209,7 @@ permdisp.micropraxis_dataset <- function(
     provenance = provenance(x) |>
       append_step(
         step = "permdisp",
-        args = list(
+        arguments = list(
           grouping_variable = grouping_variable,
           permutation_count = permutation_count,
           ordination_max_dimensions = ordination_max_dimensions

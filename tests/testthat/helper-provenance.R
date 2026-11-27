@@ -3,7 +3,7 @@
 
 #' Checks that the most recent provenance step matches expectations.
 #'
-expect_provenance_step <- function(x, step, args = list()) {
+expect_provenance_step <- function(x, step, arguments = list()) {
   n <- length(provenance(x))
 
   if (n == 0) {
@@ -19,10 +19,10 @@ expect_provenance_step <- function(x, step, args = list()) {
   )
 
   # We use expect_identical here because we want to be strict about the actual
-  # args that were passed. I.e., 1L will be different from 1.
+  # arguments that were passed. I.e., 1L will be different from 1.
   testthat::expect_identical(
-    object = last$args,
-    expected = args,
-    label = sprintf("provenance args (position %d)", n)
+    object = last$arguments,
+    expected = arguments,
+    label = sprintf("provenance arguments (position %d)", n)
   )
 }

@@ -89,7 +89,7 @@ select_samples.micropraxis_dataset <- function(x, keep, drop_empty = TRUE) {
     do_filter_samples(where, drop_empty) |>
     add_step(
       step = "select_samples",
-      args = list(keep = keep, drop_empty = drop_empty),
+      arguments = list(keep = keep, drop_empty = drop_empty),
       call = match.call()
     ) |>
     audit_dataset()

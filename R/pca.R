@@ -179,7 +179,7 @@ assemble_pca <- function(x, main_pc_scores, proportion_explained, call) {
     values = main_pc_scores,
     proportion_explained = proportion_explained,
     provenance = provenance(x) |>
-      append_step(step = "pca", args = list(), call = call)
+      append_step(step = "pca", arguments = list(), call = call)
   ) |>
     audit_pca()
 }

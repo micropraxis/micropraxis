@@ -107,7 +107,7 @@ test_that("divnet_community_estimates extends the source dataset provenance chai
   expect_provenance_step(
     result,
     step = "divnet_community_estimates",
-    args = list(
+    arguments = list(
       formula = ~group,
       base_taxa_index = 1,
       em_iterations = 6,

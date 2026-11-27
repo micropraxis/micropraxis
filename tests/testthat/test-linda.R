@@ -541,7 +541,7 @@ describe("linda", {
     expect_provenance_step(
       result,
       step = "linda",
-      args = list(
+      arguments = list(
         fixed_effects = ~Group,
         random_effects = NULL,
         p_adjustment_method = "BH"

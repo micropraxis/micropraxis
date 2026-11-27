@@ -161,9 +161,10 @@ read_provenance_warning_message <- function(object_version, guessed) {
 # major version changes how provenance is stored. Readers for old layouts stay
 # as they are, since saved objects in those layouts never change.
 
-# Layout 1: a list of steps, each a list with `step` (the step name), `args`,
-# `call` (the call as recorded), and `version` (the full version that ran it).
-# Objects from before per-step versions were recorded have no `version`.
+# Layout 1: a list of steps, each a list with `step` (the step name),
+# `arguments`, `call` (the call as recorded), and `version` (the full version
+# that ran it). Objects from before per-step versions were recorded have no
+# `version`.
 read_provenance_v1 <- function(steps) {
   if (!is.list(steps) || !all(vapply(steps, is_v1_step, logical(1)))) {
     return(NULL)

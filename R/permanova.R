@@ -124,7 +124,7 @@ permanova.micropraxis_dataset <- function(
     provenance = provenance(x) |>
       append_step(
         step = "permanova",
-        args = list(
+        arguments = list(
           grouping_variable = grouping_variable,
           permutation_count = permutation_count
         ),

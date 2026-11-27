@@ -125,7 +125,7 @@ describe("read_provenance()", {
     provenance <- new_provenance() |>
       append_step(
         step = "micropraxis",
-        args = list(),
+        arguments = list(),
         call = quote(micropraxis())
       )
     provenance[[1]]$version <- NULL

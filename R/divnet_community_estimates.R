@@ -175,7 +175,7 @@ divnet_community_estimates.micropraxis_dataset <- function(
   provenance <- provenance(x) |>
     append_step(
       step = "divnet_community_estimates",
-      args = list(
+      arguments = list(
         formula = formula,
         base_taxa_index = base_taxa_index,
         em_iterations = em_iterations,

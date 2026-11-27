@@ -145,7 +145,7 @@ group_features_by_taxonomy.micropraxis_dataset <- function(x, level) {
   new_x <- add_step(
     new_x,
     step = "group_features_by_taxonomy",
-    args = list(level = level),
+    arguments = list(level = level),
     call = match.call()
   )
   # TODO: This is a good example of why it would be nice to have setters....

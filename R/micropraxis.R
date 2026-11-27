@@ -635,7 +635,7 @@ micropraxis <- function(
     provenance = new_provenance() |>
       append_step(
         step = "micropraxis",
-        args = list(
+        arguments = list(
           counts = counts,
           sample_data = sample_data,
           taxonomy = taxonomy,

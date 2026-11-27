@@ -98,7 +98,7 @@ winsorize.micropraxis_dataset <- function(x, outlier_percentage) {
   x <- add_step(
     x,
     step = "winsorize",
-    args = list(outlier_percentage = outlier_percentage),
+    arguments = list(outlier_percentage = outlier_percentage),
     call = match.call()
   )
 

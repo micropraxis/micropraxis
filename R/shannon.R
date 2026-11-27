@@ -103,7 +103,7 @@ assemble_shannon <- function(x, base, main_shannon_values, call) {
   names(main_shannon_values) <- sample_ids(x)
 
   provenance <- provenance(x) |>
-    append_step(step = "shannon", args = list(base = base), call = call)
+    append_step(step = "shannon", arguments = list(base = base), call = call)
 
   new_alpha(
     values = main_shannon_values,
@@ -127,7 +127,7 @@ assemble_quantified_shannon <- function(
   }
 
   provenance <- provenance(x) |>
-    append_step(step = "shannon", args = list(base = base), call = call)
+    append_step(step = "shannon", arguments = list(base = base), call = call)
 
   new_quantified_alpha(
     values = main_shannon_values,

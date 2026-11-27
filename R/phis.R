@@ -129,7 +129,7 @@ phis.micropraxis_dataset <- function(
       provenance() |>
       append_step(
         step = "phis",
-        args = list(
+        arguments = list(
           cutoffs = cutoffs,
           permutation_count = permutation_count,
           target_false_discovery_rate = target_false_discovery_rate

@@ -120,7 +120,7 @@ assemble_aitchison_distance_estimate <- function(
   colnames(variance_distances) <- sample_ids(x)
 
   provenance <- provenance(x) |>
-    append_step(step = "aitchison_distance", args = list(), call = call)
+    append_step(step = "aitchison_distance", arguments = list(), call = call)
 
   new_quantified_dissimilarity(
     values = main_distances,
@@ -145,7 +145,7 @@ assemble_aitchison_distance <- function(x, main_distances, call) {
   colnames(main_distances) <- sample_ids(x)
 
   provenance <- provenance(x) |>
-    append_step(step = "aitchison_distance", args = list(), call = call)
+    append_step(step = "aitchison_distance", arguments = list(), call = call)
 
   new_dissimilarity(
     values = main_distances,

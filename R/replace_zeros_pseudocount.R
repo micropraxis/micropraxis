@@ -39,7 +39,7 @@ replace_zeros_pseudocount.micropraxis_dataset <- function(x, value) {
   x <- add_step(
     x,
     step = "replace_zeros_pseudocount",
-    args = list(value = value),
+    arguments = list(value = value),
     call = match.call()
   )
 

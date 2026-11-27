@@ -517,7 +517,7 @@ linda.micropraxis_dataset <- function(
     provenance = provenance(x) |>
       append_step(
         step = "linda",
-        args = list(
+        arguments = list(
           fixed_effects = fixed_effects,
           random_effects = random_effects,
           p_adjustment_method = p_adjustment_method

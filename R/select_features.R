@@ -85,7 +85,7 @@ select_features.micropraxis_dataset <- function(x, keep, drop_empty = TRUE) {
     do_filter_features(where, drop_empty) |>
     add_step(
       step = "select_features",
-      args = list(keep = keep, drop_empty = drop_empty),
+      arguments = list(keep = keep, drop_empty = drop_empty),
       call = match.call()
     ) |>
     audit_dataset()

@@ -44,7 +44,7 @@ describe("provenance tracking", {
     expect_provenance_step(
       x,
       step = "winsorize",
-      args = list(outlier_percentage = 0.03)
+      arguments = list(outlier_percentage = 0.03)
     )
   })
 })

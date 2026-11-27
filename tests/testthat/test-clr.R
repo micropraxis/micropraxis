@@ -51,7 +51,7 @@ test_that("clr works", {
 
     # Provenance -----------------------------------------------------------------
 
-    test_that("clr records provenance step with args", {
+    test_that("clr records provenance step with arguments", {
       counts <- matrix(
         c(1.0, 2.0, 4.0, 4.0, 2.0, 1.0),
         nrow = 2,
@@ -65,7 +65,7 @@ test_that("clr works", {
       x <- micropraxis(counts = counts) |>
         clr(base = 2)
 
-      expect_provenance_step(x, step = "clr", args = list(base = 2))
+      expect_provenance_step(x, step = "clr", arguments = list(base = 2))
     })
 
     # Correctness ----------------------------------------------------------------
@@ -275,7 +275,7 @@ test_that("clr works", {
     test_that("it works with counts", {})
     test_that("it throws if data is already CLR transformed", {})
     test_that("clr sets data_type to 'clr'", {})
-    test_that("clr records provenance step with args", {})
+    test_that("clr records provenance step with arguments", {})
     test_that("clr throws if the input is bad", {})
   })
 })
@@ -436,7 +436,7 @@ describe("CLR log-base consistency", {
 
         # The latest provenance entry should record the requested base.
         last_step <- tail(provenance(result), n = 1L)[[1L]]
-        expect_equal(object = last_step$args$base, expected = base)
+        expect_equal(object = last_step$arguments$base, expected = base)
       }
     }
   })

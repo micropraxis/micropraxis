@@ -63,7 +63,7 @@ clr.micropraxis_dataset <- function(x, base) {
   state$log_base <- base
   attr(x, "micropraxis_state") <- state
 
-  x <- add_step(x, step = "clr", args = list(base = base), call = match.call())
+  x <- add_step(x, step = "clr", arguments = list(base = base), call = match.call())
 
   audit_dataset(x)
 }
@@ -91,7 +91,7 @@ clr.micropraxis_community_estimates <- function(x, base) {
   attr(x, "micropraxis_data_type") <- "clr"
   attr(x, "micropraxis_log_base") <- base
 
-  x <- add_step(x, step = "clr", args = list(base = base), call = match.call())
+  x <- add_step(x, step = "clr", arguments = list(base = base), call = match.call())
 
   audit_community_estimates(x)
 }
