@@ -19,15 +19,17 @@ new_divnet_community_estimates <- function(
       replicates = replicates,
       data_type = data_type,
       log_base = log_base,
-      sample_ids = sample_ids,
-      feature_ids = feature_ids,
       sample_data = sample_data
     ),
     class = c(
       "micropraxis_divnet_community_estimates",
       "micropraxis_community_estimates"
     ),
-    attributes = list(micropraxis_provenance = provenance)
+    attributes = list(
+      micropraxis_sample_ids = sample_ids,
+      micropraxis_feature_ids = feature_ids,
+      micropraxis_provenance = provenance
+    )
   )
 }
 
@@ -51,8 +53,8 @@ check_community_estimates_fields <- function(x, stop_fn) {
   community_estimate <- x$community_estimate
   # replicates <- x$replicates
 
-  sample_ids <- x$sample_ids
-  feature_ids <- x$feature_ids
+  sample_ids <- attr(x, "micropraxis_sample_ids", exact = TRUE)
+  feature_ids <- attr(x, "micropraxis_feature_ids", exact = TRUE)
   provenance <- attr(x, "micropraxis_provenance", exact = TRUE)
 
   # Type checks --------------------------------------------------------------

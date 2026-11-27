@@ -113,7 +113,7 @@ group_features_by_taxonomy.micropraxis_dataset <- function(x, level) {
   if (any(colnames(grouped_counts) != unique_ranks)) {
     stop_internal("grouped counts columns should equal unique ranks")
   }
-  if (any(rownames(grouped_counts) != x$sample_ids)) {
+  if (any(rownames(grouped_counts) != sample_ids(x))) {
     stop_internal("grouped count rownames should be the sample IDs")
   }
 
@@ -123,7 +123,7 @@ group_features_by_taxonomy.micropraxis_dataset <- function(x, level) {
   # consistent?
   new_x <- x
   new_x$counts <- grouped_counts
-  new_x$feature_ids <- new_feature_ids
+  attr(new_x, "micropraxis_feature_ids") <- new_feature_ids
 
   splits <- strsplit(x = new_feature_ids, split = separator, fixed = TRUE)
 

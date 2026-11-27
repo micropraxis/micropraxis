@@ -697,7 +697,7 @@ describe("check_dataset_fields", {
     mpd <- micropraxis(counts = test_counts())
     # Keep feature IDs consistent so only the two-feature invariant is violated.
     mpd$counts <- mpd$counts[, 1, drop = FALSE]
-    mpd$feature_ids <- colnames(mpd$counts)
+    attr(mpd, "micropraxis_feature_ids") <- colnames(mpd$counts)
 
     expect_error(
       object = audit_dataset(mpd),
@@ -871,7 +871,7 @@ describe("dropping empty samples and features", {
           taxonomy = taxonomy_with_empties(),
           drop_empty_features = TRUE
         )
-        expect_equal(object = x$feature_ids, expected = c("f1", "f2", "f4"))
+        expect_equal(object = feature_ids(x), expected = c("f1", "f2", "f4"))
         expect_equal(
           object = colnames(x$counts),
           expected = c("f1", "f2", "f4")
@@ -880,7 +880,7 @@ describe("dropping empty samples and features", {
           object = rownames(x$taxonomy),
           expected = c("f1", "f2", "f4")
         )
-        expect_equal(object = x$sample_ids, expected = paste0("s", 1:4))
+        expect_equal(object = sample_ids(x), expected = paste0("s", 1:4))
       })
 
       it("drops the empty sample from counts, ids, and sample_data", {
@@ -891,9 +891,9 @@ describe("dropping empty samples and features", {
           sample_data = sample_data_with_empties(),
           drop_empty_samples = TRUE
         )
-        expect_equal(object = x$sample_ids, expected = c("s1", "s2", "s4"))
+        expect_equal(object = sample_ids(x), expected = c("s1", "s2", "s4"))
         expect_equal(object = x$sample_data$group, expected = c("a", "b", "d"))
-        expect_equal(object = x$feature_ids, expected = paste0("f", 1:4))
+        expect_equal(object = feature_ids(x), expected = paste0("f", 1:4))
       })
 
       it("still errors on samples when only features are opted in", {
@@ -1200,8 +1200,8 @@ describe("dropping empty samples and features", {
         keep_samples = c(FALSE, TRUE),
         keep_features = c(TRUE, FALSE, TRUE)
       )
-      expect_equal(object = y$sample_ids, expected = "sample_2")
-      expect_equal(object = y$feature_ids, expected = c("asv_1", "asv_3"))
+      expect_equal(object = sample_ids(y), expected = "sample_2")
+      expect_equal(object = feature_ids(y), expected = c("asv_1", "asv_3"))
       expect_equal(object = dim(y$counts), expected = c(1, 2))
       expect_equal(object = rownames(y$sample_data), expected = "sample_2")
       expect_equal(
@@ -1218,7 +1218,7 @@ describe("dropping empty samples and features", {
         keep_features = c(TRUE, FALSE, TRUE)
       )
       expect_null(y$taxonomy)
-      expect_equal(object = y$feature_ids, expected = c("asv_1", "asv_3"))
+      expect_equal(object = feature_ids(y), expected = c("asv_1", "asv_3"))
     })
 
     it("returns an equal dataset for all-TRUE keep vectors", {

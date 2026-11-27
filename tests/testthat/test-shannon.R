@@ -99,14 +99,14 @@ test_that("shannon values are named with sample IDs", {
   ce <- make_ce()
   result <- shannon(ce, base = 2)
 
-  expect_identical(names(result$values), ce$sample_ids)
+  expect_identical(names(result$values), sample_ids(ce))
 })
 
 test_that("shannon variances are named with sample IDs", {
   ce <- make_ce()
   result <- shannon(ce, base = 2)
 
-  expect_identical(names(result$variances), ce$sample_ids)
+  expect_identical(names(result$variances), sample_ids(ce))
 })
 
 # Provenance -----------------------------------------------------------------

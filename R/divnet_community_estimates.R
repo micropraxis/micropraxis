@@ -148,8 +148,8 @@ divnet_community_estimates.micropraxis_dataset <- function(
         )
 
         bootstrap_proportions <- t(result$em_fitted_z)
-        rownames(bootstrap_proportions) <- x$sample_ids
-        colnames(bootstrap_proportions) <- x$feature_ids
+        rownames(bootstrap_proportions) <- sample_ids(x)
+        colnames(bootstrap_proportions) <- feature_ids(x)
         bootstrap_proportions
       }
     )
@@ -172,8 +172,8 @@ divnet_community_estimates.micropraxis_dataset <- function(
     )
 
   community_estimate <- t(fit_aitchison_result$em_fitted_z)
-  rownames(community_estimate) <- x$sample_ids
-  colnames(community_estimate) <- x$feature_ids
+  rownames(community_estimate) <- sample_ids(x)
+  colnames(community_estimate) <- feature_ids(x)
 
   new_divnet_community_estimates(
     community_estimate = community_estimate,

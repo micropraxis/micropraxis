@@ -77,7 +77,7 @@ replicate_shannon_values <- function(x, base) {
     replicate_shannon_values <- matrix(
       replicate_shannon_values,
       nrow = 1,
-      dimnames = list(x$sample_ids, NULL)
+      dimnames = list(sample_ids(x), NULL)
     )
   }
 

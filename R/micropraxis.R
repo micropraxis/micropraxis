@@ -15,14 +15,14 @@ new_dataset <- function(
     list(
       counts = counts,
       sample_data = sample_data,
-      taxonomy = taxonomy,
-      # Sample and Feature IDs are stored explicitly so that we can ensure no
-      # operations mess them up, drop them unexpectedly, etc.
-      sample_ids = sample_ids,
-      feature_ids = feature_ids
+      taxonomy = taxonomy
     ),
     class = "micropraxis_dataset",
     attributes = list(
+      # Sample and Feature IDs are stored explicitly so that we can ensure no
+      # operations mess them up, drop them unexpectedly, etc.
+      micropraxis_sample_ids = sample_ids,
+      micropraxis_feature_ids = feature_ids,
       micropraxis_state = state,
       micropraxis_provenance = provenance
     )
@@ -56,8 +56,8 @@ subset_dataset <- function(x, keep_samples, keep_features) {
     stop_internal("filtered_counts had no colnames")
   }
 
-  filtered_x$sample_ids <- rownames(filtered_counts)
-  filtered_x$feature_ids <- colnames(filtered_counts)
+  attr(filtered_x, "micropraxis_sample_ids") <- rownames(filtered_counts)
+  attr(filtered_x, "micropraxis_feature_ids") <- colnames(filtered_counts)
 
   filtered_x
 }
@@ -144,8 +144,8 @@ check_dataset_fields <- function(x, stop_fn) {
 
   counts <- x$counts
   sample_data <- x$sample_data
-  sample_ids <- x$sample_ids
-  feature_ids <- x$feature_ids
+  sample_ids <- attr(x, "micropraxis_sample_ids", exact = TRUE)
+  feature_ids <- attr(x, "micropraxis_feature_ids", exact = TRUE)
 
   # Type checks --------------------------------------------------------------
 

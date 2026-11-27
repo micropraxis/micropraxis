@@ -701,8 +701,9 @@ describe("input validation", {
       sample_data = test_sample_data(),
       taxonomy = test_taxonomy_data()
     )
-    # Field protection does not exist yet, so this edit is still possible.
-    x$sample_ids[1] <- NA
+    # counts is a public field, so users can edit it in place. The edit leaves
+    # it out of step with the stored sample IDs, which validation catches.
+    rownames(x$counts)[1] <- "not_a_sample"
 
     expect_error(
       group_features_by_taxonomy(x, level = "Genus"),
