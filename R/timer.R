@@ -1,12 +1,16 @@
 # SPDX-License-Identifier: GPL-3.0
 # SPDX-FileCopyrightText: 2026 micropraxis authors
 
-#' Nested Stack-Based Timer
-#'
-#' @return A list of functions: \code{push} and \code{pop}
-#'
-#' @export
-#'
+# Nested, stack-based timer used by the vignettes to report how long chunks
+# take. Not exported: it is a convenience for the vignettes, not part of the
+# API, so vignettes call it as `micropraxis:::new_timer()`.
+#
+# Returns a list of two closures sharing one stack:
+#   - `start(label = "Elapsed time")` pushes the current time and a label.
+#   - `stop()` pops the most recent `start()`, prints the elapsed seconds and
+#     its label, and invisibly returns the `proc.time()` difference. Calls
+#     nest, so each `stop()` matches the latest unmatched `start()`. With an
+#     empty stack it emits a message and invisibly returns NULL.
 new_timer <- function() {
   time_stack <- list()
 

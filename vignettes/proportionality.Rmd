@@ -23,7 +23,9 @@ library(dplyr)
 
 set.seed(39847)
 
-timer <- new_timer()
+# `new_timer()` is an internal helper for timing vignette chunks, not part of
+# the public API, hence `:::`. Don't use it in your own code.
+timer <- micropraxis:::new_timer()
 
 pr <- function(df, msg = NULL, rows = 5, cols = 5, round_to = 2) {
   if (!is.null(msg)) {
