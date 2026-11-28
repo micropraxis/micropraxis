@@ -11,7 +11,6 @@ describe("phis", {
     )
 
     cutoffs <- seq(from = 0.01, to = 1, by = 0.01)
-    names(cutoffs) <- cutoffs
 
     it("gives correct class when running on micropraxis datasets", {
       x <- x |>
@@ -47,7 +46,7 @@ describe("phis", {
     )
     mpd <- micropraxis(counts = counts)
     clr_dataset <- mpd |> clr(base = 2)
-    cutoffs <- c("0.5" = 0.5)
+    cutoffs <- 0.5
 
     it("requires a positive whole-number permutation count", {
       for (invalid_count in list(0, 1.5, NA_real_, Inf)) {
@@ -97,7 +96,7 @@ describe("phis", {
         c("asv_1", "asv_2", "asv_3")
       )
     )
-    cutoffs <- c("1" = 1)
+    cutoffs <- 1
 
     it("returns Inf instead of the internal sentinel without replicates", {
       x <- micropraxis(counts = exp(degenerate_clr)) |>
@@ -122,7 +121,6 @@ describe("phis cutoff ordering", {
 
   it("rejects decreasing cutoffs", {
     cutoff_values <- c(1, 0.5, 0.1)
-    names(cutoff_values) <- cutoff_values # Keep the existing naming rule.
 
     expect_error(
       object = phis(
@@ -138,7 +136,6 @@ describe("phis cutoff ordering", {
 
   it("rejects misplaced cutoffs", {
     cutoff_values <- c(0.1, 1, 0.5)
-    names(cutoff_values) <- cutoff_values
 
     expect_error(
       object = phis(
@@ -154,7 +151,6 @@ describe("phis cutoff ordering", {
 
   it("rejects repeated cutoffs", {
     cutoff_values <- c(0.1, 0.1, 0.5)
-    names(cutoff_values) <- cutoff_values
 
     expect_error(
       object = phis(
@@ -170,7 +166,6 @@ describe("phis cutoff ordering", {
 
   it("accepts increasing cutoffs", {
     cutoff_values <- c(0.1, 0.5, 1)
-    names(cutoff_values) <- cutoff_values
 
     result <- phis(
       x,
@@ -185,8 +180,27 @@ describe("phis cutoff ordering", {
   })
 
   it("accepts one cutoff", {
-    cutoff_values <- 0.5
-    names(cutoff_values) <- cutoff_values
+    result <- phis(
+      x,
+      cutoffs = 0.5,
+      permutation_count = 2,
+      target_false_discovery_rate = 0.05
+    )
+    expect_equal(
+      object = result$false_discovery_rates$Cutoff,
+      expected = 0.5
+    )
+  })
+})
+
+describe("phis cutoff values", {
+  x <- test_dataset_clr()
+
+  # seq() produces values such as 0.30000000000000004 that do not survive a
+  # round trip through character, so this guards against reading the reported
+  # cutoffs back from anything but the numbers themselves.
+  it("reports exactly the cutoffs it was given", {
+    cutoff_values <- seq(from = 0.1, to = 1, by = 0.1)
 
     result <- phis(
       x,
@@ -194,9 +208,61 @@ describe("phis cutoff ordering", {
       permutation_count = 2,
       target_false_discovery_rate = 0.05
     )
-    expect_equal(
+    expect_identical(
       object = result$false_discovery_rates$Cutoff,
-      expected = 0.5
+      expected = cutoff_values
+    )
+  })
+
+  it("ignores names on the cutoffs", {
+    result <- phis(
+      x,
+      cutoffs = c("0.9" = 0.1, "0.1" = 0.5),
+      permutation_count = 2,
+      target_false_discovery_rate = 0.05
+    )
+    expect_identical(
+      object = result$false_discovery_rates$Cutoff,
+      expected = c(0.1, 0.5)
+    )
+  })
+
+  it("rejects missing cutoffs", {
+    expect_error(
+      object = phis(
+        x,
+        cutoffs = c(0.1, NA, 0.5),
+        permutation_count = 2,
+        target_false_discovery_rate = 0.05
+      ),
+      regexp = "cutoffs must be a non-empty numeric vector of finite values",
+      class = "micropraxis_assertion_error"
+    )
+  })
+
+  it("rejects non-numeric cutoffs", {
+    expect_error(
+      object = phis(
+        x,
+        cutoffs = c("0.1", "0.5"),
+        permutation_count = 2,
+        target_false_discovery_rate = 0.05
+      ),
+      regexp = "cutoffs must be a non-empty numeric vector of finite values",
+      class = "micropraxis_assertion_error"
+    )
+  })
+
+  it("rejects empty cutoffs", {
+    expect_error(
+      object = phis(
+        x,
+        cutoffs = numeric(0),
+        permutation_count = 2,
+        target_false_discovery_rate = 0.05
+      ),
+      regexp = "cutoffs must be a non-empty numeric vector of finite values",
+      class = "micropraxis_assertion_error"
     )
   })
 })

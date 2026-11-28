@@ -86,7 +86,6 @@ Takes a few seconds with the top 100 features.
 
 ```{r}
 cutoffs <- seq(from = 0.01, to = 1, by = 0.01)
-names(cutoffs) <- cutoffs
 
 timer$start("Hello, Proportionality!")
 hello <- x |>

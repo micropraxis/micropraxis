@@ -455,7 +455,7 @@ describe("provenance", {
   it("returns the provenance chain of a phis result", {
     result <- phis(
       clr_dataset,
-      cutoffs = cutoffs(from = 0.1, to = 1, by = 0.1),
+      cutoffs = seq(from = 0.1, to = 1, by = 0.1),
       permutation_count = 3,
       target_false_discovery_rate = 0.1
     )

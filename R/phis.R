@@ -1,40 +1,14 @@
 # SPDX-License-Identifier: GPL-3.0
 # SPDX-FileCopyrightText: 2026 micropraxis authors
 
-#' Generate a named vector of cutoffs
-#'
-#' Proportionality methods like `phis` determine the FDR rate at various
-#' cutoffs. This function can be used to build the `cutoffs` argument to those
-#' functions.
-#'
-#' A decent starting point for `phis` is
-#' `cutoffs(from = 0.01, to = 1, by = 0.01)`.
-#'
-#' @param from The starting value of the sequence
-#' @param to The ending value of the sequence
-#' @param by The step size of the sequence
-#'
-#' @return A named vector of cutoffs
-#'
-#' @examples
-#' cutoffs(from = 0.01, to = 1, by = 0.01)
-#'
-#' @export
-#'
-cutoffs <- function(from, to, by) {
-  result <- seq(from = from, to = to, by = by)
-  names(result) <- result
-  result
-}
-
 #' Phi_s proportionality measure
 #'
 #' @param x An object
 #'
-#' @param cutoffs A named vector of cutoff values in strictly increasing order
-#'   for FDR testing. Repeated or out-of-order values are rejected. A single
-#'   cutoff is allowed. (You can use the `cutoffs()` function to generate
-#'   these.)
+#' @param cutoffs A numeric vector of finite cutoff values in strictly
+#'   increasing order for FDR testing, e.g.
+#'   `seq(from = 0.01, to = 1, by = 0.01)`. Repeated or out-of-order values are
+#'   rejected. A single cutoff is allowed. Names, if any, are ignored.
 #'
 #' @param permutation_count The number of permutations for FDR testing (e.g.,
 #' 100). Must be a whole number of at least 1.
@@ -55,13 +29,13 @@ cutoffs <- function(from, to, by) {
 #'       features, with one row and one column per feature and the feature IDs
 #'       as row and column names.}
 #'     \item{`false_discovery_rates`}{A data frame with one row per cutoff, in
-#'       the order of `cutoffs`, and the numeric columns `Cutoff` (read from
-#'       the names of `cutoffs`) and `FalseDiscoveryRate` (its estimated false
-#'       discovery rate).}
+#'       the order of `cutoffs`, and the numeric columns `Cutoff` (the cutoff
+#'       value) and `FalseDiscoveryRate` (its estimated false discovery
+#'       rate).}
 #'     \item{`cutoff`}{The cutoff just before the first one whose false
 #'       discovery rate is at least `target_false_discovery_rate`, a single
-#'       number read from the names of `cutoffs`. `NULL` when the first cutoff
-#'       already reaches the target, or when no cutoff does.}
+#'       number taken from `cutoffs`. `NULL` when the first cutoff already
+#'       reaches the target, or when no cutoff does.}
 #'     \item{`method`}{The name of the proportionality measure, `"phis"`.}
 #'   }
 #'   The provenance is available with [provenance()].
@@ -107,6 +81,12 @@ phis.micropraxis_dataset <- function(
     permutation_count = permutation_count,
     call = "phis"
   )
+  validate_phis_cutoffs(cutoffs)
+
+  # Names carry no meaning, so drop them (as.double() does) so they cannot
+  # reach the result or provenance. Integer input becomes double so the Cutoff
+  # column is always double.
+  cutoffs <- as.double(cutoffs)
 
   main_result <- tmp |>
     estimate_phis_no_replicates(
@@ -193,7 +173,19 @@ validate_phis_inputs <- function(
 }
 
 # Native counting assumes ordered cutoffs; require distinct thresholds too.
-validate_phis_cutoff_order <- function(cutoffs) {
+validate_phis_cutoffs <- function(cutoffs) {
+  # Checked before the order test: is.unsorted() returns NA for NA input.
+  if (
+    !is.numeric(cutoffs) ||
+      length(cutoffs) == 0 ||
+      !all(is.finite(cutoffs))
+  ) {
+    stop_assertion(
+      "cutoffs must be a non-empty numeric vector of finite values",
+      call = "phis"
+    )
+  }
+
   if (is.unsorted(cutoffs, strictly = TRUE)) {
     stop_assertion(
       "cutoffs must be in strictly increasing order",
@@ -214,12 +206,6 @@ estimate_phis_no_replicates <- function(
   permutation_count,
   target_false_discovery_rate
 ) {
-  if (is.null(names(cutoffs))) {
-    stop_internal("cutoffs must have names")
-  }
-
-  validate_phis_cutoff_order(cutoffs)
-
   result <- glue_estimate_phis_no_replicates(
     sample_x_feature_clr,
     cutoffs,
@@ -233,18 +219,14 @@ estimate_phis_no_replicates <- function(
     result$values
   ) <- colnames(sample_x_feature_clr)
 
-  names(result$false_discovery_rates) <- cutoffs
-
   first_gte_index <- which(
     result$false_discovery_rates >= target_false_discovery_rate
   )[1]
-  first_gte_value <- result$false_discovery_rates[first_gte_index]
 
   # Extract the value directly before it (index - 1)
   # (We include a check to make sure an element actually exists before it)
   if (!is.na(first_gte_index) && first_gte_index > 1) {
-    value_before <- result$false_discovery_rates[first_gte_index - 1]
-    cutoff <- names(value_before) |> as.numeric()
+    cutoff <- cutoffs[first_gte_index - 1]
   } else {
     # No value exists to the left
     cutoff <- NULL
@@ -252,7 +234,7 @@ estimate_phis_no_replicates <- function(
   result$cutoff <- cutoff
 
   result$false_discovery_rates <- data.frame(
-    Cutoff = names(cutoffs) |> as.numeric(),
+    Cutoff = cutoffs,
     FalseDiscoveryRate = result$false_discovery_rates,
     row.names = NULL
   )

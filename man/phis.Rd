@@ -15,10 +15,10 @@ phis(x, cutoffs, permutation_count, target_false_discovery_rate)
 \arguments{
 \item{x}{An object}
 
-\item{cutoffs}{A named vector of cutoff values in strictly increasing order
-for FDR testing. Repeated or out-of-order values are rejected. A single
-cutoff is allowed. (You can use the \code{cutoffs()} function to generate
-these.)}
+\item{cutoffs}{A numeric vector of finite cutoff values in strictly
+increasing order for FDR testing, e.g.
+\code{seq(from = 0.01, to = 1, by = 0.01)}. Repeated or out-of-order values are
+rejected. A single cutoff is allowed. Names, if any, are ignored.}
 
 \item{permutation_count}{The number of permutations for FDR testing (e.g.,
 100). Must be a whole number of at least 1.}
@@ -34,13 +34,13 @@ a list with these fields:
 features, with one row and one column per feature and the feature IDs
 as row and column names.}
 \item{\code{false_discovery_rates}}{A data frame with one row per cutoff, in
-the order of \code{cutoffs}, and the numeric columns \code{Cutoff} (read from
-the names of \code{cutoffs}) and \code{FalseDiscoveryRate} (its estimated false
-discovery rate).}
+the order of \code{cutoffs}, and the numeric columns \code{Cutoff} (the cutoff
+value) and \code{FalseDiscoveryRate} (its estimated false discovery
+rate).}
 \item{\code{cutoff}}{The cutoff just before the first one whose false
 discovery rate is at least \code{target_false_discovery_rate}, a single
-number read from the names of \code{cutoffs}. \code{NULL} when the first cutoff
-already reaches the target, or when no cutoff does.}
+number taken from \code{cutoffs}. \code{NULL} when the first cutoff already
+reaches the target, or when no cutoff does.}
 \item{\code{method}}{The name of the proportionality measure, \code{"phis"}.}
 }
 The provenance is available with \code{\link[=provenance]{provenance()}}.
