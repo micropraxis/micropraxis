@@ -79,7 +79,7 @@ print.micropraxis_dataset <- function(x, ...) {
     " features\n",
     # Sample data message
     "    sample data -- ",
-    variable_count(x),
+    ncol(x$sample_data),
     " variables\n",
     # Taxonomy data message
     "  taxonomy data -- ",
