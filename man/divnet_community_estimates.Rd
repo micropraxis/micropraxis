@@ -8,7 +8,7 @@
 \usage{
 divnet_community_estimates(
   x,
-  formula,
+  covariates,
   base_feature_index,
   em_iterations,
   em_burn,
@@ -21,7 +21,7 @@ divnet_community_estimates(
 
 \method{divnet_community_estimates}{default}(
   x,
-  formula,
+  covariates,
   base_feature_index,
   em_iterations,
   em_burn,
@@ -34,7 +34,7 @@ divnet_community_estimates(
 
 \method{divnet_community_estimates}{micropraxis_dataset}(
   x,
-  formula,
+  covariates,
   base_feature_index,
   em_iterations,
   em_burn,
@@ -48,7 +48,8 @@ divnet_community_estimates(
 \arguments{
 \item{x}{A micropraxis dataset}
 
-\item{formula}{A formula object specifying covariates}
+\item{covariates}{A one-sided formula specifying the sample covariates, such
+as \code{~ BodySite}. Variables are taken from the sample data of \code{x}.}
 
 \item{base_feature_index}{The index of the feature to use as the base for
 the ALR transformation}

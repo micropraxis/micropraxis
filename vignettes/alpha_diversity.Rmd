@@ -64,7 +64,7 @@ This should take a few moments.
 ts <- Sys.time()
 community_estimates <- divnet_community_estimates(
   x = dataset,
-  formula = ~BodySite,
+  covariates = ~BodySite,
   base_feature_index = 1,
   em_iterations = 10,
   em_burn = 5,
@@ -88,7 +88,7 @@ plot(shannon)
 
 _Note: Depending on the plot dimensions and label sizes, not all x-axis labels may be displayed. This figure uses base R plotting functions, which automatically suppress overlapping axis labels to improve readability._
 
-See how a bunch of the samples now have the same estimate and error bars? That's because DivNet gives estimates for groups specified by the `formula` argument.  In this case there are four unique sites, and so you see four estimates for diversity.
+See how a bunch of the samples now have the same estimate and error bars? That's because DivNet gives estimates for groups specified by the `covariates` argument.  In this case there are four unique sites, and so you see four estimates for diversity.
 
 A better visualization for this would show the estimated diversity for only those four sites.
 

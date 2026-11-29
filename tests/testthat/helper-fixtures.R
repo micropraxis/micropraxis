@@ -57,10 +57,10 @@ test_dataset_clr <- function() {
 # The estimates themselves are meaningless; use this only when a test needs a
 # real divnet_community_estimates object (e.g., for dispatch or shape checks)
 # rather than particular estimated values.
-test_divnet_community_estimates <- function(x, formula) {
+test_divnet_community_estimates <- function(x, covariates) {
   suppressMessages(divnet_community_estimates(
     x,
-    formula = formula,
+    covariates = covariates,
     base_feature_index = 1,
     em_iterations = 4,
     em_burn = 2,

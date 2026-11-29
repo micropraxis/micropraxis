@@ -12,7 +12,7 @@ describe("permanova", {
   it("fails to run on divnet community estimates", {
     x <- suppressMessages(divnet_community_estimates(
       example_dataset,
-      formula = ~BodySite,
+      covariates = ~BodySite,
       base_feature_index = 1,
       em_iterations = 10,
       em_burn = 5,

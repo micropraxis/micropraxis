@@ -5,7 +5,8 @@
 #'
 #' @param x A micropraxis dataset
 #'
-#' @param formula A formula object specifying covariates
+#' @param covariates A one-sided formula specifying the sample covariates, such
+#' as `~ BodySite`. Variables are taken from the sample data of `x`.
 #'
 #' @param base_feature_index The index of the feature to use as the base for
 #' the ALR transformation
@@ -61,7 +62,7 @@
 #'
 divnet_community_estimates <- function(
   x,
-  formula,
+  covariates,
   base_feature_index,
   em_iterations,
   em_burn,
@@ -78,7 +79,7 @@ divnet_community_estimates <- function(
 #' @export
 divnet_community_estimates.default <- function(
   x,
-  formula,
+  covariates,
   base_feature_index,
   em_iterations,
   em_burn,
@@ -99,7 +100,7 @@ divnet_community_estimates.default <- function(
 #' @export
 divnet_community_estimates.micropraxis_dataset <- function(
   x,
-  formula,
+  covariates,
   base_feature_index,
   em_iterations,
   em_burn,
@@ -122,13 +123,13 @@ divnet_community_estimates.micropraxis_dataset <- function(
     call = "divnet_community_estimates"
   )
 
-  covariates <- formula_to_covariate_matrix(formula, x)
+  covariate_matrix <- formula_to_covariate_matrix(covariates, x)
 
   counts <- t(x$counts)
 
   fit_aitchison_result <- fit_aitchison(
     counts = counts,
-    covariates = covariates,
+    covariates = covariate_matrix,
     base_taxa_index = base_feature_index,
     em_iterations = em_iterations,
     em_burn = em_burn,
@@ -156,7 +157,7 @@ divnet_community_estimates.micropraxis_dataset <- function(
           em_sigma = fit_aitchison_result$sigma_mean,
           counts = counts,
           base_taxa_index = base_feature_index,
-          covariates = covariates,
+          covariates = covariate_matrix,
           em_iterations = em_iterations,
           em_burn = em_burn,
           step_size = step_size,
@@ -176,7 +177,7 @@ divnet_community_estimates.micropraxis_dataset <- function(
     append_step(
       step = "divnet_community_estimates",
       arguments = list(
-        formula = formula,
+        covariates = covariates,
         base_feature_index = base_feature_index,
         em_iterations = em_iterations,
         em_burn = em_burn,

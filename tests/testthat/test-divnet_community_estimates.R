@@ -5,10 +5,10 @@ basic_divnet_start_data <- function() {
   micropraxis(counts = test_counts(), sample_data = test_sample_data())
 }
 
-run_divnet_community_estimates <- function(x, formula) {
+run_divnet_community_estimates <- function(x, covariates) {
   suppressMessages(divnet_community_estimates(
     x,
-    formula,
+    covariates,
     base_feature_index = 1,
     em_iterations = 6,
     em_burn = 3,
@@ -91,7 +91,7 @@ test_that("divnet_community_estimates extends the source dataset provenance chai
   result <- suppressMessages(
     divnet_community_estimates(
       x,
-      formula = ~group,
+      covariates = ~group,
       base_feature_index = 1,
       em_iterations = 6,
       em_burn = 3,
@@ -108,7 +108,7 @@ test_that("divnet_community_estimates extends the source dataset provenance chai
     result,
     step = "divnet_community_estimates",
     arguments = list(
-      formula = ~group,
+      covariates = ~group,
       base_feature_index = 1,
       em_iterations = 6,
       em_burn = 3,

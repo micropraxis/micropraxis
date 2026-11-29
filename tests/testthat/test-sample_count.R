@@ -28,7 +28,7 @@ describe("sample_count getters", {
   it("works for divnet_community_estimates objects", {
     y <- suppressMessages(divnet_community_estimates(
       x,
-      formula = ~group,
+      covariates = ~group,
       base_feature_index = 1,
       em_iterations = 4,
       em_burn = 2,
