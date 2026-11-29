@@ -22,11 +22,17 @@ permitted in user-facing string literals when explicitly required, or in citatio
   to the reader of the error message, which might always be the exact function
   in the call stack. I.e., the call of the public function would be more
   useful, when possible.
-- No abbreviations in public-facing names. Functions, S3 generics, methods, and
-  arguments that are exported or otherwise part of the public API must use full
-  words (`sample_count`, not `nsamples`; `feature_count`, not `nfeat`).
+- No abbreviations in public-facing names. Functions, S3 generics, methods,
+  arguments, fields, data frame columns, and generated labels that are exported
+  or otherwise part of the public API must use full words (`sample_count`, not
+  `nsamples`; `feature_count`, not `nfeat`).
   Abbreviations are acceptable only in test code, local variables, or other
-  code that never crosses the package boundary.
+  code that never crosses the package boundary. Acronyms are allowed only when
+  they are the published name of a method (LinDA, PERMANOVA, DivNet) or the
+  dominant term in the field, so that spelling them out would make the name
+  less recognizable (CLR, PCA, ID). Shortenings taken from other packages'
+  function names (`cmult` from zCompositions' `cmultRepl`) and
+  general-purpose shortenings (`max`, `min`, `num`) are not allowed.
 - Every name the package creates for users uses snake_case, with no
   exceptions: functions, arguments, fields, data frame columns, and generated
   labels such as matrix dimension names (`pc1`, not `PC1`).
