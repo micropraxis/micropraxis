@@ -26,7 +26,7 @@ new_permdisp <- function(
 }
 
 
-#' PERMDISP: Test for Homogeneity of Multivariate Groups Disperisons
+#' PERMDISP: Test for Homogeneity of Multivariate Groups Dispersions
 #'
 #' @param x An object
 #'

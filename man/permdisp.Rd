@@ -4,7 +4,7 @@
 \alias{permdisp}
 \alias{permdisp.default}
 \alias{permdisp.micropraxis_dataset}
-\title{PERMDISP: Test for Homogeneity of Multivariate Groups Disperisons}
+\title{PERMDISP: Test for Homogeneity of Multivariate Groups Dispersions}
 \usage{
 permdisp(
   x,
@@ -71,7 +71,7 @@ the observed and permuted statistics that are at least \code{f_value},
 The provenance is available with \code{\link[=provenance]{provenance()}}.
 }
 \description{
-PERMDISP: Test for Homogeneity of Multivariate Groups Disperisons
+PERMDISP: Test for Homogeneity of Multivariate Groups Dispersions
 }
 \section{Validation}{
 
