@@ -36,7 +36,7 @@ new_permdisp <- function(
 #'
 #' @param permutation_count The number of permutations to use
 #'
-#' @param ordination_max_dimensions The maximum number of principal
+#' @param ordination_maximum_dimensions The maximum number of principal
 #'   coordinate axes to keep in the ordination. Values above the number of
 #'   samples minus one are reduced to that. Axes the data do not span, whose
 #'   eigenvalues are zero, are dropped, so the ordination can have fewer axes
@@ -77,7 +77,7 @@ new_permdisp <- function(
 #' in defaults. It measures dispersion around group centroids, which matches
 #' scikit-bio's `test = "centroid"`; scikit-bio defaults to the spatial median
 #' (`test = "median"`). And scikit-bio keeps 10 ordination axes by default
-#' (`dimensions = 10`), while `ordination_max_dimensions` has no default.
+#' (`dimensions = 10`), while `ordination_maximum_dimensions` has no default.
 #'
 #' @references Anderson, Marti J. 2006. “Distance-Based Tests for Homogeneity of
 #' Multivariate Dispersions.” Biometrics 62 (1): 245–53.
@@ -92,7 +92,7 @@ permdisp <- function(
   x,
   grouping_variable,
   permutation_count,
-  ordination_max_dimensions
+  ordination_maximum_dimensions
 ) {
   UseMethod("permdisp")
 }
@@ -104,7 +104,7 @@ permdisp.default <- function(
   x,
   grouping_variable,
   permutation_count,
-  ordination_max_dimensions
+  ordination_maximum_dimensions
 ) {
   stop_dispatch(
     generic = "permdisp",
@@ -119,7 +119,7 @@ permdisp.micropraxis_dataset <- function(
   x,
   grouping_variable,
   permutation_count,
-  ordination_max_dimensions
+  ordination_maximum_dimensions
 ) {
   validate_dataset(x)
 
@@ -155,14 +155,17 @@ permdisp.micropraxis_dataset <- function(
   }
 
   # Adjust the `k` param for cmdscale
-  ordination_max_dimensions <- min(ordination_max_dimensions, sample_count - 1)
+  ordination_maximum_dimensions <- min(
+    ordination_maximum_dimensions,
+    sample_count - 1
+  )
 
   permdisp_info <- do_permdisp(
     counts = x$counts,
     sample_data = x$sample_data,
     grouping_variable = grouping_variable,
     permutation_count = permutation_count,
-    ordination_max_dimensions = ordination_max_dimensions
+    ordination_maximum_dimensions = ordination_maximum_dimensions
   )
 
   points <- permdisp_info$ordination$points
@@ -213,7 +216,7 @@ permdisp.micropraxis_dataset <- function(
         arguments = list(
           grouping_variable = grouping_variable,
           permutation_count = permutation_count,
-          ordination_max_dimensions = ordination_max_dimensions
+          ordination_maximum_dimensions = ordination_maximum_dimensions
         ),
         call = match.call()
       )
@@ -360,13 +363,13 @@ do_permdisp <- function(
   sample_data,
   grouping_variable,
   permutation_count,
-  ordination_max_dimensions
+  ordination_maximum_dimensions
 ) {
   distance <- stats::dist(counts, method = "euclidean")
 
   ordination <- do_cmdscale(
     distance,
-    max_dimensions = ordination_max_dimensions
+    max_dimensions = ordination_maximum_dimensions
   )
 
   points <- ordination$points

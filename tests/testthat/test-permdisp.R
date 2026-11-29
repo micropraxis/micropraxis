@@ -162,7 +162,7 @@ describe("permdisp", {
         x,
         grouping_variable = "BodySite",
         permutation_count = 10,
-        ordination_max_dimensions = 10
+        ordination_maximum_dimensions = 10
       )
 
       expect_s3_class(result, "micropraxis_permdisp")
@@ -185,7 +185,7 @@ describe("permdisp", {
         x,
         grouping_variable = "BodySite",
         permutation_count = 10,
-        ordination_max_dimensions = 10
+        ordination_maximum_dimensions = 10
       )
 
       expect_named(
@@ -207,7 +207,7 @@ describe("permdisp", {
         x,
         grouping_variable = "BodySite",
         permutation_count = 10,
-        ordination_max_dimensions = 10
+        ordination_maximum_dimensions = 10
       )
 
       expect_named(
@@ -217,7 +217,7 @@ describe("permdisp", {
     })
   })
 
-  describe("when ordination_max_dimensions exceeds the axes the data span", {
+  describe("when ordination_maximum_dimensions exceeds the axes the data span", {
     # CLR values of four features span three dimensions, so axes four and five
     # have eigenvalues that are zero up to rounding error. Whether those come
     # out slightly positive or slightly negative depends on the platform.
@@ -251,7 +251,7 @@ describe("permdisp", {
           x,
           grouping_variable = "group",
           permutation_count = 10,
-          ordination_max_dimensions = 5
+          ordination_maximum_dimensions = 5
         )
       )
 
@@ -264,13 +264,13 @@ describe("permdisp", {
         x,
         grouping_variable = "group",
         permutation_count = 10,
-        ordination_max_dimensions = 5
+        ordination_maximum_dimensions = 5
       )
       result_three <- permdisp(
         x,
         grouping_variable = "group",
         permutation_count = 10,
-        ordination_max_dimensions = 3
+        ordination_maximum_dimensions = 3
       )
 
       expect_equal(
@@ -290,7 +290,7 @@ describe("permdisp", {
         x,
         grouping_variable = "BodySite",
         permutation_count = 10,
-        ordination_max_dimensions = 1
+        ordination_maximum_dimensions = 1
       )
 
       # One row for each of gut, left palm, right palm, and tongue.
@@ -323,7 +323,7 @@ describe("permdisp", {
             x,
             grouping_variable = "BodySite",
             permutation_count = 10,
-            ordination_max_dimensions = 10
+            ordination_maximum_dimensions = 10
           ),
           regexp = "at least 2 levels",
           class = "micropraxis_assertion_error"
@@ -338,7 +338,7 @@ describe("permdisp", {
             x,
             grouping_variable = "BodySite",
             permutation_count = 10,
-            ordination_max_dimensions = 10
+            ordination_maximum_dimensions = 10
           ),
           regexp = "at least 2 levels",
           class = "micropraxis_assertion_error"
@@ -355,7 +355,7 @@ describe("permdisp", {
             x,
             grouping_variable = "BodySite",
             permutation_count = 10,
-            ordination_max_dimensions = 10
+            ordination_maximum_dimensions = 10
           ),
           regexp = "gut, left palm",
           class = "micropraxis_assertion_error"
@@ -370,7 +370,7 @@ describe("permdisp", {
             x,
             grouping_variable = "BodySite",
             permutation_count = 10,
-            ordination_max_dimensions = 10
+            ordination_maximum_dimensions = 10
           ),
           regexp = "didn't: left palm$",
           class = "micropraxis_assertion_error"
@@ -387,7 +387,7 @@ describe("permdisp", {
           x,
           grouping_variable = "BodySite",
           permutation_count = 10,
-          ordination_max_dimensions = 10
+          ordination_maximum_dimensions = 10
         )))
       })
     })
@@ -402,7 +402,7 @@ describe("permdisp", {
           x,
           grouping_variable = "BodySite",
           permutation_count = 10,
-          ordination_max_dimensions = 10
+          ordination_maximum_dimensions = 10
         ),
         class = "micropraxis_dispatch_error"
       )

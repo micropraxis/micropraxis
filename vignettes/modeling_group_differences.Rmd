@@ -45,7 +45,7 @@ y <- permdisp(
   x,
   grouping_variable = "BodySite",
   permutation_count = 250,
-  ordination_max_dimensions = 10
+  ordination_maximum_dimensions = 10
 )
 ```
 

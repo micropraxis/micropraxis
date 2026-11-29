@@ -6,11 +6,26 @@
 \alias{permdisp.micropraxis_dataset}
 \title{PERMDISP: Test for Homogeneity of Multivariate Groups Disperisons}
 \usage{
-permdisp(x, grouping_variable, permutation_count, ordination_max_dimensions)
+permdisp(
+  x,
+  grouping_variable,
+  permutation_count,
+  ordination_maximum_dimensions
+)
 
-\method{permdisp}{default}(x, grouping_variable, permutation_count, ordination_max_dimensions)
+\method{permdisp}{default}(
+  x,
+  grouping_variable,
+  permutation_count,
+  ordination_maximum_dimensions
+)
 
-\method{permdisp}{micropraxis_dataset}(x, grouping_variable, permutation_count, ordination_max_dimensions)
+\method{permdisp}{micropraxis_dataset}(
+  x,
+  grouping_variable,
+  permutation_count,
+  ordination_maximum_dimensions
+)
 }
 \arguments{
 \item{x}{An object}
@@ -21,7 +36,7 @@ samples.}
 
 \item{permutation_count}{The number of permutations to use}
 
-\item{ordination_max_dimensions}{The maximum number of principal
+\item{ordination_maximum_dimensions}{The maximum number of principal
 coordinate axes to keep in the ordination. Values above the number of
 samples minus one are reduced to that. Axes the data do not span, whose
 eigenvalues are zero, are dropped, so the ordination can have fewer axes
@@ -66,7 +81,7 @@ implementation follows scikit-bio's (Aton et al. 2026), with two differences
 in defaults. It measures dispersion around group centroids, which matches
 scikit-bio's \code{test = "centroid"}; scikit-bio defaults to the spatial median
 (\code{test = "median"}). And scikit-bio keeps 10 ordination axes by default
-(\code{dimensions = 10}), while \code{ordination_max_dimensions} has no default.
+(\code{dimensions = 10}), while \code{ordination_maximum_dimensions} has no default.
 }
 
 \references{

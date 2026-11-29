@@ -32,7 +32,7 @@ result <- micropraxis(
   permdisp(
     grouping_variable = "BodySite",
     permutation_count = 10,
-    ordination_max_dimensions = 2
+    ordination_maximum_dimensions = 2
   )
 ```
 
@@ -89,7 +89,7 @@ x <- permdisp(
   x,
   grouping_variable = "BodySite",
   permutation_count = 10,
-  ordination_max_dimensions = 2
+  ordination_maximum_dimensions = 2
 )
 provenance(x)
 ```

@@ -436,7 +436,7 @@ describe("provenance", {
       clr_dataset,
       grouping_variable = "BodySite",
       permutation_count = 3,
-      ordination_max_dimensions = 2
+      ordination_maximum_dimensions = 2
     )
 
     expect_identical(
