@@ -21,21 +21,23 @@
 #'
 #' @export
 #'
-replace_zeros_cmult_gbm <- function(x) UseMethod("replace_zeros_cmult_gbm")
+replace_zeros_bayesian_multiplicative <- function(x) {
+  UseMethod("replace_zeros_bayesian_multiplicative")
+}
 
-#' @rdname replace_zeros_cmult_gbm
+#' @rdname replace_zeros_bayesian_multiplicative
 #' @export
-replace_zeros_cmult_gbm.default <- function(x) {
+replace_zeros_bayesian_multiplicative.default <- function(x) {
   stop_dispatch(
-    generic = "replace_zeros_cmult_gbm",
+    generic = "replace_zeros_bayesian_multiplicative",
     actual_class = class(x),
     call = sys.call(-1L)
   )
 }
 
-#' @rdname replace_zeros_cmult_gbm
+#' @rdname replace_zeros_bayesian_multiplicative
 #' @export
-replace_zeros_cmult_gbm.micropraxis_dataset <- function(x) {
+replace_zeros_bayesian_multiplicative.micropraxis_dataset <- function(x) {
   validate_dataset(x)
 
   assert_data_type(x, allowed = "counts", call = "replace_zeros_pseudocount")
@@ -45,7 +47,7 @@ replace_zeros_cmult_gbm.micropraxis_dataset <- function(x) {
 
   x <- add_step(
     x,
-    step = "replace_zeros_cmult_gbm",
+    step = "replace_zeros_bayesian_multiplicative",
     arguments = list(),
     call = match.call()
   )

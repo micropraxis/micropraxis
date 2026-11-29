@@ -204,7 +204,7 @@ describe("replacing zeros with zCompositions cmultRepl GBM", {
       )
     )
 
-    y <- replace_zeros_cmult_gbm(x)
+    y <- replace_zeros_bayesian_multiplicative(x)
 
     expect_gt(object = y$counts["sample_1", "taxa_2"], expected = 0)
     expect_gt(object = y$counts["sample_2", "taxa_2"], expected = 0)
@@ -220,7 +220,7 @@ describe("replacing zeros with zCompositions cmultRepl GBM", {
         test_divnet_community_estimates(~group)
 
       expect_error(
-        replace_zeros_cmult_gbm(x),
+        replace_zeros_bayesian_multiplicative(x),
         class = "micropraxis_dispatch_error"
       )
     })
