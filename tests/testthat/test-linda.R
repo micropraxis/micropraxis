@@ -5,9 +5,9 @@ describe("linda", {
   snapshot_format <- function(x, digits = 6) {
     y <- x
 
-    y$bias <- signif(y$bias, digits)
+    y$compositional_bias <- signif(y$compositional_bias, digits)
 
-    y$output <- lapply(y$output, function(dat) {
+    y$differential_abundance <- lapply(y$differential_abundance, function(dat) {
       apply(dat, 2, function(x) {
         signif(x, digits = digits)
       })
@@ -45,8 +45,11 @@ describe("linda", {
 
     # NOTE: the degrees of freedom (df) won't be the same as they use different estimation methods.
 
-    # Variables should be the same
-    expect_equal(result$variables, linda_00_output$variables)
+    # Terms should be the same
+    expect_equal(
+      names(result$differential_abundance),
+      linda_00_output$variables
+    )
 
     # Fit diagnostics should be the "same", taking into account our changes
     expect_equal(
@@ -75,13 +78,13 @@ describe("linda", {
     )
 
     # Bias estimates should be quite close
-    names(result$bias) <- NULL # ignore names, as original linda doesn't have them
-    expect_equal(result$bias, linda_00_output$bias, tolerance = 1e-5)
+    names(result$compositional_bias) <- NULL # ignore names, as original linda doesn't have them
+    expect_equal(result$compositional_bias, linda_00_output$bias, tolerance = 1e-5)
 
     # Smokey output
 
     # Whether to reject or not should be the same
-    smokey_reject <- result$output$Smokey$AdjustedPValue <= alpha_cutoff
+    smokey_reject <- result$differential_abundance$Smokey$AdjustedPValue <= alpha_cutoff
     expect_equal(
       smokey_reject,
       linda_00_output$output$Smokey$reject
@@ -90,29 +93,29 @@ describe("linda", {
     # Some aspects of the results should be very similar regardless of the
     # difference in df estimation.
     expect_equal(
-      result$output$Smokey$BaseMean,
+      result$differential_abundance$Smokey$BaseMean,
       linda_00_output$output$Smokey$baseMean,
       tolerance = 1e-5
     )
     expect_equal(
-      result$output$Smokey$LogFoldChange,
+      result$differential_abundance$Smokey$LogFoldChange,
       linda_00_output$output$Smokey$log2FoldChange,
       tolerance = 1e-5
     )
     expect_equal(
-      result$output$Smokey$LogFoldChangeStandardError,
+      result$differential_abundance$Smokey$LogFoldChangeStandardError,
       linda_00_output$output$Smokey$lfcSE,
       tolerance = 1e-5
     )
     expect_equal(
-      result$output$Smokey$Statistic,
+      result$differential_abundance$Smokey$Statistic,
       linda_00_output$output$Smokey$stat,
       tolerance = 1e-5
     )
 
     # p-values will be less similar, though still pretty similar!
     expect_equal(
-      result$output$Smokey$PValue,
+      result$differential_abundance$Smokey$PValue,
       linda_00_output$output$Smokey$pvalue,
       tolerance = 1e-3
     )
@@ -120,7 +123,7 @@ describe("linda", {
     # The adjusted p-values are a bit further apart, because of the df estimation
     # used in lmerTest.
     expect_equal(
-      result$output$Smokey$AdjustedPValue,
+      result$differential_abundance$Smokey$AdjustedPValue,
       linda_00_output$output$Smokey$padj,
       tolerance = 1e-2
     )
@@ -128,7 +131,7 @@ describe("linda", {
     # Sexmale output (same tests as for Smokey)
 
     # Whether to reject or not sure be the same
-    sexmale_reject <- result$output$Sexmale$AdjustedPValue <= alpha_cutoff
+    sexmale_reject <- result$differential_abundance$Sexmale$AdjustedPValue <= alpha_cutoff
     expect_equal(
       sexmale_reject,
       linda_00_output$output$Sexmale$reject
@@ -137,29 +140,29 @@ describe("linda", {
     # Some aspects of the results should be very similar regardless of the
     # difference in df estimation.
     expect_equal(
-      result$output$Sexmale$BaseMean,
+      result$differential_abundance$Sexmale$BaseMean,
       linda_00_output$output$Sexmale$baseMean,
       tolerance = 1e-5
     )
     expect_equal(
-      result$output$Sexmale$LogFoldChange,
+      result$differential_abundance$Sexmale$LogFoldChange,
       linda_00_output$output$Sexmale$log2FoldChange,
       tolerance = 1e-5
     )
     expect_equal(
-      result$output$Sexmale$LogFoldChangeStandardError,
+      result$differential_abundance$Sexmale$LogFoldChangeStandardError,
       linda_00_output$output$Sexmale$lfcSE,
       tolerance = 1e-5
     )
     expect_equal(
-      result$output$Sexmale$Statistic,
+      result$differential_abundance$Sexmale$Statistic,
       linda_00_output$output$Sexmale$stat,
       tolerance = 1e-5
     )
 
     # p-values will be less similar, though still pretty similar!
     expect_equal(
-      result$output$Sexmale$PValue,
+      result$differential_abundance$Sexmale$PValue,
       linda_00_output$output$Sexmale$pvalue,
       tolerance = 1e-3
     )
@@ -167,7 +170,7 @@ describe("linda", {
     # The adjusted p-values are a bit further apart, because of the df estimation
     # used in lmerTest.
     expect_equal(
-      result$output$Sexmale$AdjustedPValue,
+      result$differential_abundance$Sexmale$AdjustedPValue,
       linda_00_output$output$Sexmale$padj,
       tolerance = 1e-2
     )
@@ -229,8 +232,8 @@ describe("linda", {
           tolerance = 1e-8
         )
         expect_equal(
-          object = result$bias,
-          expected = base_two_result$bias,
+          object = result$compositional_bias,
+          expected = base_two_result$compositional_bias,
           tolerance = 1e-8
         )
       }
@@ -267,8 +270,8 @@ describe("linda", {
           tolerance = 1e-6
         )
         expect_equal(
-          object = result$bias,
-          expected = base_two_result$bias,
+          object = result$compositional_bias,
+          expected = base_two_result$compositional_bias,
           tolerance = 1e-6
         )
       }
@@ -358,7 +361,9 @@ describe("linda", {
 
       result <- linda(x, fixed_effects = fixed_effects)
 
-      expect_true("identity_effect(Days)" %in% result$variables)
+      expect_true(
+        "identity_effect(Days)" %in% names(result$differential_abundance)
+      )
     })
   })
 
@@ -525,7 +530,11 @@ describe("linda", {
 
     expect_named(
       object = unclass(result),
-      expected = c("variables", "bias", "output", "fit_diagnostics")
+      expected = c(
+        "compositional_bias",
+        "differential_abundance",
+        "fit_diagnostics"
+      )
     )
   })
 

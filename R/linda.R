@@ -19,18 +19,15 @@
 
 # Internal `linda` object constructor. Does no validation.
 new_linda <- function(
-  # TODO: rename these to match how the rest of our pkg likes to name stuff
-  variables,
-  bias,
-  output,
+  compositional_bias,
+  differential_abundance,
   fit_diagnostics,
   provenance
 ) {
   new_micropraxis_object(
     list(
-      variables = variables,
-      bias = bias,
-      output = output,
+      compositional_bias = compositional_bias,
+      differential_abundance = differential_abundance,
       fit_diagnostics = fit_diagnostics
     ),
     class = "micropraxis_linda",
@@ -137,23 +134,24 @@ bind_lm_summary_coefs <- function(fit) {
 #' @details LinDA accepts CLR data transformed using any valid logarithm base.
 #' The input is converted to base 2 before fitting, so results do not depend on
 #' the base used by [clr()]. `LogFoldChange`, `LogFoldChangeStandardError`, and
-#' the `bias` estimates are in log2 units.
+#' the `compositional_bias` estimates are in log2 units.
 #'
 #' @return A `micropraxis_linda` object (see [micropraxis_classes]), a list
 #'   with these fields:
 #'   \describe{
-#'     \item{`variables`}{A character vector of the model's coefficients
-#'       other than the intercept, such as `"doseLow"` for level `Low` of a
-#'       `dose` factor.}
-#'     \item{`bias`}{A numeric vector of the estimated compositional bias for
-#'       each coefficient, in log2 units, named by `variables`. It has been
-#'       subtracted from `LogFoldChange`.}
-#'     \item{`output`}{A list of data frames, one per coefficient, named by
-#'       `variables`. Each has one row per feature, with the feature IDs as row
-#'       names, and the numeric columns `BaseMean`, `LogFoldChange`,
-#'       `LogFoldChangeStandardError`, `Statistic`, `PValue`,
-#'       `AdjustedPValue`, and `DegreesOfFreedom`. Fold changes and their
-#'       standard errors are in log2 units.}
+#'     \item{`compositional_bias`}{A numeric vector of the estimated
+#'       compositional bias for each model term other than the intercept, in
+#'       log2 units. It is named by term, such as `"doseLow"` for level `Low`
+#'       of a `dose` factor. CLR values are relative to each sample's geometric
+#'       mean, which shifts every feature's estimate for a term by a common
+#'       amount. LinDA estimates that shift as the mode of the term's estimates
+#'       across features and has subtracted it from `LogFoldChange`.}
+#'     \item{`differential_abundance`}{A list of data frames, one per model
+#'       term other than the intercept, named by term. Each has one row per
+#'       feature, with the feature IDs as row names, and the numeric columns
+#'       `BaseMean`, `LogFoldChange`, `LogFoldChangeStandardError`,
+#'       `Statistic`, `PValue`, `AdjustedPValue`, and `DegreesOfFreedom`. Fold
+#'       changes and their standard errors are in log2 units.}
 #'     \item{`fit_diagnostics`}{A list describing the model fits, with
 #'       `model_type` (`"linear fixed-effects model"` or `"linear
 #'       mixed-effects model"`) and `feature_count` (the number of features
@@ -450,7 +448,7 @@ linda.micropraxis_dataset <- function(
       ),
       error = function(e) {
         message(
-          "  Mode estimation (mlv) failed for variable '",
+          "  Mode estimation (mlv) failed for term '",
           x,
           "'; using median for bias correction."
         )
@@ -510,9 +508,8 @@ linda.micropraxis_dataset <- function(
   }
 
   new_linda(
-    variables = variables,
-    bias = bias,
-    output = output,
+    compositional_bias = bias,
+    differential_abundance = output,
     fit_diagnostics = fit_diag,
     provenance = provenance(x) |>
       append_step(
@@ -537,16 +534,16 @@ linda.micropraxis_dataset <- function(
 #'
 as.data.frame.micropraxis_linda <- function(x, row.names = NULL, ...) {
   check_object_version(x, call = "as.data.frame")
-  variable_levels <- names(x$output)
+  terms <- names(x$differential_abundance)
 
-  col.names <- colnames(x$output[[1]])
+  col.names <- colnames(x$differential_abundance[[1]])
 
-  tables <- lapply(variable_levels, function(variable_level) {
-    dat <- x$output[[variable_level]]
+  tables <- lapply(terms, function(term) {
+    dat <- x$differential_abundance[[term]]
 
     dat$Feature <- rownames(dat)
 
-    dat$Variable <- variable_level
+    dat$Term <- term
     dat
   })
 
@@ -554,10 +551,10 @@ as.data.frame.micropraxis_linda <- function(x, row.names = NULL, ...) {
   rownames(result) <- row.names
 
   # We control the colnames of the output, so this should never trigger
-  if (any(c("Feature", "Variable") %in% col.names)) {
-    stop_internal("Feature and Variable are already column names in the output")
+  if (any(c("Feature", "Term") %in% col.names)) {
+    stop_internal("Feature and Term are already column names in the output")
   }
 
-  # Reorder so the Feature and variable are on the left
-  result[, c("Feature", "Variable", col.names)]
+  # Reorder so the Feature and term are on the left
+  result[, c("Feature", "Term", col.names)]
 }

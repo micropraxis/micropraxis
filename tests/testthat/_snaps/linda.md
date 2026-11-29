@@ -3,15 +3,12 @@
     Code
       snapshot_format(y)
     Output
-      $variables
-      [1] "day"
-      
-      $bias
+      $compositional_bias
             day 
       0.0532657 
       
-      $output
-      $output$day
+      $differential_abundance
+      $differential_abundance$day
                 BaseMean LogFoldChange LogFoldChangeStandardError   Statistic
       feature_1   296051  -0.053331600                   0.175270 -0.30428200
       feature_2   258547   0.000538239                   0.170883  0.00314975
@@ -44,15 +41,12 @@
     Code
       snapshot_format(y)
     Output
-      $variables
-      [1] "doseLow"    "doseMedium"
-      
-      $bias
+      $compositional_bias
          doseLow doseMedium 
        -0.662171  -0.275755 
       
-      $output
-      $output$doseLow
+      $differential_abundance
+      $differential_abundance$doseLow
                 BaseMean LogFoldChange LogFoldChangeStandardError  Statistic
       feature_1   253090     1.3223500                   0.394313  3.3535400
       feature_2   323977    -0.1297310                   0.387319 -0.3349460
@@ -64,7 +58,7 @@
       feature_3 0.924926000     0.92492600               24
       feature_4 0.000882926     0.00353170               24
       
-      $output$doseMedium
+      $differential_abundance$doseMedium
                 BaseMean LogFoldChange LogFoldChangeStandardError Statistic    PValue
       feature_1   253090     0.1559560                   0.394313  0.395512 0.6959590
       feature_2   323977    -0.0469497                   0.387319 -0.121217 0.9045280
@@ -97,15 +91,12 @@
     Code
       snapshot_format(y)
     Output
-      $variables
-      [1] "day"        "doseLow"    "doseMedium"
-      
-      $bias
+      $compositional_bias
              day    doseLow doseMedium 
        0.0532657 -0.6621710 -0.2757550 
       
-      $output
-      $output$day
+      $differential_abundance
+      $differential_abundance$day
                 BaseMean LogFoldChange LogFoldChangeStandardError  Statistic   PValue
       feature_1   253090  -0.053331600                   0.167572 -0.3182600 0.753160
       feature_2   323977   0.000538239                   0.164218  0.0032776 0.997413
@@ -117,7 +108,7 @@
       feature_3       0.997413               23
       feature_4       0.726957               23
       
-      $output$doseLow
+      $differential_abundance$doseLow
                 BaseMean LogFoldChange LogFoldChangeStandardError  Statistic
       feature_1   253090     1.3223500                   0.402794  3.2829300
       feature_2   323977    -0.1297310                   0.394730 -0.3286580
@@ -129,7 +120,7 @@
       feature_3 0.925938000     0.92593800               23
       feature_4 0.000915139     0.00366056               23
       
-      $output$doseMedium
+      $differential_abundance$doseMedium
                 BaseMean LogFoldChange LogFoldChangeStandardError Statistic    PValue
       feature_1   253090     0.1559560                   0.402794  0.387185 0.7021790
       feature_2   323977    -0.0469497                   0.394730 -0.118941 0.9063540
@@ -162,15 +153,12 @@
     Code
       snapshot_format(y)
     Output
-      $variables
-      [1] "day"        "doseLow"    "doseMedium"
-      
-      $bias
+      $compositional_bias
              day    doseLow doseMedium 
        0.0532657 -0.6621710 -0.2757550 
       
-      $output
-      $output$day
+      $differential_abundance
+      $differential_abundance$day
                 BaseMean LogFoldChange LogFoldChangeStandardError  Statistic
       feature_1   253090  -0.053331600                   0.167572 -0.3182600
       feature_2   323977   0.000538239                   0.164218  0.0032776
@@ -182,7 +170,7 @@
       feature_3 0.7246680       0.997423               17
       feature_4 0.0753771       0.301508               17
       
-      $output$doseLow
+      $differential_abundance$doseLow
                 BaseMean LogFoldChange LogFoldChangeStandardError  Statistic
       feature_1   253090     1.3223500                   0.402794  3.2829300
       feature_2   323977    -0.1297310                   0.394730 -0.3286580
@@ -194,7 +182,7 @@
       feature_3 0.9369450      0.9369450                6
       feature_4 0.0472323      0.0944647                6
       
-      $output$doseMedium
+      $differential_abundance$doseMedium
                 BaseMean LogFoldChange LogFoldChangeStandardError Statistic   PValue
       feature_1   253090     0.1559560                   0.402794  0.387185 0.711981
       feature_2   323977    -0.0469497                   0.394730 -0.118941 0.909204
@@ -236,7 +224,7 @@
     Code
       y_df
     Output
-           Feature   Variable BaseMean LogFoldChange LogFoldChangeStandardError
+           Feature       Term BaseMean LogFoldChange LogFoldChangeStandardError
       1  feature_1        day   253090  -0.053331600                   0.167572
       2  feature_2        day   323977   0.000538239                   0.164218
       3  feature_3        day   274497   0.065643700                   0.183305

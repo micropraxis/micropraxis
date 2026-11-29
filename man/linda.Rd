@@ -29,18 +29,19 @@ function p.adjust. Default is 'BH'.}
 A \code{micropraxis_linda} object (see \link{micropraxis_classes}), a list
 with these fields:
 \describe{
-\item{\code{variables}}{A character vector of the model's coefficients
-other than the intercept, such as \code{"doseLow"} for level \code{Low} of a
-\code{dose} factor.}
-\item{\code{bias}}{A numeric vector of the estimated compositional bias for
-each coefficient, in log2 units, named by \code{variables}. It has been
-subtracted from \code{LogFoldChange}.}
-\item{\code{output}}{A list of data frames, one per coefficient, named by
-\code{variables}. Each has one row per feature, with the feature IDs as row
-names, and the numeric columns \code{BaseMean}, \code{LogFoldChange},
-\code{LogFoldChangeStandardError}, \code{Statistic}, \code{PValue},
-\code{AdjustedPValue}, and \code{DegreesOfFreedom}. Fold changes and their
-standard errors are in log2 units.}
+\item{\code{compositional_bias}}{A numeric vector of the estimated
+compositional bias for each model term other than the intercept, in
+log2 units. It is named by term, such as \code{"doseLow"} for level \code{Low}
+of a \code{dose} factor. CLR values are relative to each sample's geometric
+mean, which shifts every feature's estimate for a term by a common
+amount. LinDA estimates that shift as the mode of the term's estimates
+across features and has subtracted it from \code{LogFoldChange}.}
+\item{\code{differential_abundance}}{A list of data frames, one per model
+term other than the intercept, named by term. Each has one row per
+feature, with the feature IDs as row names, and the numeric columns
+\code{BaseMean}, \code{LogFoldChange}, \code{LogFoldChangeStandardError},
+\code{Statistic}, \code{PValue}, \code{AdjustedPValue}, and \code{DegreesOfFreedom}. Fold
+changes and their standard errors are in log2 units.}
 \item{\code{fit_diagnostics}}{A list describing the model fits, with
 \code{model_type} (\code{"linear fixed-effects model"} or \code{"linear mixed-effects model"}) and \code{feature_count} (the number of features
 fit). For mixed-effects models it also has \code{singular_count} and
@@ -58,7 +59,7 @@ Linear (Lin) model for differential abundance (DA) analysis
 LinDA accepts CLR data transformed using any valid logarithm base.
 The input is converted to base 2 before fitting, so results do not depend on
 the base used by \code{\link[=clr]{clr()}}. \code{LogFoldChange}, \code{LogFoldChangeStandardError}, and
-the \code{bias} estimates are in log2 units.
+the \code{compositional_bias} estimates are in log2 units.
 }
 \section{Validation}{
  LinDA's false discovery rate control is shown in Zhou et
