@@ -11,9 +11,7 @@ divnet_community_estimates(
   covariates,
   base_feature_index,
   em_iterations,
-  em_burn,
   mc_iterations,
-  mc_burn,
   step_size,
   zero_replacement_value,
   bootstrap_count
@@ -24,9 +22,7 @@ divnet_community_estimates(
   covariates,
   base_feature_index,
   em_iterations,
-  em_burn,
   mc_iterations,
-  mc_burn,
   step_size,
   zero_replacement_value,
   bootstrap_count
@@ -37,9 +33,7 @@ divnet_community_estimates(
   covariates,
   base_feature_index,
   em_iterations,
-  em_burn,
   mc_iterations,
-  mc_burn,
   step_size,
   zero_replacement_value,
   bootstrap_count
@@ -55,16 +49,12 @@ as \code{~ BodySite}. Variables are taken from the sample data of \code{x}.}
 the ALR transformation}
 
 \item{em_iterations}{The number of Expectation-Maximization iterations to
-perform. Must be 2x the number of \code{em_burn} iterations.}
+perform. The first half are discarded as burn-in. Must be an even whole
+number of at least 2.}
 
-\item{em_burn}{The number of Expectation-Maximization iterations that are
-part of the burn-in stage. Must be 1/2 the number of \code{em_iterations}.}
-
-\item{mc_iterations}{The number of Monte Carlo iterations to perform. Must be
-2x the number of \code{mc_burn} iterations.}
-
-\item{mc_burn}{The number of Monte Carlo iterations that are part of the
-burn-in stage. Must be 1/2 the number of \code{mc_iterations}.}
+\item{mc_iterations}{The number of Monte Carlo iterations to perform. The
+first half are discarded as burn-in. Must be an even whole number of at
+least 2.}
 
 \item{step_size}{The step size to use for the Monte Carlo iterations.}
 

@@ -11,9 +11,7 @@ run_divnet_community_estimates <- function(x, covariates) {
     covariates,
     base_feature_index = 1,
     em_iterations = 6,
-    em_burn = 3,
     mc_iterations = 500,
-    mc_burn = 250,
     step_size = 0.01,
     zero_replacement_value = 0.5,
     bootstrap_count = 5
@@ -94,9 +92,7 @@ test_that("divnet_community_estimates extends the source dataset provenance chai
       covariates = ~group,
       base_feature_index = 1,
       em_iterations = 6,
-      em_burn = 3,
       mc_iterations = 500,
-      mc_burn = 250,
       step_size = 0.01,
       zero_replacement_value = 0.5,
       bootstrap_count = 5
@@ -111,9 +107,7 @@ test_that("divnet_community_estimates extends the source dataset provenance chai
       covariates = ~group,
       base_feature_index = 1,
       em_iterations = 6,
-      em_burn = 3,
       mc_iterations = 500,
-      mc_burn = 250,
       step_size = 0.01,
       zero_replacement_value = 0.5,
       bootstrap_count = 5
@@ -177,6 +171,61 @@ describe("covariates validation", {
   it("rejects a formula without an intercept", {
     expect_error(
       run_divnet_community_estimates(basic_divnet_start_data(), ~ group - 1),
+      class = "micropraxis_assertion_error"
+    )
+  })
+})
+
+# Burn-in is derived as half of each iteration count, so the counts must split
+# evenly.
+describe("iteration count validation", {
+  it("rejects an odd em_iterations", {
+    expect_error(
+      divnet_community_estimates(
+        basic_divnet_start_data(),
+        covariates = ~group,
+        base_feature_index = 1,
+        em_iterations = 5,
+        mc_iterations = 500,
+        step_size = 0.01,
+        zero_replacement_value = 0.5,
+        bootstrap_count = 5
+      ),
+      regexp = "`em_iterations` must be an even whole number",
+      class = "micropraxis_assertion_error"
+    )
+  })
+
+  it("rejects an odd mc_iterations", {
+    expect_error(
+      divnet_community_estimates(
+        basic_divnet_start_data(),
+        covariates = ~group,
+        base_feature_index = 1,
+        em_iterations = 6,
+        mc_iterations = 501,
+        step_size = 0.01,
+        zero_replacement_value = 0.5,
+        bootstrap_count = 5
+      ),
+      regexp = "`mc_iterations` must be an even whole number",
+      class = "micropraxis_assertion_error"
+    )
+  })
+
+  it("rejects zero iterations, which leave no burn-in", {
+    expect_error(
+      divnet_community_estimates(
+        basic_divnet_start_data(),
+        covariates = ~group,
+        base_feature_index = 1,
+        em_iterations = 0,
+        mc_iterations = 500,
+        step_size = 0.01,
+        zero_replacement_value = 0.5,
+        bootstrap_count = 5
+      ),
+      regexp = "`em_iterations` must be an even whole number",
       class = "micropraxis_assertion_error"
     )
   })

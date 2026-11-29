@@ -12,16 +12,12 @@
 #' the ALR transformation
 #'
 #' @param em_iterations The number of Expectation-Maximization iterations to
-#' perform. Must be 2x the number of `em_burn` iterations.
+#' perform. The first half are discarded as burn-in. Must be an even whole
+#' number of at least 2.
 #'
-#' @param em_burn The number of Expectation-Maximization iterations that are
-#' part of the burn-in stage. Must be 1/2 the number of `em_iterations`.
-#'
-#' @param mc_iterations The number of Monte Carlo iterations to perform. Must be
-#' 2x the number of `mc_burn` iterations.
-#'
-#' @param mc_burn The number of Monte Carlo iterations that are part of the
-#' burn-in stage. Must be 1/2 the number of `mc_iterations`.
+#' @param mc_iterations The number of Monte Carlo iterations to perform. The
+#' first half are discarded as burn-in. Must be an even whole number of at
+#' least 2.
 #'
 #' @param step_size The step size to use for the Monte Carlo iterations.
 #'
@@ -65,9 +61,7 @@ divnet_community_estimates <- function(
   covariates,
   base_feature_index,
   em_iterations,
-  em_burn,
   mc_iterations,
-  mc_burn,
   step_size,
   zero_replacement_value,
   bootstrap_count
@@ -82,9 +76,7 @@ divnet_community_estimates.default <- function(
   covariates,
   base_feature_index,
   em_iterations,
-  em_burn,
   mc_iterations,
-  mc_burn,
   step_size,
   zero_replacement_value,
   bootstrap_count
@@ -103,9 +95,7 @@ divnet_community_estimates.micropraxis_dataset <- function(
   covariates,
   base_feature_index,
   em_iterations,
-  em_burn,
   mc_iterations,
-  mc_burn,
   step_size,
   zero_replacement_value,
   bootstrap_count
@@ -122,6 +112,14 @@ divnet_community_estimates.micropraxis_dataset <- function(
     attr(x, "micropraxis_state", exact = TRUE),
     call = "divnet_community_estimates"
   )
+
+  assert_even_iteration_count(em_iterations, argument = "em_iterations")
+  assert_even_iteration_count(mc_iterations, argument = "mc_iterations")
+
+  # The fit requires burn-in to be exactly half of the iterations, so it is
+  # derived here rather than exposed as an argument.
+  em_burn <- em_iterations %/% 2
+  mc_burn <- mc_iterations %/% 2
 
   covariate_matrix <- formula_to_covariate_matrix(covariates, x)
 
@@ -180,9 +178,7 @@ divnet_community_estimates.micropraxis_dataset <- function(
         covariates = covariates,
         base_feature_index = base_feature_index,
         em_iterations = em_iterations,
-        em_burn = em_burn,
         mc_iterations = mc_iterations,
-        mc_burn = mc_burn,
         step_size = step_size,
         zero_replacement_value = zero_replacement_value,
         bootstrap_count = bootstrap_count
@@ -203,6 +199,25 @@ divnet_community_estimates.micropraxis_dataset <- function(
     sample_data = x$sample_data,
     provenance = provenance
   )
+}
+
+# Burn-in is half of the iterations, so an odd count cannot be split. Checking
+# here reports the public argument rather than the internal burn-in value.
+assert_even_iteration_count <- function(value, argument) {
+  if (
+    !is.numeric(value) ||
+      length(value) != 1 ||
+      !is.finite(value) ||
+      value < 2 ||
+      value %% 2 != 0
+  ) {
+    stop_assertion(
+      paste0("`", argument, "` must be an even whole number of at least 2."),
+      call = "divnet_community_estimates"
+    )
+  }
+
+  invisible(value)
 }
 
 # TODO: does this need to be a matrix or dataframe or does it not mattter?

@@ -31,9 +31,7 @@ describe("feature_count getters", {
       covariates = ~group,
       base_feature_index = 1,
       em_iterations = 4,
-      em_burn = 2,
       mc_iterations = 50,
-      mc_burn = 25,
       step_size = 0.01,
       zero_replacement_value = 0.5,
       bootstrap_count = 2

@@ -15,9 +15,7 @@ describe("permanova", {
       covariates = ~BodySite,
       base_feature_index = 1,
       em_iterations = 10,
-      em_burn = 5,
       mc_iterations = 10,
-      mc_burn = 5,
       step_size = 0.01,
       zero_replacement_value = 0.5,
       bootstrap_count = 2
