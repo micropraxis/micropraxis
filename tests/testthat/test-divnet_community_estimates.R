@@ -123,11 +123,66 @@ test_that("divnet_community_estimates extends the source dataset provenance chai
 
 # TODO: start here: enumerate the things that the result should have and then make the class.
 
-# TODO: make sure that passing in a variable that doesn't exist fails gracefully
+describe("covariates validation", {
+  it("rejects a value that is not a formula", {
+    expect_error(
+      run_divnet_community_estimates(basic_divnet_start_data(), "group"),
+      class = "micropraxis_assertion_error"
+    )
+  })
+
+  it("rejects a two-sided formula", {
+    expect_error(
+      run_divnet_community_estimates(basic_divnet_start_data(), y ~ group),
+      class = "micropraxis_assertion_error"
+    )
+  })
+
+  it("rejects variables missing from the sample data", {
+    # Without the check, model.matrix() would quietly use this local object
+    # in place of a sample data column.
+    site <- c("a", "b")
+
+    expect_error(
+      run_divnet_community_estimates(basic_divnet_start_data(), ~site),
+      class = "micropraxis_assertion_error"
+    )
+  })
+
+  it("rejects variables with NA values", {
+    sample_data <- test_sample_data()
+    sample_data$group[[2]] <- NA
+    x <- micropraxis(counts = test_counts(), sample_data = sample_data)
+
+    expect_error(
+      run_divnet_community_estimates(x, ~group),
+      class = "micropraxis_assertion_error"
+    )
+  })
+
+  it("rejects a formula with no terms", {
+    expect_error(
+      run_divnet_community_estimates(basic_divnet_start_data(), ~0),
+      class = "micropraxis_assertion_error"
+    )
+  })
+
+  it("rejects an intercept only formula", {
+    expect_error(
+      run_divnet_community_estimates(basic_divnet_start_data(), ~1),
+      class = "micropraxis_assertion_error"
+    )
+  })
+
+  it("rejects a formula without an intercept", {
+    expect_error(
+      run_divnet_community_estimates(basic_divnet_start_data(), ~ group - 1),
+      class = "micropraxis_assertion_error"
+    )
+  })
+})
 
 describe("weird-ish inputs", {
-  it("fails if the formula isn't an actual formula", {})
-
   it("works when there is only one sample", {})
 
   test_that("divnet_community_estimates requires a dataset", {

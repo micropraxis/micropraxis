@@ -205,23 +205,66 @@ divnet_community_estimates.micropraxis_dataset <- function(
   )
 }
 
-# TODO: write some tests for this especially!
 # TODO: does this need to be a matrix or dataframe or does it not mattter?
-formula_to_covariate_matrix <- function(formula, x) {
-  mm <- stats::model.matrix(formula, x$sample_data)
+formula_to_covariate_matrix <- function(covariates, x) {
+  # DivNet has no response variable, so a two-sided formula has no meaning
+  # here.
+  if (!inherits(covariates, "formula") || length(covariates) != 2) {
+    stop_assertion(
+      "`covariates` must be a one-sided formula, such as `~ BodySite`.",
+      call = "divnet_community_estimates"
+    )
+  }
 
-  # TODO: is no columns even possible? Just error for now.
+  # model.matrix() looks up variables missing from the data in the formula's
+  # environment, which would silently use an unrelated object that happens to
+  # share the name.
+  variables <- all.vars(covariates)
+  missing_variables <- setdiff(variables, colnames(x$sample_data))
+  if (length(missing_variables) > 0) {
+    stop_assertion(
+      paste0(
+        "`covariates` uses variables not present in the sample data: ",
+        paste(missing_variables, collapse = ", "),
+        "."
+      ),
+      call = "divnet_community_estimates"
+    )
+  }
+
+  # model.matrix() drops rows with NA values, which would leave fewer rows of
+  # covariates than there are samples.
+  na_columns <- columns_with_na_values(
+    x$sample_data[, variables, drop = FALSE]
+  )
+  if (length(na_columns) > 0) {
+    stop_assertion(
+      paste0(
+        "`covariates` uses sample data columns with NA values: ",
+        paste(na_columns, collapse = ", "),
+        ". Remove or impute these values first."
+      ),
+      call = "divnet_community_estimates"
+    )
+  }
+
+  mm <- stats::model.matrix(covariates, x$sample_data)
+
+  # A formula such as `~ 0` produces no columns at all.
   if (ncol(mm) == 0) {
-    stop("The formula specified no covariates.")
+    stop_assertion(
+      "`covariates` specified no covariates.",
+      call = "divnet_community_estimates"
+    )
   }
 
   # If the user does something like `~ 1` then that's an intercept only model
   # matrix, which is an error. They probably meant to specify a model in which
   # every sample is "unique" or in it's own group. So maybe want to warn them.
   if (ncol(mm) == 1 && colnames(mm)[[1]] == "(Intercept)") {
-    # TODO: use our own condition
-    stop(
-      "The formula specified an intercept only model. Did you mean to specify a covariate?"
+    stop_assertion(
+      "`covariates` specified an intercept only model. Did you mean to specify a covariate?",
+      call = "divnet_community_estimates"
     )
   }
 
@@ -233,8 +276,9 @@ formula_to_covariate_matrix <- function(formula, x) {
   # the columns will be a, then all levels of b, so it would be tricky to
   # reliably remove the first column of the one-hot encoding.
   if (!("(Intercept)" %in% colnames(mm))) {
-    stop(
-      "The formula specified no intercept column. Did you add a `- 1` to remove it? That will do one-hot encoding for factors, but we want treatment encoding."
+    stop_assertion(
+      "`covariates` specified no intercept column. Did you add a `- 1` to remove it? That will do one-hot encoding for factors, but we want treatment encoding.",
+      call = "divnet_community_estimates"
     )
   }
 
