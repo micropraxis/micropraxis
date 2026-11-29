@@ -27,7 +27,7 @@
 #' @param zero_replacement_value The value to use for zero replacement in the
 #' ALR transformation.
 #'
-#' @param bootstrap_replicates The number of bootstrap replicates to perform.
+#' @param bootstrap_count The number of bootstrap replicates to perform.
 #'
 #' @return An object of class `c("micropraxis_divnet_community_estimates",
 #'   "micropraxis_community_estimates", "micropraxis")` (see
@@ -69,7 +69,7 @@ divnet_community_estimates <- function(
   mc_burn,
   step_size,
   zero_replacement_value,
-  bootstrap_replicates
+  bootstrap_count
 ) {
   UseMethod("divnet_community_estimates")
 }
@@ -86,7 +86,7 @@ divnet_community_estimates.default <- function(
   mc_burn,
   step_size,
   zero_replacement_value,
-  bootstrap_replicates
+  bootstrap_count
 ) {
   stop_dispatch(
     generic = "divnet_community_estimates",
@@ -107,7 +107,7 @@ divnet_community_estimates.micropraxis_dataset <- function(
   mc_burn,
   step_size,
   zero_replacement_value,
-  bootstrap_replicates
+  bootstrap_count
 ) {
   validate_dataset(x)
 
@@ -140,14 +140,14 @@ divnet_community_estimates.micropraxis_dataset <- function(
 
   bootstrap_result <-
     lapply(
-      seq_len(bootstrap_replicates),
+      seq_len(bootstrap_count),
       function(bootstrap_index) {
         message_micropraxis(
           paste0(
             "Bootstrap replicate ",
             bootstrap_index,
             " of ",
-            bootstrap_replicates,
+            bootstrap_count,
             "\n"
           )
         )
@@ -184,7 +184,7 @@ divnet_community_estimates.micropraxis_dataset <- function(
         mc_burn = mc_burn,
         step_size = step_size,
         zero_replacement_value = zero_replacement_value,
-        bootstrap_replicates = bootstrap_replicates
+        bootstrap_count = bootstrap_count
       ),
       call = match.call()
     )

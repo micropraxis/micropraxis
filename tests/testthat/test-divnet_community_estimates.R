@@ -16,7 +16,7 @@ run_divnet_community_estimates <- function(x, formula) {
     mc_burn = 250,
     step_size = 0.01,
     zero_replacement_value = 0.5,
-    bootstrap_replicates = 5
+    bootstrap_count = 5
   ))
 }
 
@@ -99,7 +99,7 @@ test_that("divnet_community_estimates extends the source dataset provenance chai
       mc_burn = 250,
       step_size = 0.01,
       zero_replacement_value = 0.5,
-      bootstrap_replicates = 5
+      bootstrap_count = 5
     )
   )
 
@@ -116,7 +116,7 @@ test_that("divnet_community_estimates extends the source dataset provenance chai
       mc_burn = 250,
       step_size = 0.01,
       zero_replacement_value = 0.5,
-      bootstrap_replicates = 5
+      bootstrap_count = 5
     )
   )
 })

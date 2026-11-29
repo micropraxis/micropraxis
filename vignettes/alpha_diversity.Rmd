@@ -72,7 +72,7 @@ community_estimates <- divnet_community_estimates(
   mc_burn = 500,
   step_size = 0.01,
   zero_replacement_value = 0.5,
-  bootstrap_replicates = 5
+  bootstrap_count = 5
 )
 elapsed_time(ts)
 ```

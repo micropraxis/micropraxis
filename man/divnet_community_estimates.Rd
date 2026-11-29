@@ -16,7 +16,7 @@ divnet_community_estimates(
   mc_burn,
   step_size,
   zero_replacement_value,
-  bootstrap_replicates
+  bootstrap_count
 )
 
 \method{divnet_community_estimates}{default}(
@@ -29,7 +29,7 @@ divnet_community_estimates(
   mc_burn,
   step_size,
   zero_replacement_value,
-  bootstrap_replicates
+  bootstrap_count
 )
 
 \method{divnet_community_estimates}{micropraxis_dataset}(
@@ -42,7 +42,7 @@ divnet_community_estimates(
   mc_burn,
   step_size,
   zero_replacement_value,
-  bootstrap_replicates
+  bootstrap_count
 )
 }
 \arguments{
@@ -70,7 +70,7 @@ burn-in stage. Must be 1/2 the number of \code{mc_iterations}.}
 \item{zero_replacement_value}{The value to use for zero replacement in the
 ALR transformation.}
 
-\item{bootstrap_replicates}{The number of bootstrap replicates to perform.}
+\item{bootstrap_count}{The number of bootstrap replicates to perform.}
 }
 \value{
 An object of class \code{c("micropraxis_divnet_community_estimates", "micropraxis_community_estimates", "micropraxis")} (see

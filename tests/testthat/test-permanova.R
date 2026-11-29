@@ -20,7 +20,7 @@ describe("permanova", {
       mc_burn = 5,
       step_size = 0.01,
       zero_replacement_value = 0.5,
-      bootstrap_replicates = 2
+      bootstrap_count = 2
     ))
 
     x <- x |> clr(base = exp(1))

@@ -68,7 +68,7 @@ test_divnet_community_estimates <- function(x, formula) {
     mc_burn = 2,
     step_size = 0.01,
     zero_replacement_value = 0.5,
-    bootstrap_replicates = 2
+    bootstrap_count = 2
   ))
 }
 

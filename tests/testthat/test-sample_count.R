@@ -36,7 +36,7 @@ describe("sample_count getters", {
       mc_burn = 25,
       step_size = 0.01,
       zero_replacement_value = 0.5,
-      bootstrap_replicates = 2
+      bootstrap_count = 2
     ))
 
     expect_equal(sample_count(y), nsamples)
