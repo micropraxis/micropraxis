@@ -22,7 +22,7 @@ these fields:
 \describe{
 \item{\code{values}}{A numeric matrix of principal component scores, with one
 row per sample and one column per component. Row names are the sample
-IDs and column names \code{PC1}, \code{PC2}, and so on.}
+IDs and column names \code{pc1}, \code{pc2}, and so on.}
 \item{\code{proportion_explained}}{A named numeric vector of the proportion
 of variance explained by each component, as described above.}
 }
@@ -41,7 +41,7 @@ The input must have the \code{"clr"} data type; otherwise an error is raised.
 
 Every result carries the proportion of total variance explained by each
 principal component, in the \code{proportion_explained} field. It is a named
-numeric vector (\code{PC1}, \code{PC2}, ...) with one entry per column of the scores.
+numeric vector (\code{pc1}, \code{pc2}, ...) with one entry per column of the scores.
 Each entry is in [0, 1], and the entries sum to 1 when all components are
 kept.
 }

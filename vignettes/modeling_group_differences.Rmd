@@ -94,8 +94,8 @@ Finally, you may want to take a look at the ordination along with the centroids.
 ordination_data <- data.frame(
   Sample = rownames(y$ordination),
 
-  PC1 = y$ordination[, "PC1"],
-  PC2 = y$ordination[, "PC2"],
+  pc1 = y$ordination[, "pc1"],
+  pc2 = y$ordination[, "pc2"],
 
   row.names = rownames(y$ordination)
 )
@@ -104,8 +104,8 @@ ordination_data <- merge(ordination_data, x$sample_data, by = "row.names")
 
 centroid_data <- data.frame(
   BodySite = rownames(y$centroids),
-  PC1 = y$centroids[, "PC1"],
-  PC2 = y$centroids[, "PC2"]
+  pc1 = y$centroids[, "pc1"],
+  pc2 = y$centroids[, "pc2"]
 )
 
 ordination_data <- merge(
@@ -120,21 +120,21 @@ ordination_data |>
 
   # Line segments connecting sample means to the centroid means
   geom_segment(aes(
-    x = PC1,
-    xend = PC1_centroid,
-    y = PC2,
-    yend = PC2_centroid,
+    x = pc1,
+    xend = pc1_centroid,
+    y = pc2,
+    yend = pc2_centroid,
     color = BodySite
   )) +
 
   # Centroid points
   geom_point(
-    aes(x = PC1, y = PC2, size = "Centroid", color = BodySite),
+    aes(x = pc1, y = pc2, size = "Centroid", color = BodySite),
     data = centroid_data
   ) +
 
   # Sample points
-  geom_point(aes(x = PC1, y = PC2, color = BodySite, size = "Sample")) +
+  geom_point(aes(x = pc1, y = pc2, color = BodySite, size = "Sample")) +
   coord_cartesian(ratio = 1) +
   labs(color = "Body Site") +
   scale_size_manual(name = "Which", values = c("Sample" = 1, "Centroid" = 4)) +

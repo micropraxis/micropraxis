@@ -48,7 +48,7 @@ new_permdisp <- function(
 #'   \describe{
 #'     \item{`ordination`}{A numeric matrix of the principal coordinates of the
 #'       samples, with one row per sample and one column per kept axis. Row
-#'       names are the sample IDs and column names `PC1`, `PC2`, and so on.}
+#'       names are the sample IDs and column names `pc1`, `pc2`, and so on.}
 #'     \item{`centroids`}{A numeric matrix of the centroid of each group in
 #'       the ordination, with one row per level of `grouping_variable`, named
 #'       by level, and the same columns as `ordination`.}
@@ -190,7 +190,7 @@ permdisp.micropraxis_dataset <- function(
     distance = distances
   )[order(factor(groups)), , drop = FALSE]
 
-  dimension_names <- paste0("PC", seq_len(ncol(points)))
+  dimension_names <- paste0("pc", seq_len(ncol(points)))
 
   f_null <- permdisp_info$f_value_null_distribution
 

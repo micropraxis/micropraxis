@@ -133,8 +133,9 @@ bind_lm_summary_coefs <- function(fit) {
 #'
 #' @details LinDA accepts CLR data transformed using any valid logarithm base.
 #' The input is converted to base 2 before fitting, so results do not depend on
-#' the base used by [clr()]. `LogFoldChange`, `LogFoldChangeStandardError`, and
-#' the `compositional_bias` estimates are in log2 units.
+#' the base used by [clr()]. `log_fold_change`,
+#' `log_fold_change_standard_error`, and the `compositional_bias` estimates are
+#' in log2 units.
 #'
 #' @return A `micropraxis_linda` object (see [micropraxis_classes]), a list
 #'   with these fields:
@@ -145,13 +146,13 @@ bind_lm_summary_coefs <- function(fit) {
 #'       of a `dose` factor. CLR values are relative to each sample's geometric
 #'       mean, which shifts every feature's estimate for a term by a common
 #'       amount. LinDA estimates that shift as the mode of the term's estimates
-#'       across features and has subtracted it from `LogFoldChange`.}
+#'       across features and has subtracted it from `log_fold_change`.}
 #'     \item{`differential_abundance`}{A list of data frames, one per model
 #'       term other than the intercept, named by term. Each has one row per
 #'       feature, with the feature IDs as row names, and the numeric columns
-#'       `BaseMean`, `LogFoldChange`, `LogFoldChangeStandardError`,
-#'       `Statistic`, `PValue`, `AdjustedPValue`, and `DegreesOfFreedom`. Fold
-#'       changes and their standard errors are in log2 units.}
+#'       `base_mean`, `log_fold_change`, `log_fold_change_standard_error`,
+#'       `statistic`, `p_value`, `adjusted_p_value`, and `degrees_of_freedom`.
+#'       Fold changes and their standard errors are in log2 units.}
 #'     \item{`fit_diagnostics`}{A list describing the model fits, with
 #'       `model_type` (`"linear fixed-effects model"` or `"linear
 #'       mixed-effects model"`) and `feature_count` (the number of features
@@ -462,13 +463,13 @@ linda.micropraxis_dataset <- function(
     pvalue <- 2 * stats::pt(-abs(stat), df)
     padj <- stats::p.adjust(pvalue, method = p_adjustment_method)
     output <- cbind.data.frame(
-      BaseMean = baseMean,
-      LogFoldChange = logFoldChange,
-      LogFoldChangeStandardError = lfcSE,
-      Statistic = stat,
-      PValue = pvalue,
-      AdjustedPValue = padj,
-      DegreesOfFreedom = df
+      base_mean = baseMean,
+      log_fold_change = logFoldChange,
+      log_fold_change_standard_error = lfcSE,
+      statistic = stat,
+      p_value = pvalue,
+      adjusted_p_value = padj,
+      degrees_of_freedom = df
     )
     rownames(output) <- taxa.name
     return(list(bias = bias, output = output))
@@ -541,9 +542,9 @@ as.data.frame.micropraxis_linda <- function(x, row.names = NULL, ...) {
   tables <- lapply(terms, function(term) {
     dat <- x$differential_abundance[[term]]
 
-    dat$Feature <- rownames(dat)
+    dat$feature <- rownames(dat)
 
-    dat$Term <- term
+    dat$term <- term
     dat
   })
 
@@ -551,10 +552,10 @@ as.data.frame.micropraxis_linda <- function(x, row.names = NULL, ...) {
   rownames(result) <- row.names
 
   # We control the colnames of the output, so this should never trigger
-  if (any(c("Feature", "Term") %in% col.names)) {
-    stop_internal("Feature and Term are already column names in the output")
+  if (any(c("feature", "term") %in% col.names)) {
+    stop_internal("feature and term are already column names in the output")
   }
 
-  # Reorder so the Feature and term are on the left
-  result[, c("Feature", "Term", col.names)]
+  # Reorder so the feature and term are on the left
+  result[, c("feature", "term", col.names)]
 }

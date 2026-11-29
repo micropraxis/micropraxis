@@ -122,7 +122,7 @@ describe("PCA object invariants", {
   values <- matrix(
     c(1, -1, 0.5, -0.5),
     nrow = 2,
-    dimnames = list(c("s1", "s2"), c("PC1", "PC2"))
+    dimnames = list(c("s1", "s2"), c("pc1", "pc2"))
   )
   make_pca <- function(proportion_explained) {
     new_pca(
@@ -133,12 +133,12 @@ describe("PCA object invariants", {
   }
 
   it("accepts proportions matching the score columns", {
-    expect_no_error(audit_pca(make_pca(c(PC1 = 0.8, PC2 = 0.2))))
+    expect_no_error(audit_pca(make_pca(c(pc1 = 0.8, pc2 = 0.2))))
   })
 
   it("rejects proportions of the wrong length", {
     expect_error(
-      audit_pca(make_pca(c(PC1 = 1))),
+      audit_pca(make_pca(c(pc1 = 1))),
       regexp = "length of proportion_explained",
       class = "micropraxis_internal_error"
     )
@@ -154,7 +154,7 @@ describe("PCA object invariants", {
 
   it("rejects negative proportions", {
     expect_error(
-      audit_pca(make_pca(c(PC1 = 1.2, PC2 = -0.2))),
+      audit_pca(make_pca(c(pc1 = 1.2, pc2 = -0.2))),
       regexp = "non-negative",
       class = "micropraxis_internal_error"
     )
@@ -162,7 +162,7 @@ describe("PCA object invariants", {
 
   it("rejects proportions summing to more than 1", {
     expect_error(
-      audit_pca(make_pca(c(PC1 = 0.8, PC2 = 0.3))),
+      audit_pca(make_pca(c(pc1 = 0.8, pc2 = 0.3))),
       regexp = "sum to more than 1",
       class = "micropraxis_internal_error"
     )
@@ -173,23 +173,23 @@ describe("as.data.frame for PCA results", {
   values <- matrix(
     c(1, -1, 0.5, -0.5),
     nrow = 2,
-    dimnames = list(c("s1", "s2"), c("PC1", "PC2"))
+    dimnames = list(c("s1", "s2"), c("pc1", "pc2"))
   )
 
   describe("for a PCA result", {
     x <- new_pca(
       values = values,
-      proportion_explained = c(PC1 = 0.8, PC2 = 0.2),
+      proportion_explained = c(pc1 = 0.8, pc2 = 0.2),
       provenance = new_provenance()
     )
 
-    it("has one row per sample with a Sample column and the scores", {
+    it("has one row per sample with a sample column and the scores", {
       expect_identical(
         object = as.data.frame(x),
         expected = data.frame(
-          Sample = c("s1", "s2"),
-          PC1 = c(1, -1),
-          PC2 = c(0.5, -0.5)
+          sample = c("s1", "s2"),
+          pc1 = c(1, -1),
+          pc2 = c(0.5, -0.5)
         )
       )
     })
@@ -207,7 +207,7 @@ describe("as.data.frame for PCA results", {
 
     df <- as.data.frame(result)
     scores <- as.matrix(df[, -1, drop = FALSE])
-    rownames(scores) <- df$Sample
+    rownames(scores) <- df$sample
 
     expect_identical(object = scores, expected = result$values)
   })

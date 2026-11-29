@@ -34,7 +34,7 @@ with these fields:
 \describe{
 \item{\code{ordination}}{A numeric matrix of the principal coordinates of the
 samples, with one row per sample and one column per kept axis. Row
-names are the sample IDs and column names \code{PC1}, \code{PC2}, and so on.}
+names are the sample IDs and column names \code{pc1}, \code{pc2}, and so on.}
 \item{\code{centroids}}{A numeric matrix of the centroid of each group in
 the ordination, with one row per level of \code{grouping_variable}, named
 by level, and the same columns as \code{ordination}.}

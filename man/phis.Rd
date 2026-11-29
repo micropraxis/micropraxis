@@ -34,8 +34,8 @@ a list with these fields:
 features, with one row and one column per feature and the feature IDs
 as row and column names.}
 \item{\code{false_discovery_rates}}{A data frame with one row per cutoff, in
-the order of \code{cutoffs}, and the numeric columns \code{Cutoff} (the cutoff
-value) and \code{FalseDiscoveryRate} (its estimated false discovery
+the order of \code{cutoffs}, and the numeric columns \code{cutoff} (the cutoff
+value) and \code{false_discovery_rate} (its estimated false discovery
 rate).}
 \item{\code{cutoff}}{The cutoff just before the first one whose false
 discovery rate is at least \code{target_false_discovery_rate}, a single

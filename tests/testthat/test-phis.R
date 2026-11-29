@@ -174,7 +174,7 @@ describe("phis cutoff ordering", {
       target_false_discovery_rate = 0.05
     )
     expect_equal(
-      object = result$false_discovery_rates$Cutoff,
+      object = result$false_discovery_rates$cutoff,
       expected = c(0.1, 0.5, 1)
     )
   })
@@ -187,7 +187,7 @@ describe("phis cutoff ordering", {
       target_false_discovery_rate = 0.05
     )
     expect_equal(
-      object = result$false_discovery_rates$Cutoff,
+      object = result$false_discovery_rates$cutoff,
       expected = 0.5
     )
   })
@@ -209,7 +209,7 @@ describe("phis cutoff values", {
       target_false_discovery_rate = 0.05
     )
     expect_identical(
-      object = result$false_discovery_rates$Cutoff,
+      object = result$false_discovery_rates$cutoff,
       expected = cutoff_values
     )
   })
@@ -222,7 +222,7 @@ describe("phis cutoff values", {
       target_false_discovery_rate = 0.05
     )
     expect_identical(
-      object = result$false_discovery_rates$Cutoff,
+      object = result$false_discovery_rates$cutoff,
       expected = c(0.1, 0.5)
     )
   })

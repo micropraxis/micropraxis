@@ -74,14 +74,14 @@ audit_pca <- function(x) {
 #'
 #' @param ... Any additional arguments to this function are ignored.
 #'
-#' @return A data frame with a `Sample` column followed by one column per
-#' principal component (`PC1`, `PC2`, ...).
+#' @return A data frame with a `sample` column followed by one column per
+#' principal component (`pc1`, `pc2`, ...).
 #'
 #' @export
 as.data.frame.micropraxis_pca <- function(x, row.names = NULL, ...) {
   check_object_version(x, call = "as.data.frame")
   result <- data.frame(
-    Sample = rownames(x$values),
+    sample = rownames(x$values),
     x$values,
     check.names = FALSE
   )
@@ -105,7 +105,7 @@ as.data.frame.micropraxis_pca <- function(x, row.names = NULL, ...) {
 #'
 #' Every result carries the proportion of total variance explained by each
 #' principal component, in the `proportion_explained` field. It is a named
-#' numeric vector (`PC1`, `PC2`, ...) with one entry per column of the scores.
+#' numeric vector (`pc1`, `pc2`, ...) with one entry per column of the scores.
 #' Each entry is in \[0, 1\], and the entries sum to 1 when all components are
 #' kept.
 #'
@@ -114,7 +114,7 @@ as.data.frame.micropraxis_pca <- function(x, row.names = NULL, ...) {
 #'   \describe{
 #'     \item{`values`}{A numeric matrix of principal component scores, with one
 #'       row per sample and one column per component. Row names are the sample
-#'       IDs and column names `PC1`, `PC2`, and so on.}
+#'       IDs and column names `pc1`, `pc2`, and so on.}
 #'     \item{`proportion_explained`}{A named numeric vector of the proportion
 #'       of variance explained by each component, as described above.}
 #'   }
@@ -195,9 +195,9 @@ assemble_pca <- function(x, main_pc_scores, proportion_explained, call) {
 do_pca <- function(data, scale_data, max_pc) {
   principal_component_count <- min(nrow(data), ncol(data), max_pc)
 
-  # E.g., c("PC1", "PC2", ...)
+  # E.g., c("pc1", "pc2", ...)
   pc_names <- unlist(lapply(seq_len(principal_component_count), function(n) {
-    paste("PC", n, sep = "")
+    paste("pc", n, sep = "")
   }))
 
   centered_data <- scale(data, center = TRUE, scale = FALSE)

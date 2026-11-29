@@ -48,8 +48,8 @@ ordination_plot_data <- x |>
   # Add in the sample data so we can use it to annotate the plot
   left_join(
     micropraxis::moving_pictures$sample_data |>
-      rownames_to_column("Sample"),
-    by = "Sample"
+      rownames_to_column("sample"),
+    by = "sample"
   ) |>
   mutate(Year = as.factor(Year)) |>
   # For nice data frame printing
@@ -61,7 +61,7 @@ Plot the data and set the color to a couple potentially interesting sample data 
 ```{r}
 plt <- function(the_color) {
   ordination_plot_data |>
-    ggplot(aes(x = PC1, y = PC2, color = .data[[the_color]])) +
+    ggplot(aes(x = pc1, y = pc2, color = .data[[the_color]])) +
     geom_point(alpha = 0.7) +
     theme_classic()
 }

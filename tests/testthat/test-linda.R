@@ -84,7 +84,7 @@ describe("linda", {
     # Smokey output
 
     # Whether to reject or not should be the same
-    smokey_reject <- result$differential_abundance$Smokey$AdjustedPValue <= alpha_cutoff
+    smokey_reject <- result$differential_abundance$Smokey$adjusted_p_value <= alpha_cutoff
     expect_equal(
       smokey_reject,
       linda_00_output$output$Smokey$reject
@@ -93,29 +93,29 @@ describe("linda", {
     # Some aspects of the results should be very similar regardless of the
     # difference in df estimation.
     expect_equal(
-      result$differential_abundance$Smokey$BaseMean,
+      result$differential_abundance$Smokey$base_mean,
       linda_00_output$output$Smokey$baseMean,
       tolerance = 1e-5
     )
     expect_equal(
-      result$differential_abundance$Smokey$LogFoldChange,
+      result$differential_abundance$Smokey$log_fold_change,
       linda_00_output$output$Smokey$log2FoldChange,
       tolerance = 1e-5
     )
     expect_equal(
-      result$differential_abundance$Smokey$LogFoldChangeStandardError,
+      result$differential_abundance$Smokey$log_fold_change_standard_error,
       linda_00_output$output$Smokey$lfcSE,
       tolerance = 1e-5
     )
     expect_equal(
-      result$differential_abundance$Smokey$Statistic,
+      result$differential_abundance$Smokey$statistic,
       linda_00_output$output$Smokey$stat,
       tolerance = 1e-5
     )
 
     # p-values will be less similar, though still pretty similar!
     expect_equal(
-      result$differential_abundance$Smokey$PValue,
+      result$differential_abundance$Smokey$p_value,
       linda_00_output$output$Smokey$pvalue,
       tolerance = 1e-3
     )
@@ -123,7 +123,7 @@ describe("linda", {
     # The adjusted p-values are a bit further apart, because of the df estimation
     # used in lmerTest.
     expect_equal(
-      result$differential_abundance$Smokey$AdjustedPValue,
+      result$differential_abundance$Smokey$adjusted_p_value,
       linda_00_output$output$Smokey$padj,
       tolerance = 1e-2
     )
@@ -131,7 +131,7 @@ describe("linda", {
     # Sexmale output (same tests as for Smokey)
 
     # Whether to reject or not sure be the same
-    sexmale_reject <- result$differential_abundance$Sexmale$AdjustedPValue <= alpha_cutoff
+    sexmale_reject <- result$differential_abundance$Sexmale$adjusted_p_value <= alpha_cutoff
     expect_equal(
       sexmale_reject,
       linda_00_output$output$Sexmale$reject
@@ -140,29 +140,29 @@ describe("linda", {
     # Some aspects of the results should be very similar regardless of the
     # difference in df estimation.
     expect_equal(
-      result$differential_abundance$Sexmale$BaseMean,
+      result$differential_abundance$Sexmale$base_mean,
       linda_00_output$output$Sexmale$baseMean,
       tolerance = 1e-5
     )
     expect_equal(
-      result$differential_abundance$Sexmale$LogFoldChange,
+      result$differential_abundance$Sexmale$log_fold_change,
       linda_00_output$output$Sexmale$log2FoldChange,
       tolerance = 1e-5
     )
     expect_equal(
-      result$differential_abundance$Sexmale$LogFoldChangeStandardError,
+      result$differential_abundance$Sexmale$log_fold_change_standard_error,
       linda_00_output$output$Sexmale$lfcSE,
       tolerance = 1e-5
     )
     expect_equal(
-      result$differential_abundance$Sexmale$Statistic,
+      result$differential_abundance$Sexmale$statistic,
       linda_00_output$output$Sexmale$stat,
       tolerance = 1e-5
     )
 
     # p-values will be less similar, though still pretty similar!
     expect_equal(
-      result$differential_abundance$Sexmale$PValue,
+      result$differential_abundance$Sexmale$p_value,
       linda_00_output$output$Sexmale$pvalue,
       tolerance = 1e-3
     )
@@ -170,7 +170,7 @@ describe("linda", {
     # The adjusted p-values are a bit further apart, because of the df estimation
     # used in lmerTest.
     expect_equal(
-      result$differential_abundance$Sexmale$AdjustedPValue,
+      result$differential_abundance$Sexmale$adjusted_p_value,
       linda_00_output$output$Sexmale$padj,
       tolerance = 1e-2
     )

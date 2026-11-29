@@ -27,6 +27,9 @@ permitted in user-facing string literals when explicitly required, or in citatio
   words (`sample_count`, not `nsamples`; `feature_count`, not `nfeat`).
   Abbreviations are acceptable only in test code, local variables, or other
   code that never crosses the package boundary.
+- Every name the package creates for users uses snake_case, with no
+  exceptions: functions, arguments, fields, data frame columns, and generated
+  labels such as matrix dimension names (`pc1`, not `PC1`).
 - Prefer clear, explicit code over clever abstractions.
 - Prefer simple solutions that make the intended behavior obvious.
 - Do not introduce abstractions until they solve a real, demonstrated problem.

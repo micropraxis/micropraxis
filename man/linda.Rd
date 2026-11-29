@@ -35,13 +35,13 @@ log2 units. It is named by term, such as \code{"doseLow"} for level \code{Low}
 of a \code{dose} factor. CLR values are relative to each sample's geometric
 mean, which shifts every feature's estimate for a term by a common
 amount. LinDA estimates that shift as the mode of the term's estimates
-across features and has subtracted it from \code{LogFoldChange}.}
+across features and has subtracted it from \code{log_fold_change}.}
 \item{\code{differential_abundance}}{A list of data frames, one per model
 term other than the intercept, named by term. Each has one row per
 feature, with the feature IDs as row names, and the numeric columns
-\code{BaseMean}, \code{LogFoldChange}, \code{LogFoldChangeStandardError},
-\code{Statistic}, \code{PValue}, \code{AdjustedPValue}, and \code{DegreesOfFreedom}. Fold
-changes and their standard errors are in log2 units.}
+\code{base_mean}, \code{log_fold_change}, \code{log_fold_change_standard_error},
+\code{statistic}, \code{p_value}, \code{adjusted_p_value}, and \code{degrees_of_freedom}.
+Fold changes and their standard errors are in log2 units.}
 \item{\code{fit_diagnostics}}{A list describing the model fits, with
 \code{model_type} (\code{"linear fixed-effects model"} or \code{"linear mixed-effects model"}) and \code{feature_count} (the number of features
 fit). For mixed-effects models it also has \code{singular_count} and
@@ -58,8 +58,9 @@ Linear (Lin) model for differential abundance (DA) analysis
 \details{
 LinDA accepts CLR data transformed using any valid logarithm base.
 The input is converted to base 2 before fitting, so results do not depend on
-the base used by \code{\link[=clr]{clr()}}. \code{LogFoldChange}, \code{LogFoldChangeStandardError}, and
-the \code{compositional_bias} estimates are in log2 units.
+the base used by \code{\link[=clr]{clr()}}. \code{log_fold_change},
+\code{log_fold_change_standard_error}, and the \code{compositional_bias} estimates are
+in log2 units.
 }
 \section{Validation}{
  LinDA's false discovery rate control is shown in Zhou et

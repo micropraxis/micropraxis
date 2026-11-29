@@ -14,8 +14,8 @@
 \item{...}{Any additional arguments to this function are ignored.}
 }
 \value{
-A data frame with a \code{Sample} column followed by one column per
-principal component (\code{PC1}, \code{PC2}, ...).
+A data frame with a \code{sample} column followed by one column per
+principal component (\code{pc1}, \code{pc2}, ...).
 }
 \description{
 Returns the principal component scores as a data frame with one row per

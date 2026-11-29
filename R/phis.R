@@ -29,8 +29,8 @@
 #'       features, with one row and one column per feature and the feature IDs
 #'       as row and column names.}
 #'     \item{`false_discovery_rates`}{A data frame with one row per cutoff, in
-#'       the order of `cutoffs`, and the numeric columns `Cutoff` (the cutoff
-#'       value) and `FalseDiscoveryRate` (its estimated false discovery
+#'       the order of `cutoffs`, and the numeric columns `cutoff` (the cutoff
+#'       value) and `false_discovery_rate` (its estimated false discovery
 #'       rate).}
 #'     \item{`cutoff`}{The cutoff just before the first one whose false
 #'       discovery rate is at least `target_false_discovery_rate`, a single
@@ -84,7 +84,7 @@ phis.micropraxis_dataset <- function(
   validate_phis_cutoffs(cutoffs)
 
   # Names carry no meaning, so drop them (as.double() does) so they cannot
-  # reach the result or provenance. Integer input becomes double so the Cutoff
+  # reach the result or provenance. Integer input becomes double so the cutoff
   # column is always double.
   cutoffs <- as.double(cutoffs)
 
@@ -234,8 +234,8 @@ estimate_phis_no_replicates <- function(
   result$cutoff <- cutoff
 
   result$false_discovery_rates <- data.frame(
-    Cutoff = cutoffs,
-    FalseDiscoveryRate = result$false_discovery_rates,
+    cutoff = cutoffs,
+    false_discovery_rate = result$false_discovery_rates,
     row.names = NULL
   )
 

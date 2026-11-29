@@ -103,8 +103,8 @@ hello$cutoff
 
 ```{r}
 hello$false_discovery_rates |>
-  mutate(FalseDiscoveryRate = pmin(FalseDiscoveryRate, 1)) |>
-  ggplot(aes(x = Cutoff, y = FalseDiscoveryRate)) +
+  mutate(false_discovery_rate = pmin(false_discovery_rate, 1)) |>
+  ggplot(aes(x = cutoff, y = false_discovery_rate)) +
   geom_path() +
   xlab(expression(phi[s])) +
   ylab("False Discovery Rate")
