@@ -1,10 +1,10 @@
 # SPDX-License-Identifier: GPL-3.0
 # SPDX-FileCopyrightText: 2026 micropraxis authors
 
-new_pca <- function(values, proportion_explained, provenance) {
+new_pca <- function(sample_scores, proportion_explained, provenance) {
   new_micropraxis_object(
     list(
-      values = values,
+      sample_scores = sample_scores,
       proportion_explained = proportion_explained
     ),
     class = "micropraxis_pca",
@@ -15,13 +15,13 @@ new_pca <- function(values, proportion_explained, provenance) {
 # Shared invariant checks for all pca objects. stop_fn controls which error
 # class is thrown.
 check_pca_fields <- function(x, stop_fn) {
-  values <- x$values
+  sample_scores <- x$sample_scores
   proportion_explained <- x$proportion_explained
 
   # Type checks --------------------------------------------------------------
 
-  if (!is.matrix(values) || !is.numeric(values)) {
-    stop_fn("values must be a numeric matrix")
+  if (!is.matrix(sample_scores) || !is.numeric(sample_scores)) {
+    stop_fn("sample_scores must be a numeric matrix")
   }
 
   if (!is.numeric(proportion_explained) || anyNA(proportion_explained)) {
@@ -42,12 +42,15 @@ check_pca_fields <- function(x, stop_fn) {
 
   # Cross-field consistency checks -------------------------------------------
 
-  if (length(proportion_explained) != ncol(values)) {
-    stop_fn("length of proportion_explained must equal ncol(values)")
+  if (length(proportion_explained) != ncol(sample_scores)) {
+    stop_fn("length of proportion_explained must equal ncol(sample_scores)")
   }
 
-  if (!identical(names(proportion_explained), colnames(values))) {
-    stop_fn("names(proportion_explained) must be identical to colnames(values)")
+  if (!identical(names(proportion_explained), colnames(sample_scores))) {
+    stop_fn(paste(
+      "names(proportion_explained) must be identical to",
+      "colnames(sample_scores)"
+    ))
   }
 
   x
@@ -81,8 +84,8 @@ audit_pca <- function(x) {
 as.data.frame.micropraxis_pca <- function(x, row.names = NULL, ...) {
   check_object_version(x, call = "as.data.frame")
   result <- data.frame(
-    sample_id = rownames(x$values),
-    x$values,
+    sample_id = rownames(x$sample_scores),
+    x$sample_scores,
     check.names = FALSE
   )
   rownames(result) <- row.names
@@ -112,9 +115,9 @@ as.data.frame.micropraxis_pca <- function(x, row.names = NULL, ...) {
 #' @return A `micropraxis_pca` object (see [micropraxis_classes]), a list with
 #'   these fields:
 #'   \describe{
-#'     \item{`values`}{A numeric matrix of principal component scores, with one
-#'       row per sample and one column per component. Row names are the sample
-#'       IDs and column names `pc1`, `pc2`, and so on.}
+#'     \item{`sample_scores`}{A numeric matrix of principal component scores,
+#'       with one row per sample and one column per component. Row names are
+#'       the sample IDs and column names `pc1`, `pc2`, and so on.}
 #'     \item{`proportion_explained`}{A named numeric vector of the proportion
 #'       of variance explained by each component, as described above.}
 #'   }
@@ -176,7 +179,7 @@ assemble_pca <- function(x, main_pc_scores, proportion_explained, call) {
   assert_variance_present(proportion_explained)
 
   new_pca(
-    values = main_pc_scores,
+    sample_scores = main_pc_scores,
     proportion_explained = proportion_explained,
     provenance = provenance(x) |>
       append_step(step = "pca", arguments = list(), call = call)

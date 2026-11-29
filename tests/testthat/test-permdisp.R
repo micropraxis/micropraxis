@@ -191,7 +191,7 @@ describe("permdisp", {
       expect_named(
         object = unclass(result),
         expected = c(
-          "ordination",
+          "sample_scores",
           "centroids",
           "group_distances",
           "f_value",
@@ -255,7 +255,7 @@ describe("permdisp", {
         )
       )
 
-      expect_equal(object = ncol(result$ordination), expected = 3)
+      expect_equal(object = ncol(result$sample_scores), expected = 3)
       expect_equal(object = ncol(result$centroids), expected = 3)
     })
 

@@ -92,12 +92,12 @@ Finally, you may want to take a look at the ordination along with the centroids.
 
 ```{r}
 ordination_data <- data.frame(
-  Sample = rownames(y$ordination),
+  Sample = rownames(y$sample_scores),
 
-  pc1 = y$ordination[, "pc1"],
-  pc2 = y$ordination[, "pc2"],
+  pc1 = y$sample_scores[, "pc1"],
+  pc2 = y$sample_scores[, "pc2"],
 
-  row.names = rownames(y$ordination)
+  row.names = rownames(y$sample_scores)
 )
 
 ordination_data <- merge(ordination_data, x$sample_data, by = "row.names")

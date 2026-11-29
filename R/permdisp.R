@@ -3,7 +3,7 @@
 
 # Internal `permdisp` object constructor. Does no validation.
 new_permdisp <- function(
-  ordination,
+  sample_scores,
   centroids,
   group_distances,
   f_value,
@@ -13,7 +13,7 @@ new_permdisp <- function(
 ) {
   new_micropraxis_object(
     list(
-      ordination = ordination,
+      sample_scores = sample_scores,
       centroids = centroids,
       group_distances = group_distances,
       f_value = f_value,
@@ -46,12 +46,13 @@ new_permdisp <- function(
 #' @return A `micropraxis_permdisp` object (see [micropraxis_classes]), a list
 #'   with these fields:
 #'   \describe{
-#'     \item{`ordination`}{A numeric matrix of the principal coordinates of the
-#'       samples, with one row per sample and one column per kept axis. Row
-#'       names are the sample IDs and column names `pc1`, `pc2`, and so on.}
+#'     \item{`sample_scores`}{A numeric matrix of the principal coordinates of
+#'       the samples, with one row per sample and one column per kept axis.
+#'       Row names are the sample IDs and column names `pc1`, `pc2`, and so
+#'       on.}
 #'     \item{`centroids`}{A numeric matrix of the centroid of each group in
 #'       the ordination, with one row per level of `grouping_variable`, named
-#'       by level, and the same columns as `ordination`.}
+#'       by level, and the same columns as `sample_scores`.}
 #'     \item{`group_distances`}{A data frame with one row per sample and the
 #'       columns `group` (character, the sample's level of
 #'       `grouping_variable`), `sample_id` (character, the sample ID), and
@@ -200,7 +201,7 @@ permdisp.micropraxis_dataset <- function(
 
   new_permdisp(
     # TODO: assert that all the dimensions are the same
-    ordination = points |> `colnames<-`(dimension_names),
+    sample_scores = points |> `colnames<-`(dimension_names),
     centroids = centroids |> `colnames<-`(dimension_names),
     group_distances = group_distances_table,
     f_value = f_value,

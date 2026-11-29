@@ -21,10 +21,10 @@ describe("PCA", {
 
     # Every list element is a public field, so changing these names is a
     # versioned change and must be deliberate.
-    it("has exactly the fields values and proportion_explained", {
+    it("has exactly the fields sample_scores and proportion_explained", {
       expect_named(
         object = unclass(pca(x)),
-        expected = c("values", "proportion_explained")
+        expected = c("sample_scores", "proportion_explained")
       )
     })
   })
@@ -68,7 +68,7 @@ describe("PCA proportion of variance explained", {
     it("has one entry per PC, named like the score columns", {
       expect_equal(
         object = names(result$proportion_explained),
-        expected = colnames(result$values)
+        expected = colnames(result$sample_scores)
       )
     })
 
@@ -119,14 +119,14 @@ describe("PCA proportion of variance explained", {
 })
 
 describe("PCA object invariants", {
-  values <- matrix(
+  sample_scores <- matrix(
     c(1, -1, 0.5, -0.5),
     nrow = 2,
     dimnames = list(c("s1", "s2"), c("pc1", "pc2"))
   )
   make_pca <- function(proportion_explained) {
     new_pca(
-      values = values,
+      sample_scores = sample_scores,
       proportion_explained = proportion_explained,
       provenance = new_provenance()
     )
@@ -170,7 +170,7 @@ describe("PCA object invariants", {
 })
 
 describe("as.data.frame for PCA results", {
-  values <- matrix(
+  sample_scores <- matrix(
     c(1, -1, 0.5, -0.5),
     nrow = 2,
     dimnames = list(c("s1", "s2"), c("pc1", "pc2"))
@@ -178,7 +178,7 @@ describe("as.data.frame for PCA results", {
 
   describe("for a PCA result", {
     x <- new_pca(
-      values = values,
+      sample_scores = sample_scores,
       proportion_explained = c(pc1 = 0.8, pc2 = 0.2),
       provenance = new_provenance()
     )
@@ -209,6 +209,6 @@ describe("as.data.frame for PCA results", {
     scores <- as.matrix(df[, -1, drop = FALSE])
     rownames(scores) <- df$sample_id
 
-    expect_identical(object = scores, expected = result$values)
+    expect_identical(object = scores, expected = result$sample_scores)
   })
 })
