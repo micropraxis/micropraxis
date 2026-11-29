@@ -10,8 +10,8 @@ divnet_community_estimates(
   x,
   covariates,
   base_feature_index,
-  em_iterations,
-  mc_iterations,
+  expectation_maximization_iterations,
+  monte_carlo_iterations,
   step_size,
   zero_replacement_value,
   bootstrap_count
@@ -21,8 +21,8 @@ divnet_community_estimates(
   x,
   covariates,
   base_feature_index,
-  em_iterations,
-  mc_iterations,
+  expectation_maximization_iterations,
+  monte_carlo_iterations,
   step_size,
   zero_replacement_value,
   bootstrap_count
@@ -32,8 +32,8 @@ divnet_community_estimates(
   x,
   covariates,
   base_feature_index,
-  em_iterations,
-  mc_iterations,
+  expectation_maximization_iterations,
+  monte_carlo_iterations,
   step_size,
   zero_replacement_value,
   bootstrap_count
@@ -48,13 +48,13 @@ as \code{~ BodySite}. Variables are taken from the sample data of \code{x}.}
 \item{base_feature_index}{The index of the feature to use as the base for
 the ALR transformation}
 
-\item{em_iterations}{The number of Expectation-Maximization iterations to
+\item{expectation_maximization_iterations}{The number of
+Expectation-Maximization iterations to perform. The first half are
+discarded as burn-in. Must be an even whole number of at least 2.}
+
+\item{monte_carlo_iterations}{The number of Monte Carlo iterations to
 perform. The first half are discarded as burn-in. Must be an even whole
 number of at least 2.}
-
-\item{mc_iterations}{The number of Monte Carlo iterations to perform. The
-first half are discarded as burn-in. Must be an even whole number of at
-least 2.}
 
 \item{step_size}{The step size to use for the Monte Carlo iterations.}
 

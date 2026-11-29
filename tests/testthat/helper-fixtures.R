@@ -62,8 +62,8 @@ test_divnet_community_estimates <- function(x, covariates) {
     x,
     covariates = covariates,
     base_feature_index = 1,
-    em_iterations = 4,
-    mc_iterations = 4,
+    expectation_maximization_iterations = 4,
+    monte_carlo_iterations = 4,
     step_size = 0.01,
     zero_replacement_value = 0.5,
     bootstrap_count = 2

@@ -30,8 +30,8 @@ describe("sample_count getters", {
       x,
       covariates = ~group,
       base_feature_index = 1,
-      em_iterations = 4,
-      mc_iterations = 50,
+      expectation_maximization_iterations = 4,
+      monte_carlo_iterations = 50,
       step_size = 0.01,
       zero_replacement_value = 0.5,
       bootstrap_count = 2

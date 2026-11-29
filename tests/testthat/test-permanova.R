@@ -14,8 +14,8 @@ describe("permanova", {
       example_dataset,
       covariates = ~BodySite,
       base_feature_index = 1,
-      em_iterations = 10,
-      mc_iterations = 10,
+      expectation_maximization_iterations = 10,
+      monte_carlo_iterations = 10,
       step_size = 0.01,
       zero_replacement_value = 0.5,
       bootstrap_count = 2

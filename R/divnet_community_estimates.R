@@ -11,13 +11,13 @@
 #' @param base_feature_index The index of the feature to use as the base for
 #' the ALR transformation
 #'
-#' @param em_iterations The number of Expectation-Maximization iterations to
+#' @param expectation_maximization_iterations The number of
+#' Expectation-Maximization iterations to perform. The first half are
+#' discarded as burn-in. Must be an even whole number of at least 2.
+#'
+#' @param monte_carlo_iterations The number of Monte Carlo iterations to
 #' perform. The first half are discarded as burn-in. Must be an even whole
 #' number of at least 2.
-#'
-#' @param mc_iterations The number of Monte Carlo iterations to perform. The
-#' first half are discarded as burn-in. Must be an even whole number of at
-#' least 2.
 #'
 #' @param step_size The step size to use for the Monte Carlo iterations.
 #'
@@ -60,8 +60,8 @@ divnet_community_estimates <- function(
   x,
   covariates,
   base_feature_index,
-  em_iterations,
-  mc_iterations,
+  expectation_maximization_iterations,
+  monte_carlo_iterations,
   step_size,
   zero_replacement_value,
   bootstrap_count
@@ -75,8 +75,8 @@ divnet_community_estimates.default <- function(
   x,
   covariates,
   base_feature_index,
-  em_iterations,
-  mc_iterations,
+  expectation_maximization_iterations,
+  monte_carlo_iterations,
   step_size,
   zero_replacement_value,
   bootstrap_count
@@ -94,8 +94,8 @@ divnet_community_estimates.micropraxis_dataset <- function(
   x,
   covariates,
   base_feature_index,
-  em_iterations,
-  mc_iterations,
+  expectation_maximization_iterations,
+  monte_carlo_iterations,
   step_size,
   zero_replacement_value,
   bootstrap_count
@@ -113,13 +113,19 @@ divnet_community_estimates.micropraxis_dataset <- function(
     call = "divnet_community_estimates"
   )
 
-  assert_even_iteration_count(em_iterations, argument = "em_iterations")
-  assert_even_iteration_count(mc_iterations, argument = "mc_iterations")
+  assert_even_iteration_count(
+    expectation_maximization_iterations,
+    argument = "expectation_maximization_iterations"
+  )
+  assert_even_iteration_count(
+    monte_carlo_iterations,
+    argument = "monte_carlo_iterations"
+  )
 
   # The fit requires burn-in to be exactly half of the iterations, so it is
   # derived here rather than exposed as an argument.
-  em_burn <- em_iterations %/% 2
-  mc_burn <- mc_iterations %/% 2
+  em_burn <- expectation_maximization_iterations %/% 2
+  mc_burn <- monte_carlo_iterations %/% 2
 
   covariate_matrix <- formula_to_covariate_matrix(covariates, x)
 
@@ -129,10 +135,10 @@ divnet_community_estimates.micropraxis_dataset <- function(
     counts = counts,
     covariates = covariate_matrix,
     base_taxa_index = base_feature_index,
-    em_iterations = em_iterations,
+    em_iterations = expectation_maximization_iterations,
     em_burn = em_burn,
     step_size = step_size,
-    mc_iterations = mc_iterations,
+    mc_iterations = monte_carlo_iterations,
     mc_burn = mc_burn,
     zero_replacement_value = zero_replacement_value
   )
@@ -156,10 +162,10 @@ divnet_community_estimates.micropraxis_dataset <- function(
           counts = counts,
           base_taxa_index = base_feature_index,
           covariates = covariate_matrix,
-          em_iterations = em_iterations,
+          em_iterations = expectation_maximization_iterations,
           em_burn = em_burn,
           step_size = step_size,
-          mc_iterations = mc_iterations,
+          mc_iterations = monte_carlo_iterations,
           mc_burn = mc_burn,
           zero_replacement_value = zero_replacement_value
         )
@@ -177,8 +183,8 @@ divnet_community_estimates.micropraxis_dataset <- function(
       arguments = list(
         covariates = covariates,
         base_feature_index = base_feature_index,
-        em_iterations = em_iterations,
-        mc_iterations = mc_iterations,
+        expectation_maximization_iterations = expectation_maximization_iterations,
+        monte_carlo_iterations = monte_carlo_iterations,
         step_size = step_size,
         zero_replacement_value = zero_replacement_value,
         bootstrap_count = bootstrap_count

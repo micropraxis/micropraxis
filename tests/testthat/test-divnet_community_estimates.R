@@ -10,8 +10,8 @@ run_divnet_community_estimates <- function(x, covariates) {
     x,
     covariates,
     base_feature_index = 1,
-    em_iterations = 6,
-    mc_iterations = 500,
+    expectation_maximization_iterations = 6,
+    monte_carlo_iterations = 500,
     step_size = 0.01,
     zero_replacement_value = 0.5,
     bootstrap_count = 5
@@ -91,8 +91,8 @@ test_that("divnet_community_estimates extends the source dataset provenance chai
       x,
       covariates = ~group,
       base_feature_index = 1,
-      em_iterations = 6,
-      mc_iterations = 500,
+      expectation_maximization_iterations = 6,
+      monte_carlo_iterations = 500,
       step_size = 0.01,
       zero_replacement_value = 0.5,
       bootstrap_count = 5
@@ -106,8 +106,8 @@ test_that("divnet_community_estimates extends the source dataset provenance chai
     arguments = list(
       covariates = ~group,
       base_feature_index = 1,
-      em_iterations = 6,
-      mc_iterations = 500,
+      expectation_maximization_iterations = 6,
+      monte_carlo_iterations = 500,
       step_size = 0.01,
       zero_replacement_value = 0.5,
       bootstrap_count = 5
@@ -179,36 +179,36 @@ describe("covariates validation", {
 # Burn-in is derived as half of each iteration count, so the counts must split
 # evenly.
 describe("iteration count validation", {
-  it("rejects an odd em_iterations", {
+  it("rejects an odd expectation_maximization_iterations", {
     expect_error(
       divnet_community_estimates(
         basic_divnet_start_data(),
         covariates = ~group,
         base_feature_index = 1,
-        em_iterations = 5,
-        mc_iterations = 500,
+        expectation_maximization_iterations = 5,
+        monte_carlo_iterations = 500,
         step_size = 0.01,
         zero_replacement_value = 0.5,
         bootstrap_count = 5
       ),
-      regexp = "`em_iterations` must be an even whole number",
+      regexp = "`expectation_maximization_iterations` must be an even",
       class = "micropraxis_assertion_error"
     )
   })
 
-  it("rejects an odd mc_iterations", {
+  it("rejects an odd monte_carlo_iterations", {
     expect_error(
       divnet_community_estimates(
         basic_divnet_start_data(),
         covariates = ~group,
         base_feature_index = 1,
-        em_iterations = 6,
-        mc_iterations = 501,
+        expectation_maximization_iterations = 6,
+        monte_carlo_iterations = 501,
         step_size = 0.01,
         zero_replacement_value = 0.5,
         bootstrap_count = 5
       ),
-      regexp = "`mc_iterations` must be an even whole number",
+      regexp = "`monte_carlo_iterations` must be an even whole number",
       class = "micropraxis_assertion_error"
     )
   })
@@ -219,13 +219,13 @@ describe("iteration count validation", {
         basic_divnet_start_data(),
         covariates = ~group,
         base_feature_index = 1,
-        em_iterations = 0,
-        mc_iterations = 500,
+        expectation_maximization_iterations = 0,
+        monte_carlo_iterations = 500,
         step_size = 0.01,
         zero_replacement_value = 0.5,
         bootstrap_count = 5
       ),
-      regexp = "`em_iterations` must be an even whole number",
+      regexp = "`expectation_maximization_iterations` must be an even",
       class = "micropraxis_assertion_error"
     )
   })
