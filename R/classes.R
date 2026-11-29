@@ -60,12 +60,19 @@
 #' `micropraxis`. See [micropraxis_conditions].
 #'
 #' @name micropraxis_classes
-#' @aliases micropraxis_dataset micropraxis_community_estimates
-#'   micropraxis_divnet_community_estimates micropraxis_alpha
-#'   micropraxis_quantified_alpha micropraxis_dissimilarity
-#'   micropraxis_quantified_dissimilarity micropraxis_pca micropraxis_permanova
-#'   micropraxis_permdisp micropraxis_linda micropraxis_proportionality
-#'   micropraxis_provenance
+#' @aliases micropraxis_dataset
+#' @aliases micropraxis_community_estimates
+#' @aliases micropraxis_divnet_community_estimates
+#' @aliases micropraxis_alpha
+#' @aliases micropraxis_quantified_alpha
+#' @aliases micropraxis_dissimilarity
+#' @aliases micropraxis_quantified_dissimilarity
+#' @aliases micropraxis_pca
+#' @aliases micropraxis_permanova
+#' @aliases micropraxis_permdisp
+#' @aliases micropraxis_linda
+#' @aliases micropraxis_proportionality
+#' @aliases micropraxis_provenance
 #' @keywords classes
 NULL
 

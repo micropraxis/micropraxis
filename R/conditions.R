@@ -50,10 +50,14 @@
 #' )
 #'
 #' @name micropraxis_conditions
-#' @aliases micropraxis_error micropraxis_assertion_error
-#'   micropraxis_state_error micropraxis_version_error
-#'   micropraxis_dispatch_error
-#'   micropraxis_internal_error micropraxis_warning micropraxis_message
+#' @aliases micropraxis_error
+#' @aliases micropraxis_assertion_error
+#' @aliases micropraxis_state_error
+#' @aliases micropraxis_version_error
+#' @aliases micropraxis_dispatch_error
+#' @aliases micropraxis_internal_error
+#' @aliases micropraxis_warning
+#' @aliases micropraxis_message
 #' @keywords classes
 NULL
 
