@@ -6,17 +6,21 @@
 \alias{winsorize.micropraxis_dataset}
 \title{Apply Winsorization to the data}
 \usage{
-winsorize(x, outlier_percentage)
+winsorize(x, outlier_proportion)
 
-\method{winsorize}{default}(x, outlier_percentage)
+\method{winsorize}{default}(x, outlier_proportion)
 
-\method{winsorize}{micropraxis_dataset}(x, outlier_percentage)
+\method{winsorize}{micropraxis_dataset}(x, outlier_proportion)
 }
 \arguments{
 \item{x}{An object}
 
-\item{outlier_percentage}{The expected percentage of outliers. These outliers
-will be winsorized.  For reference, the default used in LinDA is 0.03.}
+\item{outlier_proportion}{The expected proportion of outliers, between 0 and
+\enumerate{
+\item Values above the \code{1 - outlier_proportion} quantile of
+each feature will be winsorized. For reference, the default used in LinDA is
+0.03.
+}}
 }
 \description{
 This procedure may introduce zeros into a count table that previously had

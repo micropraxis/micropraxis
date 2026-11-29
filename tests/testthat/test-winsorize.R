@@ -7,17 +7,17 @@ describe("checking data and state conditions", {
     x <- test_dataset_clr()
 
     expect_error(
-      winsorize(x, outlier_percentage = 0.03),
+      winsorize(x, outlier_proportion = 0.03),
       class = "micropraxis_state_error"
     )
   })
 
   it("throws if data is already winsorized", {
     x <- micropraxis(counts = test_counts()) |>
-      winsorize(outlier_percentage = 0.03)
+      winsorize(outlier_proportion = 0.03)
 
     expect_error(
-      winsorize(x, outlier_percentage = 0.03),
+      winsorize(x, outlier_proportion = 0.03),
       class = "micropraxis_state_error"
     )
   })
@@ -27,7 +27,7 @@ describe("checking data and state conditions", {
       replace_zeros_pseudocount(value = 0.5)
 
     expect_error(
-      winsorize(x, outlier_percentage = 0.03),
+      winsorize(x, outlier_proportion = 0.03),
       class = "micropraxis_state_error"
     )
   })
@@ -38,13 +38,13 @@ describe("provenance tracking", {
     x <- micropraxis(counts = test_counts())
     expect_length(provenance(x), 1)
 
-    x <- x |> winsorize(outlier_percentage = 0.03)
+    x <- x |> winsorize(outlier_proportion = 0.03)
 
     expect_length(provenance(x), 2)
     expect_provenance_step(
       x,
       step = "winsorize",
-      arguments = list(outlier_percentage = 0.03)
+      arguments = list(outlier_proportion = 0.03)
     )
   })
 })
@@ -61,7 +61,7 @@ describe("working with LinDA", {
         counts = t(linda_00_input$otus)[, 1:20],
         sample_data = linda_00_input$metadata
       ) |>
-        winsorize(outlier_percentage = 0.03) |>
+        winsorize(outlier_proportion = 0.03) |>
         replace_zeros_linda() |>
         clr(base = 2) |>
         linda(
@@ -82,7 +82,7 @@ describe("s3 method", {
       test_divnet_community_estimates(~group)
 
     expect_error(
-      winsorize(x, outlier_percentage = 0.03),
+      winsorize(x, outlier_proportion = 0.03),
       class = "micropraxis_dispatch_error"
     )
   })

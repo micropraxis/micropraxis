@@ -50,16 +50,18 @@ winsorize_proportions <- function(proportions, winsorization_quantile) {
 #'
 #' @param x An object
 #'
-#' @param outlier_percentage The expected percentage of outliers. These outliers
-#' will be winsorized.  For reference, the default used in LinDA is 0.03.
+#' @param outlier_proportion The expected proportion of outliers, between 0 and
+#' 1. Values above the `1 - outlier_proportion` quantile of
+#' each feature will be winsorized. For reference, the default used in LinDA is
+#' 0.03.
 #'
 #' @export
 #'
-winsorize <- function(x, outlier_percentage) UseMethod("winsorize")
+winsorize <- function(x, outlier_proportion) UseMethod("winsorize")
 
 #' @rdname winsorize
 #' @export
-winsorize.default <- function(x, outlier_percentage) {
+winsorize.default <- function(x, outlier_proportion) {
   stop_dispatch(
     generic = "winsorize",
     actual_class = class(x),
@@ -69,7 +71,7 @@ winsorize.default <- function(x, outlier_percentage) {
 
 #' @rdname winsorize
 #' @export
-winsorize.micropraxis_dataset <- function(x, outlier_percentage) {
+winsorize.micropraxis_dataset <- function(x, outlier_proportion) {
   validate_dataset(x)
 
   assert_data_type(x, allowed = c("counts", "proportions"), call = "winsorize")
@@ -80,14 +82,14 @@ winsorize.micropraxis_dataset <- function(x, outlier_percentage) {
 
   refute_user_replaced_zeros(state, "winsorize")
 
-  # TODO: check the outlier_percentage argument
+  # TODO: check the outlier_proportion argument
 
   # TODO: check if counts or proportions. For now, pretend all are counts.
   y <- winsorize_counts(
     # Internal count table for datasets is samples X features. So it must be
     # transposed.
     counts = t(x$counts),
-    winsorization_quantile = 1 - outlier_percentage
+    winsorization_quantile = 1 - outlier_proportion
   )
 
   x$counts <- t(y)
@@ -98,7 +100,7 @@ winsorize.micropraxis_dataset <- function(x, outlier_percentage) {
   x <- add_step(
     x,
     step = "winsorize",
-    arguments = list(outlier_percentage = outlier_percentage),
+    arguments = list(outlier_proportion = outlier_proportion),
     call = match.call()
   )
 
