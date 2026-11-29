@@ -61,4 +61,30 @@ describe("permanova", {
       expected = c("f_value", "f_value_null_distribution", "p_value")
     )
   })
+
+  # permanova used to build its metadata table with its own "Sample" column of
+  # sample IDs, which a grouping variable of that name was grouped on instead.
+  it("groups by a grouping variable named Sample", {
+    sample_data <- example_dataset$sample_data
+    sample_data$Sample <- sample_data$BodySite
+    x <- micropraxis(
+      counts = example_dataset$counts,
+      sample_data = sample_data
+    ) |>
+      replace_zeros_pseudocount(0.5) |>
+      clr(base = exp(1))
+
+    by_sample <- permanova(
+      x,
+      grouping_variable = "Sample",
+      permutation_count = 3
+    )
+    by_body_site <- permanova(
+      x,
+      grouping_variable = "BodySite",
+      permutation_count = 3
+    )
+
+    expect_equal(object = by_sample$f_value, expected = by_body_site$f_value)
+  })
 })

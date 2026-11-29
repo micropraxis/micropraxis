@@ -85,13 +85,11 @@ permanova.micropraxis_dataset <- function(
 
   assert_data_type(x, allowed = "clr", call = "permanova")
 
-  # Make a tiny metadata table that we will use for the permanova
-  metadata <- data.frame(
-    Sample = rownames(x$sample_data),
-    # TODO: assert that the grouping variable is present
-    Variable = x$sample_data[, grouping_variable, drop = FALSE],
-    row.names = rownames(x$sample_data)
-  )
+  # Make a tiny metadata table that we will use for the permanova. It holds only
+  # the grouping variable, keyed by the sample ID row names, so no column of our
+  # own can share a name with it and be grouped on instead.
+  # TODO: assert that the grouping variable is present
+  metadata <- x$sample_data[, grouping_variable, drop = FALSE]
 
   sample_distances <- stats::dist(x$counts, method = "euclidean")
 
