@@ -40,8 +40,12 @@ replace_zeros_bayesian_multiplicative.default <- function(x) {
 replace_zeros_bayesian_multiplicative.micropraxis_dataset <- function(x) {
   validate_dataset(x)
 
-  assert_data_type(x, allowed = "counts", call = "replace_zeros_pseudocount")
-  assert_zeros_present(x, call = "replace_zeros_pseudocount")
+  assert_data_type(
+    x,
+    allowed = "counts",
+    call = "replace_zeros_bayesian_multiplicative"
+  )
+  assert_zeros_present(x, call = "replace_zeros_bayesian_multiplicative")
 
   x$counts <- cmultRepl_gbm(x$counts)
 
