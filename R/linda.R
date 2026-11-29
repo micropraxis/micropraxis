@@ -542,7 +542,7 @@ as.data.frame.micropraxis_linda <- function(x, row.names = NULL, ...) {
   tables <- lapply(terms, function(term) {
     dat <- x$differential_abundance[[term]]
 
-    dat$feature <- rownames(dat)
+    dat$feature_id <- rownames(dat)
 
     dat$term <- term
     dat
@@ -552,10 +552,10 @@ as.data.frame.micropraxis_linda <- function(x, row.names = NULL, ...) {
   rownames(result) <- row.names
 
   # We control the colnames of the output, so this should never trigger
-  if (any(c("feature", "term") %in% col.names)) {
-    stop_internal("feature and term are already column names in the output")
+  if (any(c("feature_id", "term") %in% col.names)) {
+    stop_internal("feature_id and term are already column names in the output")
   }
 
-  # Reorder so the feature and term are on the left
-  result[, c("feature", "term", col.names)]
+  # Reorder so the feature_id and term are on the left
+  result[, c("feature_id", "term", col.names)]
 }

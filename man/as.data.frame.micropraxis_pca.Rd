@@ -14,7 +14,7 @@
 \item{...}{Any additional arguments to this function are ignored.}
 }
 \value{
-A data frame with a \code{sample} column followed by one column per
+A data frame with a \code{sample_id} column followed by one column per
 principal component (\code{pc1}, \code{pc2}, ...).
 }
 \description{

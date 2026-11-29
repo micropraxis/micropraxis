@@ -48,8 +48,8 @@ ordination_plot_data <- x |>
   # Add in the sample data so we can use it to annotate the plot
   left_join(
     micropraxis::moving_pictures$sample_data |>
-      rownames_to_column("sample"),
-    by = "sample"
+      rownames_to_column("sample_id"),
+    by = "sample_id"
   ) |>
   mutate(Year = as.factor(Year)) |>
   # For nice data frame printing

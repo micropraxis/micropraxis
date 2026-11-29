@@ -183,11 +183,11 @@ describe("as.data.frame for PCA results", {
       provenance = new_provenance()
     )
 
-    it("has one row per sample with a sample column and the scores", {
+    it("has one row per sample with a sample_id column and the scores", {
       expect_identical(
         object = as.data.frame(x),
         expected = data.frame(
-          sample = c("s1", "s2"),
+          sample_id = c("s1", "s2"),
           pc1 = c(1, -1),
           pc2 = c(0.5, -0.5)
         )
@@ -207,7 +207,7 @@ describe("as.data.frame for PCA results", {
 
     df <- as.data.frame(result)
     scores <- as.matrix(df[, -1, drop = FALSE])
-    rownames(scores) <- df$sample
+    rownames(scores) <- df$sample_id
 
     expect_identical(object = scores, expected = result$values)
   })

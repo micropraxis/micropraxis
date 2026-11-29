@@ -40,7 +40,7 @@ the ordination, with one row per level of \code{grouping_variable}, named
 by level, and the same columns as \code{ordination}.}
 \item{\code{group_distances}}{A data frame with one row per sample and the
 columns \code{group} (character, the sample's level of
-\code{grouping_variable}), \code{sample} (character, the sample ID), and
+\code{grouping_variable}), \code{sample_id} (character, the sample ID), and
 \code{distance} (numeric, the sample's distance to its group's centroid).
 Rows are grouped by level, in the same order as the rows of
 \code{centroids}.}

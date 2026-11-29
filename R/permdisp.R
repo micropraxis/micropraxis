@@ -54,7 +54,7 @@ new_permdisp <- function(
 #'       by level, and the same columns as `ordination`.}
 #'     \item{`group_distances`}{A data frame with one row per sample and the
 #'       columns `group` (character, the sample's level of
-#'       `grouping_variable`), `sample` (character, the sample ID), and
+#'       `grouping_variable`), `sample_id` (character, the sample ID), and
 #'       `distance` (numeric, the sample's distance to its group's centroid).
 #'       Rows are grouped by level, in the same order as the rows of
 #'       `centroids`.}
@@ -186,7 +186,7 @@ permdisp.micropraxis_dataset <- function(
   # order.
   group_distances_table <- data.frame(
     group = as.character(groups),
-    sample = names(distances),
+    sample_id = names(distances),
     distance = distances
   )[order(factor(groups)), , drop = FALSE]
 

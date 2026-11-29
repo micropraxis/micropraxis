@@ -74,14 +74,14 @@ audit_pca <- function(x) {
 #'
 #' @param ... Any additional arguments to this function are ignored.
 #'
-#' @return A data frame with a `sample` column followed by one column per
+#' @return A data frame with a `sample_id` column followed by one column per
 #' principal component (`pc1`, `pc2`, ...).
 #'
 #' @export
 as.data.frame.micropraxis_pca <- function(x, row.names = NULL, ...) {
   check_object_version(x, call = "as.data.frame")
   result <- data.frame(
-    sample = rownames(x$values),
+    sample_id = rownames(x$values),
     x$values,
     check.names = FALSE
   )

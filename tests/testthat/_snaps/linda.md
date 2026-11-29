@@ -224,19 +224,19 @@
     Code
       y_df
     Output
-           feature       term base_mean log_fold_change
-      1  feature_1        day    253090    -0.053331600
-      2  feature_2        day    323977     0.000538239
-      3  feature_3        day    274497     0.065643700
-      4  feature_4        day    148436    -0.225913000
-      5  feature_1    doseLow    253090     1.322350000
-      6  feature_2    doseLow    323977    -0.129731000
-      7  feature_3    doseLow    274497    -0.043777200
-      8  feature_4    doseLow    148436     1.499850000
-      9  feature_1 doseMedium    253090     0.155956000
-      10 feature_2 doseMedium    323977    -0.046949700
-      11 feature_3 doseMedium    274497    -0.081942500
-      12 feature_4 doseMedium    148436     1.075960000
+         feature_id       term base_mean log_fold_change
+      1   feature_1        day    253090    -0.053331600
+      2   feature_2        day    323977     0.000538239
+      3   feature_3        day    274497     0.065643700
+      4   feature_4        day    148436    -0.225913000
+      5   feature_1    doseLow    253090     1.322350000
+      6   feature_2    doseLow    323977    -0.129731000
+      7   feature_3    doseLow    274497    -0.043777200
+      8   feature_4    doseLow    148436     1.499850000
+      9   feature_1 doseMedium    253090     0.155956000
+      10  feature_2 doseMedium    323977    -0.046949700
+      11  feature_3 doseMedium    274497    -0.081942500
+      12  feature_4 doseMedium    148436     1.075960000
          log_fold_change_standard_error  statistic   p_value adjusted_p_value
       1                        0.167572 -0.3182600 0.7541640        0.9974230
       2                        0.164218  0.0032776 0.9974230        0.9974230

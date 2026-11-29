@@ -200,6 +200,21 @@ describe("permdisp", {
         )
       )
     })
+
+    # Columns of a returned data frame are public fields too.
+    it("has exactly the documented group_distances columns", {
+      result <- permdisp(
+        x,
+        grouping_variable = "BodySite",
+        permutation_count = 10,
+        ordination_max_dimensions = 10
+      )
+
+      expect_named(
+        object = result$group_distances,
+        expected = c("group", "sample_id", "distance")
+      )
+    })
   })
 
   describe("when ordination_max_dimensions exceeds the axes the data span", {
