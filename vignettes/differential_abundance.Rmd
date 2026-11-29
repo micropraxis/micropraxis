@@ -57,7 +57,7 @@ y <- x |>
     fixed_effects = ~ BodySite + DaysSinceExperimentStart,
     random_effects = ~ 1 | Subject
   )
-lapply(y$output, head)
+lapply(y$differential_abundance, head)
 ```
 
 ## Volcano Plot
