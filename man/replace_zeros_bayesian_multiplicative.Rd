@@ -4,7 +4,7 @@
 \alias{replace_zeros_bayesian_multiplicative}
 \alias{replace_zeros_bayesian_multiplicative.default}
 \alias{replace_zeros_bayesian_multiplicative.micropraxis_dataset}
-\title{Compositional multinomial zero replacement}
+\title{Bayesian-multiplicative zero replacement}
 \usage{
 replace_zeros_bayesian_multiplicative(x)
 
@@ -16,9 +16,9 @@ replace_zeros_bayesian_multiplicative(x)
 \item{x}{A micropraxis dataset.}
 }
 \description{
-Uses "GBM" method from zCompositions::cmutlRepl. That is, it picks Dirichlet
-prior hyper-paramters using geometric mean for \code{s} and a leave-one-out
-estimate for \code{t}. Hence the "geometric" and "Bayesian" part of the name.
+Replaces count zeros with the geometric Bayesian-multiplicative (GBM) method
+of zCompositions::cmultRepl. It picks the Dirichlet prior hyper-parameters
+using the geometric mean for \code{s} and a leave-one-out estimate for \code{t}.
 }
 \references{
 Martín-Fernández, Josep-Antoni, Karel Hron, Matthias Templ, Peter

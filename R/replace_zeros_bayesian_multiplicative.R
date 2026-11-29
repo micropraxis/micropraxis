@@ -1,11 +1,11 @@
 # SPDX-License-Identifier: GPL-3.0
 # SPDX-FileCopyrightText: 2026 micropraxis authors
 
-#' Compositional multinomial zero replacement
+#' Bayesian-multiplicative zero replacement
 #'
-#' Uses "GBM" method from zCompositions::cmutlRepl. That is, it picks Dirichlet
-#' prior hyper-paramters using geometric mean for `s` and a leave-one-out
-#' estimate for `t`. Hence the "geometric" and "Bayesian" part of the name.
+#' Replaces count zeros with the geometric Bayesian-multiplicative (GBM) method
+#' of zCompositions::cmultRepl. It picks the Dirichlet prior hyper-parameters
+#' using the geometric mean for `s` and a leave-one-out estimate for `t`.
 #'
 #' @param x A micropraxis dataset.
 #'
