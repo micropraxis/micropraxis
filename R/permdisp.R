@@ -337,11 +337,21 @@ distances_to_group_centroids <- function(points, groups) {
 # its distance to the centroid of a group it no longer belongs to, which is not
 # a draw from the null distribution.
 dispersion_f_value <- function(points, groups) {
-  distances <- distances_to_group_centroids(points, groups)
+  anova_data <- data.frame(
+    distance = distances_to_group_centroids(points, groups),
+    group = factor(groups)
+  )
+  # The formula names columns of anova_data rather than local variables, so it
+  # does not depend on the environment the formula captures.
+  anova_formula <- stats::reformulate(
+    intercept = TRUE,
+    response = "distance",
+    termlabels = "group"
+  )
 
   # A one-way ANOVA F of the distances across groups
   # (i.e., permdisp: Anderson 2006)
-  stats::anova(stats::lm(distances ~ factor(groups)))$`F value`[[1]]
+  stats::anova(stats::lm(anova_formula, data = anova_data))$`F value`[[1]]
 }
 
 do_permdisp <- function(
