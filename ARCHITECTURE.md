@@ -20,14 +20,14 @@ This is a decision log: the reasoning behind changes, and what changed, in the o
 
 ### 2026-07-28
 
-- `print.micropraxis_provenance()` gained two independent arguments rather than one combined mode enum: `method` (`"pipeline"` or `"steps"`) for layout, and `argument_style` (`"call"`, `"compact"`, `"full"`) for how step arguments are rendered.
+- `print.micropraxis_provenance()` gained two independent arguments rather than one combined mode enum: `layout` (`"pipeline"` or `"steps"`) for how steps are arranged, and `argument_style` (`"call"`, `"compact"`, `"full"`) for how step arguments are rendered.
   - Any layout combines with any style, so one enum would need a growing set of combined strings (`"steps_full"`, `"pipeline_compact"`, ...).
   - Only `"call"` can show original variable names (`counts` rather than `<10 x 5 matrix>`), because it renders the recorded unevaluated call rather than evaluated values.
   - `"full"` does no truncation, so large values (e.g. a big count matrix) print in full. Accepted for now; a "write provenance to file" helper may be a better fix than truncating.
 
 ### 2026-07-29
 
-- `print(provenance(x), method = "steps")` annotates each step with the literature it relies on.
+- `print(provenance(x), layout = "steps")` annotates each step with the literature it relies on.
   - `citations/*.bib` is the source of truth: one file per step, named after it (`citations/linda.bib` for `step = "linda"`), mirroring the 1:1 naming of steps and their functions.
   - `data-raw/citations.R` parses them at dev time with `bibtex::read.bib()` into lookup tables in `R/sysdata.rda`. This keeps `bibtex` out of runtime dependencies (`data-raw/` is `.Rbuildignore`d) and avoids hand-written `bibentry` literals; annotation is a couple of lookups plus `format.bibentry()`.
   - `R/citations.R` has small unexported helpers, not a public S3 generic: the input is a step-name string with nothing to dispatch on, and `format_provenance_steps()` is the only consumer. A public "citations for this object" API is deferred until a second use case exists.

@@ -47,15 +47,15 @@ You don't have to do anything special to get an okay looking provenance chain si
 But you can see it written out using print:
 
 ```{r}
-result |> provenance() |> print(method = "pipeline", argument_style = "call")
+result |> provenance() |> print(layout = "pipeline", argument_style = "call")
 ```
 
-As you see, there are a couple of options for printing: `method` and `argument_style`. Check out the `print.micropraxis_provenance` docs for more info.
+As you see, there are a couple of options for printing: `layout` and `argument_style`. Check out the `print.micropraxis_provenance` docs for more info.
 
 Let's try one other way to show provenance. This time, we will use the steps, and let's try out the "full" argument style.
 
 ```{r}
-result |> provenance() |> print(method = "steps", argument_style = "compact")
+result |> provenance() |> print(layout = "steps", argument_style = "compact")
 ```
 
 This time, you can see a step-by-step procedure. It uses a bit different format for the arguments, so that you can get an idea for what the "big" arguments like matrices and data frames were like in terms of there shapes. Also, it shows any relevant citations for each step of the pipeline, and the version of micropraxis that ran each step.  

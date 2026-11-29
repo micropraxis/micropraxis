@@ -371,7 +371,7 @@ format_provenance_steps <- function(
 #' @rdname print
 #'
 #' @param x A micropraxis object to print.
-#' @param method Which layout to use when printing provenance. `"pipeline"`
+#' @param layout Which layout to use when printing provenance. `"pipeline"`
 #'   (the default) renders the steps as a single `|>` chain. `"steps"` renders
 #'   them as a numbered list, one step per line, with the micropraxis version
 #'   that ran each step.
@@ -381,14 +381,14 @@ format_provenance_steps <- function(
 #'   argument value with an internal summarizer (e.g. `<10 x 5 matrix>`).
 #'   `"full"` deparses the full evaluated argument value, with no truncation;
 #'   this can produce very long output for large objects.
-#' @param ... Not used by the provenance method, where `method` and
+#' @param ... Not used by the provenance method, where `layout` and
 #'   `argument_style` must be named in full and anything else is an error.
 #'
 #' @export
 print.micropraxis_provenance <- function(
   x,
   ...,
-  method = c("pipeline", "steps"),
+  layout = c("pipeline", "steps"),
   argument_style = c("call", "compact", "full")
 ) {
   check_object_version(x, call = "print")
@@ -400,15 +400,15 @@ print.micropraxis_provenance <- function(
   # misspelled option, so reject it rather than silently ignore it.
   if (...length() > 0L) {
     stop_assertion(
-      "Arguments after `x` must be `method` or `argument_style`, named in full",
+      "Arguments after `x` must be `layout` or `argument_style`, named in full",
       call = "print"
     )
   }
 
-  method <- match_choice(
-    method,
+  layout <- match_choice(
+    layout,
     choices = c("pipeline", "steps"),
-    argument_name = "method",
+    argument_name = "layout",
     call = "print"
   )
   argument_style <- match_choice(
@@ -419,7 +419,7 @@ print.micropraxis_provenance <- function(
   )
 
   text <- switch(
-    method,
+    layout,
     pipeline = format_provenance(x, argument_style = argument_style),
     steps = format_provenance_steps(
       x,

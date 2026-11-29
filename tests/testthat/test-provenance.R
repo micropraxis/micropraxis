@@ -92,20 +92,20 @@ describe("print.micropraxis_provenance", {
     capture.output(expect_invisible(print(provenance(x))))
   })
 
-  it("errors on an unrecognized method", {
+  it("errors on an unrecognized layout", {
     x <- provenance_chain()
 
     expect_error(
-      print(provenance(x), method = "bogus"),
+      print(provenance(x), layout = "bogus"),
       class = "micropraxis_assertion_error"
     )
   })
 
-  it("errors on an abbreviated method instead of matching the prefix", {
+  it("errors on an abbreviated layout instead of matching the prefix", {
     x <- provenance_chain()
 
     expect_error(
-      print(provenance(x), method = "step"),
+      print(provenance(x), layout = "step"),
       class = "micropraxis_assertion_error"
     )
   })
@@ -119,7 +119,7 @@ describe("print.micropraxis_provenance", {
     )
   })
 
-  it("errors on a positional method instead of ignoring it", {
+  it("errors on a positional layout instead of ignoring it", {
     x <- provenance_chain()
 
     expect_error(
@@ -192,12 +192,12 @@ describe("print.micropraxis_provenance", {
   })
 
   # Tests that compare whole lines mock the version, since each step shows it.
-  describe("method = 'steps'", {
+  describe("layout = 'steps'", {
     it("renders a numbered list, one step per line", {
       local_mocked_bindings(micropraxis_version = function() "1.2.0")
       x <- provenance_chain()
 
-      output <- capture.output(print(provenance(x), method = "steps"))
+      output <- capture.output(print(provenance(x), layout = "steps"))
 
       # the first two steps don't have citations
       expect_identical(
@@ -223,7 +223,7 @@ describe("print.micropraxis_provenance", {
         micropraxis_version = function() "1.3.1"
       )
 
-      output <- capture.output(print(provenance(x), method = "steps"))
+      output <- capture.output(print(provenance(x), layout = "steps"))
 
       # print() ends the last line with a space, from cat(text, "\n").
       expect_identical(
@@ -239,7 +239,7 @@ describe("print.micropraxis_provenance", {
       x <- provenance_chain()
 
       output <- capture.output(
-        print(provenance(x), method = "steps", argument_style = "compact")
+        print(provenance(x), layout = "steps", argument_style = "compact")
       )
       text <- paste(output, collapse = "\n")
 
@@ -251,7 +251,7 @@ describe("print.micropraxis_provenance", {
       it("annotates steps that have known citations", {
         x <- provenance_chain()
 
-        output <- capture.output(print(provenance(x), method = "steps"))
+        output <- capture.output(print(provenance(x), layout = "steps"))
         text <- paste(output, collapse = "\n")
 
         # "clr" (step 3) has a citations/clr.bib entry.
@@ -262,7 +262,7 @@ describe("print.micropraxis_provenance", {
         local_mocked_bindings(micropraxis_version = function() "1.2.0")
         x <- provenance_chain()
 
-        output <- capture.output(print(provenance(x), method = "steps"))
+        output <- capture.output(print(provenance(x), layout = "steps"))
 
         # "replace_zeros_pseudocount" (step 2) has no citations/*.bib file.
         expect_identical(
@@ -271,10 +271,10 @@ describe("print.micropraxis_provenance", {
         )
       })
 
-      it("is not shown when method = 'pipeline'", {
+      it("is not shown when layout = 'pipeline'", {
         x <- provenance_chain()
 
-        output <- capture.output(print(provenance(x), method = "pipeline"))
+        output <- capture.output(print(provenance(x), layout = "pipeline"))
         text <- paste(output, collapse = "\n")
 
         expect_no_match(object = text, regexp = "Aitchison")
