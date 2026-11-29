@@ -95,8 +95,11 @@ check_all_variables <- function(allvars, sample_data_names) {
   missing_vars <- setdiff(allvars, sample_data_names)
   if (length(missing_vars) > 0) {
     stop_assertion(
-      "The following variables are not present in the sample data: ",
-      paste(missing_vars, collapse = ", ")
+      paste0(
+        "The following variables are not present in the sample data: ",
+        paste(missing_vars, collapse = ", ")
+      ),
+      call = "linda"
     )
   }
 }

@@ -392,6 +392,7 @@ describe("linda", {
     expect_error(
       # Group is in there BadVar is not
       linda(x, fixed_effects = ~ Group + BadVar),
+      regexp = "not present in the sample data: BadVar$",
       class = "micropraxis_assertion_error"
     )
   })
@@ -402,6 +403,7 @@ describe("linda", {
     expect_error(
       # Group is in there BadVar is not
       linda(x, fixed_effects = ~BadVar),
+      regexp = "not present in the sample data: BadVar$",
       class = "micropraxis_assertion_error"
     )
   })
@@ -416,6 +418,7 @@ describe("linda", {
         fixed_effects = ~Group,
         random_effects = ~ Individual + BadVar
       ),
+      regexp = "not present in the sample data: BadVar$",
       class = "micropraxis_assertion_error"
     )
   })
@@ -430,6 +433,7 @@ describe("linda", {
         fixed_effects = ~Group,
         random_effects = ~BadVar
       ),
+      regexp = "not present in the sample data: BadVar$",
       class = "micropraxis_assertion_error"
     )
   })
