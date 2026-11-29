@@ -64,7 +64,7 @@ audit_pca <- function(x) {
 #'
 #' Returns the principal component scores as a data frame with one row per
 #' sample, ready for plotting (e.g., with ggplot2). Join it to sample data by
-#' the `Sample` column to annotate the plot. Use the result's
+#' the `sample_id` column to annotate the plot. Use the result's
 #' `proportion_explained` field for the per-component proportion of variance
 #' explained (e.g., for axis labels).
 #'
