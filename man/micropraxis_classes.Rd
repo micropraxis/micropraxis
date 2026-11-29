@@ -55,7 +55,7 @@ estimates from any method. Test for it to accept all of them.
    \code{micropraxis_permanova} \tab \code{\link[=permanova]{permanova()}} \tab \code{c("micropraxis_permanova", "micropraxis")} \cr
    \code{micropraxis_permdisp} \tab \code{\link[=permdisp]{permdisp()}} \tab \code{c("micropraxis_permdisp", "micropraxis")} \cr
    \code{micropraxis_linda} \tab \code{\link[=linda]{linda()}} \tab \code{c("micropraxis_linda", "micropraxis")} \cr
-   \code{micropraxis_proportionality} \tab \code{\link[=phis]{phis()}} \tab \code{c("micropraxis_proportionality", "micropraxis")} \cr
+   \code{micropraxis_proportionality} \tab \code{\link[=symmetric_phi]{symmetric_phi()}} \tab \code{c("micropraxis_proportionality", "micropraxis")} \cr
 }
 
 

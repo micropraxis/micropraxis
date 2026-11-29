@@ -89,7 +89,7 @@ cutoffs <- seq(from = 0.01, to = 1, by = 0.01)
 
 timer$start("Hello, Proportionality!")
 hello <- x |>
-  phis(
+  symmetric_phi(
     cutoffs = cutoffs,
     permutation_count = PERMUTATION_COUNT,
     target_false_discovery_rate = TARGET_FDR_RATE

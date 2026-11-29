@@ -452,8 +452,8 @@ describe("provenance", {
     expect_error(provenance(x), class = "micropraxis_version_error")
   })
 
-  it("returns the provenance chain of a phis result", {
-    result <- phis(
+  it("returns the provenance chain of a symmetric_phi result", {
+    result <- symmetric_phi(
       clr_dataset,
       cutoffs = seq(from = 0.1, to = 1, by = 0.1),
       permutation_count = 3,
@@ -462,7 +462,7 @@ describe("provenance", {
 
     expect_identical(
       object = provenance(result)[[length(provenance(clr_dataset)) + 1]]$step,
-      expected = "phis"
+      expected = "symmetric_phi"
     )
   })
 })

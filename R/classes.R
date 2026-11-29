@@ -42,7 +42,7 @@
 #' | `micropraxis_permanova` | [permanova()] | `c("micropraxis_permanova", "micropraxis")` |
 #' | `micropraxis_permdisp` | [permdisp()] | `c("micropraxis_permdisp", "micropraxis")` |
 #' | `micropraxis_linda` | [linda()] | `c("micropraxis_linda", "micropraxis")` |
-#' | `micropraxis_proportionality` | [phis()] | `c("micropraxis_proportionality", "micropraxis")` |
+#' | `micropraxis_proportionality` | [symmetric_phi()] | `c("micropraxis_proportionality", "micropraxis")` |
 #'
 #' A quantified result also inherits from its unquantified class, and adds
 #' variance estimates. Code written for `micropraxis_alpha` therefore accepts

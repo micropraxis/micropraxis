@@ -11,7 +11,7 @@ describe("citation_keys_for_step", {
 
   it("returns multiple keys in file order for a step with several citations", {
     expect_identical(
-      object = citation_keys_for_step("phis"),
+      object = citation_keys_for_step("symmetric_phi"),
       expected = c("Lovell2015-iy", "Quinn2017-vk")
     )
   })
@@ -82,7 +82,7 @@ describe("step_citation_text", {
   })
 
   it("renders one string per citation for a step with several citations", {
-    result <- step_citation_text("phis")
+    result <- step_citation_text("symmetric_phi")
 
     expect_length(object = result, n = 2L)
   })

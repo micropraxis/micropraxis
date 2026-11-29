@@ -36,50 +36,56 @@
 #'       discovery rate is at least `target_false_discovery_rate`, a single
 #'       number taken from `cutoffs`. `NULL` when the first cutoff already
 #'       reaches the target, or when no cutoff does.}
-#'     \item{`method`}{The name of the proportionality measure, `"phis"`.}
+#'     \item{`method`}{The name of the proportionality measure,
+#'       `"symmetric_phi"`.}
 #'   }
 #'   The provenance is available with [provenance()].
 #'
 #' @export
 #'
-phis <- function(x, cutoffs, permutation_count, target_false_discovery_rate) {
-  UseMethod("phis")
+symmetric_phi <- function(
+  x,
+  cutoffs,
+  permutation_count,
+  target_false_discovery_rate
+) {
+  UseMethod("symmetric_phi")
 }
 
-#' @rdname phis
+#' @rdname symmetric_phi
 #' @export
 #'
-phis.default <- function(
+symmetric_phi.default <- function(
   x,
   cutoffs,
   permutation_count,
   target_false_discovery_rate
 ) {
   stop_dispatch(
-    generic = "phis",
+    generic = "symmetric_phi",
     actual_class = class(x),
     call = sys.call(-1L)
   )
 }
 
 
-#' @rdname phis
+#' @rdname symmetric_phi
 #' @export
 #'
-phis.micropraxis_dataset <- function(
+symmetric_phi.micropraxis_dataset <- function(
   x,
   cutoffs,
   permutation_count,
   target_false_discovery_rate
 ) {
   validate_dataset(x)
-  assert_data_type(x, allowed = "clr", call = "phis")
+  assert_data_type(x, allowed = "clr", call = "symmetric_phi")
 
   tmp <- x$counts
   validate_phis_inputs(
     sample_x_feature_clr = tmp,
     permutation_count = permutation_count,
-    call = "phis"
+    call = "symmetric_phi"
   )
   validate_phis_cutoffs(cutoffs)
 
@@ -108,7 +114,7 @@ phis.micropraxis_dataset <- function(
     provenance = x |>
       provenance() |>
       append_step(
-        step = "phis",
+        step = "symmetric_phi",
         arguments = list(
           cutoffs = cutoffs,
           permutation_count = permutation_count,
@@ -130,7 +136,7 @@ new_proportionality <- function(
       values = values,
       false_discovery_rates = false_discovery_rates,
       cutoff = cutoff,
-      method = "phis"
+      method = "symmetric_phi"
     ),
     class = "micropraxis_proportionality",
     attributes = list(micropraxis_provenance = provenance)
@@ -164,11 +170,11 @@ validate_phis_inputs <- function(
   }
 
   if (nrow(sample_x_feature_clr) < 2) {
-    stop_assertion("phis requires at least two samples", call = call)
+    stop_assertion("symmetric_phi requires at least two samples", call = call)
   }
 
   if (ncol(sample_x_feature_clr) < 2) {
-    stop_assertion("phis requires at least two features", call = call)
+    stop_assertion("symmetric_phi requires at least two features", call = call)
   }
 }
 
@@ -182,14 +188,14 @@ validate_phis_cutoffs <- function(cutoffs) {
   ) {
     stop_assertion(
       "cutoffs must be a non-empty numeric vector of finite values",
-      call = "phis"
+      call = "symmetric_phi"
     )
   }
 
   if (is.unsorted(cutoffs, strictly = TRUE)) {
     stop_assertion(
       "cutoffs must be in strictly increasing order",
-      call = "phis"
+      call = "symmetric_phi"
     )
   }
 }
