@@ -7,8 +7,8 @@
 #'
 #' @param formula A formula object specifying covariates
 #'
-#' @param base_taxa_index The index of the taxa to use as the base for the ALR
-#' transformation
+#' @param base_feature_index The index of the feature to use as the base for
+#' the ALR transformation
 #'
 #' @param em_iterations The number of Expectation-Maximization iterations to
 #' perform. Must be 2x the number of `em_burn` iterations.
@@ -62,7 +62,7 @@
 divnet_community_estimates <- function(
   x,
   formula,
-  base_taxa_index,
+  base_feature_index,
   em_iterations,
   em_burn,
   mc_iterations,
@@ -79,7 +79,7 @@ divnet_community_estimates <- function(
 divnet_community_estimates.default <- function(
   x,
   formula,
-  base_taxa_index,
+  base_feature_index,
   em_iterations,
   em_burn,
   mc_iterations,
@@ -100,7 +100,7 @@ divnet_community_estimates.default <- function(
 divnet_community_estimates.micropraxis_dataset <- function(
   x,
   formula,
-  base_taxa_index,
+  base_feature_index,
   em_iterations,
   em_burn,
   mc_iterations,
@@ -129,7 +129,7 @@ divnet_community_estimates.micropraxis_dataset <- function(
   fit_aitchison_result <- fit_aitchison(
     counts = counts,
     covariates = covariates,
-    base_taxa_index = base_taxa_index,
+    base_taxa_index = base_feature_index,
     em_iterations = em_iterations,
     em_burn = em_burn,
     step_size = step_size,
@@ -155,7 +155,7 @@ divnet_community_estimates.micropraxis_dataset <- function(
           em_fitted_y = fit_aitchison_result$em_fitted_y,
           em_sigma = fit_aitchison_result$sigma_mean,
           counts = counts,
-          base_taxa_index = base_taxa_index,
+          base_taxa_index = base_feature_index,
           covariates = covariates,
           em_iterations = em_iterations,
           em_burn = em_burn,
@@ -177,7 +177,7 @@ divnet_community_estimates.micropraxis_dataset <- function(
       step = "divnet_community_estimates",
       arguments = list(
         formula = formula,
-        base_taxa_index = base_taxa_index,
+        base_feature_index = base_feature_index,
         em_iterations = em_iterations,
         em_burn = em_burn,
         mc_iterations = mc_iterations,

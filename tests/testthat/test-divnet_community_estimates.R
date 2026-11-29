@@ -9,7 +9,7 @@ run_divnet_community_estimates <- function(x, formula) {
   suppressMessages(divnet_community_estimates(
     x,
     formula,
-    base_taxa_index = 1,
+    base_feature_index = 1,
     em_iterations = 6,
     em_burn = 3,
     mc_iterations = 500,
@@ -92,7 +92,7 @@ test_that("divnet_community_estimates extends the source dataset provenance chai
     divnet_community_estimates(
       x,
       formula = ~group,
-      base_taxa_index = 1,
+      base_feature_index = 1,
       em_iterations = 6,
       em_burn = 3,
       mc_iterations = 500,
@@ -109,7 +109,7 @@ test_that("divnet_community_estimates extends the source dataset provenance chai
     step = "divnet_community_estimates",
     arguments = list(
       formula = ~group,
-      base_taxa_index = 1,
+      base_feature_index = 1,
       em_iterations = 6,
       em_burn = 3,
       mc_iterations = 500,

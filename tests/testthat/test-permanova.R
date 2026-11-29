@@ -13,7 +13,7 @@ describe("permanova", {
     x <- suppressMessages(divnet_community_estimates(
       example_dataset,
       formula = ~BodySite,
-      base_taxa_index = 1,
+      base_feature_index = 1,
       em_iterations = 10,
       em_burn = 5,
       mc_iterations = 10,

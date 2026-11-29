@@ -61,7 +61,7 @@ test_divnet_community_estimates <- function(x, formula) {
   suppressMessages(divnet_community_estimates(
     x,
     formula = formula,
-    base_taxa_index = 1,
+    base_feature_index = 1,
     em_iterations = 4,
     em_burn = 2,
     mc_iterations = 4,

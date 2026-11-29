@@ -65,7 +65,7 @@ ts <- Sys.time()
 community_estimates <- divnet_community_estimates(
   x = dataset,
   formula = ~BodySite,
-  base_taxa_index = 1,
+  base_feature_index = 1,
   em_iterations = 10,
   em_burn = 5,
   mc_iterations = 1000,

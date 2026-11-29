@@ -9,7 +9,7 @@
 divnet_community_estimates(
   x,
   formula,
-  base_taxa_index,
+  base_feature_index,
   em_iterations,
   em_burn,
   mc_iterations,
@@ -22,7 +22,7 @@ divnet_community_estimates(
 \method{divnet_community_estimates}{default}(
   x,
   formula,
-  base_taxa_index,
+  base_feature_index,
   em_iterations,
   em_burn,
   mc_iterations,
@@ -35,7 +35,7 @@ divnet_community_estimates(
 \method{divnet_community_estimates}{micropraxis_dataset}(
   x,
   formula,
-  base_taxa_index,
+  base_feature_index,
   em_iterations,
   em_burn,
   mc_iterations,
@@ -50,8 +50,8 @@ divnet_community_estimates(
 
 \item{formula}{A formula object specifying covariates}
 
-\item{base_taxa_index}{The index of the taxa to use as the base for the ALR
-transformation}
+\item{base_feature_index}{The index of the feature to use as the base for
+the ALR transformation}
 
 \item{em_iterations}{The number of Expectation-Maximization iterations to
 perform. Must be 2x the number of \code{em_burn} iterations.}
