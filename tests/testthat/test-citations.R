@@ -24,6 +24,18 @@ describe("citation_keys_for_step", {
   })
 })
 
+describe("step_citation_keys", {
+  it("only has steps named after exported functions", {
+    # Provenance steps are named after the exported function that records
+    # them, so a citations/*.bib file left behind by a function rename, or
+    # a misspelled one, shows up here as a step that is not exported.
+    expect_in(
+      object = names(step_citation_keys),
+      expected = getNamespaceExports("micropraxis")
+    )
+  })
+})
+
 describe("citation_entries_for_keys", {
   it("returns a bibentry for each requested key, in the requested order", {
     result <- citation_entries_for_keys(c("Quinn2017-vk", "Lovell2015-iy"))
