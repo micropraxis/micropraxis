@@ -72,6 +72,14 @@ the quantified class first.
 }
 }
 
+\section{Internal objects}{
+
+A dataset keeps its analysis state in an internal object of class
+\code{micropraxis_state}. Its class vector also ends in \code{micropraxis}, but it is
+stored in an attribute rather than a field, so it is not part of the API:
+its class and contents may change in any release.
+}
+
 \section{Conditions}{
 
 Errors, warnings and messages have their own classes, which don't end in
