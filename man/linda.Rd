@@ -63,6 +63,16 @@ The input is converted to base 2 before fitting, so results do not depend on
 the base used by \code{\link[=clr]{clr()}}. \code{log_fold_change},
 \code{log_fold_change_standard_error}, and the \code{compositional_bias} estimates are
 in log2 units.
+
+As in the original LinDA implementation, numeric variables used in
+\code{fixed_effects} or \code{random_effects} are centered and scaled to unit standard
+deviation (with \code{\link[=scale]{scale()}}) before fitting. Factor, character, and logical
+variables are not changed. For a numeric variable, \code{log_fold_change}, its
+standard error, and the \code{compositional_bias} are therefore per standard
+deviation of that variable across the samples in \code{x}, not per unit. For
+example, with \code{fixed_effects = ~ Day}, divide \code{log_fold_change} by
+\code{sd(x$sample_data$Day)} to get the change in log2 abundance per day. The
+scaling does not change \code{statistic}, \code{p_value}, or \code{adjusted_p_value}.
 }
 \section{Validation}{
  LinDA's false discovery rate control is shown in Zhou et

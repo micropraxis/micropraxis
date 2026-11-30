@@ -142,6 +142,16 @@ bind_lm_summary_coefs <- function(fit) {
 #' `log_fold_change_standard_error`, and the `compositional_bias` estimates are
 #' in log2 units.
 #'
+#' As in the original LinDA implementation, numeric variables used in
+#' `fixed_effects` or `random_effects` are centered and scaled to unit standard
+#' deviation (with [scale()]) before fitting. Factor, character, and logical
+#' variables are not changed. For a numeric variable, `log_fold_change`, its
+#' standard error, and the `compositional_bias` are therefore per standard
+#' deviation of that variable across the samples in `x`, not per unit. For
+#' example, with `fixed_effects = ~ Day`, divide `log_fold_change` by
+#' `sd(x$sample_data$Day)` to get the change in log2 abundance per day. The
+#' scaling does not change `statistic`, `p_value`, or `adjusted_p_value`.
+#'
 #' @return A `micropraxis_linda` object (see [micropraxis_classes]), a list
 #'   with these fields:
 #'   \describe{
