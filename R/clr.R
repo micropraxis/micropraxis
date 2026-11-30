@@ -101,9 +101,11 @@ do_clr <- function(counts, base) {
   log_counts - rowMeans(log_counts)
 }
 
+# Valid datasets and community estimates always have at least two features, so
+# failing this check means the package built an invalid object.
 clr_check_x <- function(x) {
   if (feature_count(x) < 2) {
-    stop_assertion(
+    stop_internal(
       "the count table must have at least two features",
       call = "clr"
     )

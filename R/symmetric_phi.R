@@ -189,16 +189,20 @@ validate_phis_inputs <- function(
     )
   }
 
+  # A valid dataset always holds a matrix, so failing this check means the
+  # package built an invalid object.
   if (!is.matrix(sample_x_feature_clr)) {
-    stop_assertion("the CLR data must be a matrix", call = call)
+    stop_internal("the CLR data must be a matrix", call = call)
   }
 
   if (nrow(sample_x_feature_clr) < 2) {
     stop_assertion("symmetric_phi requires at least two samples", call = call)
   }
 
+  # A valid dataset always has at least two features, so failing this check
+  # means the package built an invalid object.
   if (ncol(sample_x_feature_clr) < 2) {
-    stop_assertion("symmetric_phi requires at least two features", call = call)
+    stop_internal("symmetric_phi requires at least two features", call = call)
   }
 }
 
