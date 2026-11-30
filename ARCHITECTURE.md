@@ -1,6 +1,8 @@
 # Architecture
 
-This is a decision log: the reasoning behind changes, and what changed, in the order it happened. It is not a statement of current rules -- for those, see [AGENTS.md](./AGENTS.md), which is the source of truth for code style, file organization, testing, and documentation conventions, and [VERSIONING.md](./VERSIONING.md), which sets out the guidelines for versioning and releases. Entries here may reference a rule without restating it.
+This is a decision log: the reasoning behind changes, and what changed. It is not a statement of current rules. For those, see [AGENTS.md](./AGENTS.md), which is the source of truth for code style, file organization, testing, and documentation conventions, and [VERSIONING.md](./VERSIONING.md), which sets out the guidelines for versioning and releases. Entries here may reference a rule without restating it.
+
+Until 1.0.0, entries on the same topic are merged into one that states the final decision, with a "Replaced:" or "Rejected:" note for approaches that were dropped. From 1.0.0 on, the log is append-only: a new decision gets a new entry, and an entry that overrides an older one says "Supersedes <date>". Light editing of old entries for clarity is still fine; git history has the original wording.
 
 ## Decision Log
 
@@ -21,6 +23,7 @@ This is a decision log: the reasoning behind changes, and what changed, in the o
 ### 2026-07-28
 
 - `print.micropraxis_provenance()` gained two independent arguments rather than one combined mode enum: `layout` (`"pipeline"` or `"steps"`) for how steps are arranged, and `argument_style` (`"call"`, `"compact"`, `"full"`) for how step arguments are rendered.
+  - The first argument was called `method` until 2026-11-29. It was renamed because `method` is also a result field naming the statistical method (`"shannon"`, `"aitchison"`).
   - Any layout combines with any style, so one enum would need a growing set of combined strings (`"steps_full"`, `"pipeline_compact"`, ...).
   - Only `"call"` can show original variable names (`counts` rather than `<10 x 5 matrix>`), because it renders the recorded unevaluated call rather than evaluated values.
   - `"full"` does no truncation, so large values (e.g. a big count matrix) print in full. Accepted for now; a "write provenance to file" helper may be a better fix than truncating.
@@ -49,7 +52,7 @@ This is a decision log: the reasoning behind changes, and what changed, in the o
 ### 2026-08-21
 
 - The constructor errors on any all-zero sample or feature (`micropraxis_assertion_error`, `data_type == "counts"` only). `filter_*`/`select_*` gained `drop_empty` (default `TRUE`), which also drops any sample/feature the filter leaves all-zero. This replaces the old warn-and-leave-it-broken behavior.
-  - "No empty margins" is enforced in one place. Apart from grouping, `filter_*`/`select_*` are the only ways to subset an mpd, so if they never return an object that violates it, nothing downstream has to re-check.
+  - "No empty margins" is enforced in one place. Apart from grouping, `filter_*`/`select_*` are the only ways to subset a dataset, so if they never return an object that violates it, nothing downstream has to re-check.
   - Cascading doesn't violate explicit-over-implicit: it is a logical consequence of the filter the caller asked for (e.g. removing the only feature a sample had reads in), not a separate decision. A warning was worse on our own terms: easy to miss, unstructured, and absent from the audit trail.
   - The cascade reuses `do_filter_samples`/`do_filter_features`, so it gets the same consistency handling (dimnames, `sample_data`/taxonomy subsetting) as a normal filter.
   - One level of cascade is provably enough. Say removing features empties sample 1, and the cascade drops it. For that to empty a surviving feature N, N's only nonzero count would have to be in sample 1 -- but then sample 1 wasn't empty. So the cascade only removes entities whose nonzero counts all lay in the directly removed set, and dropping them can't empty anything that survived. The mirror call to the sibling `do_filter_*` with `drop_empty = FALSE` is therefore a self-check that should be unreachable; if it fires, the reasoning or the implementation has a bug.
@@ -59,16 +62,10 @@ This is a decision log: the reasoning behind changes, and what changed, in the o
   - `all_zeroish()` treats `FALSE`/`"0"` as zero (via `as.numeric()` + `all.equal()` tolerance), treats `NA` as non-zero (a margin with an `NA` isn't asserted empty), and rejects factors (`as.numeric()` gives the level code, so `factor("0")` must not count as zero).
   - Only counts are checked; proportions and CLR data need more thought.
 
-### 2026-08-24
-
-- `is_*` predicates omit the `micropraxis_` class prefix (`is_alpha`, `is_quantified_alpha`, not `is_micropraxis_alpha`).
-  - The prefix only prevents S3 class-name collisions across packages. It isn't domain vocabulary, and `micropraxis::is_alpha` already disambiguates.
-  - The package-wide check stays `is_micropraxis()`, where "micropraxis" is the term itself, not a prefix.
-
 ### 2026-11-15
 
 - `micropraxis()` gained `drop_empty_samples` and `drop_empty_features` (both default `FALSE`), so count tables with all-zero margins can be constructed at all.
-  - The constructor enforces "no empty margins" (2026-08-21) and is the only way to build an mpd. Without an opt-in, such a table can't enter micropraxis unless the user edits it first, outside the provenance chain.
+  - The constructor enforces "no empty margins" (2026-08-21) and is the only way to build a dataset. Without an opt-in, such a table can't enter micropraxis unless the user edits it first, outside the provenance chain.
   - Two arguments, because the consequences differ: dropping samples removes observations (and `sample_data` rows); dropping features removes taxa (and taxonomy rows). An empty margin the user didn't opt in to dropping still errors.
   - Default `FALSE`, unlike `drop_empty = TRUE` in the filters. There, the cascade follows from a filter the caller asked for; in the constructor nothing was asked, so dropping would be a decision made for the user. The error names the arguments to pass.
   - No cascade needed: in a raw table, removing all-zero rows can't change any column sum and vice versa, so both sets are computed from the original table and removed in one pass. (The 2026-08-21 one-level argument doesn't come into play.)
@@ -78,68 +75,54 @@ This is a decision log: the reasoning behind changes, and what changed, in the o
   - Provenance records both flags and the original pre-drop inputs, so the recorded call reproduces the object. Which samples/features were dropped isn't recorded yet; this is the same deferral as for the filters (2026-08-21), and both should land together. Open point: `args` holds evaluated call arguments, and `"compact"`/`"full"` print each as an argument, so derived output like dropped IDs probably needs its own field on the step.
   - The constructor only builds counts, so only counts are covered; proportions and CLR remain open (2026-08-21).
 
-### 2026-11-23
+### 2026-11-23 to 2026-11-29: pre-1.0 review
+
+Decisions made while preparing the exported surface for 1.0.0. Each was revised several times during that week; these entries state where they ended up.
 
 - Versioning policy adopted. Rules: [VERSIONING.md](./VERSIONING.md); user-facing explanation: the `reproducibility_versioning` vignette.
   - Any change to results for the same inputs and seed is a major bump, bug fixes included. Majors are cheap, so a pinned analysis never changes silently and an unpinned one is warned by the version number.
-  - Variances and standard errors fall under the evidence rule alongside test statistics, p-values, and intervals: they exist to become intervals or feed downstream tests.
   - No experimental exemption: exported means stable. Unproven code lives on per-feature `experimental-<feature>` branches, in its own files, so promotion to `main` (a minor bump) is a file-level move. Branches needn't track `main`; a long-parked one may need rebuilding.
   - No `0.y.z` phase. The repo goes public at `1.0.0.9000`, and `1.0.0` is tagged before any manuscript submission, after reviewing the exported surface against the promotion criteria.
   - Defunct stubs are kept indefinitely, on one help page: users who pin and skip majors most need the message. A name is reused only in a major release, with a `NEWS.md` entry.
   - "Same results" covers what micropraxis computes, not the environment (compiled code, BLAS/LAPACK, OS, R version). With the environment fixed, the algorithm, defaults, input handling, and random-number use don't change without a major bump. Across environments it is best effort: structure and random-number use are exact; numbers match at each reference test's tolerance. A deliberate change to what is computed is major even within tolerance.
   - Raising the minimum R version is minor: installation fails loudly and no results change silently.
-  - Public fields sit behind an allowlist (unknown names error with a suggestion; integer indexing and assignment error, since positions shift), so internals can change without a version bump.
-- Unexported all 22 `is_*` predicates. Class names, tested with `inherits()`, are the public type contract. Supersedes 2026-08-24.
-  - Class names were already public (S3 methods, `tryCatch()` handlers, `expect_error(class = )`), so each predicate was a second name for the same fact. `?micropraxis_classes` and `?micropraxis_conditions` solve the memorability problem the predicates were added for.
-  - Unexporting is free before 1.0.0; re-exporting later would be a minor bump.
-  - `is_dataset`, `is_state`, `is_provenance`, and `is_micropraxis` remain as internal helpers.
-  - Kept the `micropraxis_` prefix on class names: unprefixed names like `alpha` risk silent mis-dispatch with other packages.
-- Condition classes no longer end in `micropraxis`. It made `inherits(e, "micropraxis")` (and `is_micropraxis()`) match caught conditions, and sat after `condition`, which should be last. `micropraxis_error`, `micropraxis_warning`, and `micropraxis_message` are the condition roots.
+- Evidence rule (rule: VERSIONING.md, Evidence rule): no test statistic, p-value, interval, or uncertainty estimate is exported without a documented basis for trusting it. Any one of three bases counts: a published evaluation, an established implementation we have reason to trust and follow, or our own validation experiments.
+  - Variances and standard errors are covered alongside test statistics, p-values, and intervals: they exist to become intervals or feed downstream tests.
+  - A trusted implementation counts as a basis because requiring a published evaluation or our own simulation would rule out sound methods, such as the variances of `aitchison_distance()` on DivNet estimates, which follow DivNet's implementation but were never evaluated in print. Some trust in other groups' methods is unavoidable; reading their code or working with them is a reasonable basis, and our own contrary evidence still overrides it.
+  - The Validation section must name which basis a function rests on, so users can weigh it themselves.
+  - Replaced: the first version (11-23) accepted only published evaluations and our own experiments.
+- Class names are the type contract. Users and package code test types with `inherits()` on the names documented in `?micropraxis_classes` and `?micropraxis_conditions`; there are no `is_*` predicates, exported or internal.
+  - Class names were already public (S3 methods, `tryCatch()` handlers, `expect_error(class = )`), so each predicate was a second name for the same fact, with its own docs and major-version cost to remove. The help pages solve the memorability problem the predicates were added for.
+  - Internal helpers (`is_dataset`, `is_state`, `is_provenance`, `is_micropraxis`) were one-line aliases for `inherits()`: a name to learn that hid no logic.
+  - Class names keep the `micropraxis_` prefix: unprefixed names like `alpha` risk silent mis-dispatch with other packages.
+  - Replaced: each class used to have an exported `is_*` predicate, named without the prefix (`is_alpha`, plus a package-wide `is_micropraxis()`; 2026-08-24). All 22 were unexported on 11-23, and the four kept as internal helpers were removed on 11-24. Unexporting was free before 1.0.0; re-exporting later would be a minor bump.
+- Object interface: every list element of a micropraxis object is a public field; internal data lives in attributes named `micropraxis_*`, which are not covered by versioning (rule: VERSIONING.md, Public fields and internal data).
+  - Moved to attributes: provenance, dataset state, sample/feature IDs, the major-version stamp, and community estimates' `data_type`/`log_base`. The latter stay plain attributes, not a state object, so folding them into one later is non-breaking.
+  - Users will read anything reachable with `$`, so every list element is treated as public rather than distinguishing documented from undocumented fields. `attr()` is a visible line, and VERSIONING.md already excluded it.
+  - Fields are read with `$`. Exported accessors exist only for internal data (`sample_ids()`, `provenance()`) or computed values (`sample_count()`). A getter for a field couldn't hide a storage change, since the field is already frozen; it only added a second public name with its own docs, tests, and removal cost. Most result classes (`linda`, `permanova`, `permdisp`, ...) never had field getters anyway. Package code reads fields with `$` too.
+  - Editing objects in place is unsupported rather than blocked. Entry-point validation is the protection; stored IDs let it catch edits to `counts`. Enforcement can still be added later; it would only break uncovered usage.
+  - Replaced: field protection, with custom `$`, `[[`, and assignment methods and an allowlist of public names (unknown names errored with a suggestion; integer indexing and assignment errored). `$` had to tell package code from user code (`topenv(parent.frame())`), since package code touches fields in ~300 places, which is implicit and slows every `$`. A strict `[[` broke ordinary R: `str()`, default `summary()`/`format()`, and `lapply()`/`Map()` over objects, including the package's own `Map()` over provenance steps. It also isn't what users expect from S3 lists.
+- Saved objects are checked against the running major version (rule: VERSIONING.md, Saved objects).
+  - Two records answer different questions: each object carries a major-version stamp ("can this code read it?"), and each provenance step records the full version that ran it ("what exactly ran?"). Neither needs keeping in sync: other majors are refused before any transform, so a stamp copied forward is always accurate, and step versions are written once.
+  - The stamp is the `micropraxis_major_version` attribute, so it is internal data.
+  - Both newer and older majors are rejected; either may have an unknown structure.
+  - Every exported entry point checks, including `print`, `provenance()`, and the accessors, so compatibility isn't decided function by function. Field reads with `$` aren't checked, but every exported function that uses an object is.
+  - All constructors go through `new_micropraxis_object()`, which sets the root class and stamp; `audit_*` treats a missing or wrong stamp as a package bug. Validators check the version before the fields, so a structure error can't mask the real cause.
+  - `micropraxis_version()` is the only place the version is read, so tests can mock it. It uses `getNamespaceVersion()` rather than `packageVersion()`, so the stamp describes the loaded code even after a reinstall mid-session, and it is cheap enough to need no cache (a cache would capture install-time values or leak mocked versions between tests).
+  - Development builds stamp the current major and get no compatibility guarantee. Rejected: disabling the check in them, since tests and CI would never exercise it, and GitHub installs would lose the protection.
+- `read_provenance()` reads provenance from objects of any major version, best effort. It is the one exception to refusing other majors, since provenance is what you need to rebuild an object.
+  - Separate from `provenance()`: dispatch on a foreign class can fail, class methods assume the current structure, and `provenance()` returns a live object. `read_provenance()` has only a default method, reads through `unclass()`, and returns a plain data frame.
+  - `provenance_readers` maps each major to a layout reader, chosen by the object's stamp, so the layout can still change in a major. Rejected: trying readers until one succeeds, since a reader can succeed on the wrong layout.
+  - With no reader for the major (newer, or unstamped), the layout 1 reader is tried with a warning; if that fails, the usual version error.
+  - One fixture per major, never regenerated, which deliberately stores class names.
+- Condition classes: `micropraxis_error`, `micropraxis_warning`, and `micropraxis_message` are the roots, and conditions do not inherit from `micropraxis` (rule: `?micropraxis_conditions`).
+  - Replaced: condition class vectors used to end in `micropraxis`. That made `inherits(e, "micropraxis")` match caught conditions as well as data and result objects, and put a class after `condition`, which should be last.
+  - `micropraxis_data_error`: the arguments are valid, but the method cannot produce a result for these data (a mixed model that doesn't converge, data with zero total variance). If a check of the arguments could have caught it up front, it is an assertion error instead. These used to be assertion errors, which told users to fix their call when the fix was to rethink the data or model. Rejected names: `fit_error` (too narrow) and `computation_error` (reads like a package bug).
 - Renamed the main data class from `micropraxis_mpd` to `micropraxis_dataset`, with its internal helpers.
   - "mpd" named only the package; "dataset" says what the object is: a sample-by-feature table bundled with its sample data, taxonomy, state, and provenance.
   - Rejected `counts`/`table` (wrong after `clr()`), `community` (reads as the observed counterpart of `micropraxis_community_estimates`), `experiment` (implies a design structure), and `data` (vague, and overloaded in R).
-  - Class renames must happen before 1.0.0: the class attribute is stored in saved objects, so a later rename breaks dispatch on them. Earlier entries still say "mpd".
-
-### 2026-11-24
-
-- Saved objects are checked against the running major version (rule: VERSIONING.md, Saved objects).
-  - Two records answer different questions: each object carries a major-version stamp ("can this code read it?"), and each provenance step records the full version that ran it ("what exactly ran?"). Neither needs keeping in sync: other majors are refused before any transform, so a stamp copied forward is always accurate, and step versions are written once.
-  - The stamp is an attribute (`micropraxis_major_version`), so it is internal by VERSIONING.md's definition and stays out of the field allowlist.
-  - Both newer and older majors are rejected; either may have an unknown structure.
-  - Every exported entry point checks, including `print`, `provenance()`, and the accessors, so compatibility isn't decided function by function. `$`/`[[` reads and nested state/provenance aren't checked.
-  - All constructors go through `new_micropraxis_object()`, which sets the root class and stamp; `audit_*` treats a missing or wrong stamp as a package bug. Validators check the version before the fields, so a structure error can't mask the real cause.
-  - `micropraxis_version()` is the only place the version is read, so tests can mock it. It uses `getNamespaceVersion()` rather than `packageVersion()`, so the stamp describes the loaded code even after a reinstall mid-session, and it is cheap enough to need no cache (a cache would capture install-time values or leak mocked versions between tests).
-  - Development builds stamp the current major and get no compatibility guarantee. Disabling the check in them was rejected: tests and CI would never exercise it, and GitHub installs would lose the protection.
-- `read_provenance()` reads provenance from objects of any major version, best effort. It is the one exception to refusing other majors, since provenance is what you need to rebuild an object.
-  - Separate from `provenance()`: dispatch on a foreign class can fail, class methods assume the current structure, and `provenance()` returns a live object. `read_provenance()` has only a default method, reads through `unclass()`, and returns a plain data frame.
-  - `provenance_readers` maps each major to a layout reader, chosen by the object's stamp, so the layout can still change in a major. Trying readers until one succeeds was rejected: a reader can succeed on the wrong layout.
-  - With no reader for the major (newer, or unstamped), the layout 1 reader is tried with a warning; if that fails, the usual version error.
-  - One fixture per major, never regenerated, which deliberately stores class names.
-- Removed the internal `is_dataset`, `is_state`, `is_provenance`, and `is_micropraxis` helpers; package code calls `inherits()` directly. Supersedes the 2026-11-23 note keeping them.
-  - Each was a one-line alias for `inherits()`, so it added a name to learn without hiding any logic, and package code now checks classes the same way users are told to.
-
-### 2026-11-26
-
-- Dropped field protection (custom `$`, `[[`, assignment methods, and an allowlist). Rule now: list elements are public fields; internal data lives in `micropraxis_*` attributes, which are not covered (rule: VERSIONING.md, Public fields and internal data). Supersedes the allowlist bullet of 2026-11-23 and the "stays out of the field allowlist" wording of 2026-11-24.
-  - Protection needed `$` to tell package code from user code (`topenv(parent.frame())`), since package code reads and writes fields in ~300 places. That is implicit and slows every `$`.
-  - A strict `[[` broke ordinary R: `str()`, default `summary()`/`format()`, and `lapply()`/`Map()` over objects, including the package's own `Map()` over provenance steps. It also isn't what users expect from S3 lists.
-  - Users will read anything reachable with `$`, so every list element is treated as public rather than distinguishing documented from undocumented fields. `attr()` is a visible line, and VERSIONING.md already excluded it.
-  - Moved to attributes: provenance, dataset state, sample/feature IDs, and community estimates' `data_type`/`log_base`. The latter stay plain attributes, not a state object, so folding them into one later is non-breaking.
-  - Editing objects in place is unsupported rather than blocked. Entry-point validation is the protection; stored IDs let it catch edits to `counts`.
-  - Enforcement can still be added later; it would only break uncovered usage.
-- Removed accessors that only returned a field. Rule now: fields are read with `$`, and exported accessors exist only for internal data or computed values (rule: VERSIONING.md, Public fields and internal data).
-  - Fields are already public and frozen by VERSIONING.md, so a getter couldn't hide a storage change; it only added a second public name per field, each with its own docs, tests, and major-version cost to remove.
-  - Most result classes (`linda`, `permanova`, `permdisp`, ...) never had field getters, so keeping them for a few classes was inconsistent.
-  - The getter's version check isn't lost protection: `$` reads were never checked, and every exported function that uses an object still checks it.
-  - Package code also reads fields with `$`, which drops a redundant version check on each internal read.
-
-### 2026-11-29
-
+  - Class renames must happen before 1.0.0: the class attribute is stored in saved objects, so a later rename breaks dispatch on them.
+- Unexported `add_step()`, `append_step()`, and `new_provenance()`. They are internal provenance plumbing and were exported by mistake.
 - Grouped feature IDs from `group_features_by_taxonomy()` join the taxonomy path with a fixed `;`, and names containing `;` in the grouped levels are rejected.
-  - IDs are public output, so they must not depend on the data. The old separator grew (`;`, `;;`, ...) until no name contained it, which made each ID depend on every other name and still merged paths whose names begin or end with `;`. A `separator` argument can be added later without breaking anything.
-- The evidence rule accepts trust in an established implementation, not only an evaluation in our own experiments or the literature (rule: VERSIONING.md, Evidence rule). Supersedes the evidence-rule part of 2026-11-23.
-  - Requiring a published evaluation or our own simulation for every uncertainty estimate would rule out sound methods, such as the variances of `aitchison_distance()` on DivNet estimates, which follow DivNet's implementation but were never evaluated in print.
-  - Some trust in other groups' methods is unavoidable. Reading their code or working with them is a reasonable basis for it, while our own contrary evidence still overrides it.
-  - The Validation section must name which basis a function rests on, so users can weigh it themselves.
-- Added `micropraxis_data_error`: the arguments are valid, but the method cannot produce a result for these data (rule: `?micropraxis_conditions`). If a check of the arguments could have caught it up front, it is an assertion error instead.
-  - Rejected `fit_error` (too narrow) and `computation_error` (reads like a package bug).
+  - IDs are public output, so they must not depend on the data. A `separator` argument can be added later without breaking anything.
+  - Replaced: the separator grew (`;`, `;;`, ...) until no name contained it, which made each ID depend on every other name and still merged paths whose names begin or end with `;`.
