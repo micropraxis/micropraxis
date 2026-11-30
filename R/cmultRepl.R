@@ -33,8 +33,6 @@ cmultRepl <- function(
   delta = NULL,
   call
 ) {
-  # TODO: replace all conditions with the micropraxis conditions.
-
   if (any(X < 0, na.rm = TRUE)) {
     stop_assertion("X contains negative values", call = call)
   }
@@ -275,7 +273,10 @@ cmultRepl <- function(
 
   if (suppress.print == FALSE) {
     if ((adjust == TRUE) && (adjusted > 0)) {
-      message(paste("No. adjusted imputations: ", adjusted, "\n"))
+      message_micropraxis(
+        paste("No. adjusted imputations: ", adjusted, "\n"),
+        call = call
+      )
     }
   }
   as.data.frame(res, stringsAsFactors = TRUE)

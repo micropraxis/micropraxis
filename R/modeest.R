@@ -4,6 +4,9 @@
 #
 # Modifications: SPDX-FileCopyrightText: 2026 micropraxis authors
 #
+# Changes include:
+# - Using micropraxis condition system
+#
 # TODO: put some 'stop' calls into code paths that should not happen in our package
 
 # @title
@@ -153,7 +156,7 @@ mlv.default <-
       if (na.rm) {
         x <- x[!x.na]
       } else {
-        stop("argument 'x' contains missing values", call. = FALSE)
+        stop_data("argument 'x' contains missing values", call = quote(linda()))
       }
     }
 
@@ -163,10 +166,10 @@ mlv.default <-
     }
 
     if (missing(method)) {
-      warning(
+      warn_micropraxis(
         "argument 'method' is missing. Data are supposed to be continuous.
             Default method 'shorth' is used",
-        call. = FALSE
+        call = quote(linda())
       )
       method <- "shorth"
       #} else if (tolower(method) == "mfv") {
@@ -302,9 +305,9 @@ meanshift <-
     }
     if (is.character(bw)) {
       if (length(x) < 2L) {
-        stop(
+        stop_data(
           "need at least 2 points to select a bandwidth automatically",
-          call. = FALSE
+          call = quote(linda())
         )
       }
       bw <- switch(
@@ -316,7 +319,7 @@ meanshift <-
         sj = ,
         `sj-ste` = stats::bw.SJ(x, method = "ste"),
         `sj-dpi` = stats::bw.SJ(x, method = "dpi"),
-        stop("unknown bandwidth rule", call. = FALSE)
+        stop_internal("unknown bandwidth rule", call = quote(linda()))
       )
     }
     s <- 0
@@ -325,10 +328,10 @@ meanshift <-
       k <- kernelfun(kernel)(z)
       M <- crossprod(x, k) / sum(k)
       if (is.nan(M)) {
-        stop(
+        stop_data(
           "sum(k) is zero in the meanshift function. Change the
                          bandwidth 'bw' or the initial value 'par'.",
-          call. = FALSE
+          call = quote(linda())
         )
       }
       th <- abs(M / par - 1)
@@ -496,7 +499,10 @@ venter <-
     }
 
     if (type == "hsm") {
-      stop("TODO msg: we don' tuse hsm in this package")
+      stop_internal(
+        "the hsm method is not included in micropraxis",
+        call = quote(linda())
+      )
       # return(hsm(
       #   x = x,
       #   bw = bw,
@@ -508,7 +514,10 @@ venter <-
 
     if (missing(k) && !is.null(bw)) {
       if (bw <= 0 || bw > 1) {
-        stop("argument 'bw' must belong to (0, 1]", call. = FALSE)
+        stop_internal(
+          "argument 'bw' must belong to (0, 1]",
+          call = quote(linda())
+        )
       }
       k <- ceiling(bw * ny) - 1
     } else if (missing(k) & is.null(bw)) {
@@ -520,7 +529,10 @@ venter <-
     }
 
     if (k < 0 || k >= ny) {
-      stop("argument 'k' must belong to [0, length('x'))", call. = FALSE)
+      stop_internal(
+        "argument 'k' must belong to [0, length('x'))",
+        call = quote(linda())
+      )
     }
 
     y <- sort(x)
@@ -584,14 +596,14 @@ shorth <- function(x, ...) venter(x, type = "shorth", ...)
     maxi <- max(i)
     mini <- min(i)
     if (maxi - mini > tie.limit * ny) {
-      warning(
+      warn_micropraxis(
         paste(
           "encountered a tie, and the difference between minimal and
                   maximal value is > length('x') * 'tie.limit'",
           "the distribution could be multimodal",
           sep = "\n"
         ),
-        call. = FALSE
+        call = quote(linda())
       )
     }
 
@@ -602,9 +614,9 @@ shorth <- function(x, ...) venter(x, type = "shorth", ...)
       median = stats::median(i),
       max = maxi,
       min = mini,
-      stop(
+      stop_internal(
         sprintf("invalid value '%s' for argument 'tie.action'", tie.action),
-        call. = FALSE
+        call = quote(linda())
       )
     )
   }
