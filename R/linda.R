@@ -234,6 +234,15 @@ linda.micropraxis_dataset <- function(
     )
   }
 
+  # p.adjust() resolves `method` with match.arg(), which accepts prefixes such
+  # as "bonf". Validate the exact name here so prefixes are rejected.
+  p_adjustment_method <- match_choice(
+    p_adjustment_method,
+    choices = stats::p.adjust.methods,
+    argument_name = "p_adjustment_method",
+    call = "linda"
+  )
+
   # Here are a bunch of to dos that the original code does. Many of these will
   # be handled in earier steps in this package, but I'm putting them all down
   # here so that we can ensure we have something implemented to take care of

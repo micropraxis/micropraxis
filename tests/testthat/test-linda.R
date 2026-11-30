@@ -367,6 +367,35 @@ describe("linda", {
     })
   })
 
+  describe("p-value adjustment method", {
+    it("adjusts p-values with the named p.adjust method", {
+      x <- test_linda__make_dataset() |> clr(base = 2)
+
+      result <- linda(
+        x,
+        fixed_effects = ~Group,
+        p_adjustment_method = "bonferroni"
+      )
+
+      group_result <- result$differential_abundance[[1]]
+      expect_equal(
+        object = group_result$adjusted_p_value,
+        expected = stats::p.adjust(group_result$p_value, method = "bonferroni")
+      )
+    })
+
+    # p.adjust() itself would accept "bonf" as a prefix of "bonferroni".
+    it("rejects a prefix of a method name", {
+      x <- test_linda__make_dataset() |> clr(base = 2)
+
+      expect_error(
+        linda(x, fixed_effects = ~Group, p_adjustment_method = "bonf"),
+        regexp = "`p_adjustment_method` must be one of",
+        class = "micropraxis_assertion_error"
+      )
+    })
+  })
+
   test_that("linda throws if any counts are NA", {
     x <- test_linda__make_dataset()
     x |> clr(base = 2)
