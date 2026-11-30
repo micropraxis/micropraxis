@@ -29,6 +29,11 @@ to \code{level}, not by the name at \code{level} alone. A name that appears unde
 different parents, such as a genus name shared by two phyla, therefore gives
 separate groups.
 
+Each group's feature ID is its path joined with \verb{;}, for example
+\code{"Bacteria;Bacteroidota;Bacteroides"}. Names in the levels being grouped must
+therefore not contain \verb{;}; an error is raised if they do. Levels below
+\code{level} are dropped and are not checked.
+
 \code{NA} entries mean no assignment was made at that level (see the
 \code{unassigned_taxonomy_labels} argument of \code{\link[=micropraxis]{micropraxis()}}). They are grouped
 like any other value along the path, so \code{NA} under different parents gives

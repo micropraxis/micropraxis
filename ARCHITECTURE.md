@@ -132,3 +132,8 @@ This is a decision log: the reasoning behind changes, and what changed, in the o
   - Most result classes (`linda`, `permanova`, `permdisp`, ...) never had field getters, so keeping them for a few classes was inconsistent.
   - The getter's version check isn't lost protection: `$` reads were never checked, and every exported function that uses an object still checks it.
   - Package code also reads fields with `$`, which drops a redundant version check on each internal read.
+
+### 2026-11-29
+
+- Grouped feature IDs from `group_features_by_taxonomy()` join the taxonomy path with a fixed `;`, and names containing `;` in the grouped levels are rejected.
+  - IDs are public output, so they must not depend on the data. The old separator grew (`;`, `;;`, ...) until no name contained it, which made each ID depend on every other name and still merged paths whose names begin or end with `;`. A `separator` argument can be added later without breaking anything.

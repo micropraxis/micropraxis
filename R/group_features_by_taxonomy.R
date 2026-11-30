@@ -12,6 +12,11 @@
 #' different parents, such as a genus name shared by two phyla, therefore gives
 #' separate groups.
 #'
+#' Each group's feature ID is its path joined with `;`, for example
+#' `"Bacteria;Bacteroidota;Bacteroides"`. Names in the levels being grouped must
+#' therefore not contain `;`; an error is raised if they do. Levels below
+#' `level` are dropped and are not checked.
+#'
 #' `NA` entries mean no assignment was made at that level (see the
 #' `unassigned_taxonomy_labels` argument of [micropraxis()]). They are grouped
 #' like any other value along the path, so `NA` under different parents gives
@@ -94,30 +99,35 @@ group_features_by_taxonomy.micropraxis_dataset <- function(x, level) {
     )
   }
 
-  try <- 0
-  MAX_TRIES <- 10
+  # The separator is fixed so that feature IDs do not depend on the data. A name
+  # containing it would make IDs ambiguous ("a;" + "b" and "a" + ";b" both give
+  # "a;;b"), merging different paths, so such names are rejected instead.
   separator <- ";"
-
-  contains_separator <- function(sep) {
-    any(grepl(
-      pattern = sep,
-      x = reduced_taxonomy,
-      fixed = TRUE,
-      useBytes = TRUE
-    ))
-  }
-
-  while (contains_separator(separator)) {
-    try <- try + 1
-    separator <- paste0(separator, ";", collapse = "")
-
-    # Try 10 times. If there are more than that, the user may be trolling us, so just
-    # throw.
-    if (try > MAX_TRIES) {
-      stop_assertion(
-        "There are more than 10 `;` in a row in your taxonomy data"
-      )
-    }
+  names_with_separator <- unique(
+    reduced_taxonomy[grepl(separator, reduced_taxonomy, fixed = TRUE)]
+  )
+  if (length(names_with_separator) > 0) {
+    shown <- 3
+    stop_assertion(
+      paste0(
+        "taxonomy names up to level \"",
+        level,
+        "\" must not contain \";\", which separates levels in the grouped ",
+        "feature IDs; found ",
+        paste0(
+          "\"",
+          utils::head(names_with_separator, shown),
+          "\"",
+          collapse = ", "
+        ),
+        if (length(names_with_separator) > shown) {
+          paste0(", and ", length(names_with_separator) - shown, " more")
+        },
+        ". This often means a full taxonomy string was not split into one ",
+        "column per level"
+      ),
+      call = "group_features_by_taxonomy"
+    )
   }
 
   feature_ranks <- reduced_taxonomy |>

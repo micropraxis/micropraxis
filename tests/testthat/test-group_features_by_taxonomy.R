@@ -434,251 +434,33 @@ test_that("group features by taxonomy works", {
   })
 })
 
-test_that("taxonomy rank names that include the separator don't break", {
-  test_that("one instance of the separator", {
-    test_that("group by top level", {
-      mpd <- micropraxis(
-        counts = matrix(
-          # fmt: skip
-          c(
-            # Feature 1
-            1, 10, 100, 1000,
-            # Feature 2
-            2, 20, 200, 2000
-          ),
-          byrow = FALSE,
-          nrow = 4,
-          ncol = 2,
-          dimnames = list(
-            paste0("Sample_", 1:4),
-            paste0("Feature_", 1:2)
-          )
-        ),
-        taxonomy = data.frame(
-          apple = c("apple;1", "apple 2"),
-          pie = c("piee_1", "pi;e2"),
-          row.names = paste0("Feature_", 1:2)
-        )
-      )
+describe("taxonomy names containing the separator", {
+  x <- micropraxis(
+    counts = matrix(
+      c(1, 10, 2, 20, 3, 30),
+      nrow = 2,
+      dimnames = list(c("s1", "s2"), c("f1", "f2", "f3"))
+    ),
+    taxonomy = data.frame(
+      Phylum = c("P1", "P1", "P2"),
+      Genus = c("G;1", "G2", "G;3"),
+      row.names = c("f1", "f2", "f3")
+    )
+  )
 
-      actual <- group_features_by_taxonomy(mpd, "apple")
-
-      expected <- micropraxis(
-        counts = matrix(
-          # fmt: skip
-          c(
-            # Feature 1
-            1, 10, 100, 1000,
-            # Feature 2
-            2, 20, 200, 2000
-          ),
-          byrow = FALSE,
-          nrow = 4,
-          ncol = 2,
-          dimnames = list(
-            paste0("Sample_", 1:4),
-            c("apple;1", "apple 2")
-          )
-        ),
-        taxonomy = data.frame(
-          apple = c("apple;1", "apple 2"),
-          row.names = c("apple;1", "apple 2")
-        )
-      )
-      state <- attr(expected, "micropraxis_state", exact = TRUE)
-      state$features_grouped_by_taxonomy_level <- "apple"
-      attr(expected, "micropraxis_state") <- state
-
-      expect_equal_ignoring(
-        actual,
-        expected,
-        attributes = "micropraxis_provenance"
-      )
-    })
-
-    test_that("group by bottom level", {
-      mpd <- micropraxis(
-        counts = matrix(
-          # fmt: skip
-          c(
-            # Feature 1
-            1, 10, 100, 1000,
-            # Feature 2
-            2, 20, 200, 2000
-          ),
-          byrow = FALSE,
-          nrow = 4,
-          ncol = 2,
-          dimnames = list(
-            paste0("Sample_", 1:4),
-            paste0("Feature_", 1:2)
-          )
-        ),
-        taxonomy = data.frame(
-          apple = c("apple;1", "apple 2"),
-          pie = c("piee_1", "pi;e2"),
-          row.names = paste0("Feature_", 1:2)
-        )
-      )
-
-      actual <- group_features_by_taxonomy(mpd, "pie")
-
-      expected <- micropraxis(
-        counts = matrix(
-          # fmt: skip
-          c(
-            # Feature 1
-            1, 10, 100, 1000,
-            # Feature 2
-            2, 20, 200, 2000
-          ),
-          byrow = FALSE,
-          nrow = 4,
-          ncol = 2,
-          dimnames = list(
-            paste0("Sample_", 1:4),
-            c("apple;1;;piee_1", "apple 2;;pi;e2")
-          )
-        ),
-        taxonomy = data.frame(
-          apple = c("apple;1", "apple 2"),
-          pie = c("piee_1", "pi;e2"),
-          row.names = c("apple;1;;piee_1", "apple 2;;pi;e2")
-        )
-      )
-      state <- attr(expected, "micropraxis_state", exact = TRUE)
-      state$features_grouped_by_taxonomy_level <- "pie"
-      attr(expected, "micropraxis_state") <- state
-
-      expect_equal_ignoring(
-        actual,
-        expected,
-        attributes = "micropraxis_provenance"
-      )
-    })
+  it("errors when a level being grouped has a name containing \";\"", {
+    expect_error(
+      object = group_features_by_taxonomy(x, level = "Genus"),
+      regexp = "must not contain \";\", which separates levels in the grouped feature IDs; found \"G;1\", \"G;3\"",
+      fixed = TRUE,
+      class = "micropraxis_assertion_error"
+    )
   })
 
-  test_that("two instances of the separator", {
-    test_that("group by top level", {
-      mpd <- micropraxis(
-        counts = matrix(
-          # fmt: skip
-          c(
-            # Feature 1
-            1, 10, 100, 1000,
-            # Feature 2
-            2, 20, 200, 2000
-          ),
-          byrow = FALSE,
-          nrow = 4,
-          ncol = 2,
-          dimnames = list(
-            paste0("Sample_", 1:4),
-            paste0("Feature_", 1:2)
-          )
-        ),
-        taxonomy = data.frame(
-          apple = c("apple;;1", "apple 2"),
-          pie = c("piee_1", "pi;;e2"),
-          row.names = paste0("Feature_", 1:2)
-        )
-      )
+  it("ignores names containing \";\" in levels below the grouping level", {
+    actual <- group_features_by_taxonomy(x, level = "Phylum")
 
-      actual <- group_features_by_taxonomy(mpd, "apple")
-
-      expected <- micropraxis(
-        counts = matrix(
-          # fmt: skip
-          c(
-            # Feature 1
-            1, 10, 100, 1000,
-            # Feature 2
-            2, 20, 200, 2000
-          ),
-          byrow = FALSE,
-          nrow = 4,
-          ncol = 2,
-          dimnames = list(
-            paste0("Sample_", 1:4),
-            c("apple;;1", "apple 2")
-          )
-        ),
-        taxonomy = data.frame(
-          apple = c("apple;;1", "apple 2"),
-          row.names = c("apple;;1", "apple 2")
-        )
-      )
-      state <- attr(expected, "micropraxis_state", exact = TRUE)
-      state$features_grouped_by_taxonomy_level <- "apple"
-      attr(expected, "micropraxis_state") <- state
-
-      expect_equal_ignoring(
-        actual,
-        expected,
-        attributes = "micropraxis_provenance"
-      )
-    })
-
-    test_that("group by bottom level", {
-      mpd <- micropraxis(
-        counts = matrix(
-          # fmt: skip
-          c(
-            # Feature 1
-            1, 10, 100, 1000,
-            # Feature 2
-            2, 20, 200, 2000
-          ),
-          byrow = FALSE,
-          nrow = 4,
-          ncol = 2,
-          dimnames = list(
-            paste0("Sample_", 1:4),
-            paste0("Feature_", 1:2)
-          )
-        ),
-        taxonomy = data.frame(
-          apple = c("apple;;1", "apple 2"),
-          pie = c("piee_1", "pi;;e2"),
-          row.names = paste0("Feature_", 1:2)
-        )
-      )
-
-      expected <- micropraxis(
-        counts = matrix(
-          # fmt: skip
-          c(
-            # Feature 1
-            1, 10, 100, 1000,
-            # Feature 2
-            2, 20, 200, 2000
-          ),
-          byrow = FALSE,
-          nrow = 4,
-          ncol = 2,
-          dimnames = list(
-            paste0("Sample_", 1:4),
-            c("apple;;1;;;piee_1", "apple 2;;;pi;;e2")
-          )
-        ),
-        taxonomy = data.frame(
-          apple = c("apple;;1", "apple 2"),
-          pie = c("piee_1", "pi;;e2"),
-          row.names = c("apple;;1;;;piee_1", "apple 2;;;pi;;e2")
-        )
-      )
-      state <- attr(expected, "micropraxis_state", exact = TRUE)
-      state$features_grouped_by_taxonomy_level <- "pie"
-      attr(expected, "micropraxis_state") <- state
-
-      actual <- group_features_by_taxonomy(mpd, "pie")
-
-      expect_equal_ignoring(
-        actual,
-        expected,
-        attributes = "micropraxis_provenance"
-      )
-    })
+    expect_identical(object = feature_ids(actual), expected = c("P1", "P2"))
   })
 })
 
