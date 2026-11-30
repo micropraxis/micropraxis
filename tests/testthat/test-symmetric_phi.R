@@ -180,11 +180,16 @@ describe("symmetric_phi cutoff ordering", {
   it("accepts increasing cutoffs", {
     cutoff_values <- c(0.1, 0.5, 1)
 
-    result <- symmetric_phi(
-      x,
-      cutoffs = cutoff_values,
-      permutation_count = 2,
-      target_false_discovery_rate = 0.05
+    # Whether the chosen cutoff lands on an edge of the grid (and warns)
+    # depends on the permutations; this test is about accepting the input only.
+    result <- suppressWarnings(
+      symmetric_phi(
+        x,
+        cutoffs = cutoff_values,
+        permutation_count = 2,
+        target_false_discovery_rate = 0.05
+      ),
+      classes = "micropraxis_warning"
     )
     expect_equal(
       object = result$false_discovery_rates$cutoff,
