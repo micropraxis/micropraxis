@@ -432,6 +432,46 @@ describe("permdisp", {
     })
   })
 
+  # An unused level, as select_samples() can leave, used to be reported as a
+  # level with too few samples.
+  describe("when the grouping variable is a factor with an unused level", {
+    sample_data <- example_dataset$sample_data
+    sample_data$body_site_factor <- factor(
+      sample_data$body_site,
+      levels = c(unique(sample_data$body_site), "unused")
+    )
+    x <- micropraxis(
+      counts = example_dataset$counts,
+      sample_data = sample_data
+    ) |>
+      replace_zeros_pseudocount(0.5) |>
+      clr(base = exp(1))
+
+    by_factor <- permdisp(
+      x,
+      grouping_variable = "body_site_factor",
+      permutation_count = 10,
+      ordination_maximum_dimensions = 10
+    )
+    by_character <- permdisp(
+      x,
+      grouping_variable = "body_site",
+      permutation_count = 10,
+      ordination_maximum_dimensions = 10
+    )
+
+    it("gives the same F as the levels that are used", {
+      expect_equal(object = by_factor$f_value, expected = by_character$f_value)
+    })
+
+    it("has a centroid only for the levels that are used", {
+      expect_equal(
+        object = rownames(by_factor$centroids),
+        expected = rownames(by_character$centroids)
+      )
+    })
+  })
+
   describe("count argument requirements", {
     x <- example_dataset |>
       replace_zeros_pseudocount(0.5) |>

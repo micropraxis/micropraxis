@@ -163,7 +163,11 @@ permdisp.micropraxis_dataset <- function(
   # variable. Two samples are always the same distance from their centroid
   # (half the distance between them), so a group of two has no spread, in the
   # data or in any permutation.
+  #
+  # factor() drops factor levels no sample has, which table() would otherwise
+  # report as levels with zero samples.
   sample_count_per_grouping_level <- x$sample_data[, grouping_variable] |>
+    factor() |>
     table()
   if (any(sample_count_per_grouping_level < 3)) {
     bad_levels <- names(sample_count_per_grouping_level[
@@ -334,7 +338,10 @@ group_by <- function(data, metadata, variable) {
     stop_internal("Grouping variable not found in metadata")
   }
 
-  split(as.data.frame(data), metadata[rownames(data), variable])
+  # drop = TRUE leaves out factor levels no sample has, e.g., after
+  # select_samples(). Kept, each would be an empty group, counted as a group by
+  # permanova and with a NaN sum of squares.
+  split(as.data.frame(data), metadata[rownames(data), variable], drop = TRUE)
 }
 
 #' @param data a rectangular data structure where rows are samples/points and

@@ -84,6 +84,35 @@ describe("permanova", {
     expect_equal(object = by_sample$f_value, expected = by_body_site$f_value)
   })
 
+  # An unused level, as select_samples() can leave, used to count as an empty
+  # group and make the F statistic NaN.
+  it("ignores factor levels that no sample has", {
+    sample_data <- example_dataset$sample_data
+    sample_data$body_site_factor <- factor(
+      sample_data$body_site,
+      levels = c(unique(sample_data$body_site), "unused")
+    )
+    x <- micropraxis(
+      counts = example_dataset$counts,
+      sample_data = sample_data
+    ) |>
+      replace_zeros_pseudocount(0.5) |>
+      clr(base = exp(1))
+
+    by_factor <- permanova(
+      x,
+      grouping_variable = "body_site_factor",
+      permutation_count = 3
+    )
+    by_character <- permanova(
+      x,
+      grouping_variable = "body_site",
+      permutation_count = 3
+    )
+
+    expect_equal(object = by_factor$f_value, expected = by_character$f_value)
+  })
+
   describe("argument validation", {
     # Builds a CLR dataset whose sample data has a `group` column with the given
     # values, so each case can control the grouping exactly.
