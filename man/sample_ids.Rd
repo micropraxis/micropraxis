@@ -5,7 +5,7 @@
 \alias{sample_ids.default}
 \alias{sample_ids.micropraxis_dataset}
 \alias{sample_ids.micropraxis_community_estimates}
-\title{Extract or replace sample IDs}
+\title{Extract sample IDs}
 \usage{
 sample_ids(x)
 
@@ -22,5 +22,5 @@ sample_ids(x)
 A character vector of sample IDs.
 }
 \description{
-Extract or replace sample IDs
+Extract sample IDs
 }

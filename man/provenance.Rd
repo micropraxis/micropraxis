@@ -14,7 +14,7 @@
 \alias{provenance.micropraxis_permanova}
 \alias{provenance.micropraxis_permdisp}
 \alias{provenance.micropraxis_proportionality}
-\title{Extract or replace provenance metadata}
+\title{Extract provenance metadata}
 \usage{
 \method{provenance}{micropraxis_community_estimates}(x)
 
@@ -59,5 +59,5 @@ single string, such as \code{"1.0.0"}.}
 }
 }
 \description{
-Extract or replace provenance metadata
+Extract provenance metadata
 }

@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: GPL-3.0
 # SPDX-FileCopyrightText: 2026 micropraxis authors
 
-#' Extract or replace feature IDs
+#' Extract feature IDs
 #' @param x An object from which to extract feature IDs.
 #' @return A character vector of feature IDs.
 #' @export

@@ -5,7 +5,7 @@
 \alias{feature_ids.default}
 \alias{feature_ids.micropraxis_dataset}
 \alias{feature_ids.micropraxis_community_estimates}
-\title{Extract or replace feature IDs}
+\title{Extract feature IDs}
 \usage{
 feature_ids(x)
 
@@ -22,5 +22,5 @@ feature_ids(x)
 A character vector of feature IDs.
 }
 \description{
-Extract or replace feature IDs
+Extract feature IDs
 }

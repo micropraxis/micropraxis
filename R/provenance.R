@@ -7,7 +7,7 @@ new_provenance <- function() {
 }
 
 
-#' Extract or replace provenance metadata
+#' Extract provenance metadata
 #'
 #' @param x An object from which to extract provenance.
 #' @return A `micropraxis_provenance` object (see [micropraxis_classes]): an
