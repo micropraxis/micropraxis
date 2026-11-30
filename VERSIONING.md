@@ -201,28 +201,46 @@ removing it is a major bump.
 
 Two kinds of code belong on these branches:
 
-- **Evidence-unproven:** nobody has shown the method behaves as claimed, for
-  example that its error rates are controlled.
+- **Evidence-unproven:** there is no basis, of the kinds the evidence rule
+  accepts, for trusting that the method behaves as claimed, for example that
+  its error rates are controlled.
 - **Interface-unsettled:** the method is sound, but arguments, defaults, or
   return shape are not yet settled.
 
 **Evidence rule.** No exported function emits a test statistic, p-value,
-interval, or uncertainty estimate (such as a variance or standard error) until
-its error-rate behavior has been validated, by our own experiments or in cited
-literature. For intervals and uncertainty estimates, that means coverage:
-intervals built from them contain the true value at the stated rate.
+interval, or uncertainty estimate (such as a variance or standard error)
+without a documented basis for trusting its error-rate behavior. For intervals
+and uncertainty estimates, the behavior in question is coverage: intervals
+built from them contain the true value at the stated rate. Any one of these is
+a basis:
+
+- Our own experiments.
+- An evaluation in the published literature.
+- An established implementation of the method by a group whose work we have
+  reason to trust, for example from reading its code or working with it, which
+  our implementation follows.
+
+Published work and other packages are not taken as gospel, but neither do we
+re-derive every method ourselves. If our own experiments show that a method
+does not behave as claimed, that evidence wins over any of the above, and the
+method is treated as obsolete or incorrect (see Deprecation and removal). The
+function's Validation section names its basis, including when it is an
+implementation rather than an evaluation, so users can judge it for
+themselves.
 
 **Promotion to `main`.** Promoting a function moves its code from the
 experimental files into their `main` counterparts (`R/experimental-pca.R` into
 `R/pca.R`) and exports it as stable, which is a minor bump. Before promoting:
 
 - Documented with examples, including the method's assumptions, and a Validation
-  section citing the evidence (a published paper or our own experiments)
+  section citing the evidence (our own experiments, a published paper, or a
+  trusted implementation, per the evidence rule)
 - Unit tests for typical and edge cases, such as zeros, a single sample, and
   missing values, following the testing rules in AGENTS.md
 - Results checked against a reference: an independent implementation, or a
   simulation with known truth; methods that produce p-values, intervals, or
-  uncertainty estimates also need error-rate validation
+  uncertainty estimates also need a basis for their error-rate behavior that
+  meets the evidence rule
 - A reference test with stored fixed-seed output
 - Used in at least one vignette or tutorial
 - Interface reviewed: argument names (full words, per AGENTS.md), defaults,

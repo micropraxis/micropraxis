@@ -137,3 +137,7 @@ This is a decision log: the reasoning behind changes, and what changed, in the o
 
 - Grouped feature IDs from `group_features_by_taxonomy()` join the taxonomy path with a fixed `;`, and names containing `;` in the grouped levels are rejected.
   - IDs are public output, so they must not depend on the data. The old separator grew (`;`, `;;`, ...) until no name contained it, which made each ID depend on every other name and still merged paths whose names begin or end with `;`. A `separator` argument can be added later without breaking anything.
+- The evidence rule accepts trust in an established implementation, not only an evaluation in our own experiments or the literature (rule: VERSIONING.md, Evidence rule). Supersedes the evidence-rule part of 2026-11-23.
+  - Requiring a published evaluation or our own simulation for every uncertainty estimate would rule out sound methods, such as the variances of `aitchison_distance()` on DivNet estimates, which follow DivNet's implementation but were never evaluated in print.
+  - Some trust in other groups' methods is unavoidable. Reading their code or working with them is a reasonable basis for it, while our own contrary evidence still overrides it.
+  - The Validation section must name which basis a function rests on, so users can weigh it themselves.

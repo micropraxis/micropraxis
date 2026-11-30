@@ -95,8 +95,7 @@ Exported functions without a label are stable. Only functions that are on their 
 When a method is superseded but sound, you get a warning in a minor release before it is removed in the next major. When a method is obsolete or incorrect, it can be removed (or its results changed) in the next major
 without a prior warning, with the explanation in `NEWS.md`.
 
-Methods whose statistical behavior has not been validated are not included in releases. No exported function reports a test statistic, p-value, interval, or uncertainty estimate (such as a variance or standard error) until its error-rate behavior has been validated by our own experiments or in
-cited literature. For intervals and uncertainty estimates, that means checking that intervals built from them contain the true value as often as they claim.
+Methods with no basis for trusting their statistical behavior are not included in releases. No exported function reports a test statistic, p-value, interval, or uncertainty estimate (such as a variance or standard error) without a documented basis for trusting its error-rate behavior. For intervals and uncertainty estimates, that behavior is whether intervals built from them contain the true value as often as they claim. The basis can be our own experiments, an evaluation in the published literature, or an established implementation of the method by a group we have reason to trust, which ours follows. If our own experiments show a method does not behave as claimed, that takes precedence. Each function's Validation section in its help page says which basis it rests on.
 
 ## Pinning a version for a paper or analysis
 
