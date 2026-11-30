@@ -867,3 +867,24 @@ describe("linda", {
     })
   })
 })
+
+describe("errors from linda()", {
+  it("name linda() as the call when an effects formula is rejected", {
+    x <- micropraxis(counts = test_counts()) |>
+      replace_zeros_pseudocount(value = 0.5) |>
+      clr(base = 2)
+
+    error <- expect_error(
+      linda(
+        x,
+        fixed_effects = "Group",
+        random_effects = NULL,
+        p_adjustment_method = "BH"
+      ),
+      regexp = "`fixed_effects` must be a one-sided formula",
+      class = "micropraxis_assertion_error"
+    )
+
+    expect_identical(object = error$call[[1]], expected = quote(linda))
+  })
+})

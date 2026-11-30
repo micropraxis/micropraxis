@@ -211,3 +211,19 @@ describe("permanova", {
     })
   })
 })
+
+describe("errors from permanova()", {
+  it("name permanova() as the call", {
+    x <- micropraxis(counts = test_counts()) |>
+      replace_zeros_pseudocount(value = 0.5) |>
+      clr(base = 2)
+
+    error <- expect_error(
+      permanova(x, grouping_variable = "nope", permutation_count = 3),
+      regexp = "not a column of the sample data: nope",
+      class = "micropraxis_assertion_error"
+    )
+
+    expect_identical(object = error$call[[1]], expected = quote(permanova))
+  })
+})

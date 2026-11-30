@@ -283,8 +283,8 @@ describe("base_feature_index validation", {
     )
 
     expect_identical(
-      object = error$call,
-      expected = "divnet_community_estimates"
+      object = error$call[[1]],
+      expected = quote(divnet_community_estimates)
     )
   })
 

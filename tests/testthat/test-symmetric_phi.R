@@ -420,3 +420,27 @@ describe("symmetric_phi cutoff values", {
     )
   })
 })
+
+describe("errors from symmetric_phi()", {
+  it("name symmetric_phi() as the call when the cutoffs are rejected", {
+    x <- micropraxis(counts = test_counts()) |>
+      replace_zeros_pseudocount(value = 0.5) |>
+      clr(base = 2)
+
+    error <- expect_error(
+      symmetric_phi(
+        x,
+        cutoffs = c(0.5, 0.1),
+        permutation_count = 3,
+        target_false_discovery_rate = 0.1
+      ),
+      regexp = "cutoffs must be in strictly increasing order",
+      class = "micropraxis_assertion_error"
+    )
+
+    expect_identical(
+      object = error$call[[1]],
+      expected = quote(symmetric_phi)
+    )
+  })
+})

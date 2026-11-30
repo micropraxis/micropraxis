@@ -92,17 +92,19 @@ symmetric_phi.micropraxis_dataset <- function(
   permutation_count,
   target_false_discovery_rate
 ) {
-  validate_dataset(x, call = sys.call(-1L))
-  assert_data_type(x, allowed = "clr", call = "symmetric_phi")
+  user_call <- sys.call(-1L)
+
+  validate_dataset(x, call = user_call)
+  assert_data_type(x, allowed = "clr", call = user_call)
 
   tmp <- x$counts
   validate_phis_inputs(
     sample_x_feature_clr = tmp,
     permutation_count = permutation_count,
     target_false_discovery_rate = target_false_discovery_rate,
-    call = "symmetric_phi"
+    call = user_call
   )
-  validate_phis_cutoffs(cutoffs)
+  validate_phis_cutoffs(cutoffs, call = user_call)
 
   # Names carry no meaning, so drop them (as.double() does) so they cannot
   # reach the result or provenance. Integer input becomes double so the cutoff
@@ -113,7 +115,8 @@ symmetric_phi.micropraxis_dataset <- function(
     estimate_phis_no_replicates(
       cutoffs = cutoffs,
       permutation_count = permutation_count,
-      target_false_discovery_rate = target_false_discovery_rate
+      target_false_discovery_rate = target_false_discovery_rate,
+      call = user_call
     )
 
   result <- list(
@@ -207,7 +210,7 @@ validate_phis_inputs <- function(
 }
 
 # Native counting assumes ordered cutoffs; require distinct thresholds too.
-validate_phis_cutoffs <- function(cutoffs) {
+validate_phis_cutoffs <- function(cutoffs, call) {
   # Checked before the order test: is.unsorted() returns NA for NA input.
   if (
     !is.numeric(cutoffs) ||
@@ -216,14 +219,14 @@ validate_phis_cutoffs <- function(cutoffs) {
   ) {
     stop_assertion(
       "cutoffs must be a non-empty numeric vector of finite values",
-      call = "symmetric_phi"
+      call = call
     )
   }
 
   if (is.unsorted(cutoffs, strictly = TRUE)) {
     stop_assertion(
       "cutoffs must be in strictly increasing order",
-      call = "symmetric_phi"
+      call = call
     )
   }
 }
@@ -238,7 +241,8 @@ estimate_phis_no_replicates <- function(
   sample_x_feature_clr,
   cutoffs,
   permutation_count,
-  target_false_discovery_rate
+  target_false_discovery_rate,
+  call
 ) {
   result <- glue_estimate_phis_no_replicates(
     sample_x_feature_clr,
@@ -276,7 +280,7 @@ estimate_phis_no_replicates <- function(
         "target_false_discovery_rate, so cutoff is the largest one;",
         "larger cutoffs might also stay below the target"
       ),
-      call = "symmetric_phi"
+      call = call
     )
   } else if (first_gte_index == 1) {
     # NA rather than NULL keeps the field a length-1 double, and comparisons
@@ -288,7 +292,7 @@ estimate_phis_no_replicates <- function(
         "target_false_discovery_rate, so cutoff is NA;",
         "smaller cutoffs might reach the target"
       ),
-      call = "symmetric_phi"
+      call = call
     )
   } else {
     cutoff <- cutoffs[first_gte_index - 1]

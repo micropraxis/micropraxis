@@ -208,3 +208,24 @@ describe("as.data.frame for PCA results", {
     expect_identical(object = scores, expected = result$sample_scores)
   })
 })
+
+describe("errors from pca()", {
+  it("name pca() as the call when the data have zero total variance", {
+    counts <- matrix(
+      c(5, 10, 20),
+      nrow = 3,
+      ncol = 3,
+      byrow = TRUE,
+      dimnames = list(c("s1", "s2", "s3"), c("f1", "f2", "f3"))
+    )
+    x <- micropraxis(counts = counts) |> clr(base = 2)
+
+    error <- expect_error(
+      pca(x),
+      regexp = "zero total variance",
+      class = "micropraxis_data_error"
+    )
+
+    expect_identical(object = error$call[[1]], expected = quote(pca))
+  })
+})

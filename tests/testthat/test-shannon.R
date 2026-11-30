@@ -383,3 +383,16 @@ describe("plotting", {
     file.remove(plot_file)
   })
 })
+
+describe("errors from shannon()", {
+  it("name shannon() as the call", {
+    x <- micropraxis(counts = test_counts())
+
+    error <- expect_error(
+      shannon(x, base = 1),
+      class = "micropraxis_assertion_error"
+    )
+
+    expect_identical(object = error$call[[1]], expected = quote(shannon))
+  })
+})

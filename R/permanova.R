@@ -85,20 +85,22 @@ permanova.micropraxis_dataset <- function(
   grouping_variable,
   permutation_count
 ) {
-  validate_dataset(x, call = sys.call(-1L))
+  user_call <- sys.call(-1L)
 
-  assert_data_type(x, allowed = "clr", call = "permanova")
+  validate_dataset(x, call = user_call)
+
+  assert_data_type(x, allowed = "clr", call = user_call)
 
   assert_grouping_variable(
     x$sample_data,
     grouping_variable = grouping_variable,
-    call = "permanova"
+    call = user_call
   )
 
   assert_whole_number_at_least_one(
     permutation_count,
     argument = "permutation_count",
-    call = "permanova"
+    call = user_call
   )
 
   # These are the two cases scikit-bio rejects. Otherwise the pseudo-F has a
@@ -110,7 +112,7 @@ permanova.micropraxis_dataset <- function(
   if (group_count < 2) {
     stop_assertion(
       "permanova needs at least 2 levels in the grouping variable",
-      call = "permanova"
+      call = user_call
     )
   }
   if (group_count == nrow(x$counts)) {
@@ -119,7 +121,7 @@ permanova.micropraxis_dataset <- function(
         "permanova needs at least one level of the grouping variable with",
         "more than one sample"
       ),
-      call = "permanova"
+      call = user_call
     )
   }
 

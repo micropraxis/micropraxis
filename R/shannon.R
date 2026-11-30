@@ -51,13 +51,15 @@ shannon.default <- function(x, base) {
 #' @rdname shannon
 #' @export
 shannon.micropraxis_dataset <- function(x, base) {
-  validate_dataset(x, call = sys.call(-1L))
+  user_call <- sys.call(-1L)
+
+  validate_dataset(x, call = user_call)
   assert_data_type(
     x,
     allowed = "counts",
-    call = "shannon"
+    call = user_call
   )
-  validate_log_base(base, call = "shannon")
+  validate_log_base(base, call = user_call)
 
   main_shannon_values <- do_shannon(x$counts, base)
 
@@ -67,9 +69,11 @@ shannon.micropraxis_dataset <- function(x, base) {
 #' @rdname shannon
 #' @export
 shannon.micropraxis_divnet_community_estimates <- function(x, base) {
-  validate_community_estimates(x, call = sys.call(-1L))
-  assert_data_type(x, allowed = "proportions", call = "shannon")
-  validate_log_base(base, call = "shannon")
+  user_call <- sys.call(-1L)
+
+  validate_community_estimates(x, call = user_call)
+  assert_data_type(x, allowed = "proportions", call = user_call)
+  validate_log_base(base, call = user_call)
 
   replicate_shannon_values <- replicate_shannon_values(x, base)
 
@@ -127,7 +131,10 @@ assemble_quantified_shannon <- function(
   variances <- apply(replicate_shannon_values, 1, stats::var, na.rm = TRUE)
 
   if (length(main_shannon_values) != length(variances)) {
-    stop_internal("main_shannon_values and variances must have the same length")
+    stop_internal(
+      "main_shannon_values and variances must have the same length",
+      call = quote(shannon())
+    )
   }
 
   provenance <- provenance(x) |>

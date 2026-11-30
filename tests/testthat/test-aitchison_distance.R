@@ -195,3 +195,19 @@ describe("aitchison distance", {
 
   describe("integration testing", {})
 })
+
+describe("errors from aitchison_distance()", {
+  it("name aitchison_distance() as the call", {
+    x <- micropraxis(counts = test_counts())
+
+    error <- expect_error(
+      aitchison_distance(x),
+      class = "micropraxis_state_error"
+    )
+
+    expect_identical(
+      object = error$call[[1]],
+      expected = quote(aitchison_distance)
+    )
+  })
+})

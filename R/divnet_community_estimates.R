@@ -102,37 +102,50 @@ divnet_community_estimates.micropraxis_dataset <- function(
   zero_replacement_value,
   bootstrap_count
 ) {
-  validate_dataset(x, call = sys.call(-1L))
+  user_call <- sys.call(-1L)
+
+  validate_dataset(x, call = user_call)
 
   assert_data_type(
     x,
     allowed = "counts",
-    call = "divnet_community_estimates"
+    call = user_call
   )
 
   refute_user_replaced_zeros(
     attr(x, "micropraxis_state", exact = TRUE),
-    call = "divnet_community_estimates"
+    call = user_call
   )
 
   assert_even_iteration_count(
     expectation_maximization_iterations,
-    argument = "expectation_maximization_iterations"
+    argument = "expectation_maximization_iterations",
+    call = user_call
   )
   assert_even_iteration_count(
     monte_carlo_iterations,
-    argument = "monte_carlo_iterations"
+    argument = "monte_carlo_iterations",
+    call = user_call
   )
 
-  assert_base_feature_index(base_feature_index, feature_count(x))
+  assert_base_feature_index(
+    base_feature_index,
+    feature_count(x),
+    call = user_call
+  )
 
   # The C++ fit also rejects non-positive values, but its error names the
   # internal arguments, and it never sees NA, TRUE, or a vector, which Rcpp
   # would coerce or truncate to a single double.
-  assert_positive_finite_number(step_size, argument = "step_size")
+  assert_positive_finite_number(
+    step_size,
+    argument = "step_size",
+    call = user_call
+  )
   assert_positive_finite_number(
     zero_replacement_value,
-    argument = "zero_replacement_value"
+    argument = "zero_replacement_value",
+    call = user_call
   )
 
   # With no replicates there is nothing to estimate variance from, and the
@@ -140,7 +153,7 @@ divnet_community_estimates.micropraxis_dataset <- function(
   assert_whole_number_at_least_one(
     bootstrap_count,
     argument = "bootstrap_count",
-    call = "divnet_community_estimates"
+    call = user_call
   )
 
   # The fit requires burn-in to be exactly half of the iterations, so it is
@@ -148,7 +161,11 @@ divnet_community_estimates.micropraxis_dataset <- function(
   em_burn <- expectation_maximization_iterations %/% 2
   mc_burn <- monte_carlo_iterations %/% 2
 
-  covariate_matrix <- formula_to_covariate_matrix(covariates, x)
+  covariate_matrix <- formula_to_covariate_matrix(
+    covariates,
+    x,
+    call = user_call
+  )
 
   counts <- t(x$counts)
 
@@ -175,7 +192,8 @@ divnet_community_estimates.micropraxis_dataset <- function(
             " of ",
             bootstrap_count,
             "\n"
-          )
+          ),
+          call = user_call
         )
         result <- parametric_bootstrap(
           em_fitted_y = fit_aitchison_result$em_fitted_y,
@@ -230,7 +248,7 @@ divnet_community_estimates.micropraxis_dataset <- function(
 
 # Burn-in is half of the iterations, so an odd count cannot be split. Checking
 # here reports the public argument rather than the internal burn-in value.
-assert_even_iteration_count <- function(value, argument) {
+assert_even_iteration_count <- function(value, argument, call) {
   if (
     !is.numeric(value) ||
       length(value) != 1 ||
@@ -240,7 +258,7 @@ assert_even_iteration_count <- function(value, argument) {
   ) {
     stop_assertion(
       paste0("`", argument, "` must be an even whole number of at least 2."),
-      call = "divnet_community_estimates"
+      call = call
     )
   }
 
@@ -250,7 +268,7 @@ assert_even_iteration_count <- function(value, argument) {
 # Rcpp converts the index to an int, silently truncating a fractional value,
 # and the C++ bounds check reports the internal, zero-based base_taxa_index
 # rather than the public argument.
-assert_base_feature_index <- function(value, feature_count) {
+assert_base_feature_index <- function(value, feature_count, call) {
   if (
     !is.numeric(value) ||
       length(value) != 1 ||
@@ -266,14 +284,14 @@ assert_base_feature_index <- function(value, feature_count) {
         feature_count,
         ")."
       ),
-      call = "divnet_community_estimates"
+      call = call
     )
   }
 
   invisible(value)
 }
 
-assert_positive_finite_number <- function(value, argument) {
+assert_positive_finite_number <- function(value, argument, call) {
   if (
     !is.numeric(value) ||
       length(value) != 1 ||
@@ -282,7 +300,7 @@ assert_positive_finite_number <- function(value, argument) {
   ) {
     stop_assertion(
       paste0("`", argument, "` must be a single positive finite number."),
-      call = "divnet_community_estimates"
+      call = call
     )
   }
 
@@ -290,13 +308,13 @@ assert_positive_finite_number <- function(value, argument) {
 }
 
 # TODO: does this need to be a matrix or dataframe or does it not mattter?
-formula_to_covariate_matrix <- function(covariates, x) {
+formula_to_covariate_matrix <- function(covariates, x, call) {
   # DivNet has no response variable, so a two-sided formula has no meaning
   # here.
   if (!inherits(covariates, "formula") || length(covariates) != 2) {
     stop_assertion(
       "`covariates` must be a one-sided formula, such as `~ BodySite`.",
-      call = "divnet_community_estimates"
+      call = call
     )
   }
 
@@ -312,7 +330,7 @@ formula_to_covariate_matrix <- function(covariates, x) {
         paste(missing_variables, collapse = ", "),
         "."
       ),
-      call = "divnet_community_estimates"
+      call = call
     )
   }
 
@@ -328,7 +346,7 @@ formula_to_covariate_matrix <- function(covariates, x) {
         paste(na_columns, collapse = ", "),
         ". Remove or impute these values first."
       ),
-      call = "divnet_community_estimates"
+      call = call
     )
   }
 
@@ -338,7 +356,7 @@ formula_to_covariate_matrix <- function(covariates, x) {
   if (ncol(mm) == 0) {
     stop_assertion(
       "`covariates` specified no covariates.",
-      call = "divnet_community_estimates"
+      call = call
     )
   }
 
@@ -348,7 +366,7 @@ formula_to_covariate_matrix <- function(covariates, x) {
   if (ncol(mm) == 1 && colnames(mm)[[1]] == "(Intercept)") {
     stop_assertion(
       "`covariates` specified an intercept only model. Did you mean to specify a covariate?",
-      call = "divnet_community_estimates"
+      call = call
     )
   }
 
@@ -362,7 +380,7 @@ formula_to_covariate_matrix <- function(covariates, x) {
   if (!("(Intercept)" %in% colnames(mm))) {
     stop_assertion(
       "`covariates` specified no intercept column. Did you add a `- 1` to remove it? That will do one-hot encoding for factors, but we want treatment encoding.",
-      call = "divnet_community_estimates"
+      call = call
     )
   }
 

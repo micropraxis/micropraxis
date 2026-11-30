@@ -139,14 +139,18 @@ pca.default <- function(x) {
 #' @rdname pca
 #' @export
 pca.micropraxis_dataset <- function(x) {
-  validate_dataset(x, call = sys.call(-1L))
-  assert_data_type(x, allowed = "clr", call = "pca")
+  user_call <- sys.call(-1L)
+
+  validate_dataset(x, call = user_call)
+  assert_data_type(x, allowed = "clr", call = user_call)
 
   main_pca <- do_pca(
     x$counts,
     scale_data = FALSE,
     max_pc = Inf
   )
+
+  assert_variance_present(main_pca$proportion_explained, call = user_call)
 
   assemble_pca(
     x = x,
@@ -160,15 +164,16 @@ pca.micropraxis_dataset <- function(x) {
 # Proportions are NaN only when the data had zero total variance (every sample
 # identical). That is a property of the user's data, not a package bug, so
 # report it as a data error before audit_pca() would report it as an internal
-# one.
-assert_variance_present <- function(proportion_explained) {
+# one. Called from the method rather than assemble_pca(), since only the method
+# has the user's call.
+assert_variance_present <- function(proportion_explained, call) {
   if (anyNA(proportion_explained)) {
     stop_data(
       paste0(
         "cannot compute the proportion of variance explained because the ",
         "data have zero total variance (all samples are identical)"
       ),
-      call = "pca"
+      call = call
     )
   }
 }
@@ -176,8 +181,6 @@ assert_variance_present <- function(proportion_explained) {
 # `call` is the user's call to the pca() method, recorded in provenance.
 # match.call() here would record this helper's call instead.
 assemble_pca <- function(x, main_pc_scores, proportion_explained, call) {
-  assert_variance_present(proportion_explained)
-
   new_pca(
     sample_scores = main_pc_scores,
     proportion_explained = proportion_explained,
@@ -215,7 +218,8 @@ do_pca <- function(data, scale_data, max_pc) {
 
   if (ncol(decomposition$u) != ncol(decomposition$v)) {
     stop_internal(
-      "decomposition$u and decomposition$v must have the same number of columns"
+      "decomposition$u and decomposition$v must have the same number of columns",
+      call = quote(pca())
     )
   }
 

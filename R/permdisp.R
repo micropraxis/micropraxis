@@ -123,22 +123,24 @@ permdisp.micropraxis_dataset <- function(
   permutation_count,
   ordination_maximum_dimensions
 ) {
-  validate_dataset(x, call = sys.call(-1L))
+  user_call <- sys.call(-1L)
 
-  assert_data_type(x, allowed = "clr", call = "permdisp")
+  validate_dataset(x, call = user_call)
+
+  assert_data_type(x, allowed = "clr", call = user_call)
 
   # Rejecting NA here also keeps the level checks below consistent: unique()
   # counts NA as a level, while table() and split() drop it.
   assert_grouping_variable(
     x$sample_data,
     grouping_variable = grouping_variable,
-    call = "permdisp"
+    call = user_call
   )
 
   assert_whole_number_at_least_one(
     permutation_count,
     argument = "permutation_count",
-    call = "permdisp"
+    call = user_call
   )
 
   # Checked before the reduction to the sample count below, since min() would
@@ -147,7 +149,7 @@ permdisp.micropraxis_dataset <- function(
   assert_whole_number_at_least_one(
     ordination_maximum_dimensions,
     argument = "ordination_maximum_dimensions",
-    call = "permdisp"
+    call = user_call
   )
 
   sample_count <- nrow(x$counts)
@@ -158,7 +160,7 @@ permdisp.micropraxis_dataset <- function(
   if (length(unique_levels_in_grouping_variable) < 2) {
     stop_assertion(
       "permdisp needs at least 2 levels in the grouping variable",
-      call = "permdisp"
+      call = user_call
     )
   }
 
@@ -183,7 +185,7 @@ permdisp.micropraxis_dataset <- function(
       bad_levels,
       collapse = ""
     )
-    stop_assertion(msg, call = "permdisp")
+    stop_assertion(msg, call = user_call)
   }
 
   # Adjust the `k` param for cmdscale
@@ -197,7 +199,8 @@ permdisp.micropraxis_dataset <- function(
     sample_data = x$sample_data,
     grouping_variable = grouping_variable,
     permutation_count = permutation_count,
-    ordination_maximum_dimensions = ordination_maximum_dimensions
+    ordination_maximum_dimensions = ordination_maximum_dimensions,
+    call = user_call
   )
 
   points <- permdisp_info$ordination$points
@@ -255,15 +258,16 @@ permdisp.micropraxis_dataset <- function(
   )
 }
 
-do_cmdscale <- function(distances, max_dimensions) {
+# `call` is the user's call to permdisp(), which the conditions name.
+do_cmdscale <- function(distances, max_dimensions, call) {
   observation_count <- attr(distances, "Size")
 
   if (max_dimensions > observation_count) {
-    stop_internal("max_dimensions must be <= observation_count")
+    stop_internal("max_dimensions must be <= observation_count", call = call)
   }
 
   if (max_dimensions < 1) {
-    stop_internal("max_dimensions must be >= 1")
+    stop_internal("max_dimensions must be >= 1", call = call)
   }
 
   # cmdscale() drops the axes whose eigenvalue is not positive and warns that it
@@ -278,7 +282,7 @@ do_cmdscale <- function(distances, max_dimensions) {
 
   # This is our assumption of how cmdscale should treat the eigenvalues
   if (!isTRUE(all.equal(sort(eigen_values, decreasing = TRUE), eigen_values))) {
-    stop_internal("expected eigen values to be sorted")
+    stop_internal("expected eigen values to be sorted", call = call)
   }
 
   # Eigenvalues this small relative to the largest are zero up to rounding
@@ -298,7 +302,7 @@ do_cmdscale <- function(distances, max_dimensions) {
         "Some eigenvalues were negative, which happens when the distances are",
         "not Euclidean. Their axes are not used in the ordination."
       ),
-      call = "permdisp"
+      call = call
     )
   }
 
@@ -313,7 +317,7 @@ do_cmdscale <- function(distances, max_dimensions) {
         "the ordination has no axes because the samples do not differ",
         "(no eigenvalues were positive), so there is no dispersion to test"
       ),
-      call = "permdisp"
+      call = call
     )
   }
 
@@ -407,13 +411,15 @@ do_permdisp <- function(
   sample_data,
   grouping_variable,
   permutation_count,
-  ordination_maximum_dimensions
+  ordination_maximum_dimensions,
+  call
 ) {
   distance <- stats::dist(counts, method = "euclidean")
 
   ordination <- do_cmdscale(
     distance,
-    max_dimensions = ordination_maximum_dimensions
+    max_dimensions = ordination_maximum_dimensions,
+    call = call
   )
 
   points <- ordination$points

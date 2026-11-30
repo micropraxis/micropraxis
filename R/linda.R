@@ -45,7 +45,10 @@ new_linda <- function(
 lme_coef_to_lmerTest_coef <- function(lme_coef) {
   expected_colnames <- c("Value", "Std.Error", "DF", "t-value", "p-value")
   if (!isTRUE(all.equal(colnames(lme_coef), expected_colnames))) {
-    stop_internal("lme coefficients didn't have the expected colnames")
+    stop_internal(
+      "lme coefficients didn't have the expected colnames",
+      call = quote(linda())
+    )
   }
 
   new_colnames <- c("Estimate", "Std. Error", "df", "t value", "Pr(>|t|)")
@@ -56,7 +59,7 @@ lme_coef_to_lmerTest_coef <- function(lme_coef) {
 }
 
 # LinDA supplies its own response, so effects must be one-sided formulas.
-validate_linda_effects_formula <- function(formula, argument) {
+validate_linda_effects_formula <- function(formula, argument, call) {
   if (!inherits(formula, "formula") || length(formula) != 2) {
     stop_assertion(
       paste0(
@@ -64,7 +67,7 @@ validate_linda_effects_formula <- function(formula, argument) {
         argument,
         "` must be a one-sided formula, such as `~ Day + Dose`."
       ),
-      call = "linda"
+      call = call
     )
   }
 
@@ -91,7 +94,7 @@ all_variables <- function(fixed_effects, random_effects) {
   }
 }
 
-check_all_variables <- function(allvars, sample_data_names) {
+check_all_variables <- function(allvars, sample_data_names, call) {
   missing_vars <- setdiff(allvars, sample_data_names)
   if (length(missing_vars) > 0) {
     stop_assertion(
@@ -99,7 +102,7 @@ check_all_variables <- function(allvars, sample_data_names) {
         "The following variables are not present in the sample data: ",
         paste(missing_vars, collapse = ", ")
       ),
-      call = "linda"
+      call = call
     )
   }
 }
@@ -230,19 +233,22 @@ linda.micropraxis_dataset <- function(
   random_effects,
   p_adjustment_method
 ) {
-  validate_dataset(x, call = sys.call(-1L))
+  user_call <- sys.call(-1L)
 
-  # TODO: this call should be linda
-  assert_data_type(x, allowed = "clr", call = "linda")
+  validate_dataset(x, call = user_call)
+
+  assert_data_type(x, allowed = "clr", call = user_call)
 
   validate_linda_effects_formula(
     formula = fixed_effects,
-    argument = "fixed_effects"
+    argument = "fixed_effects",
+    call = user_call
   )
   if (!is.null(random_effects)) {
     validate_linda_effects_formula(
       formula = random_effects,
-      argument = "random_effects"
+      argument = "random_effects",
+      call = user_call
     )
   }
 
@@ -252,7 +258,7 @@ linda.micropraxis_dataset <- function(
     p_adjustment_method,
     choices = stats::p.adjust.methods,
     argument_name = "p_adjustment_method",
-    call = "linda"
+    call = user_call
   )
 
   # Here are a bunch of to dos that the original code does. Many of these will
@@ -278,7 +284,8 @@ linda.micropraxis_dataset <- function(
   # TODO: this should probably be renamed to check presence or something
   check_all_variables(
     allvars = allvars,
-    sample_data_names = colnames(meta.dat)
+    sample_data_names = colnames(meta.dat),
+    call = user_call
   )
 
   # LinDA doesn't allow samples to have NA values in any of the variables
@@ -290,7 +297,7 @@ linda.micropraxis_dataset <- function(
       paste(bad_cols, collapse = ", "),
       "\nPlease remove or impute these values before running linda."
     )
-    stop_assertion(msg)
+    stop_assertion(msg, call = user_call)
   }
 
   # TODO: this Z data frame will have weird colnames. Not sure if it's important to fix or not.
@@ -330,7 +337,7 @@ linda.micropraxis_dataset <- function(
   # back-transform below, are in base 2, so convert once up front.
   base <- log_base(x)
   if (is.null(base)) {
-    stop_internal("CLR data has no recorded log base")
+    stop_internal("CLR data has no recorded log base", call = user_call)
   }
   W <- W * (log(base) / log(2))
 
@@ -414,7 +421,7 @@ linda.micropraxis_dataset <- function(
               "\nConsider removing the feature or simplifying ",
               "`random_effects`."
             ),
-            call = "linda"
+            call = user_call
           )
         }
       )
@@ -475,7 +482,7 @@ linda.micropraxis_dataset <- function(
             conditionMessage(e),
             "), so the median was used for its compositional bias instead."
           ),
-          call = "linda"
+          call = user_call
         )
         bias_estimator <<- "median"
         stats::median(logFoldChange)

@@ -614,7 +614,7 @@ describe("do_cmdscale", {
   it("drops the axis whose eigenvalue is zero up to rounding error", {
     # The negative eigenvalue warns; that is tested below.
     result <- suppressWarnings(
-      do_cmdscale(non_euclidean_distances, max_dimensions = 3)
+      do_cmdscale(non_euclidean_distances, max_dimensions = 3, call = NULL)
     )
 
     expect_equal(object = result$eig, expected = c(2, 2))
@@ -624,8 +624,29 @@ describe("do_cmdscale", {
   it("warns about a negative eigenvalue beyond the axes asked for", {
     # The negative eigenvalue is the fourth, and only two axes are asked for.
     expect_warning(
-      do_cmdscale(non_euclidean_distances, max_dimensions = 2),
+      do_cmdscale(non_euclidean_distances, max_dimensions = 2, call = NULL),
       class = "micropraxis_warning"
     )
+  })
+})
+
+describe("errors from permdisp()", {
+  it("name permdisp() as the call", {
+    x <- micropraxis(counts = test_counts()) |>
+      replace_zeros_pseudocount(value = 0.5) |>
+      clr(base = 2)
+
+    error <- expect_error(
+      permdisp(
+        x,
+        grouping_variable = "nope",
+        permutation_count = 3,
+        ordination_maximum_dimensions = 2
+      ),
+      regexp = "not a column of the sample data: nope",
+      class = "micropraxis_assertion_error"
+    )
+
+    expect_identical(object = error$call[[1]], expected = quote(permdisp))
   })
 })
