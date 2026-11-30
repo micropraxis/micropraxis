@@ -150,6 +150,11 @@ bind_lm_summary_coefs <- function(fit) {
 #' `sd(x$sample_data$Day)` to get the change in log2 abundance per day. The
 #' scaling does not change `statistic`, `p_value`, or `adjusted_p_value`.
 #'
+#' With `random_effects`, a linear mixed-effects model is fit to each feature
+#' with [nlme::lme()]. If any feature's model cannot be fit, for example because
+#' it fails to converge, `linda()` stops with an error naming that feature.
+#' Warnings from the fits are passed on unchanged.
+#'
 #' @return A `micropraxis_linda` object (see [micropraxis_classes]), a list
 #'   with these fields:
 #'   \describe{
@@ -377,13 +382,33 @@ linda.micropraxis_dataset <- function(
       Z_local$w <- W[, i]
       # Warnings from nlme::lme() are not captured: they reach the user as
       # ordinary warnings rather than being summarized into a field.
-      fit <- withCallingHandlers(
-        nlme::lme(
-          fixed = formula_with_response(fixed_effects, response = "w"),
-          data = Z_local,
-          random = random_effects
+      #
+      # nlme::lme() reports a failed fit, such as a convergence failure, as an
+      # error. Every feature needs a fit for the bias estimate, so one failure
+      # stops linda(). The error is re-raised to name the feature, which nlme's
+      # message cannot.
+      fit <- tryCatch(
+        withCallingHandlers(
+          nlme::lme(
+            fixed = formula_with_response(fixed_effects, response = "w"),
+            data = Z_local,
+            random = random_effects
+          ),
+          message = function(cond) invokeRestart("muffleMessage")
         ),
-        message = function(cond) invokeRestart("muffleMessage")
+        error = function(cond) {
+          stop_assertion(
+            paste0(
+              "The mixed-effects model could not be fit for feature '",
+              taxa.name[i],
+              "': ",
+              conditionMessage(cond),
+              "\nConsider removing the feature or simplifying ",
+              "`random_effects`."
+            ),
+            call = "linda"
+          )
+        }
       )
       fit |>
         summary() |>

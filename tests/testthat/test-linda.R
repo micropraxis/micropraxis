@@ -378,6 +378,32 @@ describe("linda", {
     })
   })
 
+  describe("when a mixed-effects model cannot be fit", {
+    it("stops with an assertion error naming the feature", {
+      # Every sample has the same composition, so each feature's CLR values
+      # are constant and nlme::lme() fails to converge on the first feature.
+      sample_data <- data.frame(
+        Group = rep(c("a", "b"), each = 4),
+        Individual = rep(1:4, each = 2),
+        row.names = paste0("S", 1:8)
+      )
+      counts <- outer(1:8, c(5, 10, 20, 40))
+      dimnames(counts) <- list(rownames(sample_data), paste0("feature_", 1:4))
+      x <- micropraxis(counts, sample_data = sample_data) |> clr(base = 2)
+
+      expect_error(
+        linda(
+          x,
+          fixed_effects = ~Group,
+          random_effects = ~ 1 | Individual,
+          p_adjustment_method = "BH"
+        ),
+        regexp = "could not be fit for feature 'feature_1'",
+        class = "micropraxis_assertion_error"
+      )
+    })
+  })
+
   describe("p-value adjustment method", {
     it("adjusts p-values with the named p.adjust method", {
       x <- test_linda__make_dataset() |> clr(base = 2)

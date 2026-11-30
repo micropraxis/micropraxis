@@ -66,6 +66,11 @@ deviation of that variable across the samples in \code{x}, not per unit. For
 example, with \code{fixed_effects = ~ Day}, divide \code{log_fold_change} by
 \code{sd(x$sample_data$Day)} to get the change in log2 abundance per day. The
 scaling does not change \code{statistic}, \code{p_value}, or \code{adjusted_p_value}.
+
+With \code{random_effects}, a linear mixed-effects model is fit to each feature
+with \code{\link[nlme:lme]{nlme::lme()}}. If any feature's model cannot be fit, for example because
+it fails to converge, \code{linda()} stops with an error naming that feature.
+Warnings from the fits are passed on unchanged.
 }
 \section{Validation}{
  LinDA's false discovery rate control is shown in Zhou et
