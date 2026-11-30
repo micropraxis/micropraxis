@@ -75,6 +75,115 @@ assert_whole_number_at_least_one <- function(value, argument, call) {
 }
 
 
+# Validates the `keep` argument of select_samples() and select_features() and
+# returns a logical mask over `all_ids`. `kind` is "sample" or "feature".
+#
+# `keep` is a set, not an ordered reindex: the mask keeps the dataset's order.
+# Everything ambiguous is rejected rather than given R's subsetting meaning
+# (negative = exclude, 0 = ignored, 2.7 = 2, duplicates collapse), because
+# relaxing a rejection later is a minor change but tightening one is a major
+# change.
+selection_mask <- function(keep, all_ids, kind, call) {
+  if (is.function(keep)) {
+    stop_assertion(
+      paste0(
+        "'keep' must be a character or numeric vector, not a function. ",
+        "Maybe you meant filter_",
+        kind,
+        "s?"
+      ),
+      call = call
+    )
+  }
+
+  if (!is.character(keep) && !is.numeric(keep)) {
+    stop_assertion(
+      "'keep' must be a character or numeric vector",
+      call = call
+    )
+  }
+
+  if (length(keep) < 1) {
+    stop_assertion("'keep' must contain at least one value", call = call)
+  }
+
+  if (anyNA(keep)) {
+    stop_assertion("'keep' must not contain NA values", call = call)
+  }
+
+  duplicates <- unique(keep[duplicated(keep)])
+  if (length(duplicates) > 0) {
+    stop_assertion(
+      paste0(
+        "'keep' must not contain duplicate values: ",
+        paste(duplicates, collapse = ", ")
+      ),
+      call = call
+    )
+  }
+
+  if (is.character(keep)) {
+    unknown_ids <- setdiff(keep, all_ids)
+    if (length(unknown_ids) > 0) {
+      stop_assertion(
+        paste0(
+          "unknown ",
+          kind,
+          " IDs: ",
+          paste(unknown_ids, collapse = ", ")
+        ),
+        call = call
+      )
+    }
+
+    return(all_ids %in% keep)
+  }
+
+  negative_indices <- keep[keep < 0]
+  if (length(negative_indices) > 0) {
+    stop_assertion(
+      paste0(
+        "'keep' must not contain negative indices: ",
+        paste(negative_indices, collapse = ", "),
+        ". It lists the ",
+        kind,
+        "s to retain; to drop ",
+        kind,
+        "s, use filter_",
+        kind,
+        "s() with a logical vector"
+      ),
+      call = call
+    )
+  }
+
+  # Inf passes this check and is reported as out of bounds below.
+  invalid_indices <- keep[keep < 1 | keep != floor(keep)]
+  if (length(invalid_indices) > 0) {
+    stop_assertion(
+      paste0(
+        "'keep' indices must be whole numbers of at least 1: ",
+        paste(invalid_indices, collapse = ", ")
+      ),
+      call = call
+    )
+  }
+
+  out_of_bounds_indices <- keep[keep > length(all_ids)]
+  if (length(out_of_bounds_indices) > 0) {
+    stop_assertion(
+      paste0(
+        "'keep' contains at least one index that is out of bounds: ",
+        paste(out_of_bounds_indices, collapse = ", ")
+      ),
+      call = call
+    )
+  }
+
+  seq_along(all_ids) %in% keep
+}
+
+
 # Checks that grouping_variable names a sample data column usable for grouping.
 #
 # NA values are rejected rather than dropped: split() leaves samples with NA out

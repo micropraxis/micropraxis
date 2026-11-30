@@ -65,11 +65,6 @@ describe("selecting", {
     )
   }
 
-  # TODO: what about negative indices?
-  # TODO: what about arg list that is longer than the number of things?
-  # TODO: what if user passes bad indices like 2.5?
-  # TODO: fails if user passes in more values than samples/features
-
   describe("selecting features", {
     it("updates feature IDs, doesn't touch sample and tax IDs", {
       x <- test_micropraxis_object()
@@ -148,6 +143,19 @@ describe("selecting", {
         select_features(x, c("Feature_1", "Feature_3")),
         select_features(x, c(1, 3)),
         attributes = "micropraxis_provenance"
+      )
+    })
+
+    it("keeps features in dataset order regardless of the order of keep", {
+      x <- test_micropraxis_object()
+
+      expect_identical(
+        object = feature_ids(select_features(x, c("Feature_3", "Feature_1"))),
+        expected = c("Feature_1", "Feature_3")
+      )
+      expect_identical(
+        object = feature_ids(select_features(x, c(3, 1))),
+        expected = c("Feature_1", "Feature_3")
       )
     })
 
@@ -252,50 +260,69 @@ describe("selecting", {
         )
       })
 
-      it("fails with a mixture of positive and negative indices", {})
+      it("names 'keep' when given a logical vector", {
+        expect_error(
+          select_features(test_micropraxis_object(), c(TRUE, FALSE)),
+          regexp = "'keep' must be a character or numeric vector",
+          class = "micropraxis_assertion_error"
+        )
+      })
+
+      # R would read a negative index as "everything except"; select_features
+      # only ever lists what to retain.
+      it("fails with negative indices", {
+        expect_error(
+          select_features(test_micropraxis_object(), -2),
+          regexp = "negative indices: -2",
+          class = "micropraxis_assertion_error"
+        )
+      })
+
+      it("fails with a mixture of positive and negative indices", {
+        expect_error(
+          select_features(test_micropraxis_object(), c(1, -2)),
+          regexp = "negative indices: -2",
+          class = "micropraxis_assertion_error"
+        )
+      })
+
+      it("fails with an index of zero", {
+        expect_error(
+          select_features(test_micropraxis_object(), c(0, 1, 3)),
+          regexp = "whole numbers of at least 1: 0",
+          class = "micropraxis_assertion_error"
+        )
+      })
+
+      it("fails with a fractional index", {
+        expect_error(
+          select_features(test_micropraxis_object(), c(1, 2.7)),
+          regexp = "whole numbers of at least 1: 2.7",
+          class = "micropraxis_assertion_error"
+        )
+      })
+
+      it("fails if user passes in the same feature ID more than once", {
+        expect_error(
+          select_features(
+            test_micropraxis_object(),
+            c("Feature_1", "Feature_1", "Feature_3")
+          ),
+          regexp = "duplicate values: Feature_1",
+          class = "micropraxis_assertion_error"
+        )
+      })
+
+      it("fails if user passes in the same feature index more than once", {
+        expect_error(
+          select_features(test_micropraxis_object(), c(1, 1, 3)),
+          regexp = "duplicate values: 1",
+          class = "micropraxis_assertion_error"
+        )
+      })
     })
 
     describe("things that cause it to warn users about stuff", {
-      it("warns if user passes in the same feature ID more than once", {
-        x <- test_micropraxis_object()
-
-        tmp <- environment()
-
-        expect_warning(
-          tmp$actual <- select_features(
-            x,
-            c("Feature_1", "Feature_1", "Feature_3")
-          ),
-          class = "micropraxis_warning"
-        )
-
-        expect_equal_ignoring(
-          tmp$actual,
-          select_features(x, c("Feature_1", "Feature_3")),
-          attributes = "micropraxis_provenance"
-        )
-      })
-
-      it("warns if user passes in the same feature index more than once", {
-        x <- test_micropraxis_object()
-
-        tmp <- environment()
-
-        expect_warning(
-          tmp$actual <- select_features(
-            x,
-            c(1, 1, 3)
-          ),
-          class = "micropraxis_warning"
-        )
-
-        expect_equal_ignoring(
-          tmp$actual,
-          select_features(x, c(1, 3)),
-          attributes = "micropraxis_provenance"
-        )
-      })
-
       it("warns if the user tries to select all features by name", {
         x <- test_micropraxis_object()
 

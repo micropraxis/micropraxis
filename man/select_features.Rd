@@ -16,7 +16,11 @@ select_features(x, keep, drop_empty = TRUE)
 \item{x}{A dataset with \code{data_type} \code{"counts"}.}
 
 \item{keep}{A character vector of feature IDs or numeric vector of feature
-indices to retain. At least two features must be selected.}
+indices to retain. At least two features must be selected. Indices must be
+whole numbers between 1 and the number of features; negative indices are
+not accepted (use \code{\link[=filter_features]{filter_features()}} to drop features). Duplicate values
+are an error. The order of \code{keep} is ignored: the result keeps the
+features in their original order.}
 
 \item{drop_empty}{Whether to drop empty features.}
 }

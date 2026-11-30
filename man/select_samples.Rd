@@ -16,7 +16,11 @@ select_samples(x, keep, drop_empty = TRUE)
 \item{x}{A dataset with \code{data_type} \code{"counts"}.}
 
 \item{keep}{A character vector of sample IDs or numeric vector of sample
-indices to retain. At least one sample must be selected.}
+indices to retain. At least one sample must be selected. Indices must be
+whole numbers between 1 and the number of samples; negative indices are not
+accepted (use \code{\link[=filter_samples]{filter_samples()}} to drop samples). Duplicate values are an
+error. The order of \code{keep} is ignored: the result keeps the samples in their
+original order.}
 
 \item{drop_empty}{Whether to drop features that have zero counts in all
 remaining samples. If \code{FALSE}, an error is raised when removing samples

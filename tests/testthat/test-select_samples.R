@@ -65,11 +65,6 @@ describe("selecting", {
     )
   }
 
-  # TODO: what about negative indices?
-  # TODO: what about arg list that is longer than the number of things?
-  # TODO: what if user passes bad indices like 2.5?
-  # TODO: fails if user passes in more values than samples/features
-
   describe("selecting samples", {
     it("updates sample IDs, doesn't touch feature and tax IDs", {
       x <- test_micropraxis_object()
@@ -148,6 +143,19 @@ describe("selecting", {
         select_samples(x, c("Sample_1", "Sample_3")),
         select_samples(x, c(1, 3)),
         attributes = "micropraxis_provenance"
+      )
+    })
+
+    it("keeps samples in dataset order regardless of the order of keep", {
+      x <- test_micropraxis_object()
+
+      expect_identical(
+        object = sample_ids(select_samples(x, c("Sample_3", "Sample_1"))),
+        expected = c("Sample_1", "Sample_3")
+      )
+      expect_identical(
+        object = sample_ids(select_samples(x, c(3, 1))),
+        expected = c("Sample_1", "Sample_3")
       )
     })
 
@@ -249,49 +257,69 @@ describe("selecting", {
         )
       })
 
-      it("fails with a mixture of positive and negative indices", {})
+      it("names 'keep' when given a logical vector", {
+        expect_error(
+          select_samples(test_micropraxis_object(), c(TRUE, FALSE)),
+          regexp = "'keep' must be a character or numeric vector",
+          class = "micropraxis_assertion_error"
+        )
+      })
+
+      # R would read a negative index as "everything except"; select_samples
+      # only ever lists what to retain.
+      it("fails with negative indices", {
+        expect_error(
+          select_samples(test_micropraxis_object(), -2),
+          regexp = "negative indices: -2",
+          class = "micropraxis_assertion_error"
+        )
+      })
+
+      it("fails with a mixture of positive and negative indices", {
+        expect_error(
+          select_samples(test_micropraxis_object(), c(1, -2)),
+          regexp = "negative indices: -2",
+          class = "micropraxis_assertion_error"
+        )
+      })
+
+      it("fails with an index of zero", {
+        expect_error(
+          select_samples(test_micropraxis_object(), c(0, 1)),
+          regexp = "whole numbers of at least 1: 0",
+          class = "micropraxis_assertion_error"
+        )
+      })
+
+      it("fails with a fractional index", {
+        expect_error(
+          select_samples(test_micropraxis_object(), c(1, 2.7)),
+          regexp = "whole numbers of at least 1: 2.7",
+          class = "micropraxis_assertion_error"
+        )
+      })
+
+      it("fails if user passes in the same sample ID more than once", {
+        expect_error(
+          select_samples(
+            test_micropraxis_object(),
+            c("Sample_1", "Sample_1", "Sample_3")
+          ),
+          regexp = "duplicate values: Sample_1",
+          class = "micropraxis_assertion_error"
+        )
+      })
+
+      it("fails if user passes in the same sample index more than once", {
+        expect_error(
+          select_samples(test_micropraxis_object(), c(1, 1, 3)),
+          regexp = "duplicate values: 1",
+          class = "micropraxis_assertion_error"
+        )
+      })
     })
 
     describe("things that cause it to warn users about stuff", {
-      it("warns if user passes in the same sample ID more than once", {
-        x <- test_micropraxis_object()
-
-        tmp <- environment()
-
-        expect_warning(
-          tmp$actual <- select_samples(
-            x,
-            c("Sample_1", "Sample_1", "Sample_3")
-          ),
-          class = "micropraxis_warning"
-        )
-
-        expected <- select_samples(x, c("Sample_1", "Sample_3"))
-
-        expect_equal_ignoring(
-          tmp$actual,
-          expected,
-          attributes = "micropraxis_provenance"
-        )
-      })
-
-      it("warns if user passes in the same sample index more than once", {
-        x <- test_micropraxis_object()
-
-        tmp <- environment()
-
-        expect_warning(
-          tmp$actual <- select_samples(x, c(1, 1, 3)),
-          class = "micropraxis_warning"
-        )
-
-        expect_equal_ignoring(
-          tmp$actual,
-          select_samples(x, c(1, 3)),
-          attributes = "micropraxis_provenance"
-        )
-      })
-
       it("warns if the user tries to select all samples by name", {
         x <- test_micropraxis_object()
 
