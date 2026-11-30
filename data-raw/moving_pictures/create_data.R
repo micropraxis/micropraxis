@@ -13,8 +13,8 @@ dir <- file.path(here::here(), "data-raw", "moving_pictures")
 # Load raw data files
 # =============================================================================
 
-# Phylogenetic tree in Newick format (read as a raw string for now)
-rooted_tree <- readLines(file.path(dir, "rooted_tree.nwk"))
+# rooted_tree.nwk is kept in this directory but not bundled: nothing in the
+# package uses a phylogeny yet.
 
 # Sample metadata: one row per sample, SampleId promoted to rownames
 sample_data <- read.table(
@@ -24,6 +24,19 @@ sample_data <- read.table(
 )
 rownames(sample_data) <- sample_data$SampleId
 sample_data$SampleId <- NULL
+
+# Package-facing names are snake_case.
+names(sample_data) <- c(
+  BarcodeSequence = "barcode_sequence",
+  BodySite = "body_site",
+  Year = "year",
+  Month = "month",
+  Day = "day",
+  Subject = "subject",
+  ReportedAntibioticUsage = "reported_antibiotic_usage",
+  DaysSinceExperimentStart = "days_since_experiment_start"
+)[names(sample_data)]
+stopifnot(!anyNA(names(sample_data)))
 
 # OTU/ASV count table: features as rows, samples as columns
 counts <- read.table(
@@ -35,6 +48,11 @@ rownames(counts) <- counts$FeatureID
 counts$FeatureID <- NULL
 # We need sample X counts
 counts <- t(counts)
+
+# Store sample_data in counts order, so micropraxis() doesn't need to reorder
+# it (with a message) every time the dataset is used.
+stopifnot(setequal(rownames(counts), rownames(sample_data)))
+sample_data <- sample_data[rownames(counts), , drop = FALSE]
 
 # Raw taxonomy strings (semicolon-delimited rank assignments from QIIME 2)
 taxonomy_raw <- read.table(
@@ -119,6 +137,19 @@ for (rank in names(tax_df)) {
   tax_df[[rank]] <- sub(paste0("^", rank_prefix[[rank]]), "", tax_df[[rank]])
 }
 
+# A rank can be unassigned two ways: absent from the string (already NA) or
+# present with an empty name ("g__", now ""). Use NA for both.
+for (rank in names(tax_df)) {
+  tax_df[[rank]][!is.na(tax_df[[rank]]) & trimws(tax_df[[rank]]) == ""] <- NA
+}
+
+names(tax_df) <- tolower(names(tax_df))
+
+# Store taxonomy in counts column order, so micropraxis() doesn't need to
+# reorder it (with a message) every time the dataset is used.
+stopifnot(setequal(colnames(counts), rownames(tax_df)))
+tax_df <- tax_df[colnames(counts), , drop = FALSE]
+
 # =============================================================================
 # Bundle and save
 # =============================================================================
@@ -126,8 +157,7 @@ for (rank in names(tax_df)) {
 moving_pictures <- list(
   counts = counts,
   sample_data = sample_data,
-  taxonomy = tax_df,
-  rooted_tree = rooted_tree
+  taxonomy = tax_df
 )
 
 usethis::use_data(moving_pictures, overwrite = TRUE)

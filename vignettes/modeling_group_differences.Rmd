@@ -43,7 +43,7 @@ x <- micropraxis(
 ```{r}
 y <- permdisp(
   x,
-  grouping_variable = "BodySite",
+  grouping_variable = "body_site",
   permutation_count = 250,
   ordination_maximum_dimensions = 10
 )
@@ -103,7 +103,7 @@ ordination_data <- data.frame(
 ordination_data <- merge(ordination_data, x$sample_data, by = "row.names")
 
 centroid_data <- data.frame(
-  BodySite = rownames(y$centroids),
+  body_site = rownames(y$centroids),
   pc1 = y$centroids[, "pc1"],
   pc2 = y$centroids[, "pc2"]
 )
@@ -111,7 +111,7 @@ centroid_data <- data.frame(
 ordination_data <- merge(
   ordination_data,
   centroid_data,
-  by = "BodySite",
+  by = "body_site",
   suffixes = c("", "_centroid")
 )
 
@@ -124,17 +124,17 @@ ordination_data |>
     xend = pc1_centroid,
     y = pc2,
     yend = pc2_centroid,
-    color = BodySite
+    color = body_site
   )) +
 
   # Centroid points
   geom_point(
-    aes(x = pc1, y = pc2, size = "Centroid", color = BodySite),
+    aes(x = pc1, y = pc2, size = "Centroid", color = body_site),
     data = centroid_data
   ) +
 
   # Sample points
-  geom_point(aes(x = pc1, y = pc2, color = BodySite, size = "Sample")) +
+  geom_point(aes(x = pc1, y = pc2, color = body_site, size = "Sample")) +
   coord_cartesian(ratio = 1) +
   labs(color = "Body Site") +
   scale_size_manual(name = "Which", values = c("Sample" = 1, "Centroid" = 4)) +
@@ -146,7 +146,7 @@ ordination_data |>
 
 ```{r}
 timer$start("PERMANOVA")
-z <- x |> permanova(grouping_variable = "BodySite", permutation_count = 250)
+z <- x |> permanova(grouping_variable = "body_site", permutation_count = 250)
 timer$stop()
 ```
 

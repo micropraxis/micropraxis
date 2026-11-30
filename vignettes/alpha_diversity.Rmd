@@ -64,7 +64,7 @@ This should take a few moments.
 ts <- Sys.time()
 community_estimates <- divnet_community_estimates(
   x = dataset,
-  covariates = ~BodySite,
+  covariates = ~body_site,
   base_feature_index = 1,
   expectation_maximization_iterations = 10,
   monte_carlo_iterations = 1000,

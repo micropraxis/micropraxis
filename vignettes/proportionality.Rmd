@@ -245,7 +245,7 @@ x$counts |>
     Cluster = as.factor(connected_components$membership)
   )) |>
   left_join(moving_pictures$sample_data |> rownames_to_column("Sample")) |>
-  ggplot(aes(x = Sample, y = CLR, group = Feature, color = BodySite)) +
+  ggplot(aes(x = Sample, y = CLR, group = Feature, color = body_site)) +
   facet_wrap(~Cluster) +
   geom_path() +
   theme(axis.text.x = element_text(angle = 90, hjust = 1, size = 6))

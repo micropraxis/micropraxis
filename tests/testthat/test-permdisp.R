@@ -147,9 +147,7 @@ describe("group_by", {
 describe("permdisp", {
   example_dataset <- micropraxis(
     counts = moving_pictures$counts[, 1:20],
-    sample_data = moving_pictures$sample_data[
-      rownames(moving_pictures$counts),
-    ]
+    sample_data = moving_pictures$sample_data
   )
 
   describe("with micropraxis objects", {
@@ -160,7 +158,7 @@ describe("permdisp", {
     it("has the correct class hierarchy", {
       result <- permdisp(
         x,
-        grouping_variable = "BodySite",
+        grouping_variable = "body_site",
         permutation_count = 10,
         ordination_maximum_dimensions = 10
       )
@@ -183,7 +181,7 @@ describe("permdisp", {
     it("has exactly the documented fields", {
       result <- permdisp(
         x,
-        grouping_variable = "BodySite",
+        grouping_variable = "body_site",
         permutation_count = 10,
         ordination_maximum_dimensions = 10
       )
@@ -205,7 +203,7 @@ describe("permdisp", {
     it("has exactly the documented group_distances columns", {
       result <- permdisp(
         x,
-        grouping_variable = "BodySite",
+        grouping_variable = "body_site",
         permutation_count = 10,
         ordination_maximum_dimensions = 10
       )
@@ -288,7 +286,7 @@ describe("permdisp", {
 
       result <- permdisp(
         x,
-        grouping_variable = "BodySite",
+        grouping_variable = "body_site",
         permutation_count = 10,
         ordination_maximum_dimensions = 1
       )
@@ -321,7 +319,7 @@ describe("permdisp", {
         expect_error(
           permdisp(
             x,
-            grouping_variable = "BodySite",
+            grouping_variable = "body_site",
             permutation_count = 10,
             ordination_maximum_dimensions = 10
           ),
@@ -336,7 +334,7 @@ describe("permdisp", {
         expect_error(
           permdisp(
             x,
-            grouping_variable = "BodySite",
+            grouping_variable = "body_site",
             permutation_count = 10,
             ordination_maximum_dimensions = 10
           ),
@@ -353,7 +351,7 @@ describe("permdisp", {
         expect_error(
           permdisp(
             x,
-            grouping_variable = "BodySite",
+            grouping_variable = "body_site",
             permutation_count = 10,
             ordination_maximum_dimensions = 10
           ),
@@ -368,7 +366,7 @@ describe("permdisp", {
         expect_error(
           permdisp(
             x,
-            grouping_variable = "BodySite",
+            grouping_variable = "body_site",
             permutation_count = 10,
             ordination_maximum_dimensions = 10
           ),
@@ -385,7 +383,7 @@ describe("permdisp", {
         # The ANOVA warns a lot on so few samples; only errors are under test.
         expect_no_error(suppressWarnings(permdisp(
           x,
-          grouping_variable = "BodySite",
+          grouping_variable = "body_site",
           permutation_count = 10,
           ordination_maximum_dimensions = 10
         )))
@@ -400,7 +398,7 @@ describe("permdisp", {
       expect_error(
         permdisp(
           x,
-          grouping_variable = "BodySite",
+          grouping_variable = "body_site",
           permutation_count = 10,
           ordination_maximum_dimensions = 10
         ),

@@ -5,9 +5,7 @@ describe("symmetric_phi", {
   describe("smoke test", {
     x <- micropraxis(
       counts = moving_pictures$counts[, 1:10],
-      sample_data = moving_pictures$sample_data[
-        rownames(moving_pictures$counts),
-      ]
+      sample_data = moving_pictures$sample_data
     )
 
     cutoffs <- seq(from = 0.01, to = 1, by = 0.01)

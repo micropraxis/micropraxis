@@ -30,7 +30,7 @@ result <- micropraxis(
   replace_zeros_pseudocount(value = 0.5) |>
   clr(base = exp(1)) |>
   permdisp(
-    grouping_variable = "BodySite",
+    grouping_variable = "body_site",
     permutation_count = 10,
     ordination_maximum_dimensions = 2
   )
@@ -87,7 +87,7 @@ provenance(x)
 ```{r}
 x <- permdisp(
   x,
-  grouping_variable = "BodySite",
+  grouping_variable = "body_site",
   permutation_count = 10,
   ordination_maximum_dimensions = 2
 )

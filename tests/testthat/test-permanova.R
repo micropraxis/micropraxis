@@ -4,15 +4,13 @@
 describe("permanova", {
   example_dataset <- micropraxis(
     counts = moving_pictures$counts[, 1:20],
-    sample_data = moving_pictures$sample_data[
-      rownames(moving_pictures$counts),
-    ]
+    sample_data = moving_pictures$sample_data
   )
 
   it("fails to run on divnet community estimates", {
     x <- suppressMessages(divnet_community_estimates(
       example_dataset,
-      covariates = ~BodySite,
+      covariates = ~body_site,
       base_feature_index = 1,
       expectation_maximization_iterations = 10,
       monte_carlo_iterations = 10,
@@ -25,7 +23,7 @@ describe("permanova", {
 
     testthat::expect_error(permanova(
       x,
-      grouping_variable = "BodySite",
+      grouping_variable = "body_site",
       permutation_count = 3
     ))
   })
@@ -35,7 +33,7 @@ describe("permanova", {
       replace_zeros_pseudocount(0.5) |>
       clr(base = exp(1)) |>
       permanova(
-        grouping_variable = "BodySite",
+        grouping_variable = "body_site",
         permutation_count = 3
       )
 
@@ -50,7 +48,7 @@ describe("permanova", {
       replace_zeros_pseudocount(0.5) |>
       clr(base = exp(1)) |>
       permanova(
-        grouping_variable = "BodySite",
+        grouping_variable = "body_site",
         permutation_count = 3
       )
 
@@ -64,7 +62,7 @@ describe("permanova", {
   # sample IDs, which a grouping variable of that name was grouped on instead.
   it("groups by a grouping variable named Sample", {
     sample_data <- example_dataset$sample_data
-    sample_data$Sample <- sample_data$BodySite
+    sample_data$Sample <- sample_data$body_site
     x <- micropraxis(
       counts = example_dataset$counts,
       sample_data = sample_data
@@ -79,7 +77,7 @@ describe("permanova", {
     )
     by_body_site <- permanova(
       x,
-      grouping_variable = "BodySite",
+      grouping_variable = "body_site",
       permutation_count = 3
     )
 

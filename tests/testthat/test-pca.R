@@ -5,9 +5,7 @@ describe("PCA", {
   describe("running on CLR-transformed micropraxis objects", {
     x <- micropraxis(
       counts = moving_pictures$counts[, 1:10],
-      sample_data = moving_pictures$sample_data[
-        rownames(moving_pictures$counts),
-      ]
+      sample_data = moving_pictures$sample_data
     ) |>
       replace_zeros_pseudocount(0.5) |>
       clr(base = 2)
@@ -46,9 +44,7 @@ describe("PCA provenance", {
 describe("PCA proportion of variance explained", {
   mpd <- micropraxis(
     counts = moving_pictures$counts[, 1:10],
-    sample_data = moving_pictures$sample_data[
-      rownames(moving_pictures$counts),
-    ]
+    sample_data = moving_pictures$sample_data
   ) |>
     replace_zeros_pseudocount(0.5)
 

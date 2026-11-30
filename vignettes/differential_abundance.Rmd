@@ -22,17 +22,17 @@ library(micropraxis)
 
 ```{r}
 moving_pictures_sample_data <- moving_pictures$sample_data
-moving_pictures_sample_data$BodySite[
-  moving_pictures_sample_data$BodySite == "gut"
+moving_pictures_sample_data$body_site[
+  moving_pictures_sample_data$body_site == "gut"
 ] <- "Gut"
-moving_pictures_sample_data$BodySite[
-  moving_pictures_sample_data$BodySite == "left palm"
+moving_pictures_sample_data$body_site[
+  moving_pictures_sample_data$body_site == "left palm"
 ] <- "LeftPalm"
-moving_pictures_sample_data$BodySite[
-  moving_pictures_sample_data$BodySite == "right palm"
+moving_pictures_sample_data$body_site[
+  moving_pictures_sample_data$body_site == "right palm"
 ] <- "RightPalm"
-moving_pictures_sample_data$BodySite[
-  moving_pictures_sample_data$BodySite == "tongue"
+moving_pictures_sample_data$body_site[
+  moving_pictures_sample_data$body_site == "tongue"
 ] <- "Tongue"
 
 
@@ -54,8 +54,8 @@ y <- x |>
   replace_zeros_linda() |>
   clr(base = 2) |>
   linda(
-    fixed_effects = ~ BodySite + DaysSinceExperimentStart,
-    random_effects = ~ 1 | Subject,
+    fixed_effects = ~ body_site + days_since_experiment_start,
+    random_effects = ~ 1 | subject,
     p_adjustment_method = "BH"
   )
 lapply(y$differential_abundance, head)

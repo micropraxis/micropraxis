@@ -376,9 +376,7 @@ describe("append_step", {
 describe("provenance", {
   clr_dataset <- micropraxis(
     counts = moving_pictures$counts[, 1:10],
-    sample_data = moving_pictures$sample_data[
-      rownames(moving_pictures$counts),
-    ]
+    sample_data = moving_pictures$sample_data
   ) |>
     replace_zeros_pseudocount(0.5) |>
     clr(base = exp(1))
@@ -421,7 +419,7 @@ describe("provenance", {
   it("returns the provenance chain of a permanova result", {
     result <- permanova(
       clr_dataset,
-      grouping_variable = "BodySite",
+      grouping_variable = "body_site",
       permutation_count = 3
     )
 
@@ -434,7 +432,7 @@ describe("provenance", {
   it("returns the provenance chain of a permdisp result", {
     result <- permdisp(
       clr_dataset,
-      grouping_variable = "BodySite",
+      grouping_variable = "body_site",
       permutation_count = 3,
       ordination_maximum_dimensions = 2
     )
