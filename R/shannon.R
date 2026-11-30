@@ -51,7 +51,7 @@ shannon.default <- function(x, base) {
 #' @rdname shannon
 #' @export
 shannon.micropraxis_dataset <- function(x, base) {
-  validate_dataset(x)
+  validate_dataset(x, call = sys.call(-1L))
   assert_data_type(
     x,
     allowed = "counts",
@@ -67,7 +67,7 @@ shannon.micropraxis_dataset <- function(x, base) {
 #' @rdname shannon
 #' @export
 shannon.micropraxis_divnet_community_estimates <- function(x, base) {
-  validate_community_estimates(x)
+  validate_community_estimates(x, call = sys.call(-1L))
   assert_data_type(x, allowed = "proportions", call = "shannon")
   validate_log_base(base, call = "shannon")
 

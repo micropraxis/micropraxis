@@ -123,7 +123,7 @@ permdisp.micropraxis_dataset <- function(
   permutation_count,
   ordination_maximum_dimensions
 ) {
-  validate_dataset(x)
+  validate_dataset(x, call = sys.call(-1L))
 
   assert_data_type(x, allowed = "clr", call = "permdisp")
 

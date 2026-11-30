@@ -85,7 +85,7 @@ permanova.micropraxis_dataset <- function(
   grouping_variable,
   permutation_count
 ) {
-  validate_dataset(x)
+  validate_dataset(x, call = sys.call(-1L))
 
   assert_data_type(x, allowed = "clr", call = "permanova")
 

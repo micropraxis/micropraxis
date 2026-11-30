@@ -73,7 +73,7 @@ winsorize.default <- function(x, outlier_proportion) {
 #' @rdname winsorize
 #' @export
 winsorize.micropraxis_dataset <- function(x, outlier_proportion) {
-  validate_dataset(x)
+  validate_dataset(x, call = sys.call(-1L))
 
   assert_data_type(x, allowed = "counts", call = "winsorize")
 

@@ -120,7 +120,7 @@ check_taxonomy_table <- function(taxonomy, stop_fn) {
 # NA, so that downstream code has a single representation of "no assignment"
 # and never confuses a placeholder string with a real taxon name. Returns a
 # matrix, the form the validator stores anyway.
-mark_unassigned_taxonomy <- function(taxonomy, unassigned_labels) {
+mark_unassigned_taxonomy <- function(taxonomy, unassigned_labels, call) {
   taxonomy <- as.matrix(taxonomy)
 
   # Assigning NA_character_ would coerce a non-character matrix to character
@@ -145,7 +145,8 @@ mark_unassigned_taxonomy <- function(taxonomy, unassigned_labels) {
         paste0("\"", prefix_only, "\"", collapse = ", "),
         "); they are kept as taxon names. To treat them as unassigned, add ",
         "them to unassigned_taxonomy_labels"
-      )
+      ),
+      call = call
     )
   }
 
@@ -328,11 +329,16 @@ check_dataset_fields <- function(x, stop_fn) {
 #
 # That is, the user has provided data that triggers one of these errors, so show
 # them an assertion error.
-validate_dataset <- function(x) {
+#
+# `call` is the user's call to the public function, which the errors name.
+validate_dataset <- function(x, call) {
   # An object from another major may have a different structure, so check its
   # version before its fields: a field error would hide the real cause.
-  check_object_version(x)
-  check_dataset_fields(x, stop_fn = stop_assertion)
+  check_object_version(x, call = call)
+  check_dataset_fields(
+    x,
+    stop_fn = function(message) stop_assertion(message, call = call)
+  )
 }
 
 # Called at the end of transform functions to verify the package produced a
@@ -487,15 +493,18 @@ micropraxis <- function(
   }
 
   if (!is.matrix(counts)) {
-    stop_assertion("counts must be a matrix")
+    stop_assertion("counts must be a matrix", call = user_call)
   }
 
   if (ncol(counts) < 2) {
-    stop_assertion("counts must contain at least two features")
+    stop_assertion(
+      "counts must contain at least two features",
+      call = user_call
+    )
   }
 
   if (!is.numeric(counts)) {
-    stop_assertion("counts must be numeric")
+    stop_assertion("counts must be numeric", call = user_call)
   }
 
   storage.mode(counts) <- "double"
@@ -503,19 +512,28 @@ micropraxis <- function(
   # Require names on counts --------------------------------------------------
 
   if (is.null(rownames(counts))) {
-    stop_assertion("counts must have row names (sample IDs)")
+    stop_assertion("counts must have row names (sample IDs)", call = user_call)
   }
 
   if (is.null(colnames(counts))) {
-    stop_assertion("counts must have column names (feature IDs)")
+    stop_assertion(
+      "counts must have column names (feature IDs)",
+      call = user_call
+    )
   }
 
   if (anyDuplicated(rownames(counts))) {
-    stop_assertion("counts must have unique sample IDs (rownames)")
+    stop_assertion(
+      "counts must have unique sample IDs (rownames)",
+      call = user_call
+    )
   }
 
   if (anyDuplicated(colnames(counts))) {
-    stop_assertion("counts must have unique feature IDs (colnames)")
+    stop_assertion(
+      "counts must have unique feature IDs (colnames)",
+      call = user_call
+    )
   }
 
   # Setup canonical IDs ------------------------------------------------------
@@ -543,13 +561,15 @@ micropraxis <- function(
 
     if (!setequal(rownames(sample_data), sample_ids)) {
       stop_assertion(
-        "sample IDs specified in rownames of sample_data and counts must match"
+        "sample IDs specified in rownames of sample_data and counts must match",
+        call = user_call
       )
     }
 
     if (!identical(rownames(sample_data), sample_ids)) {
       message_micropraxis(
-        "sample_data rows have been reordered to match counts"
+        "sample_data rows have been reordered to match counts",
+        call = user_call
       )
       sample_data <- sample_data[sample_ids, , drop = FALSE]
     }
@@ -586,7 +606,8 @@ micropraxis <- function(
 
     if (!identical(rownames(taxonomy), feature_ids)) {
       message_micropraxis(
-        "taxonomy rows have been reordered to match counts"
+        "taxonomy rows have been reordered to match counts",
+        call = user_call
       )
       taxonomy <- taxonomy[feature_ids, , drop = FALSE]
     }
@@ -596,7 +617,11 @@ micropraxis <- function(
   # recorded inputs reproduce the dataset.
   supplied_taxonomy <- taxonomy
   if (!is.null(taxonomy)) {
-    taxonomy <- mark_unassigned_taxonomy(taxonomy, unassigned_taxonomy_labels)
+    taxonomy <- mark_unassigned_taxonomy(
+      taxonomy,
+      unassigned_taxonomy_labels,
+      call = user_call
+    )
   }
 
   # Synchronise rownames -----------------------------------------------------
@@ -743,5 +768,5 @@ micropraxis <- function(
   # the "original" construction of the dataset, it is taking all user data,
   # so any errors (other than bugs) are ones that come from bad user data. And
   # so, we use the validate rather than the audit.
-  result |> validate_dataset()
+  result |> validate_dataset(call = user_call)
 }

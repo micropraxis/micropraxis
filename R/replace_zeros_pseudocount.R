@@ -29,7 +29,7 @@ replace_zeros_pseudocount.default <- function(x, value) {
 #' @rdname replace_zeros_pseudocount
 #' @export
 replace_zeros_pseudocount.micropraxis_dataset <- function(x, value) {
-  validate_dataset(x)
+  validate_dataset(x, call = sys.call(-1L))
 
   assert_data_type(x, allowed = "counts", call = "replace_zeros_pseudocount")
   assert_zeros_present(x, call = "replace_zeros_pseudocount")

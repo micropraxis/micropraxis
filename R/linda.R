@@ -230,7 +230,7 @@ linda.micropraxis_dataset <- function(
   random_effects,
   p_adjustment_method
 ) {
-  validate_dataset(x)
+  validate_dataset(x, call = sys.call(-1L))
 
   # TODO: this call should be linda
   assert_data_type(x, allowed = "clr", call = "linda")

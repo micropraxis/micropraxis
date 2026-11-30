@@ -38,7 +38,7 @@ filter_samples.default <- function(x, where, drop_empty = TRUE) {
 #' @export
 #'
 filter_samples.micropraxis_dataset <- function(x, where, drop_empty = TRUE) {
-  validate_dataset(x)
+  validate_dataset(x, call = sys.call(-1L))
   check_flag(drop_empty, "drop_empty", call = "filter_samples")
   assert_data_type(x, allowed = "counts", call = "filter_samples")
 

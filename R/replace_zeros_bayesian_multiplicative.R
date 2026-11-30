@@ -52,7 +52,7 @@ replace_zeros_bayesian_multiplicative.default <- function(x) {
 #' @rdname replace_zeros_bayesian_multiplicative
 #' @export
 replace_zeros_bayesian_multiplicative.micropraxis_dataset <- function(x) {
-  validate_dataset(x)
+  validate_dataset(x, call = sys.call(-1L))
 
   assert_data_type(
     x,

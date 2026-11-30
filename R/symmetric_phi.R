@@ -92,7 +92,7 @@ symmetric_phi.micropraxis_dataset <- function(
   permutation_count,
   target_false_discovery_rate
 ) {
-  validate_dataset(x)
+  validate_dataset(x, call = sys.call(-1L))
   assert_data_type(x, allowed = "clr", call = "symmetric_phi")
 
   tmp <- x$counts

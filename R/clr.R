@@ -43,7 +43,7 @@ clr.default <- function(x, base) {
 #' @rdname clr
 #' @export
 clr.micropraxis_dataset <- function(x, base) {
-  validate_dataset(x)
+  validate_dataset(x, call = sys.call(-1L))
 
   assert_data_type(
     x,
@@ -71,7 +71,7 @@ clr.micropraxis_dataset <- function(x, base) {
 #' @rdname clr
 #' @export
 clr.micropraxis_community_estimates <- function(x, base) {
-  validate_community_estimates(x)
+  validate_community_estimates(x, call = sys.call(-1L))
 
   assert_data_type(
     x,

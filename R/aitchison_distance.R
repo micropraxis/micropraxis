@@ -65,7 +65,7 @@ aitchison_distance.default <- function(x) {
 #' @rdname aitchison_distance
 #' @export
 aitchison_distance.micropraxis_dataset <- function(x) {
-  validate_dataset(x)
+  validate_dataset(x, call = sys.call(-1L))
 
   assert_data_type(x, allowed = "clr", call = "aitchison_distance")
 
@@ -77,7 +77,7 @@ aitchison_distance.micropraxis_dataset <- function(x) {
 #' @rdname aitchison_distance
 #' @export
 aitchison_distance.micropraxis_divnet_community_estimates <- function(x) {
-  validate_community_estimates(x)
+  validate_community_estimates(x, call = sys.call(-1L))
 
   assert_data_type(x, allowed = "clr", call = "aitchison_distance")
 

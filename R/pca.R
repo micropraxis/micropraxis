@@ -139,7 +139,7 @@ pca.default <- function(x) {
 #' @rdname pca
 #' @export
 pca.micropraxis_dataset <- function(x) {
-  validate_dataset(x)
+  validate_dataset(x, call = sys.call(-1L))
   assert_data_type(x, allowed = "clr", call = "pca")
 
   main_pca <- do_pca(

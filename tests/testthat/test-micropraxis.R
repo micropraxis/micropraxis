@@ -730,7 +730,10 @@ describe("a dataset from another major version", {
     x <- other_major_dataset()
     x$counts <- "not a matrix"
 
-    expect_error(validate_dataset(x), class = "micropraxis_version_error")
+    expect_error(
+      validate_dataset(x, call = NULL),
+      class = "micropraxis_version_error"
+    )
   })
 
   it("is refused by accessors, naming the accessor in the error", {
@@ -872,6 +875,63 @@ describe("check_dataset_fields", {
   })
 
   # TODO: would be nice to ensure the check_dataset hits every invariant that we care about...
+})
+
+# The call names the public function the user called, so the error points at
+# their code rather than at an internal helper.
+describe("conditions name the user's call", {
+  it("names micropraxis() when the counts are rejected up front", {
+    error <- expect_error(
+      micropraxis(counts = "not a matrix"),
+      class = "micropraxis_assertion_error"
+    )
+
+    expect_identical(object = error$call[[1]], expected = quote(micropraxis))
+  })
+
+  it("names micropraxis() when the built dataset fails validation", {
+    counts <- matrix(
+      c(1, -2, 3, 4),
+      nrow = 2,
+      dimnames = list(c("s1", "s2"), c("f1", "f2"))
+    )
+
+    error <- expect_error(
+      micropraxis(counts = counts),
+      regexp = "counts must not contain negative values",
+      class = "micropraxis_assertion_error"
+    )
+
+    expect_identical(object = error$call[[1]], expected = quote(micropraxis))
+  })
+
+  it("names micropraxis() when warning about rank-prefix taxonomy entries", {
+    taxonomy <- test_taxonomy_data()
+    taxonomy[2, "Genus"] <- "g__"
+
+    warning <- expect_warning(
+      micropraxis(counts = test_counts(), taxonomy = taxonomy),
+      class = "micropraxis_warning"
+    )
+
+    expect_identical(object = warning$call[[1]], expected = quote(micropraxis))
+  })
+
+  it("names the generic when a method's input dataset fails validation", {
+    x <- micropraxis(counts = test_counts())
+    x$counts[1, 1] <- -1
+
+    error <- expect_error(
+      filter_features(x, where = c(TRUE, TRUE, FALSE)),
+      regexp = "counts must not contain negative values",
+      class = "micropraxis_assertion_error"
+    )
+
+    expect_identical(
+      object = error$call[[1]],
+      expected = quote(filter_features)
+    )
+  })
 })
 
 test_that("taxonomy data can be provided as a matrix", {

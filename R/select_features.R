@@ -40,7 +40,7 @@ select_features.default <- function(x, keep, drop_empty = TRUE) {
 #' @export
 #'
 select_features.micropraxis_dataset <- function(x, keep, drop_empty = TRUE) {
-  validate_dataset(x)
+  validate_dataset(x, call = sys.call(-1L))
   check_flag(drop_empty, "drop_empty", call = "select_features")
   assert_data_type(x, allowed = "counts", call = "select_features")
 

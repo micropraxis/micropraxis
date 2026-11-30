@@ -140,11 +140,16 @@ check_community_estimates_fields <- function(x, stop_fn) {
 
 # Called when constructing an community_estimates object from user-supplied inputs.
 # Throws assertion_error on failure.
-validate_community_estimates <- function(x) {
+#
+# `call` is the user's call to the public function, which the errors name.
+validate_community_estimates <- function(x, call) {
   # An object from another major may have a different structure, so check its
   # version before its fields: a field error would hide the real cause.
-  check_object_version(x)
-  check_community_estimates_fields(x, stop_fn = stop_assertion)
+  check_object_version(x, call = call)
+  check_community_estimates_fields(
+    x,
+    stop_fn = function(message) stop_assertion(message, call = call)
+  )
 }
 
 # Called at the end of community_estimates-producing functions (e.g. shannon) to verify

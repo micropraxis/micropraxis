@@ -102,7 +102,7 @@ divnet_community_estimates.micropraxis_dataset <- function(
   zero_replacement_value,
   bootstrap_count
 ) {
-  validate_dataset(x)
+  validate_dataset(x, call = sys.call(-1L))
 
   assert_data_type(
     x,

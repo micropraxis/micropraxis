@@ -37,7 +37,7 @@ describe("community estimates log base invariant", {
       estimates <- make_estimates(constructor, data_type = "proportions")
 
       expect_null(log_base(estimates))
-      expect_no_error(validate_community_estimates(estimates))
+      expect_no_error(validate_community_estimates(estimates, call = NULL))
     }
   })
 
@@ -51,7 +51,7 @@ describe("community estimates log base invariant", {
       )
 
       expect_error(
-        validate_community_estimates(clr_without_base),
+        validate_community_estimates(clr_without_base, call = NULL),
         class = "micropraxis_assertion_error"
       )
       expect_error(
@@ -59,7 +59,7 @@ describe("community estimates log base invariant", {
         class = "micropraxis_internal_error"
       )
       expect_error(
-        validate_community_estimates(proportions_with_base),
+        validate_community_estimates(proportions_with_base, call = NULL),
         class = "micropraxis_assertion_error"
       )
       expect_error(
@@ -72,7 +72,7 @@ describe("community estimates log base invariant", {
         data_type = "clr",
         log_base = 10
       )
-      expect_no_error(validate_community_estimates(valid_clr))
+      expect_no_error(validate_community_estimates(valid_clr, call = NULL))
     }
   })
 
@@ -88,7 +88,7 @@ describe("community estimates log base invariant", {
         )
 
         expect_error(
-          validate_community_estimates(estimates),
+          validate_community_estimates(estimates, call = NULL),
           class = "micropraxis_assertion_error"
         )
         expect_error(
@@ -97,5 +97,23 @@ describe("community estimates log base invariant", {
         )
       }
     }
+  })
+})
+
+describe("validating community estimates passed to a public function", {
+  it("names the generic the user called in the error", {
+    estimates <- make_clr_community_estimates("divnet")
+    attr(estimates, "micropraxis_log_base") <- NULL
+
+    error <- expect_error(
+      aitchison_distance(estimates),
+      regexp = "log_base must be a finite positive number",
+      class = "micropraxis_assertion_error"
+    )
+
+    expect_identical(
+      object = error$call[[1]],
+      expected = quote(aitchison_distance)
+    )
   })
 })

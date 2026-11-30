@@ -48,7 +48,7 @@ group_features_by_taxonomy.default <- function(x, level) {
 #' @rdname group_features_by_taxonomy
 #' @export
 group_features_by_taxonomy.micropraxis_dataset <- function(x, level) {
-  validate_dataset(x)
+  validate_dataset(x, call = sys.call(-1L))
   assert_data_type(x, allowed = "counts", call = "group_features_by_taxonomy")
 
   refute_features_grouped_by_taxonomy(
