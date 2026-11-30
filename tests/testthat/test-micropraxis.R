@@ -109,8 +109,8 @@ test_that("counts are coerced properly", {
     expect_no_error(micropraxis(m))
   })
 
-  # TODO: this actually should probably be an error since these aren't counts, but
-  # the user thinks they are.
+  # Non-whole counts are deliberately allowed: zero replacement produces them,
+  # so a table whose zeros were already replaced must still be accepted.
   test_that("double 'counts' are fine", {
     m <- matrix(
       c(1.1, 2.2, 3.3, 4.4),
@@ -201,7 +201,18 @@ test_that("invalid inputs throw assertion errors", {
       expect_error(micropraxis(m), class = "micropraxis_assertion_error")
     })
 
-    test_that("negative counts raise errors", {})
+    test_that("negative counts raise errors", {
+      m <- matrix(
+        c(1, -2, 3, 4),
+        nrow = 2,
+        dimnames = list(c("s1", "s2"), c("f1", "f2"))
+      )
+      expect_error(
+        micropraxis(m),
+        regexp = "counts must not contain negative values; found 1",
+        class = "micropraxis_assertion_error"
+      )
+    })
     test_that("proportions raise errors unless user specifies them", {})
 
     # TODO: test proportions and clr too, though, it's trickier as you can't

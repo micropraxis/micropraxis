@@ -15,7 +15,9 @@ micropraxis(
 \arguments{
 \item{counts}{A numeric matrix (samples x features) or a data frame
 that can be coerced to one. Row names are treated as sample IDs;
-column names as feature IDs.}
+column names as feature IDs. Values must be finite and non-negative. They
+need not be whole numbers, so counts that have already had zeros replaced
+are accepted.}
 
 \item{sample_data}{A data frame with one row per sample, or \code{NULL}. When
 \code{NULL} a minimal data frame containing only a \code{sample_id} column is

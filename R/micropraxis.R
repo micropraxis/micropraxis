@@ -188,6 +188,18 @@ check_dataset_fields <- function(x, stop_fn) {
   }
 
   if (data_type(x) == "counts") {
+    # Only non-negativity is required, not whole numbers: zero replacement
+    # legitimately leaves fractional values in a counts table.
+    if (any(counts < 0)) {
+      stop_fn(
+        paste0(
+          "counts must not contain negative values; found ",
+          sum(counts < 0),
+          " negative value(s)"
+        )
+      )
+    }
+
     samples_with_all_zeros <- zero_count_samples(counts)
     if (length(samples_with_all_zeros) > 0) {
       msg <- paste(
@@ -327,7 +339,9 @@ describe_empty_ids <- function(kind, ids, argument, shown = 10) {
 #'
 #' @param counts A numeric matrix (samples x features) or a data frame
 #'   that can be coerced to one. Row names are treated as sample IDs;
-#'   column names as feature IDs.
+#'   column names as feature IDs. Values must be finite and non-negative. They
+#'   need not be whole numbers, so counts that have already had zeros replaced
+#'   are accepted.
 #'
 #' @param sample_data A data frame with one row per sample, or `NULL`. When
 #'   `NULL` a minimal data frame containing only a `sample_id` column is
