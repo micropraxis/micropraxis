@@ -22,6 +22,13 @@ permitted in user-facing string literals when explicitly required, or in citatio
   to the reader of the error message, which might always be the exact function
   in the call stack. I.e., the call of the public function would be more
   useful, when possible.
+- Validate arguments against correctness, not good judgment. Reject inputs
+  that are ill-defined, ambiguous, or silently coerced into something else
+  (`TRUE` taken as 1, a vector where a scalar is expected, a proportion that
+  clips every value). Accept inputs that are unusual but well-defined; it is
+  not the package's job to second-guess them. When it is unclear which side
+  an input falls on, reject it: loosening a check later is a minor change,
+  but tightening one is a major change.
 - No abbreviations in public-facing names. Functions, S3 generics, methods,
   arguments, fields, data frame columns, and generated labels that are exported
   or otherwise part of the public API must use full words (`sample_count`, not
