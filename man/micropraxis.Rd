@@ -8,6 +8,7 @@ micropraxis(
   counts,
   sample_data = NULL,
   taxonomy = NULL,
+  unassigned_taxonomy_labels = c("", "NA"),
   drop_empty_samples = FALSE,
   drop_empty_features = FALSE
 )
@@ -27,7 +28,28 @@ created automatically.}
 one column per taxonomy level, or \code{NULL}. Row names are the feature IDs and
 must match the column names of \code{counts}; rows will be reordered to match the
 order of the \code{counts} table, with a message, when necessary. Column names
-(the taxonomy levels) are required and must be unique.}
+(the taxonomy levels) are required and must be unique. \code{NA} entries mean no
+assignment was made at that level; see \code{unassigned_taxonomy_labels}.}
+
+\item{unassigned_taxonomy_labels}{A character vector of taxonomy entries that
+mean no assignment was made at that level. Entries of \code{taxonomy} that exactly
+match one of these (case-sensitive, whole entry) are replaced by \code{NA}. The
+default, \code{c("", "NA")}, covers empty strings and the text \code{"NA"}. Use
+\code{character(0)} to keep every entry as written. Taxonomies from other tools
+often use other placeholders, which you can add here, for example:
+\itemize{
+\item Case or spelling variants such as \code{"na"}, \code{"N/A"}, or \code{"none"}.
+\item Classifier labels for unclassified features such as \code{"Unassigned"}
+(QIIME 2) or \code{"unclassified"}.
+\item Empty rank prefixes such as \code{"g__"} or \code{"s__"} (Greengenes). A
+warning is given when entries like these are present but not listed,
+since otherwise \code{"g__"} would be kept as the name of a genus.
+}
+Only exact matches are replaced. Labels that carry information about the
+parent, such as \code{"unclassified_Firmicutes"} or \code{"uncultured bacterium"}, are
+kept as names unless you list them. They need not be listed for
+\code{\link[=group_features_by_taxonomy]{group_features_by_taxonomy()}} to keep features with different parents
+apart, since it groups by the full path from the top level.}
 
 \item{drop_empty_samples}{Whether to drop samples whose counts are all zero,
 along with their \code{sample_data} rows. The default is \code{FALSE}, meaning you must
@@ -54,10 +76,11 @@ counts, or the values left by transformations such as \code{\link[=clr]{clr()}} 
 \item{\code{sample_data}}{A data frame with one row per sample, in the same
 order as the rows of \code{counts}, with the sample IDs as row names. When
 \code{sample_data} is \code{NULL}, it has a single \code{sample_id} column.}
-\item{\code{taxonomy}}{The taxonomy table as supplied (a data frame or
-character matrix), with one row per feature, in the same order as the
-columns of \code{counts}, the feature IDs as row names, and one column per
-taxonomy level. \code{NULL} when no taxonomy was supplied.}
+\item{\code{taxonomy}}{The taxonomy table as a character matrix, with one row
+per feature, in the same order as the columns of \code{counts}, the feature
+IDs as row names, and one column per taxonomy level. Entries matching
+\code{unassigned_taxonomy_labels} are \code{NA}. \code{NULL} when no taxonomy was
+supplied.}
 }
 The sample and feature IDs, data type, log base, and provenance are
 available with \code{\link[=sample_ids]{sample_ids()}}, \code{\link[=feature_ids]{feature_ids()}}, \code{\link[=data_type]{data_type()}},

@@ -116,6 +116,55 @@ check_taxonomy_table <- function(taxonomy, stop_fn) {
   }
 }
 
+# Replaces taxonomy entries that exactly match one of `unassigned_labels` with
+# NA, so that downstream code has a single representation of "no assignment"
+# and never confuses a placeholder string with a real taxon name. Returns a
+# matrix, the form the validator stores anyway.
+mark_unassigned_taxonomy <- function(taxonomy, unassigned_labels) {
+  taxonomy <- as.matrix(taxonomy)
+
+  # Assigning NA_character_ would coerce a non-character matrix to character
+  # and hide it from the validator, which rejects it.
+  if (!is.character(taxonomy)) {
+    return(taxonomy)
+  }
+
+  taxonomy[taxonomy %in% unassigned_labels] <- NA_character_
+
+  # Entries that are only a rank prefix (Greengenes "g__") mark an empty rank,
+  # but they are left as names unless the user lists them. Warn, because
+  # grouping would otherwise treat "g__" as a genus called "g__", which is
+  # almost never what the user wants.
+  prefix_only <- unique(
+    taxonomy[grepl("^[a-z]__$", taxonomy, useBytes = TRUE)]
+  )
+  if (length(prefix_only) > 0) {
+    warn_micropraxis(
+      paste0(
+        "taxonomy contains entries that are only a rank prefix (",
+        paste0("\"", prefix_only, "\"", collapse = ", "),
+        "); they are kept as taxon names. To treat them as unassigned, add ",
+        "them to unassigned_taxonomy_labels"
+      )
+    )
+  }
+
+  taxonomy
+}
+
+# Validates `unassigned_taxonomy_labels`. An empty vector is allowed and means
+# no entry is treated as unassigned. NA is rejected: missing entries are
+# already unassigned, so listing NA would suggest it does something.
+check_unassigned_taxonomy_labels <- function(value, call) {
+  if (!is.character(value) || anyNA(value)) {
+    stop_assertion(
+      "unassigned_taxonomy_labels must be a character vector with no NA values",
+      call = call
+    )
+  }
+  invisible(value)
+}
+
 
 # Shared invariant checks for datasets. stop_fn is called with a single
 # message string; callers pass stop_assertion (user context) or stop_internal
@@ -351,7 +400,28 @@ describe_empty_ids <- function(kind, ids, argument, shown = 10) {
 #' one column per taxonomy level, or `NULL`. Row names are the feature IDs and
 #' must match the column names of `counts`; rows will be reordered to match the
 #' order of the `counts` table, with a message, when necessary. Column names
-#' (the taxonomy levels) are required and must be unique.
+#' (the taxonomy levels) are required and must be unique. `NA` entries mean no
+#' assignment was made at that level; see `unassigned_taxonomy_labels`.
+#'
+#' @param unassigned_taxonomy_labels A character vector of taxonomy entries that
+#' mean no assignment was made at that level. Entries of `taxonomy` that exactly
+#' match one of these (case-sensitive, whole entry) are replaced by `NA`. The
+#' default, `c("", "NA")`, covers empty strings and the text `"NA"`. Use
+#' `character(0)` to keep every entry as written. Taxonomies from other tools
+#' often use other placeholders, which you can add here, for example:
+#'   \itemize{
+#'     \item Case or spelling variants such as `"na"`, `"N/A"`, or `"none"`.
+#'     \item Classifier labels for unclassified features such as `"Unassigned"`
+#'       (QIIME 2) or `"unclassified"`.
+#'     \item Empty rank prefixes such as `"g__"` or `"s__"` (Greengenes). A
+#'       warning is given when entries like these are present but not listed,
+#'       since otherwise `"g__"` would be kept as the name of a genus.
+#'   }
+#' Only exact matches are replaced. Labels that carry information about the
+#' parent, such as `"unclassified_Firmicutes"` or `"uncultured bacterium"`, are
+#' kept as names unless you list them. They need not be listed for
+#' [group_features_by_taxonomy()] to keep features with different parents
+#' apart, since it groups by the full path from the top level.
 #'
 #' @param drop_empty_samples Whether to drop samples whose counts are all zero,
 #' along with their `sample_data` rows. The default is `FALSE`, meaning you must
@@ -381,10 +451,11 @@ describe_empty_ids <- function(kind, ids, argument, shown = 10) {
 #'     \item{`sample_data`}{A data frame with one row per sample, in the same
 #'       order as the rows of `counts`, with the sample IDs as row names. When
 #'       `sample_data` is `NULL`, it has a single `sample_id` column.}
-#'     \item{`taxonomy`}{The taxonomy table as supplied (a data frame or
-#'       character matrix), with one row per feature, in the same order as the
-#'       columns of `counts`, the feature IDs as row names, and one column per
-#'       taxonomy level. `NULL` when no taxonomy was supplied.}
+#'     \item{`taxonomy`}{The taxonomy table as a character matrix, with one row
+#'       per feature, in the same order as the columns of `counts`, the feature
+#'       IDs as row names, and one column per taxonomy level. Entries matching
+#'       `unassigned_taxonomy_labels` are `NA`. `NULL` when no taxonomy was
+#'       supplied.}
 #'   }
 #'   The sample and feature IDs, data type, log base, and provenance are
 #'   available with [sample_ids()], [feature_ids()], [data_type()],
@@ -396,6 +467,7 @@ micropraxis <- function(
   counts,
   sample_data = NULL,
   taxonomy = NULL,
+  unassigned_taxonomy_labels = c("", "NA"),
   drop_empty_samples = FALSE,
   drop_empty_features = FALSE
 ) {
@@ -406,6 +478,7 @@ micropraxis <- function(
   # bad arguments as FALSE.
   check_flag(drop_empty_samples, "drop_empty_samples", call = user_call)
   check_flag(drop_empty_features, "drop_empty_features", call = user_call)
+  check_unassigned_taxonomy_labels(unassigned_taxonomy_labels, call = user_call)
 
   # Coerce counts ------------------------------------------------------------
 
@@ -517,6 +590,13 @@ micropraxis <- function(
       )
       taxonomy <- taxonomy[feature_ids, , drop = FALSE]
     }
+  }
+
+  # Provenance records the taxonomy as supplied, alongside the labels, so the
+  # recorded inputs reproduce the dataset.
+  supplied_taxonomy <- taxonomy
+  if (!is.null(taxonomy)) {
+    taxonomy <- mark_unassigned_taxonomy(taxonomy, unassigned_taxonomy_labels)
   }
 
   # Synchronise rownames -----------------------------------------------------
@@ -643,7 +723,8 @@ micropraxis <- function(
         arguments = list(
           counts = counts,
           sample_data = sample_data,
-          taxonomy = taxonomy,
+          taxonomy = supplied_taxonomy,
+          unassigned_taxonomy_labels = unassigned_taxonomy_labels,
           drop_empty_samples = drop_empty_samples,
           drop_empty_features = drop_empty_features
         ),

@@ -79,7 +79,9 @@
 #' \item{`taxonomy`}{A data frame with one row per feature, in the same order
 #' as the columns of `counts`, with the feature IDs as row names, and columns
 #' `domain`, `phylum`, `class`, `order`, `family`, `genus`, and `species`.
-#' Ranks the classifier left unassigned are `NA`. The source taxonomy
+#' Ranks the classifier left unassigned are `NA`, including ranks the source
+#' wrote as an empty prefix such as `g__`, and rank prefixes are removed from
+#' the names. The source taxonomy
 #' (Greengenes) calls the top rank kingdom; it is named `domain` here, as in
 #' [lee].}
 #'

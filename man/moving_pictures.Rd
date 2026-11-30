@@ -27,7 +27,9 @@ to collection, from 0 to 168.}
 \item{\code{taxonomy}}{A data frame with one row per feature, in the same order
 as the columns of \code{counts}, with the feature IDs as row names, and columns
 \code{domain}, \code{phylum}, \code{class}, \code{order}, \code{family}, \code{genus}, and \code{species}.
-Ranks the classifier left unassigned are \code{NA}. The source taxonomy
+Ranks the classifier left unassigned are \code{NA}, including ranks the source
+wrote as an empty prefix such as \code{g__}, and rank prefixes are removed from
+the names. The source taxonomy
 (Greengenes) calls the top rank kingdom; it is named \code{domain} here, as in
 \link{lee}.}
 

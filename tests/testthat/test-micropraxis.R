@@ -41,6 +41,7 @@ test_that("it starts the provenance chain", {
           counts = test_counts(),
           sample_data = test_sample_data(),
           taxonomy = NULL,
+          unassigned_taxonomy_labels = c("", "NA"),
           drop_empty_samples = FALSE,
           drop_empty_features = FALSE
         ),
@@ -512,6 +513,164 @@ describe("taxonomy is aligned with the features in the counts", {
       expect_error(
         object = micropraxis(test_counts(), taxonomy = taxonomy),
         regexp = "taxonomy must have unique feature IDs",
+        class = "micropraxis_assertion_error"
+      )
+    })
+  })
+})
+
+describe("unassigned taxonomy entries", {
+  describe("with the default unassigned_taxonomy_labels", {
+    it("replaces empty strings and the text \"NA\" with NA", {
+      taxonomy <- matrix(
+        c("phylum_1", "phylum_1", "phylum_2", "genus_1", "", "NA"),
+        ncol = 2,
+        dimnames = list(c("asv_1", "asv_2", "asv_3"), c("Phylum", "Genus"))
+      )
+
+      x <- micropraxis(test_counts(), taxonomy = taxonomy)
+
+      expect_identical(
+        object = x$taxonomy,
+        expected = matrix(
+          c("phylum_1", "phylum_1", "phylum_2", "genus_1", NA, NA),
+          ncol = 2,
+          dimnames = list(c("asv_1", "asv_2", "asv_3"), c("Phylum", "Genus"))
+        )
+      )
+    })
+
+    it("keeps NA entries as NA", {
+      taxonomy <- data.frame(
+        Phylum = c("phylum_1", "phylum_1", "phylum_2"),
+        Genus = c("genus_1", NA, "genus_3"),
+        row.names = c("asv_1", "asv_2", "asv_3")
+      )
+
+      x <- micropraxis(test_counts(), taxonomy = taxonomy)
+
+      expect_identical(
+        object = x$taxonomy[, "Genus"],
+        expected = c(asv_1 = "genus_1", asv_2 = NA, asv_3 = "genus_3")
+      )
+    })
+  })
+
+  describe("with user-supplied unassigned_taxonomy_labels", {
+    it("replaces only exact, case-sensitive matches with NA", {
+      taxonomy <- data.frame(
+        Genus = c("Unassigned", "unassigned", ""),
+        row.names = c("asv_1", "asv_2", "asv_3")
+      )
+
+      x <- micropraxis(
+        test_counts(),
+        taxonomy = taxonomy,
+        unassigned_taxonomy_labels = "Unassigned"
+      )
+
+      expect_identical(
+        object = x$taxonomy[, "Genus"],
+        expected = c(asv_1 = NA, asv_2 = "unassigned", asv_3 = "")
+      )
+    })
+
+    it("keeps every entry as written when given character(0)", {
+      taxonomy <- data.frame(
+        Genus = c("genus_1", "NA", ""),
+        row.names = c("asv_1", "asv_2", "asv_3")
+      )
+
+      x <- micropraxis(
+        test_counts(),
+        taxonomy = taxonomy,
+        unassigned_taxonomy_labels = character(0)
+      )
+
+      expect_identical(
+        object = x$taxonomy[, "Genus"],
+        expected = c(asv_1 = "genus_1", asv_2 = "NA", asv_3 = "")
+      )
+    })
+  })
+
+  describe("when entries are only a rank prefix", {
+    it("keeps them as names and warns, naming them", {
+      taxonomy <- data.frame(
+        Phylum = c("p__Firmicutes", "p__Firmicutes", "p__"),
+        Genus = c("g__Blautia", "g__", "g__"),
+        row.names = c("asv_1", "asv_2", "asv_3")
+      )
+
+      expect_warning(
+        object = x <- micropraxis(test_counts(), taxonomy = taxonomy),
+        regexp = "only a rank prefix (\"p__\", \"g__\")",
+        fixed = TRUE,
+        class = "micropraxis_warning"
+      )
+      expect_identical(
+        object = x$taxonomy,
+        expected = as.matrix(taxonomy)
+      )
+    })
+
+    it("replaces them with NA without a warning when they are listed", {
+      taxonomy <- data.frame(
+        Genus = c("g__Blautia", "g__", "g__Bacteroides"),
+        row.names = c("asv_1", "asv_2", "asv_3")
+      )
+
+      expect_no_warning(
+        object = x <- micropraxis(
+          test_counts(),
+          taxonomy = taxonomy,
+          unassigned_taxonomy_labels = "g__"
+        )
+      )
+      expect_identical(
+        object = x$taxonomy[, "Genus"],
+        expected = c(asv_1 = "g__Blautia", asv_2 = NA, asv_3 = "g__Bacteroides")
+      )
+    })
+  })
+
+  it("records the supplied taxonomy and the labels in provenance", {
+    taxonomy <- data.frame(
+      Genus = c("genus_1", "", "genus_3"),
+      row.names = c("asv_1", "asv_2", "asv_3")
+    )
+
+    x <- micropraxis(test_counts(), taxonomy = taxonomy)
+
+    arguments <- provenance(x)[[1]]$arguments
+    expect_identical(object = arguments$taxonomy, expected = taxonomy)
+    expect_identical(
+      object = arguments$unassigned_taxonomy_labels,
+      expected = c("", "NA")
+    )
+  })
+
+  describe("input validation", {
+    it("rejects a non-character unassigned_taxonomy_labels", {
+      expect_error(
+        object = micropraxis(
+          test_counts(),
+          taxonomy = test_taxonomy_data(),
+          unassigned_taxonomy_labels = NULL
+        ),
+        regexp = "unassigned_taxonomy_labels must be a character vector",
+        class = "micropraxis_assertion_error"
+      )
+    })
+
+    it("rejects NA in unassigned_taxonomy_labels", {
+      expect_error(
+        object = micropraxis(
+          test_counts(),
+          taxonomy = test_taxonomy_data(),
+          unassigned_taxonomy_labels = c("", NA)
+        ),
+        regexp = "unassigned_taxonomy_labels must be a character vector",
         class = "micropraxis_assertion_error"
       )
     })
