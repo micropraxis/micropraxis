@@ -48,3 +48,22 @@ CLR-transformed space:
 The dataset must have CLR-transformed counts applied via
 \code{\link[=clr]{clr()}} before calling this function.
 }
+\section{Validation}{
+
+Willis and Martin (2022) describe and evaluate DivNet's diversity estimates
+and their bootstrap variances, but do not evaluate Aitchison distance. The
+original DivNet implementation added Aitchison distance as a beta diversity
+measure on its community estimates
+(\url{https://github.com/adw96/DivNet/issues/27}), computed as the Euclidean
+distance between CLR-transformed estimates. This function computes the
+distance the same way, and takes its variance across the bootstrap
+replicates of the estimates, as DivNet does for its other beta diversity
+measures. The variances therefore rest on the DivNet implementation rather
+than on a specific published evaluation.
+}
+
+\references{
+Willis, Amy D., and Bryan D. Martin. 2022. “Estimating Diversity
+in Networked Ecological Communities.” Biostatistics (Oxford, England) 23 (1):
+207–22.
+}
