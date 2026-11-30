@@ -92,8 +92,7 @@ Changes to these follow the version bump table:
 - Public fields: every list element of a micropraxis object, documented per
   class with a name, type, shape, and meaning
 - Class names, as used by `inherits()` and S3 dispatch
-- Condition classes, and the extra condition fields documented in
-  `?micropraxis_conditions`
+- Condition classes, as listed in `?micropraxis_conditions`
 - Bundled datasets
 
 ### Not covered
@@ -103,9 +102,9 @@ These may change, even incompatibly, without any version increment:
 - Non-exported code, and anything reached with `:::`, `unclass()`, or `attr()`
 - Text from `print`, `format`, and `summary` methods, and the wording of
   messages (users should use fields or accessors for anything they depend on)
-- The `message`, `call`, and `context` fields of conditions, which describe
-  the problem for a reader rather than for code (handle conditions by class
-  and the other documented fields)
+- Every field of a condition, including `message` and `call`, since they
+  describe the problem for a reader rather than for code (handle conditions
+  by class)
 - Serialized objects (`saveRDS()`) loaded across major versions, including
   what `read_provenance()` returns for them
 - Modifying an object in place, for example with `$<-`, `[[<-`, or `attr<-`;

@@ -96,7 +96,7 @@ Class names are the public type contract. Do not export `is_*` predicates for
 them; users and extension authors test with `inherits()`. Internal `is_*`
 helpers are fine but stay unexported. When adding, renaming, or changing the
 class vector of a class, update `?micropraxis_classes` (`R/classes.R`), or
-`?micropraxis_conditions` (`R/conditions.R`) for conditions and their fields.
+`?micropraxis_conditions` (`R/conditions.R`) for conditions.
 
 List elements of a package object are public fields, covered by
 VERSIONING.md. Store internal data (state, provenance, stored IDs) in

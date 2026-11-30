@@ -9,11 +9,11 @@
 #' [withCallingHandlers()], or test for them with the `class` argument of
 #' `testthat::expect_error()` and its relatives.
 #'
-#' The class names and the fields listed here are part of the package's API.
-#' Every condition also has the standard `message` and `call` fields. These,
-#' and the contents of `context`, describe the problem for a reader and may
-#' change in any release, so handle conditions by class and the other fields
-#' rather than by parsing them.
+#' The class names are part of the package's API; handle conditions by class.
+#' Every condition has the standard `message` and `call` fields, and some carry
+#' extra fields with details of the problem. All of these fields describe the
+#' problem for a reader, not for code, and may change in any release, so don't
+#' parse or depend on them.
 #'
 #' @section Errors:
 #' Every micropraxis error inherits from `micropraxis_error`, then `error` and
@@ -30,24 +30,17 @@
 #'   feature. The remedy is to reconsider the data or the model, not the call.
 #' - `micropraxis_state_error`: the data is in the wrong state for the
 #'   operation, for example Aitchison distance on data that isn't CLR
-#'   transformed. Extra fields: `current` and `expected`, character vectors
-#'   describing the state that was found and the state the operation needs.
+#'   transformed.
 #' - `micropraxis_version_error`: the object was created by a different major
-#'   version of micropraxis than the one installed, so it can't be used. Extra
-#'   fields: `object_version` and `current_version`, integers giving the major
-#'   version that created the object and the installed major version.
+#'   version of micropraxis than the one installed, so it can't be used.
 #' - `micropraxis_dispatch_error`: a generic was called on an object it has no
-#'   method for. Extra fields: `generic`, the generic's name, and
-#'   `actual_class`, the class vector of the object passed.
+#'   method for.
 #' - `micropraxis_internal_error`: an internal check failed. This is a bug in
-#'   micropraxis, so please report it. Extra field: `context`, a list with
-#'   details, or `NULL`.
+#'   micropraxis, so please report it.
 #'
 #' @section Warnings and messages:
-#' - `micropraxis_warning` inherits from `warning` and `condition`. Extra
-#'   field: `context`, a list with details, or `NULL`.
-#' - `micropraxis_message` inherits from `message` and `condition`. Extra
-#'   field: `context`, a list with details, or `NULL`.
+#' - `micropraxis_warning` inherits from `warning` and `condition`.
+#' - `micropraxis_message` inherits from `message` and `condition`.
 #'
 #' Conditions don't inherit from `micropraxis`, which is reserved for the
 #' package's data and result objects (see [micropraxis_classes]). So
@@ -56,7 +49,7 @@
 #' @examples
 #' tryCatch(
 #'   shannon(1:3, base = 2),
-#'   micropraxis_dispatch_error = function(e) e$actual_class
+#'   micropraxis_dispatch_error = function(e) "shannon() needs a dataset"
 #' )
 #'
 #' @name micropraxis_conditions

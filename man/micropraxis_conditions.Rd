@@ -18,11 +18,11 @@ conditions. Catch them by class with \code{\link[=tryCatch]{tryCatch()}} or
 \code{\link[=withCallingHandlers]{withCallingHandlers()}}, or test for them with the \code{class} argument of
 \code{testthat::expect_error()} and its relatives.
 
-The class names and the fields listed here are part of the package's API.
-Every condition also has the standard \code{message} and \code{call} fields. These,
-and the contents of \code{context}, describe the problem for a reader and may
-change in any release, so handle conditions by class and the other fields
-rather than by parsing them.
+The class names are part of the package's API; handle conditions by class.
+Every condition has the standard \code{message} and \code{call} fields, and some carry
+extra fields with details of the problem. All of these fields describe the
+problem for a reader, not for code, and may change in any release, so don't
+parse or depend on them.
 }
 \section{Errors}{
 
@@ -40,28 +40,21 @@ or a mixed-effects model in \code{\link[=linda]{linda()}} that fails to converge
 feature. The remedy is to reconsider the data or the model, not the call.
 \item \code{micropraxis_state_error}: the data is in the wrong state for the
 operation, for example Aitchison distance on data that isn't CLR
-transformed. Extra fields: \code{current} and \code{expected}, character vectors
-describing the state that was found and the state the operation needs.
+transformed.
 \item \code{micropraxis_version_error}: the object was created by a different major
-version of micropraxis than the one installed, so it can't be used. Extra
-fields: \code{object_version} and \code{current_version}, integers giving the major
-version that created the object and the installed major version.
+version of micropraxis than the one installed, so it can't be used.
 \item \code{micropraxis_dispatch_error}: a generic was called on an object it has no
-method for. Extra fields: \code{generic}, the generic's name, and
-\code{actual_class}, the class vector of the object passed.
+method for.
 \item \code{micropraxis_internal_error}: an internal check failed. This is a bug in
-micropraxis, so please report it. Extra field: \code{context}, a list with
-details, or \code{NULL}.
+micropraxis, so please report it.
 }
 }
 
 \section{Warnings and messages}{
 
 \itemize{
-\item \code{micropraxis_warning} inherits from \code{warning} and \code{condition}. Extra
-field: \code{context}, a list with details, or \code{NULL}.
-\item \code{micropraxis_message} inherits from \code{message} and \code{condition}. Extra
-field: \code{context}, a list with details, or \code{NULL}.
+\item \code{micropraxis_warning} inherits from \code{warning} and \code{condition}.
+\item \code{micropraxis_message} inherits from \code{message} and \code{condition}.
 }
 
 Conditions don't inherit from \code{micropraxis}, which is reserved for the
@@ -72,7 +65,7 @@ package's data and result objects (see \link{micropraxis_classes}). So
 \examples{
 tryCatch(
   shannon(1:3, base = 2),
-  micropraxis_dispatch_error = function(e) e$actual_class
+  micropraxis_dispatch_error = function(e) "shannon() needs a dataset"
 )
 
 }
