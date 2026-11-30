@@ -23,3 +23,18 @@ A \code{micropraxis} object with features grouped by taxonomy.
 \description{
 Group features by taxonomy
 }
+\details{
+Features are grouped by their full taxonomy path from the first level down
+to \code{level}, not by the name at \code{level} alone. A name that appears under
+different parents, such as a genus name shared by two phyla, therefore gives
+separate groups.
+
+\code{NA} entries mean no assignment was made at that level (see the
+\code{unassigned_taxonomy_labels} argument of \code{\link[=micropraxis]{micropraxis()}}). They are grouped
+like any other value along the path, so \code{NA} under different parents gives
+different groups, and features are never dropped for being unassigned. In
+the feature IDs \code{NA} is written as \code{NA} (for example
+\code{"Bacteria;Firmicutes;NA"}); the grouped taxonomy keeps it as \code{NA}. An error
+is raised if the levels being grouped contain both \code{NA} and the text \code{"NA"},
+since the two would be merged.
+}

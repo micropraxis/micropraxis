@@ -688,7 +688,157 @@ test_that("grouping by taxonomy and by sample works", {
   test_that("you can group by taxonomy before grouping by sample", {})
 })
 
-test_that("NAs in the taxonomy are handled properly", {})
+describe("unassigned (NA) taxonomy entries", {
+  four_feature_counts <- function() {
+    matrix(
+      c(1, 10, 2, 20, 3, 30, 4, 40),
+      nrow = 2,
+      dimnames = list(c("s1", "s2"), paste0("f", 1:4))
+    )
+  }
+
+  describe("when NA is the last level of the path", {
+    # f1 and f2 are unassigned genera under the same phylum; f3 is unassigned
+    # under a different phylum, so it is a different group (a bubble).
+    x <- micropraxis(
+      counts = four_feature_counts(),
+      taxonomy = data.frame(
+        Phylum = c("Firmicutes", "Firmicutes", "Proteobacteria", "Firmicutes"),
+        Genus = c(NA, NA, NA, "Blautia"),
+        row.names = paste0("f", 1:4)
+      )
+    )
+
+    actual <- group_features_by_taxonomy(x, level = "Genus")
+
+    it("groups NA within its parent and keeps parents apart", {
+      expect_identical(
+        object = actual$counts,
+        expected = matrix(
+          c(3, 30, 3, 30, 4, 40),
+          nrow = 2,
+          dimnames = list(
+            c("s1", "s2"),
+            c("Firmicutes;NA", "Proteobacteria;NA", "Firmicutes;Blautia")
+          )
+        )
+      )
+    })
+
+    it("keeps NA as NA in the grouped taxonomy", {
+      expect_identical(
+        object = actual$taxonomy,
+        expected = matrix(
+          c("Firmicutes", "Proteobacteria", "Firmicutes", NA, NA, "Blautia"),
+          ncol = 2,
+          dimnames = list(
+            c("Firmicutes;NA", "Proteobacteria;NA", "Firmicutes;Blautia"),
+            c("Phylum", "Genus")
+          )
+        )
+      )
+    })
+  })
+
+  describe("when NA is in the middle of the path", {
+    it("groups by the full path, including the NA", {
+      x <- micropraxis(
+        counts = four_feature_counts(),
+        taxonomy = data.frame(
+          Domain = rep("Bacteria", 4),
+          Phylum = c(NA, NA, NA, "Firmicutes"),
+          Class = c("Class_1", "Class_2", "Class_1", "Class_1"),
+          row.names = paste0("f", 1:4)
+        )
+      )
+
+      actual <- group_features_by_taxonomy(x, level = "Class")
+
+      expect_identical(
+        object = actual$counts,
+        expected = matrix(
+          c(4, 40, 2, 20, 4, 40),
+          nrow = 2,
+          dimnames = list(
+            c("s1", "s2"),
+            c(
+              "Bacteria;NA;Class_1",
+              "Bacteria;NA;Class_2",
+              "Bacteria;Firmicutes;Class_1"
+            )
+          )
+        )
+      )
+    })
+  })
+
+  describe("when the taxonomy has both NA and the text \"NA\"", {
+    # character(0) keeps the text "NA" from being turned into NA.
+    x <- micropraxis(
+      counts = four_feature_counts(),
+      taxonomy = data.frame(
+        Phylum = c("Firmicutes", "Firmicutes", "Firmicutes", "Proteobacteria"),
+        Genus = c(NA, "NA", NA, "Escherichia"),
+        row.names = paste0("f", 1:4)
+      ),
+      unassigned_taxonomy_labels = character(0)
+    )
+
+    it("errors when both are in the levels being grouped", {
+      expect_error(
+        object = group_features_by_taxonomy(x, level = "Genus"),
+        regexp = "contains both NA and the text \"NA\"",
+        fixed = TRUE,
+        class = "micropraxis_assertion_error"
+      )
+    })
+
+    it("does not error when they are only in deeper levels", {
+      expect_no_error(
+        object = group_features_by_taxonomy(x, level = "Phylum")
+      )
+    })
+  })
+})
+
+describe("empty-string taxonomy entries kept as names", {
+  it("groups them like any other name", {
+    # A trailing empty name is the case that splitting the feature IDs back
+    # apart would lose, since strsplit() drops a trailing empty field.
+    x <- micropraxis(
+      counts = matrix(
+        c(1, 10, 2, 20, 3, 30, 4, 40),
+        nrow = 2,
+        dimnames = list(c("s1", "s2"), paste0("f", 1:4))
+      ),
+      taxonomy = data.frame(
+        Phylum = c("P1", "P1", "P2", "P2"),
+        Genus = c("", "", "G1", ""),
+        row.names = paste0("f", 1:4)
+      ),
+      unassigned_taxonomy_labels = character(0)
+    )
+
+    actual <- group_features_by_taxonomy(x, level = "Genus")
+
+    expect_identical(
+      object = actual$taxonomy,
+      expected = matrix(
+        c("P1", "P2", "P2", "", "G1", ""),
+        ncol = 2,
+        dimnames = list(c("P1;", "P2;G1", "P2;"), c("Phylum", "Genus"))
+      )
+    )
+    expect_identical(
+      object = actual$counts,
+      expected = matrix(
+        c(3, 30, 3, 30, 4, 40),
+        nrow = 2,
+        dimnames = list(c("s1", "s2"), c("P1;", "P2;G1", "P2;"))
+      )
+    )
+  })
+})
 
 test_that("factor data in the taxonomy is handled properly", {
   # TODO: probably only allow character data

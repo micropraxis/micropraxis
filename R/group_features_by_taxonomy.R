@@ -6,6 +6,21 @@
 #' @param x A `micropraxis` object.
 #' @param level The taxonomy level to group by.
 #'
+#' @details
+#' Features are grouped by their full taxonomy path from the first level down
+#' to `level`, not by the name at `level` alone. A name that appears under
+#' different parents, such as a genus name shared by two phyla, therefore gives
+#' separate groups.
+#'
+#' `NA` entries mean no assignment was made at that level (see the
+#' `unassigned_taxonomy_labels` argument of [micropraxis()]). They are grouped
+#' like any other value along the path, so `NA` under different parents gives
+#' different groups, and features are never dropped for being unassigned. In
+#' the feature IDs `NA` is written as `NA` (for example
+#' `"Bacteria;Firmicutes;NA"`); the grouped taxonomy keeps it as `NA`. An error
+#' is raised if the levels being grouped contain both `NA` and the text `"NA"`,
+#' since the two would be merged.
+#'
 #' @return A `micropraxis` object with features grouped by taxonomy.
 #'
 #' @export
@@ -62,6 +77,22 @@ group_features_by_taxonomy.micropraxis_dataset <- function(x, level) {
 
   # This will be features X 1:column_index taxonomy cols
   reduced_taxonomy <- x$taxonomy[, keep_these_columns, drop = FALSE]
+
+  # NA is pasted into the feature IDs as "NA", so it would merge with the text
+  # "NA". The constructor turns "NA" into NA by default, so this only happens if
+  # the user took "NA" out of unassigned_taxonomy_labels.
+  if (anyNA(reduced_taxonomy) && any(reduced_taxonomy == "NA", na.rm = TRUE)) {
+    stop_assertion(
+      paste0(
+        "taxonomy up to level \"",
+        level,
+        "\" contains both NA and the text \"NA\", which would be merged; ",
+        "recreate the dataset with \"NA\" in unassigned_taxonomy_labels, ",
+        "or rename the \"NA\" entries"
+      ),
+      call = "group_features_by_taxonomy"
+    )
+  }
 
   try <- 0
   MAX_TRIES <- 10
@@ -123,22 +154,14 @@ group_features_by_taxonomy.micropraxis_dataset <- function(x, level) {
   new_x$counts <- grouped_counts
   attr(new_x, "micropraxis_feature_ids") <- new_feature_ids
 
-  splits <- strsplit(x = new_feature_ids, split = separator, fixed = TRUE)
-
-  # Assert all elements have the same length
-  if (length(unique(lengths(splits))) != 1) {
-    stop_internal("all elements of splits should have the same length")
-  }
-
-  # Convert to matrix
-  new_taxonomy <- do.call(rbind, splits)
+  # Each group's taxonomy is its first feature's original row. Splitting the IDs
+  # back apart instead would turn NA into the text "NA" and drop trailing empty
+  # names.
+  new_taxonomy <- reduced_taxonomy[
+    match(new_feature_ids, feature_ranks), ,
+    drop = FALSE
+  ]
   rownames(new_taxonomy) <- new_feature_ids
-  if (ncol(new_taxonomy) != ncol(reduced_taxonomy)) {
-    stop_internal(
-      "new taxonomy should have the same number of columns as reduced taxonomy"
-    )
-  }
-  colnames(new_taxonomy) <- colnames(reduced_taxonomy)
 
   new_x$taxonomy <- new_taxonomy
 
