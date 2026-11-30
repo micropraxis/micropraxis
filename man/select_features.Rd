@@ -13,7 +13,7 @@ select_features(x, keep, drop_empty = TRUE)
 \method{select_features}{micropraxis_dataset}(x, keep, drop_empty = TRUE)
 }
 \arguments{
-\item{x}{An object}
+\item{x}{A dataset with \code{data_type} \code{"counts"}.}
 
 \item{keep}{A character vector of feature IDs or numeric vector of feature
 indices to retain. At least two features must be selected.}
@@ -21,5 +21,8 @@ indices to retain. At least two features must be selected.}
 \item{drop_empty}{Whether to drop empty features.}
 }
 \description{
-Select features
+Features can only be selected while the data are counts, so select before
+\code{\link[=clr]{clr()}}. Each CLR value depends on every feature in its sample, so after
+dropping features the remaining values would no longer be the CLR of the
+features that remain.
 }

@@ -3,7 +3,12 @@
 
 #' Select samples
 #'
-#' @param x An object
+#' Samples can only be selected while the data are counts, so select before
+#' [clr()]. `drop_empty` treats a feature that is zero in every remaining
+#' sample as absent, but in CLR data such a feature sits at the geometric mean
+#' of every sample and is not absent at all.
+#'
+#' @param x A dataset with `data_type` `"counts"`.
 #'
 #' @param keep A character vector of sample IDs or numeric vector of sample
 #' indices to retain. At least one sample must be selected.
@@ -35,6 +40,7 @@ select_samples.default <- function(x, keep, drop_empty = TRUE) {
 select_samples.micropraxis_dataset <- function(x, keep, drop_empty = TRUE) {
   validate_dataset(x)
   check_flag(drop_empty, "drop_empty", call = "select_samples")
+  assert_data_type(x, allowed = "counts", call = "select_samples")
 
   if (is.function(keep)) {
     stop_assertion(

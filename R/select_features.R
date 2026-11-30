@@ -3,7 +3,12 @@
 
 #' Select features
 #'
-#' @param x An object
+#' Features can only be selected while the data are counts, so select before
+#' [clr()]. Each CLR value depends on every feature in its sample, so after
+#' dropping features the remaining values would no longer be the CLR of the
+#' features that remain.
+#'
+#' @param x A dataset with `data_type` `"counts"`.
 #'
 #' @param keep A character vector of feature IDs or numeric vector of feature
 #'   indices to retain. At least two features must be selected.
@@ -33,6 +38,7 @@ select_features.default <- function(x, keep, drop_empty = TRUE) {
 select_features.micropraxis_dataset <- function(x, keep, drop_empty = TRUE) {
   validate_dataset(x)
   check_flag(drop_empty, "drop_empty", call = "select_features")
+  assert_data_type(x, allowed = "counts", call = "select_features")
 
   if (is.function(keep)) {
     stop_assertion(

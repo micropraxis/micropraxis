@@ -13,7 +13,7 @@ filter_features(x, where, drop_empty = TRUE)
 \method{filter_features}{micropraxis_dataset}(x, where, drop_empty = TRUE)
 }
 \arguments{
-\item{x}{An object}
+\item{x}{A dataset with \code{data_type} \code{"counts"}.}
 
 \item{where}{A logical vector or predicate function used to filter features.
 The result must retain at least two features.}
@@ -21,5 +21,8 @@ The result must retain at least two features.}
 \item{drop_empty}{Whether to drop empty features.}
 }
 \description{
-Filter Features
+Features can only be filtered while the data are counts, so filter before
+\code{\link[=clr]{clr()}}. Each CLR value depends on every feature in its sample, so after
+dropping features the remaining values would no longer be the CLR of the
+features that remain.
 }

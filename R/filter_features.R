@@ -3,7 +3,12 @@
 
 #' Filter Features
 #'
-#' @param x An object
+#' Features can only be filtered while the data are counts, so filter before
+#' [clr()]. Each CLR value depends on every feature in its sample, so after
+#' dropping features the remaining values would no longer be the CLR of the
+#' features that remain.
+#'
+#' @param x A dataset with `data_type` `"counts"`.
 #'
 #' @param where A logical vector or predicate function used to filter features.
 #'   The result must retain at least two features.
@@ -34,8 +39,7 @@ filter_features.default <- function(x, where, drop_empty = TRUE) {
 filter_features.micropraxis_dataset <- function(x, where, drop_empty = TRUE) {
   validate_dataset(x)
   check_flag(drop_empty, "drop_empty", call = "filter_features")
-
-  # TODO: assert data type, and other restrictions
+  assert_data_type(x, allowed = "counts", call = "filter_features")
 
   where_expression <- substitute(where)
 

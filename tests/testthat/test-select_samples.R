@@ -477,4 +477,13 @@ describe("selecting", {
       )
     })
   })
+
+  describe("data type", {
+    it("rejects CLR data", {
+      expect_error(
+        object = select_samples(test_dataset_clr(), keep = 1),
+        class = "micropraxis_state_error"
+      )
+    })
+  })
 })

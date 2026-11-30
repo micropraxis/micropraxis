@@ -3,7 +3,12 @@
 
 #' Filter samples
 #'
-#' @param x An object
+#' Samples can only be filtered while the data are counts, so filter before
+#' [clr()]. `drop_empty` treats a feature that is zero in every remaining
+#' sample as absent, but in CLR data such a feature sits at the geometric mean
+#' of every sample and is not absent at all.
+#'
+#' @param x A dataset with `data_type` `"counts"`.
 #'
 #' @param where A logical vector or predicate function used to filter samples
 #'
@@ -35,8 +40,7 @@ filter_samples.default <- function(x, where, drop_empty = TRUE) {
 filter_samples.micropraxis_dataset <- function(x, where, drop_empty = TRUE) {
   validate_dataset(x)
   check_flag(drop_empty, "drop_empty", call = "filter_samples")
-
-  # TODO: assert data type, and other restrictions
+  assert_data_type(x, allowed = "counts", call = "filter_samples")
 
   where_expression <- substitute(where)
 

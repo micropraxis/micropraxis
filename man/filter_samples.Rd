@@ -13,7 +13,7 @@ filter_samples(x, where, drop_empty = TRUE)
 \method{filter_samples}{micropraxis_dataset}(x, where, drop_empty = TRUE)
 }
 \arguments{
-\item{x}{An object}
+\item{x}{A dataset with \code{data_type} \code{"counts"}.}
 
 \item{where}{A logical vector or predicate function used to filter samples}
 
@@ -22,5 +22,8 @@ remaining samples. If \code{FALSE}, an error is raised when removing samples
 leaves any such features.}
 }
 \description{
-Filter samples
+Samples can only be filtered while the data are counts, so filter before
+\code{\link[=clr]{clr()}}. \code{drop_empty} treats a feature that is zero in every remaining
+sample as absent, but in CLR data such a feature sits at the geometric mean
+of every sample and is not absent at all.
 }

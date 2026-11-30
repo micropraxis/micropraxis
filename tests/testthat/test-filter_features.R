@@ -633,4 +633,16 @@ describe("filtering", {
       )
     })
   })
+
+  describe("data type", {
+    it("rejects CLR data", {
+      expect_error(
+        object = filter_features(
+          test_dataset_clr(),
+          where = c(TRUE, TRUE, FALSE)
+        ),
+        class = "micropraxis_state_error"
+      )
+    })
+  })
 })
