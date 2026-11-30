@@ -38,6 +38,20 @@ names(sample_data) <- c(
 )[names(sample_data)]
 stopifnot(!anyNA(names(sample_data)))
 
+# Keep only the columns that carry information in this subset. Every barcode is
+# unique, and all samples share one start date, so year, month, and day follow
+# from days_since_experiment_start. Reported antibiotic usage is "Yes" for
+# exactly the day 0 samples, so it follows from it too.
+sample_data <- sample_data[
+  ,
+  c(
+    "body_site",
+    "subject",
+    "days_since_experiment_start"
+  ),
+  drop = FALSE
+]
+
 # OTU/ASV count table: features as rows, samples as columns
 counts <- read.table(
   file.path(dir, "table.tsv"),
@@ -68,8 +82,12 @@ taxonomy_raw$FeatureID <- NULL
 # =============================================================================
 
 # Single-letter code -> full rank name mapping (QIIME 2 / Greengenes convention)
+#
+# Greengenes labels the top rank k__ (kingdom), but its values, Bacteria and
+# Archaea, are domains. Call it Domain, as current taxonomies and the bundled
+# lee dataset do.
 rank_codes <- c(
-  k = "Kingdom",
+  k = "Domain",
   p = "Phylum",
   c = "Class",
   o = "Order",
@@ -80,7 +98,7 @@ rank_codes <- c(
 
 # Full rank name -> expected prefix (used for validation and stripping)
 rank_prefix <- c(
-  Kingdom = "k__",
+  Domain = "k__",
   Phylum = "p__",
   Class = "c__",
   Order = "o__",

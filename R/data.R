@@ -68,13 +68,9 @@
 #' \item{`sample_data`}{A data frame with one row per sample, in the same order
 #' as the rows of `counts`, with the sample IDs as row names, and columns:
 #'   \describe{
-#'     \item{`barcode_sequence`}{The sample's sequencing barcode.}
 #'     \item{`body_site`}{Where the sample was taken: `"gut"`, `"tongue"`,
 #'       `"left palm"`, or `"right palm"`.}
-#'     \item{`year`, `month`, `day`}{The collection date.}
 #'     \item{`subject`}{The person sampled: `"subject-1"` or `"subject-2"`.}
-#'     \item{`reported_antibiotic_usage`}{Whether the subject reported recent
-#'       antibiotic use: `"Yes"` or `"No"`.}
 #'     \item{`days_since_experiment_start`}{Days from the start of the study
 #'       to collection, from 0 to 168.}
 #'   }
@@ -82,8 +78,10 @@
 #'
 #' \item{`taxonomy`}{A data frame with one row per feature, in the same order
 #' as the columns of `counts`, with the feature IDs as row names, and columns
-#' `kingdom`, `phylum`, `class`, `order`, `family`, `genus`, and `species`.
-#' Ranks the classifier left unassigned are `NA`.}
+#' `domain`, `phylum`, `class`, `order`, `family`, `genus`, and `species`.
+#' Ranks the classifier left unassigned are `NA`. The source taxonomy
+#' (Greengenes) calls the top rank kingdom; it is named `domain` here, as in
+#' [lee].}
 #'
 #' }
 #'

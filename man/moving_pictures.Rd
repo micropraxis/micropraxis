@@ -16,13 +16,9 @@ feature IDs.}
 \item{\code{sample_data}}{A data frame with one row per sample, in the same order
 as the rows of \code{counts}, with the sample IDs as row names, and columns:
 \describe{
-\item{\code{barcode_sequence}}{The sample's sequencing barcode.}
 \item{\code{body_site}}{Where the sample was taken: \code{"gut"}, \code{"tongue"},
 \code{"left palm"}, or \code{"right palm"}.}
-\item{\code{year}, \code{month}, \code{day}}{The collection date.}
 \item{\code{subject}}{The person sampled: \code{"subject-1"} or \code{"subject-2"}.}
-\item{\code{reported_antibiotic_usage}}{Whether the subject reported recent
-antibiotic use: \code{"Yes"} or \code{"No"}.}
 \item{\code{days_since_experiment_start}}{Days from the start of the study
 to collection, from 0 to 168.}
 }
@@ -30,8 +26,10 @@ to collection, from 0 to 168.}
 
 \item{\code{taxonomy}}{A data frame with one row per feature, in the same order
 as the columns of \code{counts}, with the feature IDs as row names, and columns
-\code{kingdom}, \code{phylum}, \code{class}, \code{order}, \code{family}, \code{genus}, and \code{species}.
-Ranks the classifier left unassigned are \code{NA}.}
+\code{domain}, \code{phylum}, \code{class}, \code{order}, \code{family}, \code{genus}, and \code{species}.
+Ranks the classifier left unassigned are \code{NA}. The source taxonomy
+(Greengenes) calls the top rank kingdom; it is named \code{domain} here, as in
+\link{lee}.}
 
 }
 }

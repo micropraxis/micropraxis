@@ -51,7 +51,6 @@ ordination_plot_data <- x |>
       rownames_to_column("sample_id"),
     by = "sample_id"
   ) |>
-  mutate(year = as.factor(year)) |>
   # For nice data frame printing
   as_tibble()
 ```
@@ -67,10 +66,8 @@ plt <- function(the_color) {
 }
 
 for (color in c(
-  "year",
   "body_site",
-  "subject",
-  "reported_antibiotic_usage"
+  "subject"
 )) {
   plt(color) |> print()
 }
