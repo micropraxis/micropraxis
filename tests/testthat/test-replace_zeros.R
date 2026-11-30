@@ -40,6 +40,63 @@ describe("replacing zeros with pseudocount", {
     )
   })
 
+  describe("validating value", {
+    it("rejects a negative value", {
+      x <- micropraxis(counts = test_counts())
+
+      expect_error(
+        object = replace_zeros_pseudocount(x, value = -0.5),
+        regexp = "value must be a single positive finite number",
+        class = "micropraxis_assertion_error"
+      )
+    })
+
+    it("rejects a value of 0", {
+      x <- micropraxis(counts = test_counts())
+
+      expect_error(
+        object = replace_zeros_pseudocount(x, value = 0),
+        regexp = "value must be a single positive finite number",
+        class = "micropraxis_assertion_error"
+      )
+    })
+
+    it("rejects TRUE rather than treating it as 1", {
+      x <- micropraxis(counts = test_counts())
+
+      expect_error(
+        object = replace_zeros_pseudocount(x, value = TRUE),
+        regexp = "value must be a single positive finite number",
+        class = "micropraxis_assertion_error"
+      )
+    })
+
+    it("rejects a missing value, naming itself in the error", {
+      x <- micropraxis(counts = test_counts())
+
+      error <- expect_error(
+        object = replace_zeros_pseudocount(x, value = NA_real_),
+        regexp = "value must be a single positive finite number",
+        class = "micropraxis_assertion_error"
+      )
+
+      expect_identical(
+        object = error$call,
+        expected = "replace_zeros_pseudocount"
+      )
+    })
+
+    it("rejects more than one value", {
+      x <- micropraxis(counts = test_counts())
+
+      expect_error(
+        object = replace_zeros_pseudocount(x, value = c(0.5, 1)),
+        regexp = "value must be a single positive finite number",
+        class = "micropraxis_assertion_error"
+      )
+    })
+  })
+
   # State mutations ------------------------------------------------------------
 
   test_that("replace_zeros_pseudocount does not change data_type", {

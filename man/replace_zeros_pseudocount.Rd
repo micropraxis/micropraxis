@@ -15,8 +15,8 @@ replace_zeros_pseudocount(x, value)
 \arguments{
 \item{x}{A micropraxis dataset.}
 
-\item{value}{A numeric value with which any zeros in \code{counts} will be
-replaced.}
+\item{value}{A single positive finite number with which any zeros in
+\code{counts} will be replaced.}
 }
 \description{
 Replace zeros with the pseudocount specified by \code{value}.
