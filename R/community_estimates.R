@@ -33,13 +33,6 @@ new_divnet_community_estimates <- function(
   )
 }
 
-#' @rdname provenance
-#' @export
-provenance.micropraxis_community_estimates <- function(x) {
-  check_object_version(x, call = "provenance")
-  attr(x, "micropraxis_provenance", exact = TRUE)
-}
-
 # Shared invariant checks for community_estimates objects. stop_fn controls which error
 # class is thrown: stop_assertion (user context) or stop_internal (audit).
 #

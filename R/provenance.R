@@ -38,7 +38,19 @@ provenance.default <- function(x) {
   )
 }
 
-# TODO: not all provenance impls live here
+#' @rdname provenance
+#' @export
+provenance.micropraxis_dataset <- function(x) {
+  check_object_version(x, call = "provenance")
+  attr(x, "micropraxis_provenance", exact = TRUE)
+}
+
+#' @rdname provenance
+#' @export
+provenance.micropraxis_community_estimates <- function(x) {
+  check_object_version(x, call = "provenance")
+  attr(x, "micropraxis_provenance", exact = TRUE)
+}
 
 #' @rdname provenance
 #' @export

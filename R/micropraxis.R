@@ -90,13 +90,6 @@ print.micropraxis_dataset <- function(x, ...) {
   invisible(x)
 }
 
-#' @rdname provenance
-#' @export
-provenance.micropraxis_dataset <- function(x) {
-  check_object_version(x, call = "provenance")
-  attr(x, "micropraxis_provenance", exact = TRUE)
-}
-
 check_taxonomy_table <- function(taxonomy, stop_fn) {
   if (is.null(taxonomy)) {
     # Taxonomy is allowed to be null. Don't check anything else in this case.
