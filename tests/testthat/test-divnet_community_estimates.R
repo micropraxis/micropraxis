@@ -231,6 +231,207 @@ describe("iteration count validation", {
   })
 })
 
+describe("base_feature_index validation", {
+  it("rejects a fractional index rather than truncating it", {
+    expect_error(
+      divnet_community_estimates(
+        basic_divnet_start_data(),
+        covariates = ~group,
+        base_feature_index = 1.5,
+        expectation_maximization_iterations = 6,
+        monte_carlo_iterations = 500,
+        step_size = 0.01,
+        zero_replacement_value = 0.5,
+        bootstrap_count = 5
+      ),
+      regexp = "`base_feature_index` must be a whole number between 1 and",
+      class = "micropraxis_assertion_error"
+    )
+  })
+
+  it("rejects an index of 0", {
+    expect_error(
+      divnet_community_estimates(
+        basic_divnet_start_data(),
+        covariates = ~group,
+        base_feature_index = 0,
+        expectation_maximization_iterations = 6,
+        monte_carlo_iterations = 500,
+        step_size = 0.01,
+        zero_replacement_value = 0.5,
+        bootstrap_count = 5
+      ),
+      regexp = "`base_feature_index` must be a whole number between 1 and",
+      class = "micropraxis_assertion_error"
+    )
+  })
+
+  it("rejects an index past the last feature, naming the public argument", {
+    error <- expect_error(
+      divnet_community_estimates(
+        basic_divnet_start_data(),
+        covariates = ~group,
+        base_feature_index = 4,
+        expectation_maximization_iterations = 6,
+        monte_carlo_iterations = 500,
+        step_size = 0.01,
+        zero_replacement_value = 0.5,
+        bootstrap_count = 5
+      ),
+      regexp = "`base_feature_index` must be a whole number between 1 and",
+      class = "micropraxis_assertion_error"
+    )
+
+    expect_identical(
+      object = error$call,
+      expected = "divnet_community_estimates"
+    )
+  })
+
+  it("accepts the last feature", {
+    result <- suppressMessages(divnet_community_estimates(
+      basic_divnet_start_data(),
+      covariates = ~group,
+      base_feature_index = 3,
+      expectation_maximization_iterations = 6,
+      monte_carlo_iterations = 500,
+      step_size = 0.01,
+      zero_replacement_value = 0.5,
+      bootstrap_count = 1
+    ))
+
+    expect_s3_class(
+      object = result,
+      class = "micropraxis_divnet_community_estimates"
+    )
+  })
+})
+
+describe("step_size validation", {
+  it("rejects a step size of 0", {
+    expect_error(
+      divnet_community_estimates(
+        basic_divnet_start_data(),
+        covariates = ~group,
+        base_feature_index = 1,
+        expectation_maximization_iterations = 6,
+        monte_carlo_iterations = 500,
+        step_size = 0,
+        zero_replacement_value = 0.5,
+        bootstrap_count = 5
+      ),
+      regexp = "`step_size` must be a single positive finite number",
+      class = "micropraxis_assertion_error"
+    )
+  })
+
+  it("rejects a missing value", {
+    expect_error(
+      divnet_community_estimates(
+        basic_divnet_start_data(),
+        covariates = ~group,
+        base_feature_index = 1,
+        expectation_maximization_iterations = 6,
+        monte_carlo_iterations = 500,
+        step_size = NA_real_,
+        zero_replacement_value = 0.5,
+        bootstrap_count = 5
+      ),
+      regexp = "`step_size` must be a single positive finite number",
+      class = "micropraxis_assertion_error"
+    )
+  })
+})
+
+describe("zero_replacement_value validation", {
+  it("rejects a negative value", {
+    expect_error(
+      divnet_community_estimates(
+        basic_divnet_start_data(),
+        covariates = ~group,
+        base_feature_index = 1,
+        expectation_maximization_iterations = 6,
+        monte_carlo_iterations = 500,
+        step_size = 0.01,
+        zero_replacement_value = -0.5,
+        bootstrap_count = 5
+      ),
+      regexp = "`zero_replacement_value` must be a single positive finite",
+      class = "micropraxis_assertion_error"
+    )
+  })
+
+  it("rejects TRUE rather than treating it as 1", {
+    expect_error(
+      divnet_community_estimates(
+        basic_divnet_start_data(),
+        covariates = ~group,
+        base_feature_index = 1,
+        expectation_maximization_iterations = 6,
+        monte_carlo_iterations = 500,
+        step_size = 0.01,
+        zero_replacement_value = TRUE,
+        bootstrap_count = 5
+      ),
+      regexp = "`zero_replacement_value` must be a single positive finite",
+      class = "micropraxis_assertion_error"
+    )
+  })
+
+  it("rejects more than one value", {
+    expect_error(
+      divnet_community_estimates(
+        basic_divnet_start_data(),
+        covariates = ~group,
+        base_feature_index = 1,
+        expectation_maximization_iterations = 6,
+        monte_carlo_iterations = 500,
+        step_size = 0.01,
+        zero_replacement_value = c(0.5, 1),
+        bootstrap_count = 5
+      ),
+      regexp = "`zero_replacement_value` must be a single positive finite",
+      class = "micropraxis_assertion_error"
+    )
+  })
+})
+
+describe("bootstrap_count validation", {
+  it("rejects zero replicates", {
+    expect_error(
+      divnet_community_estimates(
+        basic_divnet_start_data(),
+        covariates = ~group,
+        base_feature_index = 1,
+        expectation_maximization_iterations = 6,
+        monte_carlo_iterations = 500,
+        step_size = 0.01,
+        zero_replacement_value = 0.5,
+        bootstrap_count = 0
+      ),
+      regexp = "bootstrap_count must be a whole number of at least 1",
+      class = "micropraxis_assertion_error"
+    )
+  })
+
+  it("rejects a fractional count", {
+    expect_error(
+      divnet_community_estimates(
+        basic_divnet_start_data(),
+        covariates = ~group,
+        base_feature_index = 1,
+        expectation_maximization_iterations = 6,
+        monte_carlo_iterations = 500,
+        step_size = 0.01,
+        zero_replacement_value = 0.5,
+        bootstrap_count = 2.5
+      ),
+      regexp = "bootstrap_count must be a whole number of at least 1",
+      class = "micropraxis_assertion_error"
+    )
+  })
+})
+
 describe("weird-ish inputs", {
   it("works when there is only one sample", {})
 

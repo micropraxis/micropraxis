@@ -46,7 +46,7 @@ divnet_community_estimates(
 as \code{~ BodySite}. Variables are taken from the sample data of \code{x}.}
 
 \item{base_feature_index}{The index of the feature to use as the base for
-the ALR transformation}
+the ALR transformation, a whole number between 1 and the number of features.}
 
 \item{expectation_maximization_iterations}{The number of
 Expectation-Maximization iterations to perform. The first half are
@@ -56,12 +56,14 @@ discarded as burn-in. Must be an even whole number of at least 2.}
 perform. The first half are discarded as burn-in. Must be an even whole
 number of at least 2.}
 
-\item{step_size}{The step size to use for the Monte Carlo iterations.}
+\item{step_size}{The step size to use for the Monte Carlo iterations, a
+single positive finite number.}
 
 \item{zero_replacement_value}{The value to use for zero replacement in the
-ALR transformation.}
+ALR transformation, a single positive finite number.}
 
-\item{bootstrap_count}{The number of bootstrap replicates to perform.}
+\item{bootstrap_count}{The number of bootstrap replicates to perform, a whole
+number of at least 1.}
 }
 \value{
 An object of class \code{c("micropraxis_divnet_community_estimates", "micropraxis_community_estimates", "micropraxis")} (see

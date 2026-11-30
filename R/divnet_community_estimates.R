@@ -9,7 +9,7 @@
 #' as `~ BodySite`. Variables are taken from the sample data of `x`.
 #'
 #' @param base_feature_index The index of the feature to use as the base for
-#' the ALR transformation
+#' the ALR transformation, a whole number between 1 and the number of features.
 #'
 #' @param expectation_maximization_iterations The number of
 #' Expectation-Maximization iterations to perform. The first half are
@@ -19,12 +19,14 @@
 #' perform. The first half are discarded as burn-in. Must be an even whole
 #' number of at least 2.
 #'
-#' @param step_size The step size to use for the Monte Carlo iterations.
+#' @param step_size The step size to use for the Monte Carlo iterations, a
+#' single positive finite number.
 #'
 #' @param zero_replacement_value The value to use for zero replacement in the
-#' ALR transformation.
+#' ALR transformation, a single positive finite number.
 #'
-#' @param bootstrap_count The number of bootstrap replicates to perform.
+#' @param bootstrap_count The number of bootstrap replicates to perform, a whole
+#' number of at least 1.
 #'
 #' @return An object of class `c("micropraxis_divnet_community_estimates",
 #'   "micropraxis_community_estimates", "micropraxis")` (see
@@ -120,6 +122,25 @@ divnet_community_estimates.micropraxis_dataset <- function(
   assert_even_iteration_count(
     monte_carlo_iterations,
     argument = "monte_carlo_iterations"
+  )
+
+  assert_base_feature_index(base_feature_index, feature_count(x))
+
+  # The C++ fit also rejects non-positive values, but its error names the
+  # internal arguments, and it never sees NA, TRUE, or a vector, which Rcpp
+  # would coerce or truncate to a single double.
+  assert_positive_finite_number(step_size, argument = "step_size")
+  assert_positive_finite_number(
+    zero_replacement_value,
+    argument = "zero_replacement_value"
+  )
+
+  # With no replicates there is nothing to estimate variance from, and the
+  # result's `replicates` field would be an empty list.
+  assert_whole_number_at_least_one(
+    bootstrap_count,
+    argument = "bootstrap_count",
+    call = "divnet_community_estimates"
   )
 
   # The fit requires burn-in to be exactly half of the iterations, so it is
@@ -219,6 +240,48 @@ assert_even_iteration_count <- function(value, argument) {
   ) {
     stop_assertion(
       paste0("`", argument, "` must be an even whole number of at least 2."),
+      call = "divnet_community_estimates"
+    )
+  }
+
+  invisible(value)
+}
+
+# Rcpp converts the index to an int, silently truncating a fractional value,
+# and the C++ bounds check reports the internal, zero-based base_taxa_index
+# rather than the public argument.
+assert_base_feature_index <- function(value, feature_count) {
+  if (
+    !is.numeric(value) ||
+      length(value) != 1 ||
+      !is.finite(value) ||
+      value < 1 ||
+      value > feature_count ||
+      value != floor(value)
+  ) {
+    stop_assertion(
+      paste0(
+        "`base_feature_index` must be a whole number between 1 and the ",
+        "number of features (",
+        feature_count,
+        ")."
+      ),
+      call = "divnet_community_estimates"
+    )
+  }
+
+  invisible(value)
+}
+
+assert_positive_finite_number <- function(value, argument) {
+  if (
+    !is.numeric(value) ||
+      length(value) != 1 ||
+      !is.finite(value) ||
+      value <= 0
+  ) {
+    stop_assertion(
+      paste0("`", argument, "` must be a single positive finite number."),
       call = "divnet_community_estimates"
     )
   }
