@@ -29,6 +29,10 @@ one sample has no counts in the other samples, so its prior is zero for that
 sample and the method is undefined. An error naming such features is raised
 before any replacement; remove them first, for example with
 \code{\link[=filter_features]{filter_features()}}.
+
+As in zCompositions, an imputed value that would make a zero look more
+abundant than the smallest observed proportion of its feature is lowered to
+65\% of that smallest proportion.
 }
 \references{
 Martín-Fernández, Josep-Antoni, Karel Hron, Matthias Templ, Peter

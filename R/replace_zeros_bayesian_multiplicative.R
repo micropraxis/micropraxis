@@ -19,6 +19,10 @@
 #' before any replacement; remove them first, for example with
 #' [filter_features()].
 #'
+#' As in zCompositions, an imputed value that would make a zero look more
+#' abundant than the smallest observed proportion of its feature is lowered to
+#' 65% of that smallest proportion.
+#'
 #' @references Martín-Fernández, Josep-Antoni, Karel Hron, Matthias Templ, Peter
 #' Filzmoser, and Javier Palarea-Albaladejo. 2015. "Bayesian-Multiplicative
 #' Treatment of Count Zeros in Compositional Data Sets." Statistical Modelling

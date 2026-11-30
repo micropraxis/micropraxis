@@ -342,6 +342,41 @@ describe("replacing zeros with zCompositions cmultRepl GBM", {
     })
   })
 
+  describe("when an imputed value is adjusted", {
+    # sample_2's zero for asv_3 is imputed above asv_3's smallest observed
+    # proportion (3 / 103, in sample_1), so it is adjusted.
+    counts <- matrix(
+      c(
+        100, 0, 3,
+        4, 1, 0,
+        10, 2, 4,
+        1, 1, 1
+      ),
+      nrow = 4,
+      byrow = TRUE,
+      dimnames = list(
+        c("sample_1", "sample_2", "sample_3", "sample_4"),
+        c("asv_1", "asv_2", "asv_3")
+      )
+    )
+
+    it("lowers it to 65% of the feature's smallest observed proportion", {
+      y <- replace_zeros_bayesian_multiplicative(micropraxis(counts))
+      proportions <- y$counts / rowSums(y$counts)
+
+      expect_equal(
+        object = proportions["sample_2", "asv_3"],
+        expected = 0.65 * 3 / 103
+      )
+    })
+
+    it("does not print a count of adjusted imputations", {
+      expect_no_message(
+        replace_zeros_bayesian_multiplicative(micropraxis(counts))
+      )
+    })
+  })
+
   describe("when a feature has positive counts in only one sample", {
     it("raises an assertion error naming the feature", {
       x <- micropraxis(

@@ -261,7 +261,9 @@ cmultRepl_gbm <- function(sample_by_feature_counts) {
     method = "GBM",
     # Output pseudocounts
     output = "p-counts",
-    # Ignored for GBM, only applicable to CZM
+    # Used by GBM through `adjust`: an imputed proportion above its feature's
+    # smallest observed proportion is lowered to `frac` times that proportion.
+    # (CZM also uses it for the replacement value itself.)
     frac = 0.65,
     # Ignored for GBM, only applicable to CZM
     threshold = 0.5,
@@ -287,8 +289,10 @@ cmultRepl_gbm <- function(sample_by_feature_counts) {
     # the function stops in error when rows/columns are identified
     # by ‘z.warning’ (default ‘z.delete=TRUE’).
     z.delete = TRUE,
-    # Don't show feedback. TODO: use our own conditions
-    suppress.print = FALSE
+    # The only feedback is a count of adjusted imputations, which is a routine
+    # part of the method and nothing the user can act on. The adjustment is
+    # documented in replace_zeros_bayesian_multiplicative() instead.
+    suppress.print = TRUE
   )
 
   as.matrix(result)
