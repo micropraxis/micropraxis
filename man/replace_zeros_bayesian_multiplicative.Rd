@@ -13,12 +13,22 @@ replace_zeros_bayesian_multiplicative(x)
 \method{replace_zeros_bayesian_multiplicative}{micropraxis_dataset}(x)
 }
 \arguments{
-\item{x}{A micropraxis dataset.}
+\item{x}{A micropraxis dataset with data type \code{"counts"} that contains at
+least one zero. Every feature must have positive counts in at least two
+samples; see Details.}
 }
 \description{
 Replaces count zeros with the geometric Bayesian-multiplicative (GBM) method
 of zCompositions::cmultRepl. It picks the Dirichlet prior hyper-parameters
 using the geometric mean for \code{s} and a leave-one-out estimate for \code{t}.
+}
+\details{
+The prior for each sample is estimated from the counts of the other samples
+(the leave-one-out estimate of \code{t}). A feature with positive counts in only
+one sample has no counts in the other samples, so its prior is zero for that
+sample and the method is undefined. An error naming such features is raised
+before any replacement; remove them first, for example with
+\code{\link[=filter_features]{filter_features()}}.
 }
 \references{
 Martín-Fernández, Josep-Antoni, Karel Hron, Matthias Templ, Peter

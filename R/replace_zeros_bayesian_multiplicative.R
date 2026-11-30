@@ -7,7 +7,17 @@
 #' of zCompositions::cmultRepl. It picks the Dirichlet prior hyper-parameters
 #' using the geometric mean for `s` and a leave-one-out estimate for `t`.
 #'
-#' @param x A micropraxis dataset.
+#' @param x A micropraxis dataset with data type `"counts"` that contains at
+#'   least one zero. Every feature must have positive counts in at least two
+#'   samples; see Details.
+#'
+#' @details
+#' The prior for each sample is estimated from the counts of the other samples
+#' (the leave-one-out estimate of `t`). A feature with positive counts in only
+#' one sample has no counts in the other samples, so its prior is zero for that
+#' sample and the method is undefined. An error naming such features is raised
+#' before any replacement; remove them first, for example with
+#' [filter_features()].
 #'
 #' @references Martín-Fernández, Josep-Antoni, Karel Hron, Matthias Templ, Peter
 #' Filzmoser, and Javier Palarea-Albaladejo. 2015. "Bayesian-Multiplicative
@@ -46,6 +56,7 @@ replace_zeros_bayesian_multiplicative.micropraxis_dataset <- function(x) {
     call = "replace_zeros_bayesian_multiplicative"
   )
   assert_zeros_present(x, call = "replace_zeros_bayesian_multiplicative")
+  assert_features_in_two_samples(x$counts)
 
   x$counts <- cmultRepl_gbm(x$counts)
 
@@ -62,4 +73,31 @@ replace_zeros_bayesian_multiplicative.micropraxis_dataset <- function(x) {
   attr(x, "micropraxis_state") <- state
 
   audit_dataset(x)
+}
+
+# The leave-one-out estimate of `t` for a sample sums each feature over the
+# other samples, so a feature positive in only one sample gets t = 0 there, and
+# cmultRepl() stops with a message in zCompositions' terms. Checking up front
+# names the features and keeps the requirement on the documented contract.
+assert_features_in_two_samples <- function(sample_by_feature_counts) {
+  positive_sample_counts <- colSums(sample_by_feature_counts > 0)
+  too_few <- names(positive_sample_counts)[positive_sample_counts < 2]
+
+  if (length(too_few) > 0) {
+    shown <- 10
+    stop_assertion(
+      paste0(
+        "every feature must have positive counts in at least two samples, ",
+        "but these do not: ",
+        paste(utils::head(too_few, shown), collapse = ", "),
+        if (length(too_few) > shown) {
+          paste0(", and ", length(too_few) - shown, " more")
+        },
+        ". Remove them first, for example with filter_features()"
+      ),
+      call = "replace_zeros_bayesian_multiplicative"
+    )
+  }
+
+  invisible(sample_by_feature_counts)
 }

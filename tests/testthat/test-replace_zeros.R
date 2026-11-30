@@ -342,6 +342,32 @@ describe("replacing zeros with zCompositions cmultRepl GBM", {
     })
   })
 
+  describe("when a feature has positive counts in only one sample", {
+    it("raises an assertion error naming the feature", {
+      x <- micropraxis(
+        counts = matrix(
+          c(
+            10, 5, 0,
+            8, 6, 0,
+            9, 4, 7
+          ),
+          nrow = 3,
+          byrow = TRUE,
+          dimnames = list(
+            c("sample_1", "sample_2", "sample_3"),
+            c("asv_1", "asv_2", "asv_3")
+          )
+        )
+      )
+
+      expect_error(
+        replace_zeros_bayesian_multiplicative(x),
+        regexp = "at least two samples, but these do not: asv_3\\.",
+        class = "micropraxis_assertion_error"
+      )
+    })
+  })
+
   describe("s3 method", {
     it("throws correct error for bad input classes", {
       x <- micropraxis(
