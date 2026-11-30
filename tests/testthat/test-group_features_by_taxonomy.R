@@ -429,7 +429,7 @@ test_that("group features by taxonomy works", {
     x <- x |>
       # Add in another step here so we can make sure we're not making a fresh
       # provenance object.
-      replace_zeros_pseudocount(value = 0.5) |>
+      replace_zeros_constant(zero_replacement_value = 0.5) |>
       group_features_by_taxonomy(level = "Genus")
 
     expect_length(provenance(x), 3)

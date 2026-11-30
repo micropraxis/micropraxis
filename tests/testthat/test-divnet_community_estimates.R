@@ -33,7 +33,7 @@ test_that("divnet_community_estimates throws state_error when data is not counts
 
 # DivNet needs the "raw" counts since it uses them in calculations.
 test_that("divnet_community_estimates throws state_error on counts with zeros replaced", {
-  x <- basic_divnet_start_data() |> replace_zeros_pseudocount(value = 0.5)
+  x <- basic_divnet_start_data() |> replace_zeros_constant(zero_replacement_value = 0.5)
 
   expect_error(
     run_divnet_community_estimates(x, ~group),

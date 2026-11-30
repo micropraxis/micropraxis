@@ -7,7 +7,7 @@ describe("PCA", {
       counts = moving_pictures$counts[, 1:10],
       sample_data = moving_pictures$sample_data
     ) |>
-      replace_zeros_pseudocount(0.5) |>
+      replace_zeros_constant(0.5) |>
       clr(log_base = 2)
 
     it("has the correct class hierarchy", {
@@ -31,7 +31,7 @@ describe("PCA", {
 describe("PCA provenance", {
   it("records the call as written", {
     result <- micropraxis(counts = test_counts()) |>
-      replace_zeros_pseudocount(value = 0.5) |>
+      replace_zeros_constant(zero_replacement_value = 0.5) |>
       clr(log_base = 2) |>
       pca()
 
@@ -46,7 +46,7 @@ describe("PCA proportion of variance explained", {
     counts = moving_pictures$counts[, 1:10],
     sample_data = moving_pictures$sample_data
   ) |>
-    replace_zeros_pseudocount(0.5)
+    replace_zeros_constant(0.5)
 
   describe("on CLR-transformed micropraxis objects", {
     x <- clr(mpd, log_base = 2)

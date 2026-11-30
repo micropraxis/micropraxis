@@ -41,7 +41,7 @@ test_taxonomy_data <- function() {
 # Technically, this is Zero Replaced data, not data with no zeros naturally.
 test_dataset_zeros_absent <- function() {
   micropraxis(counts = test_counts()) |>
-    replace_zeros_pseudocount(value = 0.5)
+    replace_zeros_constant(zero_replacement_value = 0.5)
 }
 
 # Create a dataset in CLR state.
@@ -49,7 +49,7 @@ test_dataset_zeros_absent <- function() {
 #
 test_dataset_clr <- function() {
   micropraxis(counts = test_counts()) |>
-    replace_zeros_pseudocount(value = 0.5) |>
+    replace_zeros_constant(zero_replacement_value = 0.5) |>
     clr(log_base = 2)
 }
 

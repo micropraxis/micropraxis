@@ -89,7 +89,7 @@ describe("aitchison distance", {
         counts = test_counts(),
         sample_data = test_sample_data()
       ) |>
-        replace_zeros_pseudocount(value = 0.5) |>
+        replace_zeros_constant(zero_replacement_value = 0.5) |>
         clr(log_base = 2) |>
         aitchison_distance()
 
@@ -112,7 +112,7 @@ describe("aitchison distance", {
 
     it("records the call as written for micropraxis objects", {
       result <- micropraxis(counts = test_counts()) |>
-        replace_zeros_pseudocount(value = 0.5) |>
+        replace_zeros_constant(zero_replacement_value = 0.5) |>
         clr(log_base = 2) |>
         aitchison_distance()
 

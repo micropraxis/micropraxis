@@ -102,7 +102,7 @@ test_that("assert_zeros_present throws state_error when zeros are absent", {
   x <- micropraxis(counts = counts)
 
   expect_error(
-    assert_zeros_present(x, call = quote(replace_zeros_pseudocount())),
+    assert_zeros_present(x, call = quote(replace_zeros_constant())),
     class = "micropraxis_state_error"
   )
 })

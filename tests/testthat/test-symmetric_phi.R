@@ -12,7 +12,7 @@ describe("symmetric_phi", {
 
     it("gives correct class when running on micropraxis datasets", {
       x <- x |>
-        replace_zeros_pseudocount(0.5) |>
+        replace_zeros_constant(0.5) |>
         clr(log_base = exp(1)) |>
         symmetric_phi(
           cutoffs,
@@ -28,7 +28,7 @@ describe("symmetric_phi", {
     # versioned change and must be deliberate.
     it("has exactly the documented fields", {
       result <- x |>
-        replace_zeros_pseudocount(0.5) |>
+        replace_zeros_constant(0.5) |>
         clr(log_base = exp(1)) |>
         symmetric_phi(
           cutoffs,
@@ -443,7 +443,7 @@ describe("estimated false discovery rates", {
 describe("errors from symmetric_phi()", {
   it("name symmetric_phi() as the call when the cutoffs are rejected", {
     x <- micropraxis(counts = test_counts()) |>
-      replace_zeros_pseudocount(value = 0.5) |>
+      replace_zeros_constant(zero_replacement_value = 0.5) |>
       clr(log_base = 2)
 
     error <- expect_error(

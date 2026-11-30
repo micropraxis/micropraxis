@@ -37,7 +37,7 @@ describe("handling good and bad state", {
 
   it("throws state_error when a micropraxis object is CLR-transformed", {
     x <- micropraxis(counts = test_counts()) |>
-      replace_zeros_pseudocount(value = 0.5) |>
+      replace_zeros_constant(zero_replacement_value = 0.5) |>
       clr(log_base = 2)
 
     expect_error(

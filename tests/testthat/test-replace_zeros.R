@@ -4,7 +4,7 @@
 describe("replacing zeros with pseudocount", {
   # State guards ---------------------------------------------------------------
 
-  test_that("replace_zeros_pseudocount throws state_error when data has no zeros", {
+  test_that("replace_zeros_constant throws state_error when data has no zeros", {
     counts <- matrix(
       c(1.0, 2.0, 3.0, 4.0, 5.0, 6.0),
       nrow = 2,
@@ -16,37 +16,37 @@ describe("replacing zeros with pseudocount", {
     x <- micropraxis(counts = counts)
 
     expect_error(
-      replace_zeros_pseudocount(x, value = 0.5),
+      replace_zeros_constant(x, zero_replacement_value = 0.5),
       class = "micropraxis_state_error"
     )
   })
 
-  test_that("replace_zeros_pseudocount throws state_error when called twice", {
+  test_that("replace_zeros_constant throws state_error when called twice", {
     x <- micropraxis(counts = test_counts()) |>
-      replace_zeros_pseudocount(value = 0.5)
+      replace_zeros_constant(zero_replacement_value = 0.5)
 
     expect_error(
-      replace_zeros_pseudocount(x, value = 0.5),
+      replace_zeros_constant(x, zero_replacement_value = 0.5),
       class = "micropraxis_state_error"
     )
   })
 
-  test_that("replace_zeros_pseudocount throws state_error on CLR-transformed data", {
+  test_that("replace_zeros_constant throws state_error on CLR-transformed data", {
     x <- test_dataset_clr()
 
     expect_error(
-      replace_zeros_pseudocount(x, value = 0.5),
+      replace_zeros_constant(x, zero_replacement_value = 0.5),
       class = "micropraxis_state_error"
     )
   })
 
-  describe("validating value", {
+  describe("validating zero_replacement_value", {
     it("rejects a negative value", {
       x <- micropraxis(counts = test_counts())
 
       expect_error(
-        object = replace_zeros_pseudocount(x, value = -0.5),
-        regexp = "value must be a single positive finite number",
+        object = replace_zeros_constant(x, zero_replacement_value = -0.5),
+        regexp = "zero_replacement_value must be a single positive finite number",
         class = "micropraxis_assertion_error"
       )
     })
@@ -55,8 +55,8 @@ describe("replacing zeros with pseudocount", {
       x <- micropraxis(counts = test_counts())
 
       expect_error(
-        object = replace_zeros_pseudocount(x, value = 0),
-        regexp = "value must be a single positive finite number",
+        object = replace_zeros_constant(x, zero_replacement_value = 0),
+        regexp = "zero_replacement_value must be a single positive finite number",
         class = "micropraxis_assertion_error"
       )
     })
@@ -65,8 +65,8 @@ describe("replacing zeros with pseudocount", {
       x <- micropraxis(counts = test_counts())
 
       expect_error(
-        object = replace_zeros_pseudocount(x, value = TRUE),
-        regexp = "value must be a single positive finite number",
+        object = replace_zeros_constant(x, zero_replacement_value = TRUE),
+        regexp = "zero_replacement_value must be a single positive finite number",
         class = "micropraxis_assertion_error"
       )
     })
@@ -75,14 +75,14 @@ describe("replacing zeros with pseudocount", {
       x <- micropraxis(counts = test_counts())
 
       error <- expect_error(
-        object = replace_zeros_pseudocount(x, value = NA_real_),
-        regexp = "value must be a single positive finite number",
+        object = replace_zeros_constant(x, zero_replacement_value = NA_real_),
+        regexp = "zero_replacement_value must be a single positive finite number",
         class = "micropraxis_assertion_error"
       )
 
       expect_identical(
         object = error$call[[1]],
-        expected = quote(replace_zeros_pseudocount)
+        expected = quote(replace_zeros_constant)
       )
     })
 
@@ -90,8 +90,8 @@ describe("replacing zeros with pseudocount", {
       x <- micropraxis(counts = test_counts())
 
       expect_error(
-        object = replace_zeros_pseudocount(x, value = c(0.5, 1)),
-        regexp = "value must be a single positive finite number",
+        object = replace_zeros_constant(x, zero_replacement_value = c(0.5, 1)),
+        regexp = "zero_replacement_value must be a single positive finite number",
         class = "micropraxis_assertion_error"
       )
     })
@@ -99,40 +99,40 @@ describe("replacing zeros with pseudocount", {
 
   # State mutations ------------------------------------------------------------
 
-  test_that("replace_zeros_pseudocount does not change data_type", {
+  test_that("replace_zeros_constant does not change data_type", {
     x <- micropraxis(counts = test_counts()) |>
-      replace_zeros_pseudocount(value = 0.5)
+      replace_zeros_constant(zero_replacement_value = 0.5)
 
     expect_identical(data_type(x), "counts")
   })
 
-  test_that("replace_zeros_pseudocount sets user_replaced_zeros", {
+  test_that("replace_zeros_constant sets user_replaced_zeros", {
     x <- micropraxis(counts = test_counts())
     expect_false(attr(x, "micropraxis_state", exact = TRUE)$user_replaced_zeros)
 
-    x <- x |> replace_zeros_pseudocount(value = 0.5)
+    x <- x |> replace_zeros_constant(zero_replacement_value = 0.5)
     expect_true(attr(x, "micropraxis_state", exact = TRUE)$user_replaced_zeros)
   })
 
   # Provenance -----------------------------------------------------------------
 
-  test_that("replace_zeros_pseudocount records provenance step with arguments", {
+  test_that("replace_zeros_constant records provenance step with arguments", {
     x <- micropraxis(
       counts = test_counts(),
       sample_data = test_sample_data()
     ) |>
-      replace_zeros_pseudocount(value = 0.5)
+      replace_zeros_constant(zero_replacement_value = 0.5)
 
     expect_provenance_step(
       x,
-      step = "replace_zeros_pseudocount",
-      arguments = list(value = 0.5)
+      step = "replace_zeros_constant",
+      arguments = list(zero_replacement_value = 0.5)
     )
   })
 
   # Correctness ----------------------------------------------------------------
 
-  test_that("replace_zeros_pseudocount replaces zeros with the given value", {
+  test_that("replace_zeros_constant replaces zeros with the given value", {
     x <- micropraxis(
       counts = matrix(
         c(10.0, 0.0, 5.0, 3.0, 8.0, 1.0),
@@ -143,15 +143,15 @@ describe("replacing zeros with pseudocount", {
         )
       )
     ) |>
-      replace_zeros_pseudocount(value = 0.5)
+      replace_zeros_constant(zero_replacement_value = 0.5)
 
     expect_equal(object = x$counts["sample_2", "asv_1"], expected = 0.5)
   })
 
-  test_that("replace_zeros_pseudocount does not modify non-zero values", {
+  test_that("replace_zeros_constant does not modify non-zero values", {
     original <- test_counts()
     x <- micropraxis(counts = original) |>
-      replace_zeros_pseudocount(value = 0.5)
+      replace_zeros_constant(zero_replacement_value = 0.5)
 
     was_nonzero <- original != 0
     expect_equal(
@@ -162,12 +162,12 @@ describe("replacing zeros with pseudocount", {
 
   # NA handling ----------------------------------------------------------------
 
-  test_that("replace_zeros_pseudocount throws with bad dataset", {
+  test_that("replace_zeros_constant throws with bad dataset", {
     x <- micropraxis(counts = test_counts())
     x$counts[1, 1] <- NA
 
     expect_error(
-      replace_zeros_pseudocount(x, value = 0.5),
+      replace_zeros_constant(x, zero_replacement_value = 0.5),
       class = "micropraxis_assertion_error"
     )
   })
@@ -181,7 +181,7 @@ describe("replacing zeros with pseudocount", {
         test_divnet_community_estimates(~group)
 
       expect_error(
-        replace_zeros_pseudocount(x, value = 0.5),
+        replace_zeros_constant(x, zero_replacement_value = 0.5),
         class = "micropraxis_dispatch_error"
       )
     })

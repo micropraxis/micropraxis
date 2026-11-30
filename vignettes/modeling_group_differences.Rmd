@@ -21,7 +21,7 @@ library(micropraxis)
 
 We use natural-log CLR values. This log-base choice sets the scale of the
 CLR distances used in the group comparisons. The CLR transform is undefined
-for zeros, so replace them with a pseudocount first.
+for zeros, so replace them with a constant first.
 
 ```{r}
 set.seed(324987)
@@ -34,7 +34,7 @@ x <- micropraxis(
   counts = moving_pictures$counts,
   sample_data = moving_pictures$sample_data
 ) |>
-  replace_zeros_pseudocount(value = 0.5) |>
+  replace_zeros_constant(zero_replacement_value = 0.5) |>
   clr(log_base = exp(1))
 ```
 

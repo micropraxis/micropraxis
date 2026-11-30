@@ -26,12 +26,12 @@ describe("provenance step fields", {
 test_that("provenance accumulates", {
   x <- micropraxis(counts = test_counts(), sample_data = test_sample_data())
 
-  x <- replace_zeros_pseudocount(x, value = 0.5)
+  x <- replace_zeros_constant(x, zero_replacement_value = 0.5)
   expect_length(provenance(x), 2)
   expect_provenance_step(
     x,
-    step = "replace_zeros_pseudocount",
-    arguments = list(value = 0.5)
+    step = "replace_zeros_constant",
+    arguments = list(zero_replacement_value = 0.5)
   )
 
   x <- clr(x, log_base = 2)
@@ -67,7 +67,7 @@ test_that("add step works", {
 describe("print.micropraxis_provenance", {
   provenance_chain <- function() {
     micropraxis(counts = test_counts()) |>
-      replace_zeros_pseudocount(value = 0.5) |>
+      replace_zeros_constant(zero_replacement_value = 0.5) |>
       clr(log_base = 2)
   }
 
@@ -80,7 +80,7 @@ describe("print.micropraxis_provenance", {
       object = output,
       expected = c(
         "micropraxis(counts = test_counts()) |>",
-        "  replace_zeros_pseudocount(value = 0.5) |>",
+        "  replace_zeros_constant(zero_replacement_value = 0.5) |>",
         "  clr(log_base = 2) "
       )
     )
@@ -173,7 +173,7 @@ describe("print.micropraxis_provenance", {
       # dumped in full.
       expect_match(object = text, regexp = "2 . 3 matrix")
       expect_no_match(object = text, regexp = "test_counts")
-      expect_match(object = text, regexp = "value = 0.5", fixed = TRUE)
+      expect_match(object = text, regexp = "zero_replacement_value = 0.5", fixed = TRUE)
     })
 
     it("'full' deparses the full evaluated argument values", {
@@ -204,7 +204,7 @@ describe("print.micropraxis_provenance", {
         object = output[1:3],
         expected = c(
           "1. micropraxis(counts = test_counts()) [micropraxis 1.2.0]",
-          "2. replace_zeros_pseudocount(value = 0.5) [micropraxis 1.2.0]",
+          "2. replace_zeros_constant(zero_replacement_value = 0.5) [micropraxis 1.2.0]",
           "3. clr(log_base = 2) [micropraxis 1.2.0]"
         )
       )
@@ -219,7 +219,7 @@ describe("print.micropraxis_provenance", {
         micropraxis_version = function() "1.2.0"
       )
       x <- with_mocked_bindings(
-        replace_zeros_pseudocount(x, value = 0.5),
+        replace_zeros_constant(x, zero_replacement_value = 0.5),
         micropraxis_version = function() "1.3.1"
       )
 
@@ -230,7 +230,7 @@ describe("print.micropraxis_provenance", {
         object = output,
         expected = c(
           "1. micropraxis(counts = test_counts()) [micropraxis 1.2.0]",
-          "2. replace_zeros_pseudocount(value = 0.5) [micropraxis 1.3.1] "
+          "2. replace_zeros_constant(zero_replacement_value = 0.5) [micropraxis 1.3.1] "
         )
       )
     })
@@ -264,10 +264,10 @@ describe("print.micropraxis_provenance", {
 
         output <- capture.output(print(provenance(x), layout = "steps"))
 
-        # "replace_zeros_pseudocount" (step 2) has no citations/*.bib file.
+        # "replace_zeros_constant" (step 2) has no citations/*.bib file.
         expect_identical(
           object = output[2],
-          expected = "2. replace_zeros_pseudocount(value = 0.5) [micropraxis 1.2.0]"
+          expected = "2. replace_zeros_constant(zero_replacement_value = 0.5) [micropraxis 1.2.0]"
         )
       })
 
@@ -378,7 +378,7 @@ describe("provenance", {
     counts = moving_pictures$counts[, 1:10],
     sample_data = moving_pictures$sample_data
   ) |>
-    replace_zeros_pseudocount(0.5) |>
+    replace_zeros_constant(0.5) |>
     clr(log_base = exp(1))
 
   it("returns the provenance chain of a shannon result", {

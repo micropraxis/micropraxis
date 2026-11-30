@@ -24,7 +24,7 @@ describe("checking data and state conditions", {
 
   it("throws if data has been zero replaced", {
     x <- micropraxis(counts = test_counts()) |>
-      replace_zeros_pseudocount(value = 0.5)
+      replace_zeros_constant(zero_replacement_value = 0.5)
 
     expect_error(
       winsorize(x, outlier_proportion = 0.03),

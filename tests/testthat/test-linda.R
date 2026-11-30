@@ -871,7 +871,7 @@ describe("linda", {
 describe("errors from linda()", {
   it("name linda() as the call when an effects formula is rejected", {
     x <- micropraxis(counts = test_counts()) |>
-      replace_zeros_pseudocount(value = 0.5) |>
+      replace_zeros_constant(zero_replacement_value = 0.5) |>
       clr(log_base = 2)
 
     error <- expect_error(

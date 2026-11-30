@@ -22,7 +22,7 @@ data_type(x)
 A single string, one of:
 \describe{
 \item{\code{"counts"}}{Counts, as made by \code{\link[=micropraxis]{micropraxis()}}. Zero replacement,
-such as \code{\link[=replace_zeros_pseudocount]{replace_zeros_pseudocount()}}, keeps this data type even
+such as \code{\link[=replace_zeros_constant]{replace_zeros_constant()}}, keeps this data type even
 though the values may no longer be whole numbers.}
 \item{\code{"proportions"}}{Proportions that sum to one within each sample,
 as made by \code{\link[=divnet_community_estimates]{divnet_community_estimates()}}.}

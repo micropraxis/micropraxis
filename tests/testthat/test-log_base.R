@@ -14,7 +14,7 @@ describe("log_base on datasets", {
   })
 
   describe("when data type is CLR transformed", {
-    x <- x |> replace_zeros_pseudocount(1)
+    x <- x |> replace_zeros_constant(1)
 
     it("returns 2 if log transform used base 2", {
       result <- x |> clr(log_base = 2) |> log_base()

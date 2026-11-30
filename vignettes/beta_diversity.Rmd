@@ -26,7 +26,7 @@ workflows use log2; natural logs (base e, written `exp(1)` in R) are also
 common. This example uses natural-log CLR, so ordination coordinates are in
 natural-log units.
 
-The CLR transform is undefined for zeros, so replace them with a pseudocount
+The CLR transform is undefined for zeros, so replace them with a constant
 first.
 
 ```{r}
@@ -34,7 +34,7 @@ x <- micropraxis(
   counts = micropraxis::moving_pictures$counts,
   sample_data = micropraxis::moving_pictures$sample_data
 ) |>
-  replace_zeros_pseudocount(value = 0.5) |>
+  replace_zeros_constant(zero_replacement_value = 0.5) |>
   clr(log_base = exp(1)) |>
   pca()
 ```

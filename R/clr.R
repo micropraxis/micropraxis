@@ -14,7 +14,7 @@
 #' See <https://en.wikipedia.org/wiki/Compositional_data#Center_log_ratio_transform>.
 #'
 #' The data object must contain no zeros before calling this function. If zeros
-#' are present, use [micropraxis::replace_zeros_pseudocount()] or an
+#' are present, use [micropraxis::replace_zeros_constant()] or an
 #' equivalent before calling `clr()`.
 #'
 #' @param x A dataset with `data_type` `"counts"`, or community estimates with

@@ -13,7 +13,7 @@
 #' @return A single string, one of:
 #'   \describe{
 #'     \item{`"counts"`}{Counts, as made by [micropraxis()]. Zero replacement,
-#'       such as [replace_zeros_pseudocount()], keeps this data type even
+#'       such as [replace_zeros_constant()], keeps this data type even
 #'       though the values may no longer be whole numbers.}
 #'     \item{`"proportions"`}{Proportions that sum to one within each sample,
 #'       as made by [divnet_community_estimates()].}

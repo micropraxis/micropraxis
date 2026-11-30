@@ -38,6 +38,6 @@ individual log-transformed value:
 See \url{https://en.wikipedia.org/wiki/Compositional_data#Center_log_ratio_transform}.
 
 The data object must contain no zeros before calling this function. If zeros
-are present, use \code{\link[=replace_zeros_pseudocount]{replace_zeros_pseudocount()}} or an
+are present, use \code{\link[=replace_zeros_constant]{replace_zeros_constant()}} or an
 equivalent before calling \code{clr()}.
 }

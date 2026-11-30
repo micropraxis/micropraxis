@@ -152,7 +152,7 @@ describe("permdisp", {
 
   describe("with micropraxis objects", {
     x <- example_dataset |>
-      replace_zeros_pseudocount(0.5) |>
+      replace_zeros_constant(0.5) |>
       clr(log_base = exp(1))
 
     it("has the correct class hierarchy", {
@@ -281,7 +281,7 @@ describe("permdisp", {
   describe("when the ordination has a single axis", {
     it("returns the centroids as a one-column matrix", {
       x <- example_dataset |>
-        replace_zeros_pseudocount(0.5) |>
+        replace_zeros_constant(0.5) |>
         clr(log_base = exp(1))
 
       result <- permdisp(
@@ -392,7 +392,7 @@ describe("permdisp", {
 
     it("fails when the grouping variable is not a sample data column", {
       x <- example_dataset |>
-        replace_zeros_pseudocount(0.5) |>
+        replace_zeros_constant(0.5) |>
         clr(log_base = exp(1))
 
       expect_error(
@@ -416,7 +416,7 @@ describe("permdisp", {
         counts = example_dataset$counts,
         sample_data = sample_data
       ) |>
-        replace_zeros_pseudocount(0.5) |>
+        replace_zeros_constant(0.5) |>
         clr(log_base = exp(1))
 
       expect_error(
@@ -472,7 +472,7 @@ describe("permdisp", {
       counts = example_dataset$counts,
       sample_data = sample_data
     ) |>
-      replace_zeros_pseudocount(0.5) |>
+      replace_zeros_constant(0.5) |>
       clr(log_base = exp(1))
 
     by_factor <- permdisp(
@@ -502,7 +502,7 @@ describe("permdisp", {
 
   describe("count argument requirements", {
     x <- example_dataset |>
-      replace_zeros_pseudocount(0.5) |>
+      replace_zeros_constant(0.5) |>
       clr(log_base = exp(1))
 
     # Zero permutations used to give a p-value of 1.
@@ -633,7 +633,7 @@ describe("do_cmdscale", {
 describe("errors from permdisp()", {
   it("name permdisp() as the call", {
     x <- micropraxis(counts = test_counts()) |>
-      replace_zeros_pseudocount(value = 0.5) |>
+      replace_zeros_constant(zero_replacement_value = 0.5) |>
       clr(log_base = 2)
 
     error <- expect_error(

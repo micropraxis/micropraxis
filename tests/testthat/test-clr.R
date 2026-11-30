@@ -101,7 +101,7 @@ test_that("clr works", {
 
     test_that("clr throws if the input is bad", {
       x <- micropraxis(counts = test_counts()) |>
-        replace_zeros_pseudocount(value = 0.5)
+        replace_zeros_constant(zero_replacement_value = 0.5)
 
       # User messes with the internal table data
       x$counts[1, 1] <- NA

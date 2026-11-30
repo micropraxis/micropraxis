@@ -22,8 +22,9 @@
 #' @param step_size The step size to use for the Monte Carlo iterations, a
 #' single positive finite number.
 #'
-#' @param zero_replacement_value The value to use for zero replacement in the
-#' ALR transformation, a single positive finite number.
+#' @param zero_replacement_value The value that replaces each zero count before
+#' the ALR transformation, a single positive finite number. Nonzero counts are
+#' left unchanged.
 #'
 #' @param bootstrap_count The number of bootstrap replicates to perform, a whole
 #' number of at least 1.
