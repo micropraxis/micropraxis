@@ -28,7 +28,7 @@ result <- micropraxis(
   sample_data = moving_pictures$sample_data
 ) |>
   replace_zeros_pseudocount(value = 0.5) |>
-  clr(base = exp(1)) |>
+  clr(log_base = exp(1)) |>
   permdisp(
     grouping_variable = "body_site",
     permutation_count = 10,
@@ -80,7 +80,7 @@ provenance(x)
 ```
 
 ```{r}
-x <- clr(x, base = exp(1))
+x <- clr(x, log_base = exp(1))
 provenance(x)
 ```
 

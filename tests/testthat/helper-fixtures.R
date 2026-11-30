@@ -50,7 +50,7 @@ test_dataset_zeros_absent <- function() {
 test_dataset_clr <- function() {
   micropraxis(counts = test_counts()) |>
     replace_zeros_pseudocount(value = 0.5) |>
-    clr(base = 2)
+    clr(log_base = 2)
 }
 
 # Fit DivNet community estimates with as few iterations as the fitter allows.
@@ -194,5 +194,5 @@ reference_clr_dataset <- function() {
     row.names = rownames(counts)
   )
 
-  micropraxis(counts = counts, sample_data = sample_data) |> clr(base = 2)
+  micropraxis(counts = counts, sample_data = sample_data) |> clr(log_base = 2)
 }

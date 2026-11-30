@@ -28,7 +28,7 @@ describe("aitchison distance", {
           )
         )
       ) |>
-        clr(base = 2)
+        clr(log_base = 2)
 
       result <- aitchison_distance(x)
 
@@ -90,7 +90,7 @@ describe("aitchison distance", {
         sample_data = test_sample_data()
       ) |>
         replace_zeros_pseudocount(value = 0.5) |>
-        clr(base = 2) |>
+        clr(log_base = 2) |>
         aitchison_distance()
 
       expect_length(provenance(result), 4)
@@ -103,7 +103,7 @@ describe("aitchison distance", {
         sample_data = test_sample_data()
       ) |>
         test_divnet_community_estimates(~group) |>
-        clr(base = 2) |>
+        clr(log_base = 2) |>
         aitchison_distance()
 
       expect_length(provenance(result), 4)
@@ -113,7 +113,7 @@ describe("aitchison distance", {
     it("records the call as written for micropraxis objects", {
       result <- micropraxis(counts = test_counts()) |>
         replace_zeros_pseudocount(value = 0.5) |>
-        clr(base = 2) |>
+        clr(log_base = 2) |>
         aitchison_distance()
 
       output <- capture.output(print(provenance(result)))
@@ -130,7 +130,7 @@ describe("aitchison distance", {
         sample_data = test_sample_data()
       ) |>
         test_divnet_community_estimates(~group) |>
-        clr(base = 2) |>
+        clr(log_base = 2) |>
         aitchison_distance()
 
       output <- capture.output(print(provenance(result)))
@@ -164,7 +164,7 @@ describe("aitchison distance", {
         )
       ) |>
         # will be -1, 0, 1, and 1, 0, -1 (see fixtures)
-        clr(base = 2) |>
+        clr(log_base = 2) |>
         aitchison_distance()
 
       expect_equal(

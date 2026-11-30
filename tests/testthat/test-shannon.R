@@ -30,7 +30,7 @@ describe("handling good and bad state", {
     x <- make_clr_community_estimates("divnet")
 
     expect_error(
-      object = shannon(x, base = 2),
+      object = shannon(x, log_base = 2),
       class = "micropraxis_state_error"
     )
   })
@@ -38,10 +38,10 @@ describe("handling good and bad state", {
   it("throws state_error when a micropraxis object is CLR-transformed", {
     x <- micropraxis(counts = test_counts()) |>
       replace_zeros_pseudocount(value = 0.5) |>
-      clr(base = 2)
+      clr(log_base = 2)
 
     expect_error(
-      object = shannon(x, base = 2),
+      object = shannon(x, log_base = 2),
       class = "micropraxis_state_error"
     )
   })
@@ -51,7 +51,7 @@ describe("handling good and bad state", {
     x$counts[1, 1] <- NA_real_
 
     expect_error(
-      object = shannon(x, base = 2),
+      object = shannon(x, log_base = 2),
       class = "micropraxis_assertion_error"
     )
   })
@@ -65,7 +65,7 @@ describe("validating base", {
       x <- micropraxis(counts = test_counts())
 
       expect_error(
-        object = shannon(x, base = 1),
+        object = shannon(x, log_base = 1),
         regexp = "finite positive number other than 1",
         class = "micropraxis_assertion_error"
       )
@@ -75,7 +75,7 @@ describe("validating base", {
       x <- micropraxis(counts = test_counts())
 
       expect_error(
-        object = shannon(x, base = c(2, 10)),
+        object = shannon(x, log_base = c(2, 10)),
         regexp = "finite positive number other than 1",
         class = "micropraxis_assertion_error"
       )
@@ -85,7 +85,7 @@ describe("validating base", {
       x <- micropraxis(counts = test_counts())
 
       expect_error(
-        object = shannon(x, base = TRUE),
+        object = shannon(x, log_base = TRUE),
         regexp = "finite positive number other than 1",
         class = "micropraxis_assertion_error"
       )
@@ -95,7 +95,7 @@ describe("validating base", {
   describe("when run on community estimates", {
     it("rejects a base of 1, for which the logarithm is undefined", {
       expect_error(
-        object = shannon(make_ce(), base = 1),
+        object = shannon(make_ce(), log_base = 1),
         regexp = "finite positive number other than 1",
         class = "micropraxis_assertion_error"
       )
@@ -108,7 +108,7 @@ describe("validating base", {
 describe("output structure", {
   describe("when run on micropraxis objects", {
     x <- micropraxis(counts = test_counts())
-    result <- shannon(x, base = 2)
+    result <- shannon(x, log_base = 2)
 
     it("returns an alpha object", {
       expect_s3_class(result, "micropraxis_alpha")
@@ -131,7 +131,7 @@ describe("output structure", {
   })
 
   describe("when run on quantified community estimates", {
-    result <- shannon(make_ce(), base = 2)
+    result <- shannon(make_ce(), log_base = 2)
 
     it("returns a quantified alpha subtype", {
       expect_s3_class(result, "micropraxis_quantified_alpha")
@@ -149,21 +149,21 @@ describe("output structure", {
 })
 
 test_that("shannon sets method to 'shannon'", {
-  result <- shannon(make_ce(), base = 2)
+  result <- shannon(make_ce(), log_base = 2)
 
   expect_identical(result$method, "shannon")
 })
 
 test_that("shannon values are named with sample IDs", {
   ce <- make_ce()
-  result <- shannon(ce, base = 2)
+  result <- shannon(ce, log_base = 2)
 
   expect_identical(names(result$values), sample_ids(ce))
 })
 
 test_that("shannon variances are named with sample IDs", {
   ce <- make_ce()
-  result <- shannon(ce, base = 2)
+  result <- shannon(ce, log_base = 2)
 
   expect_identical(names(result$variances), sample_ids(ce))
 })
@@ -174,23 +174,23 @@ describe("provenance tracking for micropraxis objects", {
   it("extends the source provenance chain", {
     x <- micropraxis(counts = test_counts())
 
-    result <- shannon(x, base = 2)
+    result <- shannon(x, log_base = 2)
 
     expect_length(provenance(result), 2)
-    expect_provenance_step(result, step = "shannon", arguments = list(base = 2))
+    expect_provenance_step(result, step = "shannon", arguments = list(log_base = 2))
   })
 })
 
 describe("the call recorded in provenance", {
   it("is the call as written for a dataset", {
     result <- micropraxis(counts = test_counts()) |>
-      shannon(base = 2)
+      shannon(log_base = 2)
 
     output <- capture.output(print(provenance(result)))
 
     expect_identical(
       object = output[length(output)],
-      expected = "  shannon(base = 2) "
+      expected = "  shannon(log_base = 2) "
     )
   })
 
@@ -200,13 +200,13 @@ describe("the call recorded in provenance", {
       sample_data = test_sample_data()
     ) |>
       test_divnet_community_estimates(~group) |>
-      shannon(base = 2)
+      shannon(log_base = 2)
 
     output <- capture.output(print(provenance(result)))
 
     expect_identical(
       object = output[length(output)],
-      expected = "  shannon(base = 2) "
+      expected = "  shannon(log_base = 2) "
     )
   })
 })
@@ -237,10 +237,10 @@ test_that("shannon extends the source community_estimates provenance chain", {
       append_step(step = "prior_step", arguments = list(), call = NULL)
   )
 
-  result <- shannon(ce, base = 2)
+  result <- shannon(ce, log_base = 2)
 
   expect_length(provenance(result), 2)
-  expect_provenance_step(result, step = "shannon", arguments = list(base = 2))
+  expect_provenance_step(result, step = "shannon", arguments = list(log_base = 2))
 })
 
 # Correctness ----------------------------------------------------------------
@@ -257,7 +257,7 @@ describe("working with micropraxis objects", {
       )
     )
     result <- micropraxis(counts = counts) |>
-      shannon(base = 2)
+      shannon(log_base = 2)
 
     expect_equal(object = result$values[["sample_1"]], expected = 1)
     expect_equal(object = result$values[["sample_2"]], expected = 1.5)
@@ -271,7 +271,7 @@ describe("working with micropraxis objects", {
     )
 
     result <- micropraxis(counts = counts) |>
-      shannon(base = exp(1))
+      shannon(log_base = exp(1))
 
     expect_equal(object = result$values[["sample_1"]], expected = log(3))
   })
@@ -317,13 +317,13 @@ test_that("shannon is correct", {
   test_that("shannon computes entropy correctly (base 2) for divnet style estimates", {
     ce <- make_divnet_community_estimates()
 
-    result <- shannon(ce, base = 2)
+    result <- shannon(ce, log_base = 2)
 
     expect_equal(object = result$values[["sample_1"]], expected = 1)
     expect_equal(object = result$values[["sample_2"]], expected = 1.5)
 
     # Basically this, but calculated by hand
-    # sapply(1:4, function(x) shannon(counts + x, base = 2)) |>
+    # sapply(1:4, function(x) shannon(counts + x, log_base = 2)) |>
     #   apply(1, var, na.rm = TRUE)
     expect_equal(
       object = result$variances[["sample_1"]],
@@ -357,7 +357,7 @@ test_that("shannon excludes zeros from entropy calculation", {
     provenance = new_provenance()
   )
 
-  result <- shannon(ce, base = 2)
+  result <- shannon(ce, log_base = 2)
 
   expect_equal(object = result$values[["sample_1"]], expected = 0)
 })
@@ -370,12 +370,12 @@ test_that("shannon fails if user has corrupted the community_estimates object", 
   ce$community_estimate[1, 2] <- NA
 
   # Shannon errors out because we have invalidated the community_estimates object
-  expect_error(shannon(ce, base = 2), class = "micropraxis_assertion_error")
+  expect_error(shannon(ce, log_base = 2), class = "micropraxis_assertion_error")
 })
 
 describe("plotting", {
   it("can be plotted", {
-    result <- make_ce() |> shannon(base = 2)
+    result <- make_ce() |> shannon(log_base = 2)
 
     expect_no_error(plot(result))
 
@@ -389,7 +389,7 @@ describe("errors from shannon()", {
     x <- micropraxis(counts = test_counts())
 
     error <- expect_error(
-      shannon(x, base = 1),
+      shannon(x, log_base = 1),
       class = "micropraxis_assertion_error"
     )
 

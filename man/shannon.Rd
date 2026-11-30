@@ -7,19 +7,19 @@
 \alias{shannon.micropraxis_divnet_community_estimates}
 \title{Shannon diversity index}
 \usage{
-shannon(x, base)
+shannon(x, log_base)
 
-\method{shannon}{default}(x, base)
+\method{shannon}{default}(x, log_base)
 
-\method{shannon}{micropraxis_dataset}(x, base)
+\method{shannon}{micropraxis_dataset}(x, log_base)
 
-\method{shannon}{micropraxis_divnet_community_estimates}(x, base)
+\method{shannon}{micropraxis_divnet_community_estimates}(x, log_base)
 }
 \arguments{
 \item{x}{A dataset with \code{data_type} \code{"counts"}, or DivNet community
 estimates with \code{data_type} \code{"proportions"}.}
 
-\item{base}{The base of the logarithm, a single finite positive number
+\item{log_base}{The base of the logarithm, a single finite positive number
 other than 1. Common options are \code{2} for bits, \code{10} for decimal digits, or
 \code{exp(1)} for nats.}
 }
@@ -45,7 +45,7 @@ Computes the Shannon diversity index for each sample in a micropraxis object.
 Shannon entropy is calculated as:
 }
 \details{
-\code{H = -sum(p * log(p, base))}
+\code{H = -sum(p * log(p, log_base))}
 
 where \code{p} is the vector of relative abundances for a sample. Zeros are
 excluded before calculation, consistent with the convention that

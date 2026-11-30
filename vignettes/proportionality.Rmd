@@ -61,7 +61,7 @@ x <- micropraxis(
   sample_data = moving_pictures$sample_data
 ) |>
   replace_zeros_pseudocount(value = 0.5) |>
-  clr(base = exp(1))
+  clr(log_base = exp(1))
 timer$stop()
 ```
 

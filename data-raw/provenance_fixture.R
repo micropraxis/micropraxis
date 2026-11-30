@@ -45,7 +45,7 @@ counts <- matrix(
 # a result rather than a dataset.
 x <- micropraxis(counts = counts) |>
   filter_features(where = c(TRUE, TRUE, FALSE)) |>
-  shannon(base = 2)
+  shannon(log_base = 2)
 
 dir.create(dirname(path), showWarnings = FALSE, recursive = TRUE)
 saveRDS(x, path)

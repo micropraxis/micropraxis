@@ -123,7 +123,7 @@ describe("working with LinDA", {
       ) |>
         winsorize(outlier_proportion = 0.03) |>
         replace_zeros_linda() |>
-        clr(base = 2) |>
+        clr(log_base = 2) |>
         linda(
           fixed_effects = ~ Smoke + Sex,
           random_effects = ~ 1 | SubjectID,

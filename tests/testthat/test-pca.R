@@ -8,7 +8,7 @@ describe("PCA", {
       sample_data = moving_pictures$sample_data
     ) |>
       replace_zeros_pseudocount(0.5) |>
-      clr(base = 2)
+      clr(log_base = 2)
 
     it("has the correct class hierarchy", {
       result <- pca(x)
@@ -32,7 +32,7 @@ describe("PCA provenance", {
   it("records the call as written", {
     result <- micropraxis(counts = test_counts()) |>
       replace_zeros_pseudocount(value = 0.5) |>
-      clr(base = 2) |>
+      clr(log_base = 2) |>
       pca()
 
     output <- capture.output(print(provenance(result)))
@@ -49,7 +49,7 @@ describe("PCA proportion of variance explained", {
     replace_zeros_pseudocount(0.5)
 
   describe("on CLR-transformed micropraxis objects", {
-    x <- clr(mpd, base = 2)
+    x <- clr(mpd, log_base = 2)
     result <- pca(x)
 
     it("matches the eigenvalue shares of the CLR counts", {
@@ -74,7 +74,7 @@ describe("PCA proportion of variance explained", {
   })
 
   describe("when fewer PCs are kept than are available", {
-    data <- clr(mpd, base = 2)$counts
+    data <- clr(mpd, log_base = 2)$counts
     result <- do_pca(data, scale_data = FALSE, max_pc = 3)
 
     it("is truncated to match the score columns", {
@@ -103,7 +103,7 @@ describe("PCA proportion of variance explained", {
         byrow = TRUE,
         dimnames = list(c("s1", "s2", "s3"), c("f1", "f2", "f3"))
       )
-      x <- micropraxis(counts = counts) |> clr(base = 2)
+      x <- micropraxis(counts = counts) |> clr(log_base = 2)
 
       expect_error(
         pca(x),
@@ -218,7 +218,7 @@ describe("errors from pca()", {
       byrow = TRUE,
       dimnames = list(c("s1", "s2", "s3"), c("f1", "f2", "f3"))
     )
-    x <- micropraxis(counts = counts) |> clr(base = 2)
+    x <- micropraxis(counts = counts) |> clr(log_base = 2)
 
     error <- expect_error(
       pca(x),

@@ -40,7 +40,7 @@ describe("objects created by micropraxis", {
 
   it("stamps a result with the running major", {
     x <- micropraxis(counts = test_counts()) |>
-      shannon(base = 2)
+      shannon(log_base = 2)
 
     expect_identical(
       object = attr(x, "micropraxis_major_version"),
@@ -56,7 +56,7 @@ describe("objects created by micropraxis", {
       sample_data = test_sample_data()
     ) |>
       test_divnet_community_estimates(~group) |>
-      shannon(base = 2)
+      shannon(log_base = 2)
 
     expect_identical(
       object = attr(x, "micropraxis_major_version"),

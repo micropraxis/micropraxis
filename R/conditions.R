@@ -48,7 +48,7 @@
 #'
 #' @examples
 #' tryCatch(
-#'   shannon(1:3, base = 2),
+#'   shannon(1:3, log_base = 2),
 #'   micropraxis_dispatch_error = function(e) "shannon() needs a dataset"
 #' )
 #'
@@ -260,7 +260,7 @@ message_micropraxis <- function(message, context = NULL, call = NULL) {
 
 # Helpers --------------------------------------------------------------------
 
-# Returns the name of the called function, e.g. "clr" for `clr(x, base = 2)`,
+# Returns the name of the called function, e.g. "clr" for `clr(x, log_base = 2)`,
 # so that messages can name the function the user called ("cannot apply
 # 'clr': ...").
 called_function_name <- function(call) {

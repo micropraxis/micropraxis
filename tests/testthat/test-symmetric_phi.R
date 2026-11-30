@@ -13,7 +13,7 @@ describe("symmetric_phi", {
     it("gives correct class when running on micropraxis datasets", {
       x <- x |>
         replace_zeros_pseudocount(0.5) |>
-        clr(base = exp(1)) |>
+        clr(log_base = exp(1)) |>
         symmetric_phi(
           cutoffs,
           permutation_count = 10,
@@ -29,7 +29,7 @@ describe("symmetric_phi", {
     it("has exactly the documented fields", {
       result <- x |>
         replace_zeros_pseudocount(0.5) |>
-        clr(base = exp(1)) |>
+        clr(log_base = exp(1)) |>
         symmetric_phi(
           cutoffs,
           permutation_count = 10,
@@ -51,7 +51,7 @@ describe("symmetric_phi", {
       dimnames = list(c("sample_1", "sample_2"), c("asv_1", "asv_2", "asv_3"))
     )
     mpd <- micropraxis(counts = counts)
-    clr_dataset <- mpd |> clr(base = 2)
+    clr_dataset <- mpd |> clr(log_base = 2)
     cutoffs <- 0.5
 
     it("requires a positive whole-number permutation count", {
@@ -142,7 +142,7 @@ describe("symmetric_phi", {
           dimnames = list("sample_1", c("asv_1", "asv_2", "asv_3"))
         )
       ) |>
-        clr(base = 2)
+        clr(log_base = 2)
 
       expect_error(
         symmetric_phi(
@@ -171,7 +171,7 @@ describe("symmetric_phi", {
 
     it("returns Inf instead of the internal sentinel without replicates", {
       x <- micropraxis(counts = exp(degenerate_clr)) |>
-        clr(base = exp(1))
+        clr(log_base = exp(1))
 
       # A single cutoff is always an edge of the cutoff grid, so the chosen
       # cutoff warns; this test is about the values only.
@@ -444,7 +444,7 @@ describe("errors from symmetric_phi()", {
   it("name symmetric_phi() as the call when the cutoffs are rejected", {
     x <- micropraxis(counts = test_counts()) |>
       replace_zeros_pseudocount(value = 0.5) |>
-      clr(base = 2)
+      clr(log_base = 2)
 
     error <- expect_error(
       symmetric_phi(

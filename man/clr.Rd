@@ -7,21 +7,22 @@
 \alias{clr.micropraxis_community_estimates}
 \title{CLR transform}
 \usage{
-clr(x, base)
+clr(x, log_base)
 
-\method{clr}{default}(x, base)
+\method{clr}{default}(x, log_base)
 
-\method{clr}{micropraxis_dataset}(x, base)
+\method{clr}{micropraxis_dataset}(x, log_base)
 
-\method{clr}{micropraxis_community_estimates}(x, base)
+\method{clr}{micropraxis_community_estimates}(x, log_base)
 }
 \arguments{
 \item{x}{A dataset with \code{data_type} \code{"counts"}, or community estimates with
 \code{data_type} \code{"proportions"}, with no zeros in the data.}
 
-\item{base}{A finite numeric scalar greater than zero and unequal to one.
-The same base is used for the point estimate and every replicate, when
-replicates are present. Common choices are \code{2}, \code{exp(1)}, and \code{10}.}
+\item{log_base}{The base of the logarithm, a finite numeric scalar greater
+than zero and unequal to one. The same base is used for the point estimate
+and every replicate, when replicates are present. Common choices are \code{2},
+\code{exp(1)}, and \code{10}.}
 }
 \value{
 A data object of the same class as \code{x} with CLR-transformed counts.
@@ -32,7 +33,7 @@ transformed by subtracting the mean of the log-transformed values from each
 individual log-transformed value:
 }
 \details{
-\code{clr(x) = log(x, base) - mean(log(x, base))}
+\code{clr(x) = log(x, log_base) - mean(log(x, log_base))}
 
 See \url{https://en.wikipedia.org/wiki/Compositional_data#Center_log_ratio_transform}.
 

@@ -17,7 +17,7 @@ test_that("clr works", {
         )
       )
 
-      expect_error(clr(x, base = 2), class = "micropraxis_state_error")
+      expect_error(clr(x, log_base = 2), class = "micropraxis_state_error")
     })
 
     test_that("clr does not throw when data has no zeros and replace_zeros has not been called", {
@@ -32,13 +32,13 @@ test_that("clr works", {
         )
       )
 
-      expect_no_error(clr(x, base = 2))
+      expect_no_error(clr(x, log_base = 2))
     })
 
     test_that("clr throws state_error when data is already CLR-transformed", {
       x <- test_dataset_clr()
 
-      expect_error(clr(x, base = 2), class = "micropraxis_state_error")
+      expect_error(clr(x, log_base = 2), class = "micropraxis_state_error")
     })
 
     # State mutations ------------------------------------------------------------
@@ -63,9 +63,9 @@ test_that("clr works", {
       )
 
       x <- micropraxis(counts = counts) |>
-        clr(base = 2)
+        clr(log_base = 2)
 
-      expect_provenance_step(x, step = "clr", arguments = list(base = 2))
+      expect_provenance_step(x, step = "clr", arguments = list(log_base = 2))
     })
 
     # Correctness ----------------------------------------------------------------
@@ -82,7 +82,7 @@ test_that("clr works", {
       )
 
       x <- micropraxis(counts = counts) |>
-        clr(base = 2)
+        clr(log_base = 2)
 
       # log2(c(1, 2, 4)) = c(0, 1, 2); mean = 1; clr = c(-1, 0, 1)
       expect_equal(
@@ -107,7 +107,7 @@ test_that("clr works", {
       x$counts[1, 1] <- NA
 
       # And we get an error!
-      expect_error(clr(x, base = 2), class = "micropraxis_assertion_error")
+      expect_error(clr(x, log_base = 2), class = "micropraxis_assertion_error")
     })
   })
 
@@ -197,7 +197,7 @@ test_that("clr works", {
 
     test_that("clr gives the correct answer", {
       ce <- make_divnet_community_estimates()
-      result <- ce |> clr(base = 2)
+      result <- ce |> clr(log_base = 2)
 
       # community_estimate: sample_1 = (1,2,4), sample_2 = (4,2,1) as proportions
       # CLR is scale-invariant so proportions give same result as raw counts
@@ -304,7 +304,7 @@ describe("CLR implementation", {
       base <- sample(c(2, exp(1), 10), size = 1)
 
       expect_equal(
-        object = do_clr(counts, base = base),
+        object = do_clr(counts, log_base = base),
         expected = previous_do_clr(counts, base = base)
       )
     }
@@ -324,7 +324,7 @@ describe("handling count tables of all dimensions", {
     )
 
     it("works okay with clr on datasets", {
-      result <- micropraxis(counts) |> clr(base = 2)
+      result <- micropraxis(counts) |> clr(log_base = 2)
 
       expect_equal(sample_count(result), 5)
       expect_equal(feature_count(result), 2)
@@ -341,7 +341,7 @@ describe("handling count tables of all dimensions", {
         )
       ) |>
         test_divnet_community_estimates(~group) |>
-        clr(base = 2)
+        clr(log_base = 2)
 
       expect_equal(sample_count(result), 5)
       expect_equal(feature_count(result), 2)
@@ -416,7 +416,7 @@ describe("CLR log-base consistency", {
     # Base 2 preserves existing behavior; e and 10 expose the original bug.
     for (constructor in constructors) {
       for (base in c(2, exp(1), 10)) {
-        result <- clr(make_community_fixture(constructor), base = base)
+        result <- clr(make_community_fixture(constructor), log_base = base)
 
         # Convert the hand-calculated log2 values to the requested base.
         # For example, natural-log CLR = log2 CLR multiplied by log(2).
@@ -435,7 +435,7 @@ describe("CLR log-base consistency", {
 
         # The latest provenance entry should record the requested base.
         last_step <- tail(provenance(result), n = 1L)[[1L]]
-        expect_equal(object = last_step$arguments$base, expected = base)
+        expect_equal(object = last_step$arguments$log_base, expected = base)
       }
     }
   })
@@ -464,7 +464,7 @@ describe("CLR log-base consistency", {
         # Every invalid base should raise the intended validation error.
         # Check both its message and the package's assertion-error class.
         expect_error(
-          object = clr(input, base = base),
+          object = clr(input, log_base = base),
           regexp = "finite positive number other than 1",
           class = "micropraxis_assertion_error"
         )
@@ -475,7 +475,7 @@ describe("CLR log-base consistency", {
 
 describe("clr on unsupported objects", {
   it("throws a dispatch error", {
-    expect_error(clr(123, base = 2), class = "micropraxis_dispatch_error")
+    expect_error(clr(123, log_base = 2), class = "micropraxis_dispatch_error")
   })
 })
 
@@ -484,7 +484,7 @@ describe("errors from clr()", {
     x <- test_dataset_zeros_absent()
 
     error <- expect_error(
-      clr(x, base = 1),
+      clr(x, log_base = 1),
       class = "micropraxis_assertion_error"
     )
 

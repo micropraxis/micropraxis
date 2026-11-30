@@ -80,7 +80,7 @@ _Note: If you want to suppress those log messages, you can wrap the `divnet_comm
 Finally, calculate the Shannon index of the modeled community and use the replicates to calculate variance in those values.
 
 ```{r calculate_shannon}
-shannon <- shannon(x = community_estimates, base = exp(1))
+shannon <- shannon(x = community_estimates, log_base = exp(1))
 plot(shannon)
 ```
 
@@ -95,7 +95,7 @@ A better visualization for this would show the estimated diversity for only thos
 For comparison, you can also calculate the Shannon index directly on the observed counts, without modeling the community first.
 
 ```{r}
-shannon <- shannon(x = dataset, base = exp(1))
+shannon <- shannon(x = dataset, log_base = exp(1))
 plot(
   shannon$values,
   xlab = "Sample",

@@ -17,18 +17,18 @@ describe("log_base on datasets", {
     x <- x |> replace_zeros_pseudocount(1)
 
     it("returns 2 if log transform used base 2", {
-      result <- x |> clr(base = 2) |> log_base()
+      result <- x |> clr(log_base = 2) |> log_base()
 
       expect_equal(result, 2)
     })
 
     it("returns 2 if log transform used base e", {
-      result <- x |> clr(base = exp(1)) |> log_base()
+      result <- x |> clr(log_base = exp(1)) |> log_base()
       expect_equal(result, exp(1))
     })
 
     it("returns 2 if log transform used base 10", {
-      result <- x |> clr(base = 10) |> log_base()
+      result <- x |> clr(log_base = 10) |> log_base()
       expect_equal(result, 10)
     })
   })

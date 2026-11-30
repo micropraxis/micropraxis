@@ -34,9 +34,9 @@ test_that("provenance accumulates", {
     arguments = list(value = 0.5)
   )
 
-  x <- clr(x, base = 2)
+  x <- clr(x, log_base = 2)
   expect_length(provenance(x), 3)
-  expect_provenance_step(x, step = "clr", arguments = list(base = 2))
+  expect_provenance_step(x, step = "clr", arguments = list(log_base = 2))
 })
 
 test_that("add step works", {
@@ -68,7 +68,7 @@ describe("print.micropraxis_provenance", {
   provenance_chain <- function() {
     micropraxis(counts = test_counts()) |>
       replace_zeros_pseudocount(value = 0.5) |>
-      clr(base = 2)
+      clr(log_base = 2)
   }
 
   it("defaults to a pipeline of the original calls", {
@@ -81,7 +81,7 @@ describe("print.micropraxis_provenance", {
       expected = c(
         "micropraxis(counts = test_counts()) |>",
         "  replace_zeros_pseudocount(value = 0.5) |>",
-        "  clr(base = 2) "
+        "  clr(log_base = 2) "
       )
     )
   })
@@ -205,7 +205,7 @@ describe("print.micropraxis_provenance", {
         expected = c(
           "1. micropraxis(counts = test_counts()) [micropraxis 1.2.0]",
           "2. replace_zeros_pseudocount(value = 0.5) [micropraxis 1.2.0]",
-          "3. clr(base = 2) [micropraxis 1.2.0]"
+          "3. clr(log_base = 2) [micropraxis 1.2.0]"
         )
       )
 
@@ -379,11 +379,11 @@ describe("provenance", {
     sample_data = moving_pictures$sample_data
   ) |>
     replace_zeros_pseudocount(0.5) |>
-    clr(base = exp(1))
+    clr(log_base = exp(1))
 
   it("returns the provenance chain of a shannon result", {
     result <- micropraxis(counts = test_counts()) |>
-      shannon(base = 2)
+      shannon(log_base = 2)
 
     expect_identical(
       object = vapply(provenance(result), `[[`, character(1), "step"),
@@ -399,7 +399,7 @@ describe("provenance", {
       sample_data = test_sample_data()
     ) |>
       test_divnet_community_estimates(~group) |>
-      shannon(base = 2)
+      shannon(log_base = 2)
 
     expect_identical(
       object = provenance(result)[[length(provenance(result))]]$step,

@@ -9,7 +9,7 @@
 #' transformed by subtracting the mean of the log-transformed values from each
 #' individual log-transformed value:
 #'
-#' `clr(x) = log(x, base) - mean(log(x, base))`
+#' `clr(x) = log(x, log_base) - mean(log(x, log_base))`
 #'
 #' See <https://en.wikipedia.org/wiki/Compositional_data#Center_log_ratio_transform>.
 #'
@@ -20,19 +20,20 @@
 #' @param x A dataset with `data_type` `"counts"`, or community estimates with
 #' `data_type` `"proportions"`, with no zeros in the data.
 #'
-#' @param base A finite numeric scalar greater than zero and unequal to one.
-#'   The same base is used for the point estimate and every replicate, when
-#'   replicates are present. Common choices are `2`, `exp(1)`, and `10`.
+#' @param log_base The base of the logarithm, a finite numeric scalar greater
+#'   than zero and unequal to one. The same base is used for the point estimate
+#'   and every replicate, when replicates are present. Common choices are `2`,
+#'   `exp(1)`, and `10`.
 #'
 #' @return A data object of the same class as `x` with CLR-transformed counts.
 #'
 #' @export
 #'
-clr <- function(x, base) UseMethod("clr")
+clr <- function(x, log_base) UseMethod("clr")
 
 #' @rdname clr
 #' @export
-clr.default <- function(x, base) {
+clr.default <- function(x, log_base) {
   stop_dispatch(
     generic = "clr",
     actual_class = class(x),
@@ -42,7 +43,7 @@ clr.default <- function(x, base) {
 
 #' @rdname clr
 #' @export
-clr.micropraxis_dataset <- function(x, base) {
+clr.micropraxis_dataset <- function(x, log_base) {
   user_call <- sys.call(-1L)
 
   validate_dataset(x, call = user_call)
@@ -56,23 +57,28 @@ clr.micropraxis_dataset <- function(x, base) {
   assert_zeros_absent(x, call = user_call)
 
   clr_check_x(x)
-  validate_log_base(base, call = user_call)
+  validate_log_base(log_base, call = user_call)
 
-  x$counts <- do_clr(x$counts, base)
+  x$counts <- do_clr(x$counts, log_base)
 
   state <- attr(x, "micropraxis_state", exact = TRUE)
   state$data_type <- "clr"
-  state$log_base <- base
+  state$log_base <- log_base
   attr(x, "micropraxis_state") <- state
 
-  x <- add_step(x, step = "clr", arguments = list(base = base), call = match.call())
+  x <- add_step(
+    x,
+    step = "clr",
+    arguments = list(log_base = log_base),
+    call = match.call()
+  )
 
   audit_dataset(x)
 }
 
 #' @rdname clr
 #' @export
-clr.micropraxis_community_estimates <- function(x, base) {
+clr.micropraxis_community_estimates <- function(x, log_base) {
   user_call <- sys.call(-1L)
 
   validate_community_estimates(x, call = user_call)
@@ -86,22 +92,27 @@ clr.micropraxis_community_estimates <- function(x, base) {
   assert_zeros_absent(x, call = user_call)
 
   clr_check_x(x)
-  validate_log_base(base, call = user_call)
+  validate_log_base(log_base, call = user_call)
 
-  x$community_estimate <- do_clr(x$community_estimate, base = base)
+  x$community_estimate <- do_clr(x$community_estimate, log_base = log_base)
 
-  x$replicates <- lapply(x$replicates, do_clr, base = base)
+  x$replicates <- lapply(x$replicates, do_clr, log_base = log_base)
 
   attr(x, "micropraxis_data_type") <- "clr"
-  attr(x, "micropraxis_log_base") <- base
+  attr(x, "micropraxis_log_base") <- log_base
 
-  x <- add_step(x, step = "clr", arguments = list(base = base), call = match.call())
+  x <- add_step(
+    x,
+    step = "clr",
+    arguments = list(log_base = log_base),
+    call = match.call()
+  )
 
   audit_community_estimates(x)
 }
 
-do_clr <- function(counts, base) {
-  log_counts <- log(counts, base = base)
+do_clr <- function(counts, log_base) {
+  log_counts <- log(counts, base = log_base)
   log_counts - rowMeans(log_counts)
 }
 
@@ -117,21 +128,21 @@ clr_check_x <- function(x) {
 }
 
 # Check the requested logarithm base before transforming any matrices. Shared
-# by clr() and shannon(), which both take a `base` argument.
-validate_log_base <- function(base, call) {
-  if (is_invalid_log_base(base)) {
+# by clr() and shannon(), which both take a `log_base` argument.
+validate_log_base <- function(log_base, call) {
+  if (is_invalid_log_base(log_base)) {
     stop_assertion(
-      "`base` must be a finite positive number other than 1.",
+      "`log_base` must be a finite positive number other than 1.",
       call = call
     )
   }
 }
 
-is_invalid_log_base <- function(base) {
-  !is.numeric(base) ||
-    is.complex(base) ||
-    length(base) != 1L ||
-    !is.finite(base) ||
-    base <= 0 ||
-    base == 1
+is_invalid_log_base <- function(log_base) {
+  !is.numeric(log_base) ||
+    is.complex(log_base) ||
+    length(log_base) != 1L ||
+    !is.finite(log_base) ||
+    log_base <= 0 ||
+    log_base == 1
 }

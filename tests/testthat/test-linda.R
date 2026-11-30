@@ -28,7 +28,7 @@ describe("linda", {
       # TODO: change this test data to use the new sample_data name
       linda_00_input$metadata
     ) |>
-      micropraxis::clr(base = 2)
+      micropraxis::clr(log_base = 2)
 
     result <- micropraxis::linda(
       x,
@@ -191,7 +191,7 @@ describe("linda", {
   describe("CLR log base", {
     fit_linda <- function(base, random_effects = NULL) {
       test_linda__make_dataset() |>
-        clr(base = base) |>
+        clr(log_base = base) |>
         linda(
           fixed_effects = ~Group,
           random_effects = random_effects,
@@ -219,7 +219,7 @@ describe("linda", {
     })
 
     it("rejects CLR data without a recorded base before fitting", {
-      x <- test_linda__make_dataset() |> clr(base = 2)
+      x <- test_linda__make_dataset() |> clr(log_base = 2)
       state <- attr(x, "micropraxis_state", exact = TRUE)
       state$log_base <- NULL
       attr(x, "micropraxis_state") <- state
@@ -268,7 +268,7 @@ describe("linda", {
 
   describe("effects formulas", {
     it("accepts one-sided fixed-effects formulas", {
-      x <- test_linda__make_dataset() |> clr(base = 2)
+      x <- test_linda__make_dataset() |> clr(log_base = 2)
 
       result <- linda(
         x,
@@ -281,7 +281,7 @@ describe("linda", {
     })
 
     it("accepts NULL random effects", {
-      x <- test_linda__make_dataset() |> clr(base = 2)
+      x <- test_linda__make_dataset() |> clr(log_base = 2)
 
       result <- linda(
         x,
@@ -301,7 +301,7 @@ describe("linda", {
     })
 
     it("rejects character fixed effects", {
-      x <- test_linda__make_dataset() |> clr(base = 2)
+      x <- test_linda__make_dataset() |> clr(log_base = 2)
 
       expect_error(
         linda(
@@ -316,7 +316,7 @@ describe("linda", {
     })
 
     it("rejects two-sided fixed-effects formulas", {
-      x <- test_linda__make_dataset() |> clr(base = 2)
+      x <- test_linda__make_dataset() |> clr(log_base = 2)
 
       expect_error(
         linda(
@@ -331,7 +331,7 @@ describe("linda", {
     })
 
     it("rejects character random effects", {
-      x <- test_linda__make_dataset() |> clr(base = 2)
+      x <- test_linda__make_dataset() |> clr(log_base = 2)
 
       expect_error(
         linda(
@@ -346,7 +346,7 @@ describe("linda", {
     })
 
     it("rejects two-sided random-effects formulas", {
-      x <- test_linda__make_dataset() |> clr(base = 2)
+      x <- test_linda__make_dataset() |> clr(log_base = 2)
 
       expect_error(
         linda(
@@ -361,7 +361,7 @@ describe("linda", {
     })
 
     it("uses functions from the fixed-effects formula environment", {
-      x <- test_linda__make_dataset() |> clr(base = 2)
+      x <- test_linda__make_dataset() |> clr(log_base = 2)
       identity_effect <- function(value) value
       fixed_effects <- ~ identity_effect(Days)
 
@@ -389,7 +389,7 @@ describe("linda", {
       )
       counts <- outer(1:8, c(5, 10, 20, 40))
       dimnames(counts) <- list(rownames(sample_data), paste0("feature_", 1:4))
-      x <- micropraxis(counts, sample_data = sample_data) |> clr(base = 2)
+      x <- micropraxis(counts, sample_data = sample_data) |> clr(log_base = 2)
 
       expect_error(
         linda(
@@ -406,7 +406,7 @@ describe("linda", {
 
   describe("p-value adjustment method", {
     it("adjusts p-values with the named p.adjust method", {
-      x <- test_linda__make_dataset() |> clr(base = 2)
+      x <- test_linda__make_dataset() |> clr(log_base = 2)
 
       result <- linda(
         x,
@@ -424,7 +424,7 @@ describe("linda", {
 
     # p.adjust() itself would accept "bonf" as a prefix of "bonferroni".
     it("rejects a prefix of a method name", {
-      x <- test_linda__make_dataset() |> clr(base = 2)
+      x <- test_linda__make_dataset() |> clr(log_base = 2)
 
       expect_error(
         linda(
@@ -441,7 +441,7 @@ describe("linda", {
 
   test_that("linda throws if any counts are NA", {
     x <- test_linda__make_dataset()
-    x |> clr(base = 2)
+    x |> clr(log_base = 2)
 
     # User messes with the internal table data
     x$counts[1, 1] <- NA
@@ -459,7 +459,7 @@ describe("linda", {
   })
 
   test_that("linda throws if fixed_effects has good & bad variables", {
-    x <- test_linda__make_dataset() |> clr(base = 2)
+    x <- test_linda__make_dataset() |> clr(log_base = 2)
 
     expect_error(
       # Group is in there BadVar is not
@@ -475,7 +475,7 @@ describe("linda", {
   })
 
   test_that("linda throws if fixed_effects has only bad variables", {
-    x <- test_linda__make_dataset() |> clr(base = 2)
+    x <- test_linda__make_dataset() |> clr(log_base = 2)
 
     expect_error(
       # Group is in there BadVar is not
@@ -491,7 +491,7 @@ describe("linda", {
   })
 
   test_that("linda throws if random_effects has good & bad variables", {
-    x <- test_linda__make_dataset() |> clr(base = 2)
+    x <- test_linda__make_dataset() |> clr(log_base = 2)
 
     expect_error(
       # Group is in there BadVar is not
@@ -507,7 +507,7 @@ describe("linda", {
   })
 
   test_that("linda throws if random_effects has only bad variables", {
-    x <- test_linda__make_dataset() |> clr(base = 2)
+    x <- test_linda__make_dataset() |> clr(log_base = 2)
 
     expect_error(
       # Group is in there BadVar is not
@@ -567,7 +567,7 @@ describe("linda", {
       counts[counts == 0] <- 1
 
       x <- micropraxis(counts = counts, sample_data = sample_data) |>
-        clr(base = 2)
+        clr(log_base = 2)
 
       x
     }
@@ -609,7 +609,7 @@ describe("linda", {
 
   test_that("linda objects have the correct class hierarchy", {
     result <- test_linda__make_dataset() |>
-      clr(base = 2) |>
+      clr(log_base = 2) |>
       linda(
         fixed_effects = ~Group,
         random_effects = NULL,
@@ -624,7 +624,7 @@ describe("linda", {
   # versioned change and must be deliberate.
   it("has exactly the documented fields", {
     result <- test_linda__make_dataset() |>
-      clr(base = 2) |>
+      clr(log_base = 2) |>
       linda(
         fixed_effects = ~Group,
         random_effects = NULL,
@@ -644,7 +644,7 @@ describe("linda", {
   describe("compositional bias estimator", {
     fit <- function() {
       test_linda__make_dataset() |>
-        clr(base = 2) |>
+        clr(log_base = 2) |>
         linda(
           fixed_effects = ~Group,
           random_effects = NULL,
@@ -696,7 +696,7 @@ describe("linda", {
 
   test_that("linda extends the provenance chain", {
     result <- test_linda__make_dataset() |>
-      clr(base = 2) |>
+      clr(log_base = 2) |>
       linda(
         fixed_effects = ~Group,
         random_effects = NULL,
@@ -759,7 +759,7 @@ describe("linda", {
         row.names = paste0("sample_", seq_len(27))
       )
     ) |>
-      clr(base = 2)
+      clr(log_base = 2)
 
     describe("without random effects", {
       it("formats a single fixed-effect coefficient", {
@@ -853,7 +853,7 @@ describe("linda", {
     it("only works with micropraxis datasets", {
       y <- x |>
         test_divnet_community_estimates(~dose) |>
-        clr(base = 2)
+        clr(log_base = 2)
 
       expect_error(
         linda(
@@ -872,7 +872,7 @@ describe("errors from linda()", {
   it("name linda() as the call when an effects formula is rejected", {
     x <- micropraxis(counts = test_counts()) |>
       replace_zeros_pseudocount(value = 0.5) |>
-      clr(base = 2)
+      clr(log_base = 2)
 
     error <- expect_error(
       linda(

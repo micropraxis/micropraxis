@@ -405,7 +405,7 @@ test_that("group features by taxonomy works", {
 
   test_that("state guards", {
     test_that("group_samples throws state_error when data is CLR-transformed", {
-      x <- example_data() |> clr(base = 2)
+      x <- example_data() |> clr(log_base = 2)
 
       expect_error(
         group_features_by_taxonomy(x, level = "Genus"),

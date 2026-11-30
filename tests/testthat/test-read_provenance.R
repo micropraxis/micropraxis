@@ -172,7 +172,7 @@ describe("read_provenance() on saved objects", {
         call = c(
           "micropraxis(counts = counts)",
           "filter_features(where = c(TRUE, TRUE, FALSE))",
-          "shannon(base = 2)"
+          "shannon(log_base = 2)"
         ),
         version = c("1.0.0.9000", "1.0.0.9000", "1.0.0.9000")
       )

@@ -52,7 +52,7 @@ bias estimates are reported in log2 units.
 ```{r}
 y <- x |>
   replace_zeros_linda() |>
-  clr(base = 2) |>
+  clr(log_base = 2) |>
   linda(
     fixed_effects = ~ body_site + days_since_experiment_start,
     random_effects = ~ 1 | subject,

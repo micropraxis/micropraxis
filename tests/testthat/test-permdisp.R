@@ -153,7 +153,7 @@ describe("permdisp", {
   describe("with micropraxis objects", {
     x <- example_dataset |>
       replace_zeros_pseudocount(0.5) |>
-      clr(base = exp(1))
+      clr(log_base = exp(1))
 
     it("has the correct class hierarchy", {
       result <- permdisp(
@@ -241,7 +241,7 @@ describe("permdisp", {
       row.names = paste0("sample_", 1:6)
     )
     x <- micropraxis(counts = counts, sample_data = sample_data) |>
-      clr(base = exp(1))
+      clr(log_base = exp(1))
 
     it("drops the extra axes without warning", {
       expect_no_warning(
@@ -282,7 +282,7 @@ describe("permdisp", {
     it("returns the centroids as a one-column matrix", {
       x <- example_dataset |>
         replace_zeros_pseudocount(0.5) |>
-        clr(base = exp(1))
+        clr(log_base = exp(1))
 
       result <- permdisp(
         x,
@@ -309,7 +309,7 @@ describe("permdisp", {
         counts = moving_pictures$counts[sample_ids, , drop = FALSE] + 0.5,
         sample_data = moving_pictures$sample_data[sample_ids, , drop = FALSE]
       ) |>
-        clr(base = exp(1))
+        clr(log_base = exp(1))
     }
 
     describe("when the grouping variable has only one level", {
@@ -393,7 +393,7 @@ describe("permdisp", {
     it("fails when the grouping variable is not a sample data column", {
       x <- example_dataset |>
         replace_zeros_pseudocount(0.5) |>
-        clr(base = exp(1))
+        clr(log_base = exp(1))
 
       expect_error(
         permdisp(
@@ -417,7 +417,7 @@ describe("permdisp", {
         sample_data = sample_data
       ) |>
         replace_zeros_pseudocount(0.5) |>
-        clr(base = exp(1))
+        clr(log_base = exp(1))
 
       expect_error(
         permdisp(
@@ -445,7 +445,7 @@ describe("permdisp", {
         group = rep(c("a", "b"), each = 3),
         row.names = rownames(counts)
       )
-      x <- micropraxis(counts, sample_data = sample_data) |> clr(base = 2)
+      x <- micropraxis(counts, sample_data = sample_data) |> clr(log_base = 2)
 
       expect_error(
         permdisp(
@@ -473,7 +473,7 @@ describe("permdisp", {
       sample_data = sample_data
     ) |>
       replace_zeros_pseudocount(0.5) |>
-      clr(base = exp(1))
+      clr(log_base = exp(1))
 
     by_factor <- permdisp(
       x,
@@ -503,7 +503,7 @@ describe("permdisp", {
   describe("count argument requirements", {
     x <- example_dataset |>
       replace_zeros_pseudocount(0.5) |>
-      clr(base = exp(1))
+      clr(log_base = exp(1))
 
     # Zero permutations used to give a p-value of 1.
     it("fails when permutation_count is 0", {
@@ -634,7 +634,7 @@ describe("errors from permdisp()", {
   it("name permdisp() as the call", {
     x <- micropraxis(counts = test_counts()) |>
       replace_zeros_pseudocount(value = 0.5) |>
-      clr(base = 2)
+      clr(log_base = 2)
 
     error <- expect_error(
       permdisp(

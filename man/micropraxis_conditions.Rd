@@ -64,7 +64,7 @@ package's data and result objects (see \link{micropraxis_classes}). So
 
 \examples{
 tryCatch(
-  shannon(1:3, base = 2),
+  shannon(1:3, log_base = 2),
   micropraxis_dispatch_error = function(e) "shannon() needs a dataset"
 )
 

@@ -19,7 +19,7 @@ describe("permanova", {
       bootstrap_count = 2
     ))
 
-    x <- x |> clr(base = exp(1))
+    x <- x |> clr(log_base = exp(1))
 
     testthat::expect_error(permanova(
       x,
@@ -31,7 +31,7 @@ describe("permanova", {
   it("has the correct class hierarchy when run on micropraxis objects", {
     result <- example_dataset |>
       replace_zeros_pseudocount(0.5) |>
-      clr(base = exp(1)) |>
+      clr(log_base = exp(1)) |>
       permanova(
         grouping_variable = "body_site",
         permutation_count = 3
@@ -46,7 +46,7 @@ describe("permanova", {
   it("has exactly the documented fields", {
     result <- example_dataset |>
       replace_zeros_pseudocount(0.5) |>
-      clr(base = exp(1)) |>
+      clr(log_base = exp(1)) |>
       permanova(
         grouping_variable = "body_site",
         permutation_count = 3
@@ -68,7 +68,7 @@ describe("permanova", {
       sample_data = sample_data
     ) |>
       replace_zeros_pseudocount(0.5) |>
-      clr(base = exp(1))
+      clr(log_base = exp(1))
 
     by_sample <- permanova(
       x,
@@ -97,7 +97,7 @@ describe("permanova", {
       sample_data = sample_data
     ) |>
       replace_zeros_pseudocount(0.5) |>
-      clr(base = exp(1))
+      clr(log_base = exp(1))
 
     by_factor <- permanova(
       x,
@@ -124,7 +124,7 @@ describe("permanova", {
         sample_data = sample_data
       ) |>
         replace_zeros_pseudocount(0.5) |>
-        clr(base = exp(1))
+        clr(log_base = exp(1))
     }
 
     sample_count <- nrow(example_dataset$counts)
@@ -216,7 +216,7 @@ describe("errors from permanova()", {
   it("name permanova() as the call", {
     x <- micropraxis(counts = test_counts()) |>
       replace_zeros_pseudocount(value = 0.5) |>
-      clr(base = 2)
+      clr(log_base = 2)
 
     error <- expect_error(
       permanova(x, grouping_variable = "nope", permutation_count = 3),
