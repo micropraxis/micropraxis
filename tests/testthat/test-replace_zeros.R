@@ -81,8 +81,8 @@ describe("replacing zeros with pseudocount", {
       )
 
       expect_identical(
-        object = error$call,
-        expected = "replace_zeros_pseudocount"
+        object = error$call[[1]],
+        expected = quote(replace_zeros_pseudocount)
       )
     })
 
@@ -227,8 +227,8 @@ describe("replacing zeros with LinDA method", {
       )
 
       expect_identical(
-        object = error$call,
-        expected = "replace_zeros_linda"
+        object = error$call[[1]],
+        expected = quote(replace_zeros_linda)
       )
     })
 
@@ -250,8 +250,8 @@ describe("replacing zeros with LinDA method", {
       )
 
       expect_identical(
-        object = error$call,
-        expected = "replace_zeros_linda"
+        object = error$call[[1]],
+        expected = quote(replace_zeros_linda)
       )
     })
   })
@@ -313,8 +313,8 @@ describe("replacing zeros with zCompositions cmultRepl GBM", {
       )
 
       expect_identical(
-        object = error$call,
-        expected = "replace_zeros_bayesian_multiplicative"
+        object = error$call[[1]],
+        expected = quote(replace_zeros_bayesian_multiplicative)
       )
     })
 
@@ -336,8 +336,8 @@ describe("replacing zeros with zCompositions cmultRepl GBM", {
       )
 
       expect_identical(
-        object = error$call,
-        expected = "replace_zeros_bayesian_multiplicative"
+        object = error$call[[1]],
+        expected = quote(replace_zeros_bayesian_multiplicative)
       )
     })
   })

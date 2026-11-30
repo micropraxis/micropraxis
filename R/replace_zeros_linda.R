@@ -52,10 +52,12 @@ replace_zeros_linda.default <- function(x) {
 #' @rdname replace_zeros_linda
 #' @export
 replace_zeros_linda.micropraxis_dataset <- function(x) {
-  validate_dataset(x, call = sys.call(-1L))
+  user_call <- sys.call(-1L)
 
-  assert_data_type(x, allowed = "counts", call = "replace_zeros_linda")
-  assert_zeros_present(x, call = "replace_zeros_linda")
+  validate_dataset(x, call = user_call)
+
+  assert_data_type(x, allowed = "counts", call = user_call)
+  assert_zeros_present(x, call = user_call)
 
   x$counts <- do_replace_zeros_linda(x$counts)
 

@@ -147,3 +147,16 @@ describe("s3 method", {
     )
   })
 })
+
+describe("errors from winsorize()", {
+  it("name winsorize() as the call", {
+    x <- micropraxis(counts = test_counts())
+
+    error <- expect_error(
+      winsorize(x, outlier_proportion = 1),
+      class = "micropraxis_assertion_error"
+    )
+
+    expect_identical(object = error$call[[1]], expected = quote(winsorize))
+  })
+})

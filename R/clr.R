@@ -43,18 +43,20 @@ clr.default <- function(x, base) {
 #' @rdname clr
 #' @export
 clr.micropraxis_dataset <- function(x, base) {
-  validate_dataset(x, call = sys.call(-1L))
+  user_call <- sys.call(-1L)
+
+  validate_dataset(x, call = user_call)
 
   assert_data_type(
     x,
     # TODO: could use an assertion to make sure these are actually valid data_types
     allowed = "counts",
-    call = "clr"
+    call = user_call
   )
-  assert_zeros_absent(x, call = "clr")
+  assert_zeros_absent(x, call = user_call)
 
   clr_check_x(x)
-  validate_log_base(base, call = "clr")
+  validate_log_base(base, call = user_call)
 
   x$counts <- do_clr(x$counts, base)
 
@@ -71,18 +73,20 @@ clr.micropraxis_dataset <- function(x, base) {
 #' @rdname clr
 #' @export
 clr.micropraxis_community_estimates <- function(x, base) {
-  validate_community_estimates(x, call = sys.call(-1L))
+  user_call <- sys.call(-1L)
+
+  validate_community_estimates(x, call = user_call)
 
   assert_data_type(
     x,
     # TODO: could use an assertion to make sure these are actually valid data_types
     allowed = "proportions",
-    call = "clr"
+    call = user_call
   )
-  assert_zeros_absent(x, call = "clr")
+  assert_zeros_absent(x, call = user_call)
 
   clr_check_x(x)
-  validate_log_base(base, call = "clr")
+  validate_log_base(base, call = user_call)
 
   x$community_estimate <- do_clr(x$community_estimate, base = base)
 
@@ -107,7 +111,7 @@ clr_check_x <- function(x) {
   if (feature_count(x) < 2) {
     stop_internal(
       "the count table must have at least two features",
-      call = "clr"
+      call = quote(clr())
     )
   }
 }

@@ -29,10 +29,12 @@ replace_zeros_pseudocount.default <- function(x, value) {
 #' @rdname replace_zeros_pseudocount
 #' @export
 replace_zeros_pseudocount.micropraxis_dataset <- function(x, value) {
-  validate_dataset(x, call = sys.call(-1L))
+  user_call <- sys.call(-1L)
 
-  assert_data_type(x, allowed = "counts", call = "replace_zeros_pseudocount")
-  assert_zeros_present(x, call = "replace_zeros_pseudocount")
+  validate_dataset(x, call = user_call)
+
+  assert_data_type(x, allowed = "counts", call = user_call)
+  assert_zeros_present(x, call = user_call)
 
   # 0 is excluded because the zeros would be marked as replaced while still
   # present. Unchecked, a negative value would produce negative counts, TRUE
@@ -46,7 +48,7 @@ replace_zeros_pseudocount.micropraxis_dataset <- function(x, value) {
   ) {
     stop_assertion(
       "value must be a single positive finite number",
-      call = "replace_zeros_pseudocount"
+      call = user_call
     )
   }
 

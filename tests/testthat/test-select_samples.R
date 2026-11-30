@@ -515,3 +515,23 @@ describe("selecting", {
     })
   })
 })
+
+# select_samples() runs the same helper as filter_samples(), but its errors
+# name the function the user called.
+describe("errors from the shared filtering helper", {
+  it("name select_samples() as the call", {
+    x <- micropraxis(counts = test_counts())
+
+    # asv_1 has no counts in sample_2, so keeping only sample_2 empties it.
+    error <- expect_error(
+      select_samples(x, keep = "sample_2", drop_empty = FALSE),
+      regexp = "Some features in have zero counts after filtering",
+      class = "micropraxis_assertion_error"
+    )
+
+    expect_identical(
+      object = error$call[[1]],
+      expected = quote(select_samples)
+    )
+  })
+})

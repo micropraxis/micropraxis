@@ -40,19 +40,21 @@ select_features.default <- function(x, keep, drop_empty = TRUE) {
 #' @export
 #'
 select_features.micropraxis_dataset <- function(x, keep, drop_empty = TRUE) {
-  validate_dataset(x, call = sys.call(-1L))
-  check_flag(drop_empty, "drop_empty", call = "select_features")
-  assert_data_type(x, allowed = "counts", call = "select_features")
+  user_call <- sys.call(-1L)
+
+  validate_dataset(x, call = user_call)
+  check_flag(drop_empty, "drop_empty", call = user_call)
+  assert_data_type(x, allowed = "counts", call = user_call)
 
   where <- selection_mask(
     keep,
     all_ids = feature_ids(x),
     kind = "feature",
-    call = "select_features"
+    call = user_call
   )
 
   x |>
-    do_filter_features(where, drop_empty) |>
+    do_filter_features(where, drop_empty, call = user_call) |>
     add_step(
       step = "select_features",
       arguments = list(keep = keep, drop_empty = drop_empty),

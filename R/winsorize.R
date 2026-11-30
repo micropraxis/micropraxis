@@ -73,15 +73,17 @@ winsorize.default <- function(x, outlier_proportion) {
 #' @rdname winsorize
 #' @export
 winsorize.micropraxis_dataset <- function(x, outlier_proportion) {
-  validate_dataset(x, call = sys.call(-1L))
+  user_call <- sys.call(-1L)
 
-  assert_data_type(x, allowed = "counts", call = "winsorize")
+  validate_dataset(x, call = user_call)
+
+  assert_data_type(x, allowed = "counts", call = user_call)
 
   state <- attr(x, "micropraxis_state", exact = TRUE)
 
-  refute_winsorized(state, "winsorize")
+  refute_winsorized(state, call = user_call)
 
-  refute_user_replaced_zeros(state, "winsorize")
+  refute_user_replaced_zeros(state, call = user_call)
 
   # 1 is excluded because the 0 quantile is each feature's minimum, so every
   # value would be clipped to it. Unchecked, TRUE would be taken as 1, and a
@@ -96,7 +98,7 @@ winsorize.micropraxis_dataset <- function(x, outlier_proportion) {
   ) {
     stop_assertion(
       "outlier_proportion must be a single number at least 0 and less than 1",
-      call = "winsorize"
+      call = user_call
     )
   }
 

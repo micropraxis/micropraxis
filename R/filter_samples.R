@@ -38,14 +38,16 @@ filter_samples.default <- function(x, where, drop_empty = TRUE) {
 #' @export
 #'
 filter_samples.micropraxis_dataset <- function(x, where, drop_empty = TRUE) {
-  validate_dataset(x, call = sys.call(-1L))
-  check_flag(drop_empty, "drop_empty", call = "filter_samples")
-  assert_data_type(x, allowed = "counts", call = "filter_samples")
+  user_call <- sys.call(-1L)
+
+  validate_dataset(x, call = user_call)
+  check_flag(drop_empty, "drop_empty", call = user_call)
+  assert_data_type(x, allowed = "counts", call = user_call)
 
   where_expression <- substitute(where)
 
   x |>
-    do_filter_samples(where, drop_empty) |>
+    do_filter_samples(where, drop_empty, call = user_call) |>
     add_step(
       step = "filter_samples",
       arguments = list(where = where, drop_empty = drop_empty),
@@ -61,8 +63,9 @@ filter_samples.micropraxis_dataset <- function(x, where, drop_empty = TRUE) {
 # Does *not* call validate_dataset()/audit_dataset() or touch
 # provenance. Those stay the responsibility of whichever public generic
 # calls this, since only the caller knows the "real" user-facing argument
-# (e.g. `keep` vs `where`) that should be recorded.
-do_filter_samples <- function(x, where, drop_empty) {
+# (e.g. `keep` vs `where`) that should be recorded. `call` is the user's
+# call to that generic, which the errors name.
+do_filter_samples <- function(x, where, drop_empty, call) {
   nsamples <- nrow(x$counts)
 
   if (is.function(where)) {
@@ -70,29 +73,34 @@ do_filter_samples <- function(x, where, drop_empty) {
   }
 
   if (!is.vector(where)) {
-    stop_assertion("'where' must evaluate to a logical vector")
+    stop_assertion("'where' must evaluate to a logical vector", call = call)
   }
 
   if (!is.logical(where)) {
-    stop_assertion("'where' must evaluate to a logical vector")
+    stop_assertion("'where' must evaluate to a logical vector", call = call)
   }
 
   # Explicitly convert NA to FALSE before we check the all true all false edge cases.
   where[is.na(where)] <- FALSE
 
   if (length(where) != nsamples) {
-    stop_assertion("'where' must be the same length as the number of samples")
+    stop_assertion(
+      "'where' must be the same length as the number of samples",
+      call = call
+    )
   }
 
   if (all(where == FALSE)) {
     stop_assertion(
-      "This operation would remove all samples, which is not allowed."
+      "This operation would remove all samples, which is not allowed.",
+      call = call
     )
   }
 
   if (all(where == TRUE)) {
     warn_micropraxis(
-      "This operation would keep all samples. Is that what you intended?"
+      "This operation would keep all samples. Is that what you intended?",
+      call = call
     )
   }
 
@@ -133,7 +141,11 @@ do_filter_samples <- function(x, where, drop_empty) {
       # drop_empty=FALSE will cause the following do_filter_features to throw,
       # which will be sort of a confusing error to the user, but at least it
       # will signal a bug for us rather than silently mess up the data.
-      do_filter_features(where = keep_these_features, drop_empty = FALSE)
+      do_filter_features(
+        where = keep_these_features,
+        drop_empty = FALSE,
+        call = call
+      )
   } else if (length(zero_count_features) > 0) {
     # If user passed in drop_empty = FALSE, then empty features become an
     # error that has to be reported.
@@ -151,7 +163,7 @@ do_filter_samples <- function(x, where, drop_empty) {
       features_with_zero_counts
     )
 
-    stop_assertion(message)
+    stop_assertion(message, call = call)
   } else {
     # There are no zero count features
     filtered_x

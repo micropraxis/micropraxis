@@ -478,3 +478,16 @@ describe("clr on unsupported objects", {
     expect_error(clr(123, base = 2), class = "micropraxis_dispatch_error")
   })
 })
+
+describe("errors from clr()", {
+  it("name clr() as the call", {
+    x <- test_dataset_zeros_absent()
+
+    error <- expect_error(
+      clr(x, base = 1),
+      class = "micropraxis_assertion_error"
+    )
+
+    expect_identical(object = error$call[[1]], expected = quote(clr))
+  })
+})

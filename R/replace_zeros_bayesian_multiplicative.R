@@ -52,15 +52,13 @@ replace_zeros_bayesian_multiplicative.default <- function(x) {
 #' @rdname replace_zeros_bayesian_multiplicative
 #' @export
 replace_zeros_bayesian_multiplicative.micropraxis_dataset <- function(x) {
-  validate_dataset(x, call = sys.call(-1L))
+  user_call <- sys.call(-1L)
 
-  assert_data_type(
-    x,
-    allowed = "counts",
-    call = "replace_zeros_bayesian_multiplicative"
-  )
-  assert_zeros_present(x, call = "replace_zeros_bayesian_multiplicative")
-  assert_features_in_two_samples(x$counts)
+  validate_dataset(x, call = user_call)
+
+  assert_data_type(x, allowed = "counts", call = user_call)
+  assert_zeros_present(x, call = user_call)
+  assert_features_in_two_samples(x$counts, call = user_call)
 
   x$counts <- cmultRepl_gbm(x$counts)
 
@@ -83,7 +81,7 @@ replace_zeros_bayesian_multiplicative.micropraxis_dataset <- function(x) {
 # other samples, so a feature positive in only one sample gets t = 0 there, and
 # cmultRepl() stops with a message in zCompositions' terms. Checking up front
 # names the features and keeps the requirement on the documented contract.
-assert_features_in_two_samples <- function(sample_by_feature_counts) {
+assert_features_in_two_samples <- function(sample_by_feature_counts, call) {
   positive_sample_counts <- colSums(sample_by_feature_counts > 0)
   too_few <- names(positive_sample_counts)[positive_sample_counts < 2]
 
@@ -99,7 +97,7 @@ assert_features_in_two_samples <- function(sample_by_feature_counts) {
         },
         ". Remove them first, for example with filter_features()"
       ),
-      call = "replace_zeros_bayesian_multiplicative"
+      call = call
     )
   }
 

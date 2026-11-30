@@ -42,19 +42,21 @@ select_samples.default <- function(x, keep, drop_empty = TRUE) {
 #' @export
 #'
 select_samples.micropraxis_dataset <- function(x, keep, drop_empty = TRUE) {
-  validate_dataset(x, call = sys.call(-1L))
-  check_flag(drop_empty, "drop_empty", call = "select_samples")
-  assert_data_type(x, allowed = "counts", call = "select_samples")
+  user_call <- sys.call(-1L)
+
+  validate_dataset(x, call = user_call)
+  check_flag(drop_empty, "drop_empty", call = user_call)
+  assert_data_type(x, allowed = "counts", call = user_call)
 
   where <- selection_mask(
     keep,
     all_ids = sample_ids(x),
     kind = "sample",
-    call = "select_samples"
+    call = user_call
   )
 
   x |>
-    do_filter_samples(where, drop_empty) |>
+    do_filter_samples(where, drop_empty, call = user_call) |>
     add_step(
       step = "select_samples",
       arguments = list(keep = keep, drop_empty = drop_empty),

@@ -646,3 +646,20 @@ describe("filtering", {
     })
   })
 })
+
+describe("errors from the shared filtering helper", {
+  it("name filter_features() as the call", {
+    x <- micropraxis(counts = test_counts())
+
+    error <- expect_error(
+      filter_features(x, where = c(TRUE, FALSE)),
+      regexp = "'where' must be the same length as the number of features",
+      class = "micropraxis_assertion_error"
+    )
+
+    expect_identical(
+      object = error$call[[1]],
+      expected = quote(filter_features)
+    )
+  })
+})

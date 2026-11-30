@@ -694,3 +694,20 @@ describe("s3 method", {
     )
   })
 })
+
+describe("errors from group_features_by_taxonomy()", {
+  it("name group_features_by_taxonomy() as the call", {
+    x <- micropraxis(counts = test_counts(), taxonomy = test_taxonomy_data())
+
+    error <- expect_error(
+      group_features_by_taxonomy(x, level = "Species"),
+      regexp = "`level` must be present in the taxonomy",
+      class = "micropraxis_assertion_error"
+    )
+
+    expect_identical(
+      object = error$call[[1]],
+      expected = quote(group_features_by_taxonomy)
+    )
+  })
+})

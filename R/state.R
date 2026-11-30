@@ -145,8 +145,8 @@ assert_zeros_absent <- function(x, call) {
           "cannot apply '%s': zeros are present in the counts matrix; ",
           "call a zero replacing function before %s()"
         ),
-        call,
-        call
+        called_function_name(call),
+        called_function_name(call)
       ),
       current = "count table has zeros",
       expected = "count table has no zeros",
@@ -162,7 +162,7 @@ assert_zeros_present <- function(x, call) {
     stop_state(
       message = sprintf(
         "cannot apply '%s': no zeros remain in the counts matrix.",
-        call
+        called_function_name(call)
       ),
       current = "count table has no zeros",
       expected = "count table has zeros",
@@ -191,7 +191,7 @@ refute_winsorized <- function(state, call) {
     stop_state(
       message = sprintf(
         "cannot apply %s: counts have already been winsorized",
-        call
+        called_function_name(call)
       ),
       current = "count table is winsorized",
       expected = "count table is not winsorized",
@@ -207,7 +207,7 @@ refute_user_replaced_zeros <- function(state, call) {
     stop_state(
       message = sprintf(
         "cannot apply %s: zero replacement has already been performed on counts",
-        call
+        called_function_name(call)
       ),
       current = "zero replacement has already happend",
       expected = "zero replacement has not already happened",
@@ -231,7 +231,7 @@ refute_grouped <- function(state, call) {
     stop_state(
       message = sprintf(
         "cannot apply %s: data is grouped",
-        call
+        called_function_name(call)
       ),
       current = "data is grouped",
       expected = "data is not grouped",
@@ -247,7 +247,7 @@ refute_features_grouped_by_taxonomy <- function(state, call) {
     stop_state(
       message = sprintf(
         "cannot apply %s: data has features grouped by taxonomy",
-        call
+        called_function_name(call)
       ),
       current = "data has features grouped by taxonomy",
       expected = "data does not have features grouped by taxonomy",

@@ -48,12 +48,14 @@ group_features_by_taxonomy.default <- function(x, level) {
 #' @rdname group_features_by_taxonomy
 #' @export
 group_features_by_taxonomy.micropraxis_dataset <- function(x, level) {
-  validate_dataset(x, call = sys.call(-1L))
-  assert_data_type(x, allowed = "counts", call = "group_features_by_taxonomy")
+  user_call <- sys.call(-1L)
+
+  validate_dataset(x, call = user_call)
+  assert_data_type(x, allowed = "counts", call = user_call)
 
   refute_features_grouped_by_taxonomy(
     attr(x, "micropraxis_state", exact = TRUE),
-    call = "group_features_by_taxonomy"
+    call = user_call
   )
 
   taxonomy_level_names <- colnames(x$taxonomy)
@@ -63,14 +65,14 @@ group_features_by_taxonomy.micropraxis_dataset <- function(x, level) {
   if (!is.character(level) || length(level) != 1 || is.na(level)) {
     stop_assertion(
       "`level` must be a single taxonomy level name",
-      call = "group_features_by_taxonomy"
+      call = user_call
     )
   }
 
   if (level %not_in% taxonomy_level_names) {
     stop_assertion(
       "`level` must be present in the taxonomy",
-      call = "group_features_by_taxonomy"
+      call = user_call
     )
   }
 
@@ -81,7 +83,7 @@ group_features_by_taxonomy.micropraxis_dataset <- function(x, level) {
 
   column_index <- which(level == taxonomy_level_names)
   if (column_index < 1) {
-    stop_internal("column_index should be >= 1")
+    stop_internal("column_index should be >= 1", call = user_call)
   }
   keep_these_columns <- seq_len(column_index)
 
@@ -100,7 +102,7 @@ group_features_by_taxonomy.micropraxis_dataset <- function(x, level) {
         "recreate the dataset with \"NA\" in unassigned_taxonomy_labels, ",
         "or rename the \"NA\" entries"
       ),
-      call = "group_features_by_taxonomy"
+      call = user_call
     )
   }
 
@@ -131,7 +133,7 @@ group_features_by_taxonomy.micropraxis_dataset <- function(x, level) {
         ". This often means a full taxonomy string was not split into one ",
         "column per level"
       ),
-      call = "group_features_by_taxonomy"
+      call = user_call
     )
   }
 
@@ -163,10 +165,16 @@ group_features_by_taxonomy.micropraxis_dataset <- function(x, level) {
 
   # Internal consistency check
   if (any(colnames(grouped_counts) != unique_ranks)) {
-    stop_internal("grouped counts columns should equal unique ranks")
+    stop_internal(
+      "grouped counts columns should equal unique ranks",
+      call = user_call
+    )
   }
   if (any(rownames(grouped_counts) != sample_ids(x))) {
-    stop_internal("grouped count rownames should be the sample IDs")
+    stop_internal(
+      "grouped count rownames should be the sample IDs",
+      call = user_call
+    )
   }
 
   new_feature_ids <- colnames(grouped_counts)

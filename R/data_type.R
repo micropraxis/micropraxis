@@ -61,8 +61,9 @@ assert_data_type <- function(x, allowed, call) {
     stop_internal(
       sprintf(
         "data_type is NULL in '%s'; this is a bug in the package",
-        call
-      )
+        called_function_name(call)
+      ),
+      call = call
     )
   }
 
@@ -70,7 +71,7 @@ assert_data_type <- function(x, allowed, call) {
     stop_state(
       message = sprintf(
         "cannot apply '%s': data_type is '%s', expected %s",
-        call,
+        called_function_name(call),
         current,
         paste(sprintf("'%s'", allowed), collapse = " or ")
       ),
