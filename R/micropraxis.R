@@ -68,7 +68,7 @@ subset_dataset <- function(x, keep_samples, keep_features) {
 #' @export
 #'
 print.micropraxis_dataset <- function(x, ...) {
-  check_object_version(x, call = "print")
+  check_object_version(x, call = quote(print(x)))
   cat(
     "A micropraxis dataset:\n",
     # Data message

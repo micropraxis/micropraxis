@@ -135,7 +135,7 @@ audit_quantified_alpha <- function(x) {
 #' @export
 #'
 plot.micropraxis_quantified_alpha <- function(x, ...) {
-  check_object_version(x, call = "plot")
+  check_object_version(x, call = sys.call(-1L))
   base_color <- "#444444"
 
   old_par <- graphics::par(

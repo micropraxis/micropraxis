@@ -20,13 +20,13 @@ feature_ids.default <- function(x) {
 #' @rdname feature_ids
 #' @export
 feature_ids.micropraxis_dataset <- function(x) {
-  check_object_version(x, call = "feature_ids")
+  check_object_version(x, call = sys.call(-1L))
   attr(x, "micropraxis_feature_ids", exact = TRUE)
 }
 
 #' @rdname feature_ids
 #' @export
 feature_ids.micropraxis_community_estimates <- function(x) {
-  check_object_version(x, call = "feature_ids")
+  check_object_version(x, call = sys.call(-1L))
   attr(x, "micropraxis_feature_ids", exact = TRUE)
 }

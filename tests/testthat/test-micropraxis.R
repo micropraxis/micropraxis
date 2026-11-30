@@ -742,14 +742,18 @@ describe("a dataset from another major version", {
       class = "micropraxis_version_error"
     )
 
-    expect_identical(object = error$call, expected = "sample_ids")
+    expect_identical(object = error$call[[1]], expected = quote(sample_ids))
   })
 
-  it("is refused by print", {
-    expect_error(
+  # Auto-printing reaches the method through an anonymous function, so print
+  # names a fixed print(x) call rather than the one on the stack.
+  it("is refused by print, naming print() in the error", {
+    error <- expect_error(
       print(other_major_dataset()),
       class = "micropraxis_version_error"
     )
+
+    expect_identical(object = error$call, expected = quote(print(x)))
   })
 })
 

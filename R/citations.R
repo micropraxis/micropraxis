@@ -33,10 +33,15 @@ citation_entries_for_keys <- function(keys) {
   positions <- match(keys, citation_entry_keys)
 
   if (anyNA(positions)) {
-    stop_internal(sprintf(
-      "no citation entry found for key(s): %s (R/sysdata.rda may be stale; re-run data-raw/citations.R)",
-      paste(keys[is.na(positions)], collapse = ", ")
-    ))
+    # Only print(x, layout = "steps") on a provenance object looks up
+    # citations.
+    stop_internal(
+      sprintf(
+        "no citation entry found for key(s): %s (R/sysdata.rda may be stale; re-run data-raw/citations.R)",
+        paste(keys[is.na(positions)], collapse = ", ")
+      ),
+      call = quote(print(x))
+    )
   }
 
   citation_entries[positions]

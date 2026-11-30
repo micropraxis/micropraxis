@@ -27,13 +27,13 @@ log_base.default <- function(x) {
 #' @rdname log_base
 #' @export
 log_base.micropraxis_dataset <- function(x) {
-  check_object_version(x, call = "log_base")
+  check_object_version(x, call = sys.call(-1L))
   attr(x, "micropraxis_state", exact = TRUE)$log_base
 }
 
 #' @rdname log_base
 #' @export
 log_base.micropraxis_community_estimates <- function(x) {
-  check_object_version(x, call = "log_base")
+  check_object_version(x, call = sys.call(-1L))
   attr(x, "micropraxis_log_base", exact = TRUE)
 }

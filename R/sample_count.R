@@ -26,7 +26,7 @@ sample_count.default <- function(x) {
 #' @export
 #'
 sample_count.micropraxis_dataset <- function(x) {
-  check_object_version(x, call = "sample_count")
+  check_object_version(x, call = sys.call(-1L))
   nrow(x$counts)
 }
 
@@ -34,6 +34,6 @@ sample_count.micropraxis_dataset <- function(x) {
 #' @export
 #'
 sample_count.micropraxis_community_estimates <- function(x) {
-  check_object_version(x, call = "sample_count")
+  check_object_version(x, call = sys.call(-1L))
   nrow(x$community_estimate)
 }

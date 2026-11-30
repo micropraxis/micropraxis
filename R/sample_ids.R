@@ -20,13 +20,13 @@ sample_ids.default <- function(x) {
 #' @rdname sample_ids
 #' @export
 sample_ids.micropraxis_dataset <- function(x) {
-  check_object_version(x, call = "sample_ids")
+  check_object_version(x, call = sys.call(-1L))
   attr(x, "micropraxis_sample_ids", exact = TRUE)
 }
 
 #' @rdname sample_ids
 #' @export
 sample_ids.micropraxis_community_estimates <- function(x) {
-  check_object_version(x, call = "sample_ids")
+  check_object_version(x, call = sys.call(-1L))
   attr(x, "micropraxis_sample_ids", exact = TRUE)
 }

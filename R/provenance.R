@@ -41,35 +41,35 @@ provenance.default <- function(x) {
 #' @rdname provenance
 #' @export
 provenance.micropraxis_dataset <- function(x) {
-  check_object_version(x, call = "provenance")
+  check_object_version(x, call = sys.call(-1L))
   attr(x, "micropraxis_provenance", exact = TRUE)
 }
 
 #' @rdname provenance
 #' @export
 provenance.micropraxis_community_estimates <- function(x) {
-  check_object_version(x, call = "provenance")
+  check_object_version(x, call = sys.call(-1L))
   attr(x, "micropraxis_provenance", exact = TRUE)
 }
 
 #' @rdname provenance
 #' @export
 provenance.micropraxis_alpha <- function(x) {
-  check_object_version(x, call = "provenance")
+  check_object_version(x, call = sys.call(-1L))
   attr(x, "micropraxis_provenance", exact = TRUE)
 }
 
 #' @rdname provenance
 #' @export
 provenance.micropraxis_pca <- function(x) {
-  check_object_version(x, call = "provenance")
+  check_object_version(x, call = sys.call(-1L))
   attr(x, "micropraxis_provenance", exact = TRUE)
 }
 
 #' @rdname provenance
 #' @export
 provenance.micropraxis_linda <- function(x) {
-  check_object_version(x, call = "provenance")
+  check_object_version(x, call = sys.call(-1L))
   attr(x, "micropraxis_provenance", exact = TRUE)
 }
 
@@ -77,35 +77,35 @@ provenance.micropraxis_linda <- function(x) {
 #' @rdname provenance
 #' @export
 provenance.micropraxis_dissimilarity <- function(x) {
-  check_object_version(x, call = "provenance")
+  check_object_version(x, call = sys.call(-1L))
   attr(x, "micropraxis_provenance", exact = TRUE)
 }
 
 #' @rdname provenance
 #' @export
 provenance.micropraxis_quantified_dissimilarity <- function(x) {
-  check_object_version(x, call = "provenance")
+  check_object_version(x, call = sys.call(-1L))
   attr(x, "micropraxis_provenance", exact = TRUE)
 }
 
 #' @rdname provenance
 #' @export
 provenance.micropraxis_permanova <- function(x) {
-  check_object_version(x, call = "provenance")
+  check_object_version(x, call = sys.call(-1L))
   attr(x, "micropraxis_provenance", exact = TRUE)
 }
 
 #' @rdname provenance
 #' @export
 provenance.micropraxis_permdisp <- function(x) {
-  check_object_version(x, call = "provenance")
+  check_object_version(x, call = sys.call(-1L))
   attr(x, "micropraxis_provenance", exact = TRUE)
 }
 
 #' @rdname provenance
 #' @export
 provenance.micropraxis_proportionality <- function(x) {
-  check_object_version(x, call = "provenance")
+  check_object_version(x, call = sys.call(-1L))
   attr(x, "micropraxis_provenance", exact = TRUE)
 }
 
@@ -208,7 +208,10 @@ step_call <- function(entry, first_call) {
   call[[1]] <- as.name(entry$step)
 
   if (isTRUE(first_call) && entry$step != "micropraxis") {
-    stop_internal("first call should always be micropraxis")
+    stop_internal(
+      "first call should always be micropraxis",
+      call = quote(print(x))
+    )
   }
 
   if (!first_call) {
@@ -303,14 +306,17 @@ format_provenance <- function(
 ) {
   # Not an external function, so we don't bother with real S3 dispatch here.
   if (!inherits(x, "micropraxis_provenance")) {
-    stop_internal("x must be a micropraxis_provenance object")
+    stop_internal(
+      "x must be a micropraxis_provenance object",
+      call = quote(print(x))
+    )
   }
 
   argument_style <- match_choice(
     argument_style,
     choices = c("call", "compact", "full"),
     argument_name = "argument_style",
-    call = "print"
+    call = quote(print(x))
   )
 
   calls <- Map(
@@ -340,14 +346,17 @@ format_provenance_steps <- function(
 ) {
   # Not an external function, so we don't bother with real S3 dispatch here.
   if (!inherits(x, "micropraxis_provenance")) {
-    stop_internal("x must be a micropraxis_provenance object")
+    stop_internal(
+      "x must be a micropraxis_provenance object",
+      call = quote(print(x))
+    )
   }
 
   argument_style <- match_choice(
     argument_style,
     choices = c("call", "compact", "full"),
     argument_name = "argument_style",
-    call = "print"
+    call = quote(print(x))
   )
 
   entries <- Map(
@@ -403,7 +412,7 @@ print.micropraxis_provenance <- function(
   layout = c("pipeline", "steps"),
   argument_style = c("call", "compact", "full")
 ) {
-  check_object_version(x, call = "print")
+  check_object_version(x, call = quote(print(x)))
 
   # `...` comes before the options because R partially matches the names of
   # arguments before `...` (`print(x, arg = "full")` would set
@@ -413,7 +422,7 @@ print.micropraxis_provenance <- function(
   if (...length() > 0L) {
     stop_assertion(
       "Arguments after `x` must be `layout` or `argument_style`, named in full",
-      call = "print"
+      call = quote(print(x))
     )
   }
 
@@ -421,13 +430,13 @@ print.micropraxis_provenance <- function(
     layout,
     choices = c("pipeline", "steps"),
     argument_name = "layout",
-    call = "print"
+    call = quote(print(x))
   )
   argument_style <- match_choice(
     argument_style,
     choices = c("call", "compact", "full"),
     argument_name = "argument_style",
-    call = "print"
+    call = quote(print(x))
   )
 
   text <- switch(

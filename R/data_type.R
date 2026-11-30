@@ -39,14 +39,14 @@ data_type.default <- function(x) {
 #' @rdname data_type
 #' @export
 data_type.micropraxis_community_estimates <- function(x) {
-  check_object_version(x, call = "data_type")
+  check_object_version(x, call = sys.call(-1L))
   attr(x, "micropraxis_data_type", exact = TRUE)
 }
 
 #' @rdname data_type
 #' @export
 data_type.micropraxis_dataset <- function(x) {
-  check_object_version(x, call = "data_type")
+  check_object_version(x, call = sys.call(-1L))
   attr(x, "micropraxis_state", exact = TRUE)$data_type
 }
 

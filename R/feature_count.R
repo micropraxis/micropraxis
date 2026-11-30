@@ -26,7 +26,7 @@ feature_count.default <- function(x) {
 #' @export
 #'
 feature_count.micropraxis_dataset <- function(x) {
-  check_object_version(x, call = "feature_count")
+  check_object_version(x, call = sys.call(-1L))
   ncol(x$counts)
 }
 
@@ -34,6 +34,6 @@ feature_count.micropraxis_dataset <- function(x) {
 #' @export
 #'
 feature_count.micropraxis_community_estimates <- function(x) {
-  check_object_version(x, call = "feature_count")
+  check_object_version(x, call = sys.call(-1L))
   ncol(x$community_estimate)
 }

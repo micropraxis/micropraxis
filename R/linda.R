@@ -554,7 +554,9 @@ linda.micropraxis_dataset <- function(
 #' @export
 #'
 as.data.frame.micropraxis_linda <- function(x, row.names = NULL, ...) {
-  check_object_version(x, call = "as.data.frame")
+  user_call <- sys.call(-1L)
+
+  check_object_version(x, call = user_call)
   terms <- names(x$differential_abundance)
 
   col.names <- colnames(x$differential_abundance[[1]])
@@ -573,7 +575,10 @@ as.data.frame.micropraxis_linda <- function(x, row.names = NULL, ...) {
 
   # We control the colnames of the output, so this should never trigger
   if (any(c("feature_id", "term") %in% col.names)) {
-    stop_internal("feature_id and term are already column names in the output")
+    stop_internal(
+      "feature_id and term are already column names in the output",
+      call = user_call
+    )
   }
 
   # Reorder so the feature_id and term are on the left

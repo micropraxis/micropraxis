@@ -144,7 +144,7 @@ check_internal_attribute_names <- function(attributes) {
 #' @rdname print
 #' @export
 print.micropraxis <- function(x, ...) {
-  check_object_version(x, call = "print")
+  check_object_version(x, call = quote(print(x)))
 
   fields <- unclass(x)
 

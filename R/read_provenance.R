@@ -51,11 +51,13 @@ read_provenance <- function(x) UseMethod("read_provenance")
 #' @rdname read_provenance
 #' @export
 read_provenance.default <- function(x) {
+  user_call <- sys.call(-1L)
+
   if (!inherits(x, "micropraxis")) {
     stop_dispatch(
       generic = "read_provenance",
       actual_class = class(x),
-      call = sys.call(-1L)
+      call = user_call
     )
   }
 
@@ -75,7 +77,7 @@ read_provenance.default <- function(x) {
   if (is.null(steps) && same_major) {
     stop_assertion(
       sprintf("A \"%s\" object has no provenance.", class(x)[1]),
-      call = "read_provenance"
+      call = user_call
     )
   }
 
@@ -96,7 +98,8 @@ read_provenance.default <- function(x) {
     if (same_major) {
       stop_internal(
         "Provenance doesn't fit the layout of the running major version.",
-        context = list(object_version = object_version)
+        context = list(object_version = object_version),
+        call = user_call
       )
     }
 
@@ -108,7 +111,7 @@ read_provenance.default <- function(x) {
       ),
       object_version = object_version,
       current_version = current_version,
-      call = "read_provenance"
+      call = user_call
     )
   }
 
@@ -119,7 +122,7 @@ read_provenance.default <- function(x) {
         object_version = object_version,
         current_version = current_version
       ),
-      call = "read_provenance"
+      call = user_call
     )
   }
 
