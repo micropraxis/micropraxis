@@ -272,7 +272,6 @@ test_that("clr works", {
     })
 
     test_that("it works with proportions", {})
-    test_that("it works with counts", {})
     test_that("it throws if data is already CLR transformed", {})
     test_that("clr sets data_type to 'clr'", {})
     test_that("clr records provenance step with arguments", {})

@@ -76,7 +76,7 @@ clr.micropraxis_community_estimates <- function(x, base) {
   assert_data_type(
     x,
     # TODO: could use an assertion to make sure these are actually valid data_types
-    allowed = c("counts", "proportions"),
+    allowed = "proportions",
     call = "clr"
   )
   assert_zeros_absent(x, call = "clr")

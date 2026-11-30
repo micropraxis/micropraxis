@@ -181,10 +181,12 @@ describe("state log base invariant", {
     )
   })
 
-  it("rejects proportions data type with a non-null log base", {
-    state <- default_state_object_with(data_type = "proportions", log_base = 2)
+  # Only community estimates hold proportions; no dataset step produces them.
+  it("rejects the proportions data type", {
+    state <- default_state_object_with(data_type = "proportions")
     expect_error(
       validate_state(state),
+      regexp = "data_type must be one of",
       class = "micropraxis_assertion_error"
     )
     expect_error(

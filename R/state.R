@@ -35,14 +35,14 @@ check_state_fields <- function(x, stop_fn) {
     errors <- append(errors, "state must be an object with class 'state'")
   }
 
-  allowed_data_types <- c("counts", "proportions", "clr")
+  allowed_data_types <- c("counts", "clr")
   data_type_good <- is.character(x$data_type) &&
     length(x$data_type) == 1 &&
     x$data_type %in% allowed_data_types
   if (!data_type_good) {
     errors <- append(
       errors,
-      "data_type must be one of 'counts', 'proportions', 'clr'"
+      "data_type must be one of 'counts', 'clr'"
     )
   }
 
