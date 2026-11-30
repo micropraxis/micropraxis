@@ -190,6 +190,10 @@ describe("linda", {
     row.names = paste0("S", 1:10)
   )
 
+  # Seeded so every run fits the same data. Unseeded, an occasional draw gave
+  # some feature a singular random-effects fit, which nlme::lme() reports as an
+  # error, so the random-effects tests failed intermittently.
+  set.seed(1)
   test_linda__counts <- matrix(
     rnbinom(n = 10 * 50, mu = 10, size = 10),
     nrow = 10,
