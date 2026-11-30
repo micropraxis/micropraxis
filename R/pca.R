@@ -159,11 +159,11 @@ pca.micropraxis_dataset <- function(x) {
 
 # Proportions are NaN only when the data had zero total variance (every sample
 # identical). That is a property of the user's data, not a package bug, so
-# report it as an assertion error before audit_pca() would report it as an
-# internal one.
+# report it as a data error before audit_pca() would report it as an internal
+# one.
 assert_variance_present <- function(proportion_explained) {
   if (anyNA(proportion_explained)) {
-    stop_assertion(
+    stop_data(
       paste0(
         "cannot compute the proportion of variance explained because the ",
         "data have zero total variance (all samples are identical)"

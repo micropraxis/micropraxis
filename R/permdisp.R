@@ -303,9 +303,18 @@ do_cmdscale <- function(distances, max_dimensions) {
   }
 
   # Sorted decreasing, so the axes to keep come first.
+  #
+  # No positive eigenvalue means the distances between samples are all zero,
+  # up to rounding error, so there is no ordination to measure dispersion in.
   axis_count <- sum(eigen_values > tolerance)
   if (axis_count == 0) {
-    stop_assertion("no eigenvalues were positive", call = "permdisp")
+    stop_data(
+      paste(
+        "the ordination has no axes because the samples do not differ",
+        "(no eigenvalues were positive), so there is no dispersion to test"
+      ),
+      call = "permdisp"
+    )
   }
 
   result$points <- result$points[, seq_len(axis_count), drop = FALSE]

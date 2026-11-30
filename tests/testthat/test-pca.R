@@ -95,7 +95,7 @@ describe("PCA proportion of variance explained", {
   })
 
   describe("when the data have zero total variance", {
-    it("reports an assertion error when every sample is identical", {
+    it("reports a data error when every sample is identical", {
       counts <- matrix(
         c(5, 10, 20),
         nrow = 3,
@@ -108,7 +108,7 @@ describe("PCA proportion of variance explained", {
       expect_error(
         pca(x),
         regexp = "zero total variance",
-        class = "micropraxis_assertion_error"
+        class = "micropraxis_data_error"
       )
     })
   })

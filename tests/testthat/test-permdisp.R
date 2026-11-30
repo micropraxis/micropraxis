@@ -432,6 +432,34 @@ describe("permdisp", {
     })
   })
 
+  describe("when every sample is identical", {
+    it("reports a data error, since the ordination has no axes", {
+      counts <- matrix(
+        c(5, 10, 20),
+        nrow = 6,
+        ncol = 3,
+        byrow = TRUE,
+        dimnames = list(paste0("s", 1:6), c("f1", "f2", "f3"))
+      )
+      sample_data <- data.frame(
+        group = rep(c("a", "b"), each = 3),
+        row.names = rownames(counts)
+      )
+      x <- micropraxis(counts, sample_data = sample_data) |> clr(base = 2)
+
+      expect_error(
+        permdisp(
+          x,
+          grouping_variable = "group",
+          permutation_count = 9,
+          ordination_maximum_dimensions = 2
+        ),
+        regexp = "samples do not differ",
+        class = "micropraxis_data_error"
+      )
+    })
+  })
+
   # An unused level, as select_samples() can leave, used to be reported as a
   # level with too few samples.
   describe("when the grouping variable is a factor with an unused level", {
