@@ -31,17 +31,19 @@ permdisp(
 \item{x}{An object}
 
 \item{grouping_variable}{The name of the sample data column whose levels
-define the groups. It needs at least two levels, each with at least three
-samples.}
+define the groups. It must have no \code{NA} values (remove or impute them
+first), and needs at least two levels, each with at least three samples.}
 
-\item{permutation_count}{The number of permutations to use}
+\item{permutation_count}{The number of permutations to use, a whole number
+of at least 1.}
 
 \item{ordination_maximum_dimensions}{The maximum number of principal
-coordinate axes to keep in the ordination. Values above the number of
-samples minus one are reduced to that. Axes the data do not span, whose
-eigenvalues are zero, are dropped, so the ordination can have fewer axes
-than this. For CLR data, that happens when it exceeds the number of
-features minus one. Dropping them does not change the result.}
+coordinate axes to keep in the ordination, a whole number of at least 1.
+Values above the number of samples minus one are reduced to that. Axes the
+data do not span, whose eigenvalues are zero, are dropped, so the
+ordination can have fewer axes than this. For CLR data, that happens when
+it exceeds the number of features minus one. Dropping them does not change
+the result.}
 }
 \value{
 A \code{micropraxis_permdisp} object (see \link{micropraxis_classes}), a list

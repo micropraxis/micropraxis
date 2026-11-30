@@ -83,4 +83,102 @@ describe("permanova", {
 
     expect_equal(object = by_sample$f_value, expected = by_body_site$f_value)
   })
+
+  describe("argument validation", {
+    # Builds a CLR dataset whose sample data has a `group` column with the given
+    # values, so each case can control the grouping exactly.
+    with_group <- function(group) {
+      sample_data <- example_dataset$sample_data
+      sample_data$group <- group
+      micropraxis(
+        counts = example_dataset$counts,
+        sample_data = sample_data
+      ) |>
+        replace_zeros_pseudocount(0.5) |>
+        clr(base = exp(1))
+    }
+
+    sample_count <- nrow(example_dataset$counts)
+
+    it("fails when the grouping variable is not a sample data column", {
+      x <- with_group(example_dataset$sample_data$body_site)
+
+      expect_error(
+        permanova(x, grouping_variable = "nope", permutation_count = 3),
+        regexp = "not a column of the sample data: nope",
+        class = "micropraxis_assertion_error"
+      )
+    })
+
+    it("fails when the grouping variable is not a single name", {
+      x <- with_group(example_dataset$sample_data$body_site)
+
+      expect_error(
+        permanova(
+          x,
+          grouping_variable = c("group", "body_site"),
+          permutation_count = 3
+        ),
+        regexp = "single sample data column name",
+        class = "micropraxis_assertion_error"
+      )
+    })
+
+    # Samples with NA used to count toward the total sum of squares but no
+    # group's, inflating the F statistic without warning.
+    it("fails when the grouping variable has NA values", {
+      group <- example_dataset$sample_data$body_site
+      group[[1]] <- NA
+      x <- with_group(group)
+
+      expect_error(
+        permanova(x, grouping_variable = "group", permutation_count = 3),
+        regexp = "has NA values: group",
+        class = "micropraxis_assertion_error"
+      )
+    })
+
+    it("fails when the grouping variable has only one level", {
+      x <- with_group(rep("a", sample_count))
+
+      expect_error(
+        permanova(x, grouping_variable = "group", permutation_count = 3),
+        regexp = "at least 2 levels",
+        class = "micropraxis_assertion_error"
+      )
+    })
+
+    it("fails when every level has only one sample", {
+      x <- with_group(paste0("level_", seq_len(sample_count)))
+
+      expect_error(
+        permanova(x, grouping_variable = "group", permutation_count = 3),
+        regexp = "more than one sample",
+        class = "micropraxis_assertion_error"
+      )
+    })
+
+    # scikit-bio accepts this too: the single-sample level adds nothing to the
+    # within-group sum of squares but the test is still defined.
+    it("gives a finite F when only some levels have a single sample", {
+      group <- example_dataset$sample_data$body_site
+      group[[1]] <- "singleton"
+      x <- with_group(group)
+
+      result <- permanova(x, grouping_variable = "group", permutation_count = 3)
+
+      expect_true(is.finite(result$f_value))
+    })
+
+    # Zero permutations used to give a p-value of 1.
+    it("fails when permutation_count is 0", {
+      x <- with_group(example_dataset$sample_data$body_site)
+
+      expect_error(
+        permanova(x, grouping_variable = "group", permutation_count = 0),
+        regexp = "permutation_count must be a whole number of at least 1",
+        class = "micropraxis_assertion_error"
+      )
+    })
+  })
 })

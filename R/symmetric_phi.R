@@ -165,21 +165,11 @@ validate_phis_inputs <- function(
   target_false_discovery_rate,
   call
 ) {
-  # Should clean up this check a bit.... could be a number >= 0 type check.
-  if (
-    !is.numeric(permutation_count) ||
-      is.complex(permutation_count) ||
-      length(permutation_count) != 1 ||
-      is.na(permutation_count) ||
-      !is.finite(permutation_count) ||
-      permutation_count < 1 ||
-      permutation_count != floor(permutation_count)
-  ) {
-    stop_assertion(
-      "permutation_count must be a whole number of at least 1",
-      call = call
-    )
-  }
+  assert_whole_number_at_least_one(
+    permutation_count,
+    argument = "permutation_count",
+    call = call
+  )
 
   # A target of 0 is excluded because every estimated false discovery rate is
   # at least 0, so the first cutoff would always reach it and the chosen cutoff

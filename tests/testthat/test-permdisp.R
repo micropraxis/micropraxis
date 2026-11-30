@@ -389,6 +389,95 @@ describe("permdisp", {
         )))
       })
     })
+
+    it("fails when the grouping variable is not a sample data column", {
+      x <- example_dataset |>
+        replace_zeros_pseudocount(0.5) |>
+        clr(base = exp(1))
+
+      expect_error(
+        permdisp(
+          x,
+          grouping_variable = "nope",
+          permutation_count = 10,
+          ordination_maximum_dimensions = 10
+        ),
+        regexp = "not a column of the sample data: nope",
+        class = "micropraxis_assertion_error"
+      )
+    })
+
+    # unique() used to count NA as a level while table() and split() dropped
+    # it, so the NA samples silently fell out of the test.
+    it("fails when the grouping variable has NA values", {
+      sample_data <- example_dataset$sample_data
+      sample_data$body_site[[1]] <- NA
+      x <- micropraxis(
+        counts = example_dataset$counts,
+        sample_data = sample_data
+      ) |>
+        replace_zeros_pseudocount(0.5) |>
+        clr(base = exp(1))
+
+      expect_error(
+        permdisp(
+          x,
+          grouping_variable = "body_site",
+          permutation_count = 10,
+          ordination_maximum_dimensions = 10
+        ),
+        regexp = "has NA values: body_site",
+        class = "micropraxis_assertion_error"
+      )
+    })
+  })
+
+  describe("count argument requirements", {
+    x <- example_dataset |>
+      replace_zeros_pseudocount(0.5) |>
+      clr(base = exp(1))
+
+    # Zero permutations used to give a p-value of 1.
+    it("fails when permutation_count is 0", {
+      expect_error(
+        permdisp(
+          x,
+          grouping_variable = "body_site",
+          permutation_count = 0,
+          ordination_maximum_dimensions = 10
+        ),
+        regexp = "permutation_count must be a whole number of at least 1",
+        class = "micropraxis_assertion_error"
+      )
+    })
+
+    # This used to reach an internal error, reported as a package bug.
+    it("fails when ordination_maximum_dimensions is 0", {
+      expect_error(
+        permdisp(
+          x,
+          grouping_variable = "body_site",
+          permutation_count = 10,
+          ordination_maximum_dimensions = 0
+        ),
+        regexp = "ordination_maximum_dimensions must be a whole number",
+        class = "micropraxis_assertion_error"
+      )
+    })
+
+    # min() against the sample count used to pass NA straight through.
+    it("fails when ordination_maximum_dimensions is NA", {
+      expect_error(
+        permdisp(
+          x,
+          grouping_variable = "body_site",
+          permutation_count = 10,
+          ordination_maximum_dimensions = NA_real_
+        ),
+        regexp = "ordination_maximum_dimensions must be a whole number",
+        class = "micropraxis_assertion_error"
+      )
+    })
   })
 
   describe("with divnet community estimates", {

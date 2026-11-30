@@ -15,9 +15,13 @@ permanova(x, grouping_variable, permutation_count)
 \arguments{
 \item{x}{An object}
 
-\item{grouping_variable}{The name of the grouping variable to use}
+\item{grouping_variable}{The name of the sample data column whose levels
+define the groups. It must have no \code{NA} values (remove or impute them
+first), at least two levels, and at least one level with more than one
+sample.}
 
-\item{permutation_count}{The number of permutations to use}
+\item{permutation_count}{The number of permutations to use, a whole number
+of at least 1.}
 }
 \value{
 A \code{micropraxis_permanova} object (see \link{micropraxis_classes}), a list

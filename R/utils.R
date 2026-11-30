@@ -51,6 +51,72 @@ columns_with_na_values <- function(df) {
   names(has_na)[has_na]
 }
 
+
+# Used for counts the caller chooses, such as permutation_count, where 0 would
+# run no permutations and silently give a p-value of 1.
+assert_whole_number_at_least_one <- function(value, argument, call) {
+  # Should clean up this check a bit.... could be a number >= 0 type check.
+  if (
+    !is.numeric(value) ||
+      is.complex(value) ||
+      length(value) != 1 ||
+      is.na(value) ||
+      !is.finite(value) ||
+      value < 1 ||
+      value != floor(value)
+  ) {
+    stop_assertion(
+      paste(argument, "must be a whole number of at least 1"),
+      call = call
+    )
+  }
+
+  invisible(value)
+}
+
+
+# Checks that grouping_variable names a sample data column usable for grouping.
+#
+# NA values are rejected rather than dropped: split() leaves samples with NA out
+# of every group while they still count toward the total, which silently
+# distorts the test statistic. Dropping them here instead would change which
+# samples the test uses without the user asking for it.
+assert_grouping_variable <- function(sample_data, grouping_variable, call) {
+  if (
+    !is.character(grouping_variable) ||
+      length(grouping_variable) != 1 ||
+      is.na(grouping_variable)
+  ) {
+    stop_assertion(
+      "`grouping_variable` must be a single sample data column name",
+      call = call
+    )
+  }
+
+  if (grouping_variable %not_in% colnames(sample_data)) {
+    stop_assertion(
+      paste0(
+        "`grouping_variable` is not a column of the sample data: ",
+        grouping_variable
+      ),
+      call = call
+    )
+  }
+
+  if (anyNA(sample_data[, grouping_variable])) {
+    stop_assertion(
+      paste0(
+        "The grouping variable has NA values: ",
+        grouping_variable,
+        ". Remove or impute these values first."
+      ),
+      call = call
+    )
+  }
+
+  invisible(grouping_variable)
+}
+
 #' Check if values in the vector are all zero-ish
 #'
 #' By zero-ish, I mean anything that can be converted to zero with `as.numeric`,

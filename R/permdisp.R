@@ -31,17 +31,19 @@ new_permdisp <- function(
 #' @param x An object
 #'
 #' @param grouping_variable The name of the sample data column whose levels
-#'   define the groups. It needs at least two levels, each with at least three
-#'   samples.
+#'   define the groups. It must have no `NA` values (remove or impute them
+#'   first), and needs at least two levels, each with at least three samples.
 #'
-#' @param permutation_count The number of permutations to use
+#' @param permutation_count The number of permutations to use, a whole number
+#'   of at least 1.
 #'
 #' @param ordination_maximum_dimensions The maximum number of principal
-#'   coordinate axes to keep in the ordination. Values above the number of
-#'   samples minus one are reduced to that. Axes the data do not span, whose
-#'   eigenvalues are zero, are dropped, so the ordination can have fewer axes
-#'   than this. For CLR data, that happens when it exceeds the number of
-#'   features minus one. Dropping them does not change the result.
+#'   coordinate axes to keep in the ordination, a whole number of at least 1.
+#'   Values above the number of samples minus one are reduced to that. Axes the
+#'   data do not span, whose eigenvalues are zero, are dropped, so the
+#'   ordination can have fewer axes than this. For CLR data, that happens when
+#'   it exceeds the number of features minus one. Dropping them does not change
+#'   the result.
 #'
 #' @return A `micropraxis_permdisp` object (see [micropraxis_classes]), a list
 #'   with these fields:
@@ -124,6 +126,29 @@ permdisp.micropraxis_dataset <- function(
   validate_dataset(x)
 
   assert_data_type(x, allowed = "clr", call = "permdisp")
+
+  # Rejecting NA here also keeps the level checks below consistent: unique()
+  # counts NA as a level, while table() and split() drop it.
+  assert_grouping_variable(
+    x$sample_data,
+    grouping_variable = grouping_variable,
+    call = "permdisp"
+  )
+
+  assert_whole_number_at_least_one(
+    permutation_count,
+    argument = "permutation_count",
+    call = "permdisp"
+  )
+
+  # Checked before the reduction to the sample count below, since min() would
+  # pass NA through, and a value below 1 would reach the internal error in
+  # do_cmdscale(), which reports a package bug rather than a bad argument.
+  assert_whole_number_at_least_one(
+    ordination_maximum_dimensions,
+    argument = "ordination_maximum_dimensions",
+    call = "permdisp"
+  )
 
   sample_count <- nrow(x$counts)
 

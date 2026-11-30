@@ -24,9 +24,13 @@ new_permanova <- function(
 #'
 #' @param x An object
 #'
-#' @param grouping_variable The name of the grouping variable to use
+#' @param grouping_variable The name of the sample data column whose levels
+#'   define the groups. It must have no `NA` values (remove or impute them
+#'   first), at least two levels, and at least one level with more than one
+#'   sample.
 #'
-#' @param permutation_count The number of permutations to use
+#' @param permutation_count The number of permutations to use, a whole number
+#'   of at least 1.
 #'
 #' @return A `micropraxis_permanova` object (see [micropraxis_classes]), a list
 #'   with these fields:
@@ -85,10 +89,43 @@ permanova.micropraxis_dataset <- function(
 
   assert_data_type(x, allowed = "clr", call = "permanova")
 
+  assert_grouping_variable(
+    x$sample_data,
+    grouping_variable = grouping_variable,
+    call = "permanova"
+  )
+
+  assert_whole_number_at_least_one(
+    permutation_count,
+    argument = "permutation_count",
+    call = "permanova"
+  )
+
+  # These are the two cases scikit-bio rejects. Otherwise the pseudo-F has a
+  # zero denominator degrees of freedom (every group a single sample) or a zero
+  # numerator degrees of freedom (one group), giving NaN or Inf. Groups with a
+  # single sample are fine otherwise: they add nothing to the within-group sum
+  # of squares.
+  group_count <- length(unique(x$sample_data[, grouping_variable]))
+  if (group_count < 2) {
+    stop_assertion(
+      "permanova needs at least 2 levels in the grouping variable",
+      call = "permanova"
+    )
+  }
+  if (group_count == nrow(x$counts)) {
+    stop_assertion(
+      paste(
+        "permanova needs at least one level of the grouping variable with",
+        "more than one sample"
+      ),
+      call = "permanova"
+    )
+  }
+
   # Make a tiny metadata table that we will use for the permanova. It holds only
   # the grouping variable, keyed by the sample ID row names, so no column of our
   # own can share a name with it and be grouped on instead.
-  # TODO: assert that the grouping variable is present
   metadata <- x$sample_data[, grouping_variable, drop = FALSE]
 
   sample_distances <- stats::dist(x$counts, method = "euclidean")
