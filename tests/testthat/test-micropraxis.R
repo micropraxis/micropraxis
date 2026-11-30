@@ -597,8 +597,8 @@ describe("unassigned taxonomy entries", {
   describe("when entries are only a rank prefix", {
     it("keeps them as names and warns, naming them", {
       taxonomy <- data.frame(
-        Phylum = c("p__Firmicutes", "p__Firmicutes", "p__"),
-        Genus = c("g__Blautia", "g__", "g__"),
+        Phylum = c("p__Bacillota", "p__Bacillota", "p__"),
+        Genus = c("g__Lactobacillus", "g__", "g__"),
         row.names = c("asv_1", "asv_2", "asv_3")
       )
 
@@ -616,7 +616,7 @@ describe("unassigned taxonomy entries", {
 
     it("replaces them with NA without a warning when they are listed", {
       taxonomy <- data.frame(
-        Genus = c("g__Blautia", "g__", "g__Bacteroides"),
+        Genus = c("g__Lactobacillus", "g__", "g__Bacteroides"),
         row.names = c("asv_1", "asv_2", "asv_3")
       )
 
@@ -629,7 +629,7 @@ describe("unassigned taxonomy entries", {
       )
       expect_identical(
         object = x$taxonomy[, "Genus"],
-        expected = c(asv_1 = "g__Blautia", asv_2 = NA, asv_3 = "g__Bacteroides")
+        expected = c(asv_1 = "g__Lactobacillus", asv_2 = NA, asv_3 = "g__Bacteroides")
       )
     })
   })

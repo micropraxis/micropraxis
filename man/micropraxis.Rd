@@ -46,7 +46,7 @@ warning is given when entries like these are present but not listed,
 since otherwise \code{"g__"} would be kept as the name of a genus.
 }
 Only exact matches are replaced. Labels that carry information about the
-parent, such as \code{"unclassified_Firmicutes"} or \code{"uncultured bacterium"}, are
+parent, such as \code{"unclassified_Bacillota"} or \code{"uncultured bacterium"}, are
 kept as names unless you list them. They need not be listed for
 \code{\link[=group_features_by_taxonomy]{group_features_by_taxonomy()}} to keep features with different parents
 apart, since it groups by the full path from the top level.}

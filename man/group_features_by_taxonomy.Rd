@@ -39,7 +39,7 @@ therefore not contain \verb{;}; an error is raised if they do. Levels below
 like any other value along the path, so \code{NA} under different parents gives
 different groups, and features are never dropped for being unassigned. In
 the feature IDs \code{NA} is written as \code{NA} (for example
-\code{"Bacteria;Firmicutes;NA"}); the grouped taxonomy keeps it as \code{NA}. An error
+\code{"Bacteria;Bacillota;NA"}); the grouped taxonomy keeps it as \code{NA}. An error
 is raised if the levels being grouped contain both \code{NA} and the text \code{"NA"},
 since the two would be merged.
 }

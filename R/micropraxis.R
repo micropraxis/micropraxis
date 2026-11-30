@@ -418,7 +418,7 @@ describe_empty_ids <- function(kind, ids, argument, shown = 10) {
 #'       since otherwise `"g__"` would be kept as the name of a genus.
 #'   }
 #' Only exact matches are replaced. Labels that carry information about the
-#' parent, such as `"unclassified_Firmicutes"` or `"uncultured bacterium"`, are
+#' parent, such as `"unclassified_Bacillota"` or `"uncultured bacterium"`, are
 #' kept as names unless you list them. They need not be listed for
 #' [group_features_by_taxonomy()] to keep features with different parents
 #' apart, since it groups by the full path from the top level.

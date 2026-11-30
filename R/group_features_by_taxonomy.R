@@ -22,7 +22,7 @@
 #' like any other value along the path, so `NA` under different parents gives
 #' different groups, and features are never dropped for being unassigned. In
 #' the feature IDs `NA` is written as `NA` (for example
-#' `"Bacteria;Firmicutes;NA"`); the grouped taxonomy keeps it as `NA`. An error
+#' `"Bacteria;Bacillota;NA"`); the grouped taxonomy keeps it as `NA`. An error
 #' is raised if the levels being grouped contain both `NA` and the text `"NA"`,
 #' since the two would be merged.
 #'

@@ -485,8 +485,8 @@ describe("unassigned (NA) taxonomy entries", {
     x <- micropraxis(
       counts = four_feature_counts(),
       taxonomy = data.frame(
-        Phylum = c("Firmicutes", "Firmicutes", "Proteobacteria", "Firmicutes"),
-        Genus = c(NA, NA, NA, "Blautia"),
+        Phylum = c("Bacillota", "Bacillota", "Pseudomonadota", "Bacillota"),
+        Genus = c(NA, NA, NA, "Lactobacillus"),
         row.names = paste0("f", 1:4)
       )
     )
@@ -501,7 +501,7 @@ describe("unassigned (NA) taxonomy entries", {
           nrow = 2,
           dimnames = list(
             c("s1", "s2"),
-            c("Firmicutes;NA", "Proteobacteria;NA", "Firmicutes;Blautia")
+            c("Bacillota;NA", "Pseudomonadota;NA", "Bacillota;Lactobacillus")
           )
         )
       )
@@ -511,10 +511,10 @@ describe("unassigned (NA) taxonomy entries", {
       expect_identical(
         object = actual$taxonomy,
         expected = matrix(
-          c("Firmicutes", "Proteobacteria", "Firmicutes", NA, NA, "Blautia"),
+          c("Bacillota", "Pseudomonadota", "Bacillota", NA, NA, "Lactobacillus"),
           ncol = 2,
           dimnames = list(
-            c("Firmicutes;NA", "Proteobacteria;NA", "Firmicutes;Blautia"),
+            c("Bacillota;NA", "Pseudomonadota;NA", "Bacillota;Lactobacillus"),
             c("Phylum", "Genus")
           )
         )
@@ -528,7 +528,7 @@ describe("unassigned (NA) taxonomy entries", {
         counts = four_feature_counts(),
         taxonomy = data.frame(
           Domain = rep("Bacteria", 4),
-          Phylum = c(NA, NA, NA, "Firmicutes"),
+          Phylum = c(NA, NA, NA, "Bacillota"),
           Class = c("Class_1", "Class_2", "Class_1", "Class_1"),
           row.names = paste0("f", 1:4)
         )
@@ -546,7 +546,7 @@ describe("unassigned (NA) taxonomy entries", {
             c(
               "Bacteria;NA;Class_1",
               "Bacteria;NA;Class_2",
-              "Bacteria;Firmicutes;Class_1"
+              "Bacteria;Bacillota;Class_1"
             )
           )
         )
@@ -559,7 +559,7 @@ describe("unassigned (NA) taxonomy entries", {
     x <- micropraxis(
       counts = four_feature_counts(),
       taxonomy = data.frame(
-        Phylum = c("Firmicutes", "Firmicutes", "Firmicutes", "Proteobacteria"),
+        Phylum = c("Bacillota", "Bacillota", "Bacillota", "Pseudomonadota"),
         Genus = c(NA, "NA", NA, "Escherichia"),
         row.names = paste0("f", 1:4)
       ),
