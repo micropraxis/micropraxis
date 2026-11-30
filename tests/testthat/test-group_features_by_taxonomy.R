@@ -393,6 +393,14 @@ test_that("group features by taxonomy works", {
         class = "micropraxis_assertion_error"
       )
     })
+
+    test_that("level has more than one value", {
+      expect_error(
+        group_features_by_taxonomy(mpd, level = c("Phylum", "Genus")),
+        regexp = "single taxonomy level name",
+        class = "micropraxis_assertion_error"
+      )
+    })
   })
 
   test_that("state guards", {

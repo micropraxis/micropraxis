@@ -15,7 +15,8 @@ group_features_by_taxonomy(x, level)
 \arguments{
 \item{x}{A \code{micropraxis} object.}
 
-\item{level}{The taxonomy level to group by.}
+\item{level}{The taxonomy level to group by, a single column name of the
+taxonomy.}
 }
 \value{
 A \code{micropraxis} object with features grouped by taxonomy.

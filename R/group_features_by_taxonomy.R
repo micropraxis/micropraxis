@@ -4,7 +4,8 @@
 #' Group features by taxonomy
 #'
 #' @param x A `micropraxis` object.
-#' @param level The taxonomy level to group by.
+#' @param level The taxonomy level to group by, a single column name of the
+#'   taxonomy.
 #'
 #' @details
 #' Features are grouped by their full taxonomy path from the first level down
@@ -57,16 +58,20 @@ group_features_by_taxonomy.micropraxis_dataset <- function(x, level) {
 
   taxonomy_level_names <- colnames(x$taxonomy)
 
-  if (is.null(level)) {
-    stop_assertion("`level` must not be NULL")
-  }
-
-  if (is.na(level)) {
-    stop_assertion("`level` must not be NA")
+  # Checked as a whole before the lookup: a vector would fail inside `if` with
+  # a base R error, and a number would only be reported as a missing level.
+  if (!is.character(level) || length(level) != 1 || is.na(level)) {
+    stop_assertion(
+      "`level` must be a single taxonomy level name",
+      call = "group_features_by_taxonomy"
+    )
   }
 
   if (level %not_in% taxonomy_level_names) {
-    stop_assertion("`level` must be present in the taxonomy")
+    stop_assertion(
+      "`level` must be present in the taxonomy",
+      call = "group_features_by_taxonomy"
+    )
   }
 
   # NOTE: we're pretty much trusting that the user has provided a sensible
