@@ -19,8 +19,9 @@ shannon(x, base)
 \item{x}{A dataset with \code{data_type} \code{"counts"}, or DivNet community
 estimates with \code{data_type} \code{"proportions"}.}
 
-\item{base}{The base of the logarithm. Common options are \code{2} for bits,
-\code{10} for decimal digits, or \code{exp(1)} for nats.}
+\item{base}{The base of the logarithm, a single finite positive number
+other than 1. Common options are \code{2} for bits, \code{10} for decimal digits, or
+\code{exp(1)} for nats.}
 }
 \value{
 A \code{micropraxis_alpha} object, or a \code{micropraxis_quantified_alpha}

@@ -54,7 +54,7 @@ clr.micropraxis_dataset <- function(x, base) {
   assert_zeros_absent(x, call = "clr")
 
   clr_check_x(x)
-  validate_clr_base(base)
+  validate_log_base(base, call = "clr")
 
   x$counts <- do_clr(x$counts, base)
 
@@ -82,7 +82,7 @@ clr.micropraxis_community_estimates <- function(x, base) {
   assert_zeros_absent(x, call = "clr")
 
   clr_check_x(x)
-  validate_clr_base(base)
+  validate_log_base(base, call = "clr")
 
   x$community_estimate <- do_clr(x$community_estimate, base = base)
 
@@ -110,12 +110,13 @@ clr_check_x <- function(x) {
   }
 }
 
-# Check the requested logarithm base before transforming any matrices.
-validate_clr_base <- function(base) {
+# Check the requested logarithm base before transforming any matrices. Shared
+# by clr() and shannon(), which both take a `base` argument.
+validate_log_base <- function(base, call) {
   if (is_invalid_log_base(base)) {
     stop_assertion(
       "`base` must be a finite positive number other than 1.",
-      call = "clr"
+      call = call
     )
   }
 }

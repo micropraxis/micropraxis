@@ -57,6 +57,52 @@ describe("handling good and bad state", {
   })
 })
 
+# Argument validation --------------------------------------------------------
+
+describe("validating base", {
+  describe("when run on micropraxis objects", {
+    it("rejects a base of 1, for which the logarithm is undefined", {
+      x <- micropraxis(counts = test_counts())
+
+      expect_error(
+        object = shannon(x, base = 1),
+        regexp = "finite positive number other than 1",
+        class = "micropraxis_assertion_error"
+      )
+    })
+
+    it("rejects a base that is not a single number", {
+      x <- micropraxis(counts = test_counts())
+
+      expect_error(
+        object = shannon(x, base = c(2, 10)),
+        regexp = "finite positive number other than 1",
+        class = "micropraxis_assertion_error"
+      )
+    })
+
+    it("rejects a logical base rather than taking TRUE as 1", {
+      x <- micropraxis(counts = test_counts())
+
+      expect_error(
+        object = shannon(x, base = TRUE),
+        regexp = "finite positive number other than 1",
+        class = "micropraxis_assertion_error"
+      )
+    })
+  })
+
+  describe("when run on community estimates", {
+    it("rejects a base of 1, for which the logarithm is undefined", {
+      expect_error(
+        object = shannon(make_ce(), base = 1),
+        regexp = "finite positive number other than 1",
+        class = "micropraxis_assertion_error"
+      )
+    })
+  })
+})
+
 # Output structure -----------------------------------------------------------
 
 describe("output structure", {

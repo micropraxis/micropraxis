@@ -14,8 +14,9 @@
 #'
 #' @param x A dataset with `data_type` `"counts"`, or DivNet community
 #'   estimates with `data_type` `"proportions"`.
-#' @param base The base of the logarithm. Common options are `2` for bits,
-#'   `10` for decimal digits, or `exp(1)` for nats.
+#' @param base The base of the logarithm, a single finite positive number
+#'   other than 1. Common options are `2` for bits, `10` for decimal digits, or
+#'   `exp(1)` for nats.
 #'
 #' @return A `micropraxis_alpha` object, or a `micropraxis_quantified_alpha`
 #'   object when `x` holds DivNet community estimates (see
@@ -56,6 +57,7 @@ shannon.micropraxis_dataset <- function(x, base) {
     allowed = "counts",
     call = "shannon"
   )
+  validate_log_base(base, call = "shannon")
 
   main_shannon_values <- do_shannon(x$counts, base)
 
@@ -67,6 +69,7 @@ shannon.micropraxis_dataset <- function(x, base) {
 shannon.micropraxis_divnet_community_estimates <- function(x, base) {
   validate_community_estimates(x)
   assert_data_type(x, allowed = "proportions", call = "shannon")
+  validate_log_base(base, call = "shannon")
 
   replicate_shannon_values <- replicate_shannon_values(x, base)
 
