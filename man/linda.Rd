@@ -44,13 +44,6 @@ feature, with the feature IDs as row names, and the numeric columns
 \code{base_mean}, \code{log_fold_change}, \code{log_fold_change_standard_error},
 \code{statistic}, \code{p_value}, \code{adjusted_p_value}, and \code{degrees_of_freedom}.
 Fold changes and their standard errors are in log2 units.}
-\item{\code{fit_diagnostics}}{A list describing the model fits, with
-\code{model_type} (\code{"linear fixed-effects model"} or \code{"linear mixed-effects model"}) and \code{feature_count} (the number of features
-fit). For mixed-effects models it also has \code{singular_count} and
-\code{convergence_count} (the number of features whose fit warned of a
-singular fit or of a convergence problem) and \code{warning_messages} (a
-character vector of the distinct warnings from all fits, or \code{NULL}
-when there were none).}
 }
 The provenance is available with \code{\link[=provenance]{provenance()}}.
 }

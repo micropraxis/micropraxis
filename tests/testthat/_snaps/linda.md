@@ -21,14 +21,6 @@
       feature_4 0.210939         0.843758                 25
       
       
-      $fit_diagnostics
-      $fit_diagnostics$model_type
-      [1] "linear fixed-effects model"
-      
-      $fit_diagnostics$feature_count
-      [1] 4
-      
-      
       attr(,"micropraxis_major_version")
       [1] 1
       attr(,"micropraxis_provenance")
@@ -69,14 +61,6 @@
       feature_2 0.9045280        0.9045280                 24
       feature_3 0.8600260        0.9045280                 24
       feature_4 0.0118772        0.0475087                 24
-      
-      
-      $fit_diagnostics
-      $fit_diagnostics$model_type
-      [1] "linear fixed-effects model"
-      
-      $fit_diagnostics$feature_count
-      [1] 4
       
       
       attr(,"micropraxis_major_version")
@@ -133,14 +117,6 @@
       feature_4 0.0119749        0.0478997                 23
       
       
-      $fit_diagnostics
-      $fit_diagnostics$model_type
-      [1] "linear fixed-effects model"
-      
-      $fit_diagnostics$feature_count
-      [1] 4
-      
-      
       attr(,"micropraxis_major_version")
       [1] 1
       attr(,"micropraxis_provenance")
@@ -193,23 +169,6 @@
       feature_2 0.909204         0.909204                  6
       feature_3 0.882362         0.909204                  6
       feature_4 0.124428         0.497714                  6
-      
-      
-      $fit_diagnostics
-      $fit_diagnostics$model_type
-      [1] "linear mixed-effects model"
-      
-      $fit_diagnostics$feature_count
-      [1] 4
-      
-      $fit_diagnostics$singular_count
-      [1] 0
-      
-      $fit_diagnostics$convergence_count
-      [1] 0
-      
-      $fit_diagnostics$warning_messages
-      character(0)
       
       
       attr(,"micropraxis_major_version")

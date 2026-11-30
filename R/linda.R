@@ -21,14 +21,12 @@
 new_linda <- function(
   compositional_bias,
   differential_abundance,
-  fit_diagnostics,
   provenance
 ) {
   new_micropraxis_object(
     list(
       compositional_bias = compositional_bias,
-      differential_abundance = differential_abundance,
-      fit_diagnostics = fit_diagnostics
+      differential_abundance = differential_abundance
     ),
     class = "micropraxis_linda",
     attributes = list(micropraxis_provenance = provenance)
@@ -168,14 +166,6 @@ bind_lm_summary_coefs <- function(fit) {
 #'       `base_mean`, `log_fold_change`, `log_fold_change_standard_error`,
 #'       `statistic`, `p_value`, `adjusted_p_value`, and `degrees_of_freedom`.
 #'       Fold changes and their standard errors are in log2 units.}
-#'     \item{`fit_diagnostics`}{A list describing the model fits, with
-#'       `model_type` (`"linear fixed-effects model"` or `"linear
-#'       mixed-effects model"`) and `feature_count` (the number of features
-#'       fit). For mixed-effects models it also has `singular_count` and
-#'       `convergence_count` (the number of features whose fit warned of a
-#'       singular fit or of a convergence problem) and `warning_messages` (a
-#'       character vector of the distinct warnings from all fits, or `NULL`
-#'       when there were none).}
 #'   }
 #'   The provenance is available with [provenance()].
 #'
@@ -385,53 +375,22 @@ linda.micropraxis_dataset <- function(
       # find it.
       Z_local <- Z
       Z_local$w <- W[, i]
-      warns <- character(0)
+      # Warnings from nlme::lme() are not captured: they reach the user as
+      # ordinary warnings rather than being summarized into a field.
       fit <- withCallingHandlers(
         nlme::lme(
           fixed = formula_with_response(fixed_effects, response = "w"),
           data = Z_local,
           random = random_effects
         ),
-        warning = function(cond) {
-          warns <<- c(warns, conditionMessage(cond))
-          invokeRestart("muffleWarning")
-        },
         message = function(cond) invokeRestart("muffleMessage")
       )
-      list(
-        coefs = fit |>
-          summary() |>
-          stats::coef() |>
-          lme_coef_to_lmerTest_coef(),
-        warnings = warns
-      )
+      fit |>
+        summary() |>
+        stats::coef() |>
+        lme_coef_to_lmerTest_coef()
     }
-    res_raw <- lapply(seq_len(m), fun)
-    fit_warnings <- lapply(res_raw, `[[`, "warnings")
-    res <- do.call(rbind, lapply(res_raw, `[[`, "coefs"))
-
-    # Aggregate and report model diagnostics
-    n_singular <- sum(vapply(
-      fit_warnings,
-      function(w) any(grepl("singular", w, ignore.case = TRUE)),
-      logical(1)
-    ))
-    n_convergence <- sum(vapply(
-      fit_warnings,
-      function(w) any(grepl("converge", w, ignore.case = TRUE)),
-      logical(1)
-    ))
-    if (n_singular > 0 || n_convergence > 0) {
-      message(
-        "  Model diagnostics: ",
-        n_singular,
-        " singular fit(s), ",
-        n_convergence,
-        " convergence warning(s) out of ",
-        m,
-        " taxa"
-      )
-    }
+    res <- do.call(rbind, lapply(seq_len(m), fun))
   }
 
   # Extract and process results
@@ -514,25 +473,9 @@ linda.micropraxis_dataset <- function(
   colnames(Y) <- samp.name
   rownames(Z) <- samp.name
 
-  # Build diagnostics
-  fit_diag <- list(
-    model_type = if (random.effect) {
-      "linear mixed-effects model"
-    } else {
-      "linear fixed-effects model"
-    },
-    feature_count = m
-  )
-  if (random.effect) {
-    fit_diag$singular_count <- n_singular
-    fit_diag$convergence_count <- n_convergence
-    fit_diag$warning_messages <- unique(unlist(fit_warnings))
-  }
-
   new_linda(
     compositional_bias = bias,
     differential_abundance = output,
-    fit_diagnostics = fit_diag,
     provenance = provenance(x) |>
       append_step(
         step = "linda",

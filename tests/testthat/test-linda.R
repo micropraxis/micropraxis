@@ -51,32 +51,6 @@ describe("linda", {
       linda_00_output$variables
     )
 
-    # Fit diagnostics should be the "same", taking into account our changes
-    expect_equal(
-      result$fit_diagnostics$model_type,
-      "linear mixed-effects model"
-    )
-    expect_equal(
-      linda_00_output$fit.diagnostics$model.type,
-      "lmer"
-    )
-    expect_equal(
-      result$fit_diagnostics$feature_count,
-      linda_00_output$fit.diagnostics$n.taxa
-    )
-    expect_equal(
-      result$fit_diagnostics$singular_count,
-      linda_00_output$fit.diagnostics$n.singular
-    )
-    expect_equal(
-      result$fit_diagnostics$convergence_count,
-      linda_00_output$fit.diagnostics$n.convergence
-    )
-    expect_equal(
-      result$fit_diagnostics$warning_messages,
-      linda_00_output$fit.diagnostics$warning.messages
-    )
-
     # Bias estimates should be quite close
     names(result$compositional_bias) <- NULL # ignore names, as original linda doesn't have them
     expect_equal(result$compositional_bias, linda_00_output$bias, tolerance = 1e-5)
@@ -316,9 +290,13 @@ describe("linda", {
         p_adjustment_method = "BH"
       )
 
+      # A fixed-effects fit with ten samples and two coefficients (intercept
+      # and Group) has 10 - 2 residual degrees of freedom for every feature.
       expect_equal(
-        object = result$fit_diagnostics$model_type,
-        expected = "linear fixed-effects model"
+        object = unique(
+          result$differential_abundance$GroupTreatment$degrees_of_freedom
+        ),
+        expected = 8
       )
     })
 
@@ -631,8 +609,7 @@ describe("linda", {
       object = unclass(result),
       expected = c(
         "compositional_bias",
-        "differential_abundance",
-        "fit_diagnostics"
+        "differential_abundance"
       )
     )
   })
