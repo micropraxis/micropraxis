@@ -325,12 +325,12 @@ describe_empty_ids <- function(kind, ids, argument, shown = 10) {
 #' Constructor for micropraxis datasets.
 #'
 #' Creates a validated micropraxis dataset. `counts` must have row names
-#' (sample IDs) and column names (feature IDs). If supplied, `sample_data`, must describe the
-#' same samples as are present in `counts`. The rows of `sample_data` will be
-#' reordered, with a message, to match the ordering in `coutns`. The `taxonomy`
-#' data is handled the same way: its row names (feature IDs) must match the
-#' column names of `counts`, and its rows will be reordered, with a message,
-#' when necessary no match the order in `counts`.
+#' (sample IDs) and column names (feature IDs). If supplied, `sample_data` must
+#' describe the same samples as are present in `counts`. The rows of
+#' `sample_data` will be reordered, with a message, to match the ordering in
+#' `counts`. The `taxonomy` data is handled the same way: its row names (feature
+#' IDs) must match the column names of `counts`, and its rows will be reordered,
+#' with a message, when necessary to match the order in `counts`.
 #'
 #' @param counts A numeric matrix (samples x features) or a data frame
 #'   that can be coerced to one. Row names are treated as sample IDs;

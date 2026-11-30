@@ -63,12 +63,12 @@ available with \code{\link[=sample_ids]{sample_ids()}}, \code{\link[=feature_ids
 }
 \description{
 Creates a validated micropraxis dataset. \code{counts} must have row names
-(sample IDs) and column names (feature IDs). If supplied, \code{sample_data}, must describe the
-same samples as are present in \code{counts}. The rows of \code{sample_data} will be
-reordered, with a message, to match the ordering in \code{coutns}. The \code{taxonomy}
-data is handled the same way: its row names (feature IDs) must match the
-column names of \code{counts}, and its rows will be reordered, with a message,
-when necessary no match the order in \code{counts}.
+(sample IDs) and column names (feature IDs). If supplied, \code{sample_data} must
+describe the same samples as are present in \code{counts}. The rows of
+\code{sample_data} will be reordered, with a message, to match the ordering in
+\code{counts}. The \code{taxonomy} data is handled the same way: its row names (feature
+IDs) must match the column names of \code{counts}, and its rows will be reordered,
+with a message, when necessary to match the order in \code{counts}.
 }
 \details{
 Dropped samples and features are not yet listed in provenance, but the
