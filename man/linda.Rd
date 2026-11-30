@@ -6,11 +6,11 @@
 \alias{linda.micropraxis_dataset}
 \title{Linear (Lin) model for differential abundance (DA) analysis}
 \usage{
-linda(x, fixed_effects, random_effects = NULL, p_adjustment_method = "BH")
+linda(x, fixed_effects, random_effects, p_adjustment_method)
 
-\method{linda}{default}(x, fixed_effects, random_effects = NULL, p_adjustment_method = "BH")
+\method{linda}{default}(x, fixed_effects, random_effects, p_adjustment_method)
 
-\method{linda}{micropraxis_dataset}(x, fixed_effects, random_effects = NULL, p_adjustment_method = "BH")
+\method{linda}{micropraxis_dataset}(x, fixed_effects, random_effects, p_adjustment_method)
 }
 \arguments{
 \item{x}{A micropraxis dataset}
@@ -20,10 +20,12 @@ model, such as \code{~ Day + Dose}.}
 
 \item{random_effects}{A one-sided formula specifying any random effects of
 the model, such as \code{~ 1 | SubjectID}. Pass \code{NULL} if the model has no random
-effects. The default is \code{NULL}.}
+effects.}
 
-\item{p_adjustment_method}{Character; p-value adjusting approach. See R
-function p.adjust. Default is 'BH'.}
+\item{p_adjustment_method}{The method used to adjust p-values for multiple
+testing, one of \link[stats:p.adjust.methods]{stats::p.adjust.methods}. It is passed to
+\code{\link[stats:p.adjust]{stats::p.adjust()}}, whose documentation describes each method. The
+original LinDA implementation uses \code{"BH"} (Benjamini-Hochberg) by default.}
 }
 \value{
 A \code{micropraxis_linda} object (see \link{micropraxis_classes}), a list

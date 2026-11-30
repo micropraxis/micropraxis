@@ -34,7 +34,7 @@
       attr(,"micropraxis_provenance")
       micropraxis(counts = matrix(runif(1, 100, n = nsamples * nfeatures), nrow = nsamples, ncol = nfeatures, dimnames = list(paste0("sample_", seq_len(nsamples)), paste0("feature_", seq_len(nfeatures)))), sample_data = data.frame(day = rep(c(0, 7, 14), each = 9), dose = rep(rep(c("Low", "Medium", "High"), each = 3), times = 3), subject = rep(paste0("Subj_", seq_len(9)), times = 3), row.names = paste0("sample_", seq_len(27)))) |>
         clr(base = 2) |>
-        linda(fixed_effects = ~day) 
+        linda(fixed_effects = ~day, random_effects = NULL, p_adjustment_method = "BH") 
 
 # linda / output format / without random effects / formats multiple coefficients from one categorical predictor
 
@@ -84,7 +84,7 @@
       attr(,"micropraxis_provenance")
       micropraxis(counts = matrix(runif(1, 100, n = nsamples * nfeatures), nrow = nsamples, ncol = nfeatures, dimnames = list(paste0("sample_", seq_len(nsamples)), paste0("feature_", seq_len(nfeatures)))), sample_data = data.frame(day = rep(c(0, 7, 14), each = 9), dose = rep(rep(c("Low", "Medium", "High"), each = 3), times = 3), subject = rep(paste0("Subj_", seq_len(9)), times = 3), row.names = paste0("sample_", seq_len(27)))) |>
         clr(base = 2) |>
-        linda(fixed_effects = ~dose) 
+        linda(fixed_effects = ~dose, random_effects = NULL, p_adjustment_method = "BH") 
 
 # linda / output format / without random effects / formats coefficients from multiple fixed-effect predictors
 
@@ -146,7 +146,7 @@
       attr(,"micropraxis_provenance")
       micropraxis(counts = matrix(runif(1, 100, n = nsamples * nfeatures), nrow = nsamples, ncol = nfeatures, dimnames = list(paste0("sample_", seq_len(nsamples)), paste0("feature_", seq_len(nfeatures)))), sample_data = data.frame(day = rep(c(0, 7, 14), each = 9), dose = rep(rep(c("Low", "Medium", "High"), each = 3), times = 3), subject = rep(paste0("Subj_", seq_len(9)), times = 3), row.names = paste0("sample_", seq_len(27)))) |>
         clr(base = 2) |>
-        linda(fixed_effects = ~day + dose) 
+        linda(fixed_effects = ~day + dose, random_effects = NULL, p_adjustment_method = "BH") 
 
 # linda / output format / with random effects / formats mixed-model results consistently with fixed-effect results
 
@@ -217,7 +217,7 @@
       attr(,"micropraxis_provenance")
       micropraxis(counts = matrix(runif(1, 100, n = nsamples * nfeatures), nrow = nsamples, ncol = nfeatures, dimnames = list(paste0("sample_", seq_len(nsamples)), paste0("feature_", seq_len(nfeatures)))), sample_data = data.frame(day = rep(c(0, 7, 14), each = 9), dose = rep(rep(c("Low", "Medium", "High"), each = 3), times = 3), subject = rep(paste0("Subj_", seq_len(9)), times = 3), row.names = paste0("sample_", seq_len(27)))) |>
         clr(base = 2) |>
-        linda(fixed_effects = ~day + dose, random_effects = ~1 | subject) 
+        linda(fixed_effects = ~day + dose, random_effects = ~1 | subject, p_adjustment_method = "BH") 
 
 # linda / output format / as.data.frame / outputs tidy data frame, e.g., for ggplot2
 

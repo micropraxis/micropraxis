@@ -216,7 +216,8 @@ describe("linda", {
         clr(base = base) |>
         linda(
           fixed_effects = ~Group,
-          random_effects = random_effects
+          random_effects = random_effects,
+          p_adjustment_method = "BH"
         )
     }
 
@@ -246,7 +247,12 @@ describe("linda", {
       attr(x, "micropraxis_state") <- state
 
       expect_error(
-        linda(x, fixed_effects = ~Group),
+        linda(
+          x,
+          fixed_effects = ~Group,
+          random_effects = NULL,
+          p_adjustment_method = "BH"
+        ),
         class = "micropraxis_assertion_error"
       )
     })
@@ -286,7 +292,12 @@ describe("linda", {
     it("accepts one-sided fixed-effects formulas", {
       x <- test_linda__make_dataset() |> clr(base = 2)
 
-      result <- linda(x, fixed_effects = ~Group)
+      result <- linda(
+        x,
+        fixed_effects = ~Group,
+        random_effects = NULL,
+        p_adjustment_method = "BH"
+      )
 
       expect_s3_class(result, "micropraxis_linda")
     })
@@ -297,7 +308,8 @@ describe("linda", {
       result <- linda(
         x,
         fixed_effects = ~Group,
-        random_effects = NULL
+        random_effects = NULL,
+        p_adjustment_method = "BH"
       )
 
       expect_equal(
@@ -310,7 +322,12 @@ describe("linda", {
       x <- test_linda__make_dataset() |> clr(base = 2)
 
       expect_error(
-        linda(x, fixed_effects = "~ Group"),
+        linda(
+          x,
+          fixed_effects = "~ Group",
+          random_effects = NULL,
+          p_adjustment_method = "BH"
+        ),
         regexp = "`fixed_effects` must be a one-sided formula",
         class = "micropraxis_assertion_error"
       )
@@ -320,7 +337,12 @@ describe("linda", {
       x <- test_linda__make_dataset() |> clr(base = 2)
 
       expect_error(
-        linda(x, fixed_effects = response ~ Group),
+        linda(
+          x,
+          fixed_effects = response ~ Group,
+          random_effects = NULL,
+          p_adjustment_method = "BH"
+        ),
         regexp = "`fixed_effects` must be a one-sided formula",
         class = "micropraxis_assertion_error"
       )
@@ -333,7 +355,8 @@ describe("linda", {
         linda(
           x,
           fixed_effects = ~Group,
-          random_effects = "~ 1 | Individual"
+          random_effects = "~ 1 | Individual",
+          p_adjustment_method = "BH"
         ),
         regexp = "`random_effects` must be a one-sided formula",
         class = "micropraxis_assertion_error"
@@ -347,7 +370,8 @@ describe("linda", {
         linda(
           x,
           fixed_effects = ~Group,
-          random_effects = response ~ 1 | Individual
+          random_effects = response ~ 1 | Individual,
+          p_adjustment_method = "BH"
         ),
         regexp = "`random_effects` must be a one-sided formula",
         class = "micropraxis_assertion_error"
@@ -359,7 +383,12 @@ describe("linda", {
       identity_effect <- function(value) value
       fixed_effects <- ~ identity_effect(Days)
 
-      result <- linda(x, fixed_effects = fixed_effects)
+      result <- linda(
+        x,
+        fixed_effects = fixed_effects,
+        random_effects = NULL,
+        p_adjustment_method = "BH"
+      )
 
       expect_true(
         "identity_effect(Days)" %in% names(result$differential_abundance)
@@ -374,6 +403,7 @@ describe("linda", {
       result <- linda(
         x,
         fixed_effects = ~Group,
+        random_effects = NULL,
         p_adjustment_method = "bonferroni"
       )
 
@@ -389,7 +419,12 @@ describe("linda", {
       x <- test_linda__make_dataset() |> clr(base = 2)
 
       expect_error(
-        linda(x, fixed_effects = ~Group, p_adjustment_method = "bonf"),
+        linda(
+          x,
+          fixed_effects = ~Group,
+          random_effects = NULL,
+          p_adjustment_method = "bonf"
+        ),
         regexp = "`p_adjustment_method` must be one of",
         class = "micropraxis_assertion_error"
       )
@@ -420,7 +455,12 @@ describe("linda", {
 
     expect_error(
       # Group is in there BadVar is not
-      linda(x, fixed_effects = ~ Group + BadVar),
+      linda(
+        x,
+        fixed_effects = ~ Group + BadVar,
+        random_effects = NULL,
+        p_adjustment_method = "BH"
+      ),
       regexp = "not present in the sample data: BadVar$",
       class = "micropraxis_assertion_error"
     )
@@ -431,7 +471,12 @@ describe("linda", {
 
     expect_error(
       # Group is in there BadVar is not
-      linda(x, fixed_effects = ~BadVar),
+      linda(
+        x,
+        fixed_effects = ~BadVar,
+        random_effects = NULL,
+        p_adjustment_method = "BH"
+      ),
       regexp = "not present in the sample data: BadVar$",
       class = "micropraxis_assertion_error"
     )
@@ -445,7 +490,8 @@ describe("linda", {
       linda(
         x,
         fixed_effects = ~Group,
-        random_effects = ~ Individual + BadVar
+        random_effects = ~ Individual + BadVar,
+        p_adjustment_method = "BH"
       ),
       regexp = "not present in the sample data: BadVar$",
       class = "micropraxis_assertion_error"
@@ -460,7 +506,8 @@ describe("linda", {
       linda(
         x,
         fixed_effects = ~Group,
-        random_effects = ~BadVar
+        random_effects = ~BadVar,
+        p_adjustment_method = "BH"
       ),
       regexp = "not present in the sample data: BadVar$",
       class = "micropraxis_assertion_error"
@@ -471,7 +518,12 @@ describe("linda", {
     x <- test_linda__make_dataset()
 
     expect_error(
-      linda(x, fixed_effects = test_linda__basic_fixed_effects),
+      linda(
+        x,
+        fixed_effects = test_linda__basic_fixed_effects,
+        random_effects = NULL,
+        p_adjustment_method = "BH"
+      ),
       class = "micropraxis_state_error"
     )
   })
@@ -518,7 +570,12 @@ describe("linda", {
       x$sample_data$Group[1] <- NA
 
       expect_error(
-        linda(x, fixed_effects = ~Group),
+        linda(
+          x,
+          fixed_effects = ~Group,
+          random_effects = NULL,
+          p_adjustment_method = "BH"
+        ),
         class = "micropraxis_assertion_error",
         regexp = "Group"
       )
@@ -530,7 +587,12 @@ describe("linda", {
       x$sample_data$Individual[1] <- NA
 
       expect_error(
-        linda(x, fixed_effects = ~Group, random_effects = ~Individual),
+        linda(
+          x,
+          fixed_effects = ~Group,
+          random_effects = ~Individual,
+          p_adjustment_method = "BH"
+        ),
         class = "micropraxis_assertion_error",
         regexp = "Individual"
       )
@@ -640,19 +702,34 @@ describe("linda", {
 
     describe("without random effects", {
       it("formats a single fixed-effect coefficient", {
-        y <- x |> linda(fixed_effects = ~day)
+        y <- x |>
+          linda(
+            fixed_effects = ~day,
+            random_effects = NULL,
+            p_adjustment_method = "BH"
+          )
 
         snapshot_format(y) |> expect_snapshot()
       })
 
       it("formats multiple coefficients from one categorical predictor", {
-        y <- x |> linda(fixed_effects = ~dose)
+        y <- x |>
+          linda(
+            fixed_effects = ~dose,
+            random_effects = NULL,
+            p_adjustment_method = "BH"
+          )
 
         snapshot_format(y) |> expect_snapshot()
       })
 
       it("formats coefficients from multiple fixed-effect predictors", {
-        y <- x |> linda(fixed_effects = ~ day + dose)
+        y <- x |>
+          linda(
+            fixed_effects = ~ day + dose,
+            random_effects = NULL,
+            p_adjustment_method = "BH"
+          )
 
         snapshot_format(y) |> expect_snapshot()
       })
@@ -663,7 +740,8 @@ describe("linda", {
         y <- x |>
           linda(
             fixed_effects = ~ day + dose,
-            random_effects = ~ 1 | subject
+            random_effects = ~ 1 | subject,
+            p_adjustment_method = "BH"
           )
 
         snapshot_format(y) |> expect_snapshot()
@@ -675,7 +753,8 @@ describe("linda", {
         y <- x |>
           linda(
             fixed_effects = ~ day + dose,
-            random_effects = ~ 1 | subject
+            random_effects = ~ 1 | subject,
+            p_adjustment_method = "BH"
           )
 
         y_df <- as.data.frame(y)
@@ -719,7 +798,8 @@ describe("linda", {
         linda(
           y,
           fixed_effects = ~ day + dose,
-          random_effects = ~ 1 | subject
+          random_effects = ~ 1 | subject,
+          p_adjustment_method = "BH"
         ),
         class = "micropraxis_dispatch_error"
       )

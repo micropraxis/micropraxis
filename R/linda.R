@@ -129,10 +129,12 @@ bind_lm_summary_coefs <- function(fit) {
 #'
 #' @param random_effects A one-sided formula specifying any random effects of
 #'   the model, such as `~ 1 | SubjectID`. Pass `NULL` if the model has no random
-#'   effects. The default is `NULL`.
+#'   effects.
 #'
-#' @param p_adjustment_method Character; p-value adjusting approach. See R
-#' function p.adjust. Default is 'BH'.
+#' @param p_adjustment_method The method used to adjust p-values for multiple
+#'   testing, one of [stats::p.adjust.methods]. It is passed to
+#'   [stats::p.adjust()], whose documentation describes each method. The
+#'   original LinDA implementation uses `"BH"` (Benjamini-Hochberg) by default.
 #'
 #' @details LinDA accepts CLR data transformed using any valid logarithm base.
 #' The input is converted to base 2 before fitting, so results do not depend on
@@ -185,9 +187,8 @@ bind_lm_summary_coefs <- function(fit) {
 linda <- function(
   x,
   fixed_effects,
-  # TODO: default args.....
-  random_effects = NULL,
-  p_adjustment_method = "BH"
+  random_effects,
+  p_adjustment_method
 ) {
   UseMethod("linda")
 }
@@ -197,9 +198,8 @@ linda <- function(
 linda.default <- function(
   x,
   fixed_effects,
-  # TODO: default args.....
-  random_effects = NULL,
-  p_adjustment_method = "BH"
+  random_effects,
+  p_adjustment_method
 ) {
   stop_dispatch(
     generic = "linda",
@@ -214,9 +214,8 @@ linda.default <- function(
 linda.micropraxis_dataset <- function(
   x,
   fixed_effects,
-  # TODO: default args.....
-  random_effects = NULL,
-  p_adjustment_method = "BH"
+  random_effects,
+  p_adjustment_method
 ) {
   validate_dataset(x)
 

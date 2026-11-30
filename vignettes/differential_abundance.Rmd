@@ -55,7 +55,8 @@ y <- x |>
   clr(base = 2) |>
   linda(
     fixed_effects = ~ BodySite + DaysSinceExperimentStart,
-    random_effects = ~ 1 | Subject
+    random_effects = ~ 1 | Subject,
+    p_adjustment_method = "BH"
   )
 lapply(y$differential_abundance, head)
 ```
