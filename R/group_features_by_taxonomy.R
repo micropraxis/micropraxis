@@ -8,6 +8,9 @@
 #'   taxonomy.
 #'
 #' @details
+#' At least two groups must remain, so an error is raised if every feature
+#' shares the same path down to `level`.
+#'
 #' Features are grouped by their full taxonomy path from the first level down
 #' to `level`, not by the name at `level` alone. A name that appears under
 #' different parents, such as a genus name shared by two phyla, therefore gives
@@ -142,6 +145,20 @@ group_features_by_taxonomy.micropraxis_dataset <- function(x, level) {
     apply(1, paste0, collapse = separator)
 
   unique_ranks <- feature_ranks |> unique()
+
+  # Checked here rather than left to audit_dataset(), which would report it as
+  # a package bug: the taxonomy alone decides how many groups there are.
+  if (length(unique_ranks) < 2) {
+    stop_assertion(
+      paste0(
+        "grouping at level \"",
+        level,
+        "\" leaves a single feature, but at least two are required; ",
+        "group at a lower level"
+      ),
+      call = user_call
+    )
+  }
 
   grouped_counts <- sapply(unique_ranks, function(rank) {
     keep_these_columns <- feature_ranks == rank

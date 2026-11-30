@@ -630,6 +630,28 @@ describe("empty-string taxonomy entries kept as names", {
   })
 })
 
+describe("when every feature shares the same path down to the level", {
+  it("errors, since a dataset needs at least two features", {
+    x <- micropraxis(
+      counts = matrix(
+        c(1, 10, 2, 20, 3, 30),
+        nrow = 2,
+        dimnames = list(c("s1", "s2"), c("f1", "f2", "f3"))
+      ),
+      taxonomy = data.frame(
+        Domain = c("Bacteria", "Bacteria", "Bacteria"),
+        Phylum = c("P1", "P1", "P2"),
+        row.names = c("f1", "f2", "f3")
+      )
+    )
+
+    expect_error(
+      object = group_features_by_taxonomy(x, level = "Domain"),
+      class = "micropraxis_assertion_error"
+    )
+  })
+})
+
 describe("a dataset with a single sample", {
   it("returns a one-row counts matrix", {
     x <- micropraxis(

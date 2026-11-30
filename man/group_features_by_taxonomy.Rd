@@ -25,6 +25,9 @@ A \code{micropraxis} object with features grouped by taxonomy.
 Group features by taxonomy
 }
 \details{
+At least two groups must remain, so an error is raised if every feature
+shares the same path down to \code{level}.
+
 Features are grouped by their full taxonomy path from the first level down
 to \code{level}, not by the name at \code{level} alone. A name that appears under
 different parents, such as a genus name shared by two phyla, therefore gives
