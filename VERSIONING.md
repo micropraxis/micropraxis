@@ -264,16 +264,18 @@ experimental files into their `main` counterparts (`R/experimental-pca.R` into
   tested on.
 - **Reference tests.** Every exported function that draws random numbers or
   fits a model iteratively has a reference test: a small input and a fixed
-  seed, with the expected output written in the test. Outputs are compared at
-  a relative tolerance of 1e-6, or a looser one, with a comment saying why,
-  where an iterative fit differs more across platforms. To pin the number and
-  order of random draws, the test also compares the next `runif(1)` after the
-  call exactly, since R's default generator gives the same sequence on every
-  platform. Deterministic functions need no separate reference test when
-  their unit tests already check exact expected values. Changing a reference
-  test's expected values requires a major bump with a `NEWS.md` entry. These
-  tests enforce this policy, but they cannot see changes smaller than their
-  tolerance (see the notes under the bump table).
+  seed, with the expected output written in the test, or in a snapshot when it
+  is too large to write out. Outputs are compared at a relative tolerance of
+  1e-6, or a looser one, with a comment saying why, where an iterative fit
+  differs more across platforms. Snapshots round the output to six
+  significant digits instead. To pin the number and order of random draws, the
+  test also compares the next `runif(1)` after the call exactly, since R's
+  default generator gives the same sequence on every platform. Deterministic
+  functions need no separate reference test when their unit tests already
+  check exact expected values. Changing a reference test's expected values
+  requires a major bump with a `NEWS.md` entry. These tests enforce this
+  policy, but they cannot see changes smaller than their tolerance (see the
+  notes under the bump table).
 - **Permanent releases.** Every release is a git tag (`1.2.3`) and is archived
   on Zenodo with a DOI. The CRAN archive keeps old tarballs.
 - **Papers and tutorials pin the version.** They cite the exact version and DOI
@@ -281,10 +283,10 @@ experimental files into their `main` counterparts (`R/experimental-pca.R` into
 
 ## Release checklist
 
-1. Review the diff of the reference tests since the previous release. Any
-   change to an expected value means a major bump. Also ask whether any change
-   deliberately altered what is computed but stayed inside a test's tolerance;
-   that is a major bump too.
+1. Review the diff of the reference tests and their snapshots since the
+   previous release. Any change to an expected value means a major bump. Also
+   ask whether any change deliberately altered what is computed but stayed
+   inside a test's tolerance; that is a major bump too.
 2. Choose the bump from the highest row of the bump table that applies to any
    change since the previous release.
 3. Write the `NEWS.md` entry under these headings, in this order: Breaking
