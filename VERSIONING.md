@@ -37,39 +37,34 @@ and has no compatibility guarantees. When it goes public it moves to
 `1.0.0.9000`, and `1.0.0` is released soon after, before any manuscript
 submission. From `1.0.0` every rule in this document applies.
 
-Everything exported at `1.0.0` is a commitment: removing it afterward requires a
-major bump. Before tagging `1.0.0`, review the exported surface against the
-promotion criteria below, and move anything that does not meet them to an
-experimental branch (see below).
-
 ## Version Bump Table
 
 Examples of changes and what type of version bump they require.
 
-| Change                                                                                                                                   | Bump                                                  |
-| ---------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------- |
-| Docs, tests, internal refactor, speedup with unchanged results (up to floating-point noise)                                              | Patch                                                 |
-| Fix for input that previously errored or crashed (it now returns a result)                                                               | Patch                                                 |
-| Wording of messages, or text from `print`, `format`, `summary` methods                                                                   | Patch                                                 |
-| Adding, removing, or silencing a warning or message (turning a warning into an error is Major, below)                                    | Patch                                                 |
-| New exported function, new method, or new optional argument whose default preserves old behavior                                         | Minor                                                 |
-| New public field on a returned object                                                                                                    | Minor (Major if the field set is documented as fixed) |
-| Deprecating a function or argument (old code still runs, now with a warning)                                                             | Minor                                                 |
-| Raising the minimum R version                                                                                                            | Minor                                                 |
-| Removing or renaming an exported function, argument, class, or public field                                                              | Major                                                 |
-| Reordering positional arguments                                                                                                          | Major                                                 |
-| Changing a default value, even from 0.2 to 0.22                                                                                          | Major                                                 |
-| Narrowing accepted input, or turning a warning into an error                                                                             | Major                                                 |
-| Retyping a public field                                                                                                                  | Major                                                 |
-| Changing the structure of a return value: class, field or column names, order, dimensions, types                                         | Major                                                 |
-| Any change to what micropraxis computes (results for the same inputs, seed, and environment), including bug fixes and method corrections | Major                                                 |
-| Changing how many random numbers a function draws, or in what order                                                                      | Major                                                 |
-| Changing values in a bundled dataset                                                                                                     | Major                                                 |
-| Removing an obsolete or incorrect method                                                                                                 | Major                                                 |
+| Change                                                                                                                                   | Bump  |
+| ---------------------------------------------------------------------------------------------------------------------------------------- | ----- |
+| Docs, tests, internal refactor, speedup with unchanged results (up to floating-point noise)                                              | Patch |
+| Fix for input that previously errored or crashed (it now returns a result)                                                               | Patch |
+| Wording of messages, or text from `print`, `format`, `summary` methods                                                                   | Patch |
+| Adding, removing, or silencing a warning or message (turning a warning into an error is Major, below)                                    | Patch |
+| New exported function, new method, or new optional argument whose default preserves old behavior                                         | Minor |
+| New public field on a returned object                                                                                                    | Minor |
+| Deprecating a function or argument (old code still runs, now with a warning)                                                             | Minor |
+| Raising the minimum R version                                                                                                            | Minor |
+| Removing or renaming an exported function, argument, class, or public field                                                              | Major |
+| Reordering positional arguments                                                                                                          | Major |
+| Changing a default value, even from 0.2 to 0.22                                                                                          | Major |
+| Narrowing accepted input, or turning a warning into an error                                                                             | Major |
+| Changing the type of a public field                                                                                                      | Major |
+| Changing the structure of a return value: class, field or column names, order, dimensions, types                                         | Major |
+| Any change to what micropraxis computes (results for the same inputs, seed, and environment), including bug fixes and method corrections | Major |
+| Changing how many random numbers a function draws, or in what order                                                                      | Major |
+| Changing values in a bundled dataset                                                                                                     | Major |
+| Removing an obsolete or incorrect method                                                                                                 | Major |
 
 Notes:
 
-- **Result changes are about our code, not the environment.** A result change
+- Result changes are about our code, not the environment. A result change
   is a change to what micropraxis computes: an algorithm, a default, input
   handling, or random-number use. Differences that come from the environment
   (the OS, compiler, BLAS/LAPACK, the R version, or the versions of mgcv, nlme,
@@ -77,13 +72,12 @@ Notes:
   noise from reordering operations in a computation that is mathematically the
   same. Across environments, reproducibility is best effort: we do not promise
   bitwise or fixed-tolerance agreement, because compiled code and iterative fits
-  give slightly different numbers on different machines and CI platforms.
-- **Intent decides, tolerance is the backstop.** Structure (classes, names,
-  dimensions, types) and the number and order of random draws are exact,
-  because our code determines them. Numerical output is compared at the
-  tolerance of the reference test that covers it. A deliberate change to what
-  is computed is a major bump even when it moves results by less than that
-  tolerance, since the reference tests cannot see it.
+  may give slightly different numbers on different machines and CI platforms.
+- It's about the intent....tolerance is a backup. Structure (classes, names,
+  dimensions, types) and the number and order of random draws are exact, because
+  our code determines them. A deliberate change to what is computed is a major
+  bump even when it moves results by less than that tolerance, since the
+  reference tests cannot see it.
 - Raising the minimum R version is minor because installation should fail
   and so no results change silently. Never do it in a patch, and change
   `Depends` in `DESCRIPTION` and the README's minimum-R section together.
@@ -120,16 +114,16 @@ These may change, even incompatibly, without any version increment:
 
 ### Public fields and internal data
 
-- Every list element of a micropraxis object is a public field. Read fields
-  by name with `$` or `[[`. Each class documents its fields on the help page
-  of the function that creates it.
-- Internal data is stored in attributes whose names start with
-  `micropraxis_`. Attributes are not covered.
+- Every list element of a micropraxis object is a public field. Each class
+  documents its fields on the help page of the function that creates it.
+- Internal data is stored in attributes whose names start with `micropraxis_`.
+  Attributes are not covered by the versioning rules.
 - A field has no accessor function. Exported accessors exist only to read
   internal data (`sample_ids()`, `provenance()`) or to compute a value
   (`sample_count()`).
-- Adding a public field is minor. Removing, renaming, or retyping one is
-  major, and so is moving a field's data into an attribute.
+- Adding a public field is a minor change. Removing, renaming, or changing the
+  type of one is a major change, and so is moving a field's data into an
+  attribute.
 - Each class has a test that pins its field names.
 - Indexing by position, such as `x[[2]]`, is not covered, because positions
   change when fields are added.
@@ -180,80 +174,30 @@ by every rule in this document. Only non-stable functions carry a label.
 
 A function's label goes on the first line of its help page.
 
-## Evidence rule and experimental branches
+## Evidence rule
 
-There is no "experimental" label on exported functions. Exported means stable.
-Anything unproven lives on an experimental branch named after the feature,
-`experimental-<feature>` (for example `experimental-dirichlet`), never on
-`main`. Code on these branches can change or be dropped freely. Once exported,
-removing it is a major bump.
+No exported function emits a test statistic, p-value, interval, or uncertainty
+estimate (such as a variance or standard error) without a documented basis for
+trusting its error-rate behavior. E.g., for intervals and uncertainty estimates,
+intervals built from them contain the true value at the stated rate. Any one of
+these counts as evidence for this:
 
-- Experimental code lives in its own files, named after the `main` file it
-  extends: `R/experimental-<name>.R` and
-  `tests/testthat/test-experimental-<name>.R` (for example, experimental `pca()`
-  methods go in `R/experimental-pca.R`). Keeping it out of shared files means a
-  branch can be promoted, or rebuilt on a newer `main`, by moving files.
-- A branch does not have to track `main`, and may be parked indefinitely, for
-  example until it is validated. To revive a parked branch, copying its
-  experimental files onto the current `main` is usually easier than merging
-  `main` into it.
-- When code is removed from `main` to start a branch, tag the last commit that
-  still has it, so that state stays findable even if the branch is rebased or
-  deleted.
-- Merging `main` into a branch that was split off by deleting code from `main`
-  replays the deletion. Before merging anything else from `main`, record the
-  deletion commits with `git merge -s ours`, or rebuild the branch by copying.
-
-Two kinds of code belong on these branches:
-
-- **Evidence-unproven:** there is no basis, of the kinds the evidence rule
-  accepts, for trusting that the method behaves as claimed, for example that
-  its error rates are controlled.
-- **Interface-unsettled:** the method is sound, but arguments, defaults, or
-  return shape are not yet settled.
-
-**Evidence rule.** No exported function emits a test statistic, p-value,
-interval, or uncertainty estimate (such as a variance or standard error)
-without a documented basis for trusting its error-rate behavior. For intervals
-and uncertainty estimates, the behavior in question is coverage: intervals
-built from them contain the true value at the stated rate. Any one of these is
-a basis:
-
-- Our own experiments.
 - An evaluation in the published literature.
 - An established implementation of the method by a group whose work we have
-  reason to trust, for example from reading its code or working with it, which
+  reason to trust, for example from reading its code or validating it, which
   our implementation follows.
+- Our own validation experiments, included as vignettes, preprints, etc.
 
-Published work and other packages are not taken as gospel, but neither do we
-re-derive every method ourselves. If our own experiments show that a method
-does not behave as claimed, that evidence wins over any of the above, and the
-method is treated as obsolete or incorrect (see Deprecation and removal). The
-function's Validation section names its basis, including when it is an
-implementation rather than an evaluation, so users can judge it for
-themselves.
+If our own experiments show that a method does not behave as claimed, that
+evidence may win over any of the above, and the method may be marked as obsolete
+or incorrect (see Deprecation and removal).
 
-**Promotion to `main`.** Promoting a function moves its code from the
-experimental files into their `main` counterparts (`R/experimental-pca.R` into
-`R/pca.R`) and exports it as stable, which is a minor bump. Before promoting:
-
-- Documented with examples, including the method's assumptions, and a Validation
-  section citing the evidence (our own experiments, a published paper, or a
-  trusted implementation, per the evidence rule)
-- Unit tests for typical and edge cases, such as zeros, a single sample, and
-  missing values, following the testing rules in AGENTS.md
-- Results checked against a reference: an independent implementation, or a
-  simulation with known truth; methods that produce p-values, intervals, or
-  uncertainty estimates also need a basis for their error-rate behavior that
-  meets the evidence rule
-- A reference test, if the function draws random numbers or fits a model
-  iteratively (see Reproducibility commitments)
-- Used in at least one vignette or tutorial
-- Interface reviewed: argument names (full words, per AGENTS.md), defaults,
-  return structure, S3 generic and class naming, and its documented public
-  fields
+The function's Validation section should describe its evidence, so users can
+judge it for themselves.
 
 ## Reproducibility commitments
+
+The versioning scheme described in this document servers our reproducibility commitments.
 
 - **Minimal dependencies.** `Imports` lists only base and recommended packages
   (currently graphics, stats, nlme, and mgcv) plus Rcpp. `LinkingTo` lists Rcpp
@@ -262,26 +206,27 @@ experimental files into their `main` counterparts (`R/experimental-pca.R` into
   results. Compiled code is built against whichever Rcpp and RcppEigen are
   installed at install time. Each release declares the minimum R version it was
   tested on.
-- **Reference tests.** Every exported function that draws random numbers or
-  fits a model iteratively has a reference test: a small input and a fixed
-  seed, with the expected output written in the test, or in a snapshot when it
-  is too large to write out. Outputs are compared at a relative tolerance of
-  1e-6, or a looser one, with a comment saying why, where an iterative fit
-  differs more across platforms. Snapshots round the output to six
-  significant digits instead. To pin the number and order of random draws, the
-  test also compares the next `runif(1)` after the call exactly, since R's
-  default generator gives the same sequence on every platform. Deterministic
-  functions need no separate reference test when their unit tests already
-  check exact expected values. Changing a reference test's expected values
-  requires a major bump with a `NEWS.md` entry. These tests enforce this
-  policy, but they cannot see changes smaller than their tolerance (see the
-  notes under the bump table).
+- **Reference tests.** Every exported function that draws random numbers or fits
+  a model iteratively has a reference test: a small input and a fixed seed, with
+  the expected output written in the test, or in a snapshot when it is too large
+  to write out. Outputs are compared at a relative tolerance of 1e-6, or a
+  looser one, with a comment saying why, where an iterative fit differs more
+  across platforms. Snapshots round the output to six significant digits
+  instead. To pin the number and order of random draws, the test also compares
+  the next `runif(1)` after the call exactly, since R's default generator gives
+  the same sequence on every platform. Deterministic functions need no separate
+  reference test when their unit tests already check exact expected values.
+  Changing a reference test's expected values requires a major bump with a
+  `NEWS.md` entry. These tests enforce this policy, but they cannot see changes
+  smaller than their tolerance (see the notes under the bump table).
 - **Permanent releases.** Every release is a git tag (`1.2.3`) and is archived
   on Zenodo with a DOI. The CRAN archive keeps old tarballs.
-- **Papers and tutorials pin the version.** They cite the exact version and DOI
-  and show how to install it.
+- **Papers and tutorials pin the version.** They should cite the exact version
+  and DOI.
 
 ## Release checklist
+
+To help with compliance, follow these steps:
 
 1. Review the diff of the reference tests and their snapshots since the
    previous release. Any change to an expected value means a major bump. Also
