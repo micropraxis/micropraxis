@@ -156,6 +156,13 @@ plot.micropraxis_quantified_alpha <- function(x, ...) {
   x_values <- seq_along(y_values) |> `names<-`(sample_ids)
   ymin <- y_values - 2 * sqrt(x$variances)
   ymax <- y_values + 2 * sqrt(x$variances)
+  # Methods are stored lowercase (e.g. "shannon"), but index names are proper
+  # nouns, so capitalize the first letter for the axis label.
+  y_label <- paste0(
+    toupper(substr(x$method, 1, 1)),
+    substr(x$method, 2, nchar(x$method)),
+    " index"
+  )
 
   graphics::plot(
     # TODO: x label names
@@ -168,7 +175,7 @@ plot.micropraxis_quantified_alpha <- function(x, ...) {
     cex = 1.4,
     ylim = c(min(0, y_values, ymin, ymax), max(y_values, ymin, ymax)),
     xlab = "Sample",
-    ylab = "Shannon Index"
+    ylab = y_label
   )
 
   graphics::box(
