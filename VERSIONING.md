@@ -51,6 +51,7 @@ Examples of changes and what type of version bump they require.
 | Docs, tests, internal refactor, speedup with unchanged results (up to floating-point noise)                                              | Patch                                                 |
 | Fix for input that previously errored or crashed (it now returns a result)                                                               | Patch                                                 |
 | Wording of messages, or text from `print`, `format`, `summary` methods                                                                   | Patch                                                 |
+| Adding, removing, or silencing a warning or message (turning a warning into an error is Major, below)                                    | Patch                                                 |
 | New exported function, new method, or new optional argument whose default preserves old behavior                                         | Minor                                                 |
 | New public field on a returned object                                                                                                    | Minor (Major if the field set is documented as fixed) |
 | Deprecating a function or argument (old code still runs, now with a warning)                                                             | Minor                                                 |
@@ -98,6 +99,8 @@ Changes to these follow the version bump table:
 - Public fields: every list element of a micropraxis object, documented per
   class with a name, type, shape, and meaning
 - Class names, as used by `inherits()` and S3 dispatch
+- Condition classes, and the extra condition fields documented in
+  `?micropraxis_conditions`
 - Bundled datasets
 
 ### Not covered
@@ -107,6 +110,9 @@ These may change, even incompatibly, without any version increment:
 - Non-exported code, and anything reached with `:::`, `unclass()`, or `attr()`
 - Text from `print`, `format`, and `summary` methods, and the wording of
   messages (users should use fields or accessors for anything they depend on)
+- The `message`, `call`, and `context` fields of conditions, which describe
+  the problem for a reader rather than for code (handle conditions by class
+  and the other documented fields)
 - Serialized objects (`saveRDS()`) loaded across major versions, including
   what `read_provenance()` returns for them
 - Modifying an object in place, for example with `$<-`, `[[<-`, or `attr<-`;
@@ -159,8 +165,7 @@ old method still gives sound results.
   only in a major release, with a `NEWS.md` entry.
 - **Errors in earlier releases.** Users who pinned a version never see the fix.
   `NEWS.md` gets a "Known issues in earlier versions" entry naming the affected
-  functions and version range, and the GitHub release notes for those versions
-  carry the same note.
+  functions and version range.
 
 ## Lifecycle labels
 
@@ -241,7 +246,8 @@ experimental files into their `main` counterparts (`R/experimental-pca.R` into
   simulation with known truth; methods that produce p-values, intervals, or
   uncertainty estimates also need a basis for their error-rate behavior that
   meets the evidence rule
-- A reference test with stored fixed-seed output
+- A reference test, if the function draws random numbers or fits a model
+  iteratively (see Reproducibility commitments)
 - Used in at least one vignette or tutorial
 - Interface reviewed: argument names (full words, per AGENTS.md), defaults,
   return structure, S3 generic and class naming, and its documented public
@@ -256,13 +262,18 @@ experimental files into their `main` counterparts (`R/experimental-pca.R` into
   results. Compiled code is built against whichever Rcpp and RcppEigen are
   installed at install time. Each release declares the minimum R version it was
   tested on.
-- **Reference tests.** Fixed-seed tests compare outputs with stored reference
-  results. Each test uses the tightest tolerance that is stable across the CI
-  platforms (for example 1e-5 for iterative fits) and says why in a comment. A
-  reference output that changes beyond its tolerance blocks a patch or minor
-  release and requires a major bump with a `NEWS.md` entry. These tests enforce
-  this policy, but they cannot see changes smaller than their tolerance (see the
-  notes under the bump table).
+- **Reference tests.** Every exported function that draws random numbers or
+  fits a model iteratively has a reference test: a small input and a fixed
+  seed, with the expected output written in the test. Outputs are compared at
+  a relative tolerance of 1e-6, or a looser one, with a comment saying why,
+  where an iterative fit differs more across platforms. To pin the number and
+  order of random draws, the test also compares the next `runif(1)` after the
+  call exactly, since R's default generator gives the same sequence on every
+  platform. Deterministic functions need no separate reference test when
+  their unit tests already check exact expected values. Changing a reference
+  test's expected values requires a major bump with a `NEWS.md` entry. These
+  tests enforce this policy, but they cannot see changes smaller than their
+  tolerance (see the notes under the bump table).
 - **Permanent releases.** Every release is a git tag (`1.2.3`) and is archived
   on Zenodo with a DOI. The CRAN archive keeps old tarballs.
 - **Papers and tutorials pin the version.** They cite the exact version and DOI
@@ -270,10 +281,10 @@ experimental files into their `main` counterparts (`R/experimental-pca.R` into
 
 ## Release checklist
 
-1. Review the diff of the reference test outputs. Any change beyond a test's
-   tolerance means a major bump. Also ask whether any change deliberately
-   altered what is computed but stayed inside a test's tolerance; that is a
-   major bump too.
+1. Review the diff of the reference tests since the previous release. Any
+   change to an expected value means a major bump. Also ask whether any change
+   deliberately altered what is computed but stayed inside a test's tolerance;
+   that is a major bump too.
 2. Choose the bump from the highest row of the bump table that applies to any
    change since the previous release.
 3. Write the `NEWS.md` entry under these headings, in this order: Breaking

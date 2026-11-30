@@ -49,12 +49,14 @@ The version number protects the public interface:
 - Exported functions: names, arguments, argument order, defaults, accepted input, and the structure of what they return
 - Public fields: every list element of a micropraxis object, as documented on the help page of the function that creates it
 - Class names, as used by `inherits()` and S3 dispatch
+- Condition classes, and the condition fields documented in `?micropraxis_conditions`
 - Bundled datasets
 
 It does not cover things that may change without any version increment:
 
 - Non-exported code, and anything reached with `:::`, `unclass()`, or `attr()`
 - The text printed by `print`, `format`, and `summary` methods, and the wording of messages. If your code depends on a value, get it from an accessor rather than parsing printed output.
+- The `message`, `call`, and `context` fields of errors, warnings, and messages. To handle a condition in code, use its class and the other fields documented in `?micropraxis_conditions`.
 - Objects saved with `saveRDS()` and loaded under a different major version, including what `read_provenance()` returns for them
 
 ## Working with micropraxis objects

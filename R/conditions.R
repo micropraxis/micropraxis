@@ -10,7 +10,10 @@
 #' `testthat::expect_error()` and its relatives.
 #'
 #' The class names and the fields listed here are part of the package's API.
-#' Every condition also has the standard `message` and `call` fields.
+#' Every condition also has the standard `message` and `call` fields. These,
+#' and the contents of `context`, describe the problem for a reader and may
+#' change in any release, so handle conditions by class and the other fields
+#' rather than by parsing them.
 #'
 #' @section Errors:
 #' Every micropraxis error inherits from `micropraxis_error`, then `error` and
