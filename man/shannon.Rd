@@ -16,7 +16,8 @@ shannon(x, base)
 \method{shannon}{micropraxis_divnet_community_estimates}(x, base)
 }
 \arguments{
-\item{x}{An object with \code{data_type} \code{"counts"} or \code{"proportions"}.}
+\item{x}{A dataset with \code{data_type} \code{"counts"}, or DivNet community
+estimates with \code{data_type} \code{"proportions"}.}
 
 \item{base}{The base of the logarithm. Common options are \code{2} for bits,
 \code{10} for decimal digits, or \code{exp(1)} for nats.}

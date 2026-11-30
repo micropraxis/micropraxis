@@ -74,7 +74,7 @@ winsorize.default <- function(x, outlier_proportion) {
 winsorize.micropraxis_dataset <- function(x, outlier_proportion) {
   validate_dataset(x)
 
-  assert_data_type(x, allowed = c("counts", "proportions"), call = "winsorize")
+  assert_data_type(x, allowed = "counts", call = "winsorize")
 
   state <- attr(x, "micropraxis_state", exact = TRUE)
 
@@ -84,7 +84,9 @@ winsorize.micropraxis_dataset <- function(x, outlier_proportion) {
 
   # TODO: check the outlier_proportion argument
 
-  # TODO: check if counts or proportions. For now, pretend all are counts.
+  # Only counts are accepted above. If proportions are ever allowed, they need
+  # winsorize_proportions(): winsorize_counts() rounds its result, which would
+  # turn proportions into 0s and 1s.
   y <- winsorize_counts(
     # Internal count table for datasets is samples X features. So it must be
     # transposed.

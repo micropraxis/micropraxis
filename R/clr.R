@@ -17,8 +17,8 @@
 #' are present, use [micropraxis::replace_zeros_pseudocount()] or an
 #' equivalent before calling `clr()`.
 #'
-#' @param x An object with `data_type` `"counts"` or `"proportions"` and no
-#' zeros in the counts matrix.
+#' @param x A dataset with `data_type` `"counts"`, or community estimates with
+#' `data_type` `"proportions"`, with no zeros in the data.
 #'
 #' @param base A finite numeric scalar greater than zero and unequal to one.
 #'   The same base is used for the point estimate and every replicate, when
@@ -48,7 +48,7 @@ clr.micropraxis_dataset <- function(x, base) {
   assert_data_type(
     x,
     # TODO: could use an assertion to make sure these are actually valid data_types
-    allowed = c("counts", "proportions"),
+    allowed = "counts",
     call = "clr"
   )
   assert_zeros_absent(x, call = "clr")

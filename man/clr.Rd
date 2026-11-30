@@ -16,8 +16,8 @@ clr(x, base)
 \method{clr}{micropraxis_community_estimates}(x, base)
 }
 \arguments{
-\item{x}{An object with \code{data_type} \code{"counts"} or \code{"proportions"} and no
-zeros in the counts matrix.}
+\item{x}{A dataset with \code{data_type} \code{"counts"}, or community estimates with
+\code{data_type} \code{"proportions"}, with no zeros in the data.}
 
 \item{base}{A finite numeric scalar greater than zero and unequal to one.
 The same base is used for the point estimate and every replicate, when

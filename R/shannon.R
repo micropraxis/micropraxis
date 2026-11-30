@@ -12,7 +12,8 @@
 #' excluded before calculation, consistent with the convention that
 #' `0 * log(0) = 0`.
 #'
-#' @param x An object with `data_type` `"counts"` or `"proportions"`.
+#' @param x A dataset with `data_type` `"counts"`, or DivNet community
+#'   estimates with `data_type` `"proportions"`.
 #' @param base The base of the logarithm. Common options are `2` for bits,
 #'   `10` for decimal digits, or `exp(1)` for nats.
 #'
@@ -52,7 +53,7 @@ shannon.micropraxis_dataset <- function(x, base) {
   validate_dataset(x)
   assert_data_type(
     x,
-    allowed = c("counts", "proportions"),
+    allowed = "counts",
     call = "shannon"
   )
 
