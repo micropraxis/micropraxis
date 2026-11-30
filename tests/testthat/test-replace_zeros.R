@@ -162,6 +162,43 @@ describe("replacing zeros with LinDA method", {
     expect_equal(object = x$counts["sample_2", "taxa_3"], expected = 1)
   })
 
+  describe("state guards", {
+    it("refuses CLR-transformed data, naming itself in the error", {
+      error <- expect_error(
+        replace_zeros_linda(test_dataset_clr()),
+        class = "micropraxis_state_error"
+      )
+
+      expect_identical(
+        object = error$call,
+        expected = "replace_zeros_linda"
+      )
+    })
+
+    it("refuses data with no zeros, naming itself in the error", {
+      x <- micropraxis(
+        counts = matrix(
+          c(1.0, 2.0, 3.0, 4.0, 5.0, 6.0),
+          nrow = 2,
+          dimnames = list(
+            c("sample_1", "sample_2"),
+            c("asv_1", "asv_2", "asv_3")
+          )
+        )
+      )
+
+      error <- expect_error(
+        replace_zeros_linda(x),
+        class = "micropraxis_state_error"
+      )
+
+      expect_identical(
+        object = error$call,
+        expected = "replace_zeros_linda"
+      )
+    })
+  })
+
   describe("s3 method", {
     it("throws correct error for bad input classes", {
       x <- micropraxis(

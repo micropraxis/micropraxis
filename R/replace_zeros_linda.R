@@ -54,8 +54,8 @@ replace_zeros_linda.default <- function(x) {
 replace_zeros_linda.micropraxis_dataset <- function(x) {
   validate_dataset(x)
 
-  assert_data_type(x, allowed = "counts", call = "replace_zeros_pseudocount")
-  assert_zeros_present(x, call = "replace_zeros_pseudocount")
+  assert_data_type(x, allowed = "counts", call = "replace_zeros_linda")
+  assert_zeros_present(x, call = "replace_zeros_linda")
 
   x$counts <- do_replace_zeros_linda(x$counts)
 
