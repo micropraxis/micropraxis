@@ -635,9 +635,63 @@ describe("linda", {
       object = unclass(result),
       expected = c(
         "compositional_bias",
+        "compositional_bias_estimator",
         "differential_abundance"
       )
     )
+  })
+
+  describe("compositional bias estimator", {
+    fit <- function() {
+      test_linda__make_dataset() |>
+        clr(base = 2) |>
+        linda(
+          fixed_effects = ~Group,
+          random_effects = NULL,
+          p_adjustment_method = "BH"
+        )
+    }
+
+    it("records the mode when it can be estimated", {
+      expect_identical(
+        object = fit()$compositional_bias_estimator,
+        expected = c(GroupTreatment = "mode")
+      )
+    })
+
+    describe("when the mode cannot be estimated", {
+      # The meanshift mode estimate does not fail on any data a dataset can
+      # hold that is easy to build, so the failure is simulated.
+      local_mocked_bindings(mlv = function(...) stop("simulated failure"))
+
+      it("records the median", {
+        result <- suppressMessages(fit())
+
+        expect_identical(
+          object = result$compositional_bias_estimator,
+          expected = c(GroupTreatment = "median")
+        )
+      })
+
+      it("uses the median of the log fold changes as the bias", {
+        result <- suppressMessages(fit())
+        uncorrected <- result$differential_abundance$GroupTreatment$log_fold_change +
+          result$compositional_bias[["GroupTreatment"]]
+
+        expect_equal(
+          object = result$compositional_bias[["GroupTreatment"]],
+          expected = stats::median(uncorrected)
+        )
+      })
+
+      it("says so with a micropraxis message naming the term", {
+        expect_message(
+          object = fit(),
+          regexp = "term 'GroupTreatment'.*median",
+          class = "micropraxis_message"
+        )
+      })
+    })
   })
 
   test_that("linda extends the provenance chain", {

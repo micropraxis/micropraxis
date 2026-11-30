@@ -20,12 +20,14 @@
 # Internal `linda` object constructor. Does no validation.
 new_linda <- function(
   compositional_bias,
+  compositional_bias_estimator,
   differential_abundance,
   provenance
 ) {
   new_micropraxis_object(
     list(
       compositional_bias = compositional_bias,
+      compositional_bias_estimator = compositional_bias_estimator,
       differential_abundance = differential_abundance
     ),
     class = "micropraxis_linda",
@@ -166,6 +168,11 @@ bind_lm_summary_coefs <- function(fit) {
 #'       mean, which shifts every feature's estimate for a term by a common
 #'       amount. LinDA estimates that shift as the mode of the term's estimates
 #'       across features and has subtracted it from `log_fold_change`.}
+#'     \item{`compositional_bias_estimator`}{A character vector, named by term
+#'       like `compositional_bias`, saying how each term's bias was estimated:
+#'       `"mode"`, or `"median"` when the mode could not be estimated. As in
+#'       the original LinDA implementation, the median is used as a fallback,
+#'       and a message names the term when it is.}
 #'     \item{`differential_abundance`}{A list of data frames, one per model
 #'       term other than the intercept, named by term. Each has one row per
 #'       feature, with the feature IDs as row names, and the numeric columns
@@ -443,6 +450,11 @@ linda.micropraxis_dataset <- function(
     lfcSE <- res.voi[, 2]
 
     # Estimate and correct for bias using the mode of the regression coefficients
+    #
+    # The median fallback is upstream LinDA's. It changes every result for the
+    # term, so which estimator ran is recorded in the result, not only in the
+    # message.
+    bias_estimator <- "mode"
     bias <- tryCatch(
       withCallingHandlers(
         mlv(
@@ -454,11 +466,18 @@ linda.micropraxis_dataset <- function(
         message = function(cond) invokeRestart("muffleMessage")
       ),
       error = function(e) {
-        message(
-          "  Mode estimation (mlv) failed for term '",
-          x,
-          "'; using median for bias correction."
+        message_micropraxis(
+          paste0(
+            "The mode of the log fold changes could not be estimated for ",
+            "term '",
+            x,
+            "' (",
+            conditionMessage(e),
+            "), so the median was used for its compositional bias instead."
+          ),
+          call = "linda"
         )
+        bias_estimator <<- "median"
         stats::median(logFoldChange)
       }
     )
@@ -478,7 +497,7 @@ linda.micropraxis_dataset <- function(
       degrees_of_freedom = df
     )
     rownames(output) <- taxa.name
-    return(list(bias = bias, output = output))
+    return(list(bias = bias, bias_estimator = bias_estimator, output = output))
   }
 
   # Process results for all variables
@@ -486,11 +505,14 @@ linda.micropraxis_dataset <- function(
   variables.n <- length(variables)
   bias <- rep(NA, variables.n)
   names(bias) <- variables
+  bias_estimator <- rep(NA_character_, variables.n)
+  names(bias_estimator) <- variables
   output <- list()
   for (i in seq_len(variables.n)) {
     tmp <- output.fun(variables[i])
-    output[[i]] <- tmp[[2]]
-    bias[i] <- tmp[[1]]
+    output[[i]] <- tmp$output
+    bias[i] <- tmp$bias
+    bias_estimator[i] <- tmp$bias_estimator
   }
   names(output) <- variables
 
@@ -501,6 +523,7 @@ linda.micropraxis_dataset <- function(
 
   new_linda(
     compositional_bias = bias,
+    compositional_bias_estimator = bias_estimator,
     differential_abundance = output,
     provenance = provenance(x) |>
       append_step(

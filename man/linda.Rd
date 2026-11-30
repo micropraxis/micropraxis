@@ -38,6 +38,11 @@ of a \code{dose} factor. CLR values are relative to each sample's geometric
 mean, which shifts every feature's estimate for a term by a common
 amount. LinDA estimates that shift as the mode of the term's estimates
 across features and has subtracted it from \code{log_fold_change}.}
+\item{\code{compositional_bias_estimator}}{A character vector, named by term
+like \code{compositional_bias}, saying how each term's bias was estimated:
+\code{"mode"}, or \code{"median"} when the mode could not be estimated. As in
+the original LinDA implementation, the median is used as a fallback,
+and a message names the term when it is.}
 \item{\code{differential_abundance}}{A list of data frames, one per model
 term other than the intercept, named by term. Each has one row per
 feature, with the feature IDs as row names, and the numeric columns

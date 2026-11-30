@@ -7,6 +7,10 @@
             day 
       0.0532657 
       
+      $compositional_bias_estimator
+         day 
+      "mode" 
+      
       $differential_abundance
       $differential_abundance$day
                 base_mean log_fold_change log_fold_change_standard_error   statistic
@@ -36,6 +40,10 @@
       $compositional_bias
          doseLow doseMedium 
        -0.662171  -0.275755 
+      
+      $compositional_bias_estimator
+         doseLow doseMedium 
+          "mode"     "mode" 
       
       $differential_abundance
       $differential_abundance$doseLow
@@ -78,6 +86,10 @@
       $compositional_bias
              day    doseLow doseMedium 
        0.0532657 -0.6621710 -0.2757550 
+      
+      $compositional_bias_estimator
+             day    doseLow doseMedium 
+          "mode"     "mode"     "mode" 
       
       $differential_abundance
       $differential_abundance$day
@@ -132,6 +144,10 @@
       $compositional_bias
              day    doseLow doseMedium 
        0.0532657 -0.6621710 -0.2757550 
+      
+      $compositional_bias_estimator
+             day    doseLow doseMedium 
+          "mode"     "mode"     "mode" 
       
       $differential_abundance
       $differential_abundance$day
