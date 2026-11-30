@@ -43,7 +43,7 @@ compatibility rules for saved objects (see
 \code{vignette("reproducibility_versioning")}).
 }
 \examples{
-x <- micropraxis(counts = lee$count_data) |>
+x <- micropraxis(counts = lee$counts) |>
   select_features(keep = 1:5)
 
 read_provenance(x)

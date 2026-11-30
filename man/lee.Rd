@@ -5,19 +5,29 @@
 \alias{lee}
 \title{Lee et al., 2015 Data}
 \format{
-A list with two tagged values:
+A list with three fields:
 
 \describe{
 
-\item{\code{count_data}}{a numeric matrix with 16 samples (rows) and 20 ASVs
-(columns)}
+\item{\code{counts}}{A numeric matrix of read counts with 16 samples (rows) and
+20 phyla (columns). Row names are the sample IDs. Column names are the ID
+of one ASV from each phylum, kept as the phylum's feature ID when the ASVs
+were merged.}
 
-\item{\code{sample_data}}{a data frame with sample data}
+\item{\code{sample_data}}{A data frame with one row per sample, in the same order
+as the rows of \code{counts}, with the sample IDs as row names. Its single
+column, \code{sample_type}, is the kind of sample: \code{"altered"} (8 samples),
+\code{"glassy"} (4), \code{"water"} (2), \code{"biofilm"} (1), or \code{"carbonate"} (1).}
+
+\item{\code{taxonomy}}{A data frame with one row per feature, in the same order
+as the columns of \code{counts}, with the feature IDs as row names, and columns
+\code{domain} and \code{phylum}.}
 
 }
 }
 \source{
-\url{https://astrobiomike.github.io/amplicon/workflow_ex}
+\url{https://astrobiomike.github.io/amplicon/workflow_ex}, by way of
+the DivNet package (\url{https://github.com/adw96/DivNet}).
 }
 \usage{
 lee
@@ -25,6 +35,19 @@ lee
 \description{
 A dataset containing the abundance table (grouped at Phylum level) and sample
 data from a 16S study of basalts on the Dorado Outcrop.
+}
+\details{
+This is the \code{Lee} dataset from the DivNet package, merged to the phylum
+level. The DivNet implementation in micropraxis
+(\code{\link[=divnet_community_estimates]{divnet_community_estimates()}}) is validated against this data.
+
+The fields are named after the arguments of \code{\link[=micropraxis]{micropraxis()}}, so the list can
+be passed straight to it with \code{do.call(micropraxis, lee)}.
+}
+\examples{
+x <- do.call(micropraxis, lee)
+x
+
 }
 \references{
 "Microbial Communities on Seafloor Basalts at Dorado Outcrop

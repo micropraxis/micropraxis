@@ -41,8 +41,23 @@ withr::with_libpaths(
       `class<-`("data.frame")
     sample_data <- sample_data[, "char", drop = FALSE]
     sample_data$char <- as.character(sample_data$char)
+    names(sample_data) <- "sample_type"
 
-    lee <- list(count_data = count_data, sample_data = sample_data)
+    # Ranks below Phylum are NA after tax_glom(), so keep only the ranks the
+    # features were merged at.
+    taxonomy <- lee_phylum |>
+      tax_table() |>
+      as("matrix")
+    phylum_column <- match("Phylum", colnames(taxonomy))
+    taxonomy <- as.data.frame(taxonomy[, seq_len(phylum_column), drop = FALSE])
+    names(taxonomy) <- tolower(names(taxonomy))
+    taxonomy <- taxonomy[colnames(count_data), , drop = FALSE]
+
+    lee <- list(
+      counts = count_data,
+      sample_data = sample_data,
+      taxonomy = taxonomy
+    )
     usethis::use_data(lee, overwrite = TRUE)
   }
 )
