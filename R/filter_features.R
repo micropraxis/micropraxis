@@ -13,18 +13,22 @@
 #' @param where A logical vector or predicate function used to filter features.
 #'   The result must retain at least two features. `NA` is not allowed.
 #'
-#' @param drop_empty Whether to drop empty features.
+#' @param drop_empty_samples Whether to drop samples that have zero counts in
+#' all remaining features. If `FALSE`, an error is raised when removing features
+#' leaves any such samples. The default is `TRUE`, unlike the `drop_empty_*`
+#' arguments of [micropraxis()]: here the samples are left empty by the filter
+#' you asked for, so dropping them follows from it.
 #'
 #' @export
 #'
-filter_features <- function(x, where, drop_empty = TRUE) {
+filter_features <- function(x, where, drop_empty_samples = TRUE) {
   UseMethod("filter_features")
 }
 
 #' @rdname filter_features
 #' @export
 #'
-filter_features.default <- function(x, where, drop_empty = TRUE) {
+filter_features.default <- function(x, where, drop_empty_samples = TRUE) {
   stop_dispatch(
     generic = "filter_features",
     actual_class = class(x),
@@ -36,20 +40,24 @@ filter_features.default <- function(x, where, drop_empty = TRUE) {
 #' @rdname filter_features
 #' @export
 #'
-filter_features.micropraxis_dataset <- function(x, where, drop_empty = TRUE) {
+filter_features.micropraxis_dataset <- function(
+  x,
+  where,
+  drop_empty_samples = TRUE
+) {
   user_call <- sys.call(-1L)
 
   validate_dataset(x, call = user_call)
-  check_flag(drop_empty, "drop_empty", call = user_call)
+  check_flag(drop_empty_samples, "drop_empty_samples", call = user_call)
   assert_data_type(x, allowed = "counts", call = user_call)
 
   where_expression <- substitute(where)
 
   x |>
-    do_filter_features(where, drop_empty, call = user_call) |>
+    do_filter_features(where, drop_empty_samples, call = user_call) |>
     add_step(
       step = "filter_features",
-      arguments = list(where = where, drop_empty = drop_empty),
+      arguments = list(where = where, drop_empty_samples = drop_empty_samples),
       call = match.call()
     ) |>
     audit_dataset()
@@ -64,7 +72,7 @@ filter_features.micropraxis_dataset <- function(x, where, drop_empty = TRUE) {
 # calls this, since only the caller knows the "real" user-facing argument
 # (e.g. `keep` vs `where`) that should be recorded. `call` is the user's
 # call to that generic, which the errors name.
-do_filter_features <- function(x, where, drop_empty, call) {
+do_filter_features <- function(x, where, drop_empty_samples, call) {
   nfeatures <- ncol(x$counts)
 
   if (is.function(where)) {
@@ -137,7 +145,7 @@ do_filter_features <- function(x, where, drop_empty, call) {
   # TODO: document that zero_count_samples is using zero-ish, which should be fine because this should only be working on actual count data...but worth calling out?
   zero_count_samples <- zero_count_samples(filtered_counts)
 
-  if (length(zero_count_samples) > 0 && drop_empty) {
+  if (length(zero_count_samples) > 0 && drop_empty_samples) {
     # TODO: we still need to track the empty samples so that we can track it
     # in provenance at some point.
 
@@ -152,22 +160,23 @@ do_filter_features <- function(x, where, drop_empty, call) {
     # do_select_samples so we wouldn't have to do the above conversion.)
 
     filtered_x |>
-      # You might be wondering why drop_empty = FALSE here. Since this is sort
-      # of like a k-core operation where k=1 on a bipartite graph, it is
+      # You might be wondering why drop_empty_features = FALSE here. Since this
+      # is sort of like a k-core operation where k=1 on a bipartite graph, it is
       # impossible for this clean up step to need to recurse (that is, the
       # following do_filter_samples step should not cause any more features to
-      # drop out to trigger a recursion). So setting drop_empty = FALSE works as
-      # a sort of internal assertion. If the property doesn't hold, then
-      # drop_empty=FALSE will cause the following do_filter_samples to throw,
-      # which will be sort of a confusing error to the user, but at least it
-      # will signal a bug for us rather than silently mess up the data.
+      # drop out to trigger a recursion). So setting drop_empty_features = FALSE
+      # works as a sort of internal assertion. If the property doesn't hold,
+      # then drop_empty_features = FALSE will cause the following
+      # do_filter_samples to throw, which will be sort of a confusing error to
+      # the user, but at least it will signal a bug for us rather than silently
+      # mess up the data.
       do_filter_samples(
         where = keep_these_samples,
-        drop_empty = FALSE,
+        drop_empty_features = FALSE,
         call = call
       )
   } else if (length(zero_count_samples) > 0) {
-    # If user passed in drop_empty = FALSE, then empty samples become an
+    # If user passed in drop_empty_samples = FALSE, then empty samples become an
     # error that has to be reported.
 
     sample_ids <- rownames(filtered_counts)[zero_count_samples]
@@ -178,8 +187,8 @@ do_filter_features <- function(x, where, drop_empty, call) {
     )
 
     message <- paste0(
-      "Some samples in have zero counts after filtering\n",
-      "You should filter them out first, or pass `drop_empty = TRUE` to this method.\n",
+      "Some samples have zero counts after filtering\n",
+      "You should filter them out first, or pass `drop_empty_samples = TRUE` to this method.\n",
       samples_with_zero_counts
     )
 

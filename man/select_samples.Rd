@@ -6,11 +6,11 @@
 \alias{select_samples.micropraxis_dataset}
 \title{Select samples}
 \usage{
-select_samples(x, keep, drop_empty = TRUE)
+select_samples(x, keep, drop_empty_features = TRUE)
 
-\method{select_samples}{default}(x, keep, drop_empty = TRUE)
+\method{select_samples}{default}(x, keep, drop_empty_features = TRUE)
 
-\method{select_samples}{micropraxis_dataset}(x, keep, drop_empty = TRUE)
+\method{select_samples}{micropraxis_dataset}(x, keep, drop_empty_features = TRUE)
 }
 \arguments{
 \item{x}{A dataset with \code{data_type} \code{"counts"}.}
@@ -22,13 +22,15 @@ accepted (use \code{\link[=filter_samples]{filter_samples()}} to drop samples). 
 error. The order of \code{keep} is ignored: the result keeps the samples in their
 original order.}
 
-\item{drop_empty}{Whether to drop features that have zero counts in all
-remaining samples. If \code{FALSE}, an error is raised when removing samples
-leaves any such features.}
+\item{drop_empty_features}{Whether to drop features that have zero counts in
+all remaining samples. If \code{FALSE}, an error is raised when removing samples
+leaves any such features. The default is \code{TRUE}, unlike the \verb{drop_empty_*}
+arguments of \code{\link[=micropraxis]{micropraxis()}}: here the features are left empty by the
+selection you asked for, so dropping them follows from it.}
 }
 \description{
 Samples can only be selected while the data are counts, so select before
-\code{\link[=clr]{clr()}}. \code{drop_empty} treats a feature that is zero in every remaining
-sample as absent, but in CLR data such a feature sits at the geometric mean
-of every sample and is not absent at all.
+\code{\link[=clr]{clr()}}. \code{drop_empty_features} treats a feature that is zero in every
+remaining sample as absent, but in CLR data such a feature sits at the
+geometric mean of every sample and is not absent at all.
 }

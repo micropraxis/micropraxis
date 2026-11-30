@@ -6,11 +6,11 @@
 \alias{filter_features.micropraxis_dataset}
 \title{Filter Features}
 \usage{
-filter_features(x, where, drop_empty = TRUE)
+filter_features(x, where, drop_empty_samples = TRUE)
 
-\method{filter_features}{default}(x, where, drop_empty = TRUE)
+\method{filter_features}{default}(x, where, drop_empty_samples = TRUE)
 
-\method{filter_features}{micropraxis_dataset}(x, where, drop_empty = TRUE)
+\method{filter_features}{micropraxis_dataset}(x, where, drop_empty_samples = TRUE)
 }
 \arguments{
 \item{x}{A dataset with \code{data_type} \code{"counts"}.}
@@ -18,7 +18,11 @@ filter_features(x, where, drop_empty = TRUE)
 \item{where}{A logical vector or predicate function used to filter features.
 The result must retain at least two features. \code{NA} is not allowed.}
 
-\item{drop_empty}{Whether to drop empty features.}
+\item{drop_empty_samples}{Whether to drop samples that have zero counts in
+all remaining features. If \code{FALSE}, an error is raised when removing features
+leaves any such samples. The default is \code{TRUE}, unlike the \verb{drop_empty_*}
+arguments of \code{\link[=micropraxis]{micropraxis()}}: here the samples are left empty by the filter
+you asked for, so dropping them follows from it.}
 }
 \description{
 Features can only be filtered while the data are counts, so filter before

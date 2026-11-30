@@ -368,7 +368,7 @@ describe("selecting", {
           step = "select_features",
           arguments = list(
             keep = c("feature_1", "feature_3", "feature_4", "feature_6"),
-            drop_empty = TRUE
+            drop_empty_samples = TRUE
           )
         )
 
@@ -377,7 +377,7 @@ describe("selecting", {
         expect_provenance_step(
           result,
           step = "select_features",
-          arguments = list(keep = 2:4, drop_empty = TRUE)
+          arguments = list(keep = 2:4, drop_empty_samples = TRUE)
         )
 
         result <- select_features(
@@ -388,7 +388,10 @@ describe("selecting", {
         expect_provenance_step(
           result,
           step = "select_features",
-          arguments = list(keep = c("feature_4", "feature_6"), drop_empty = TRUE)
+          arguments = list(
+            keep = c("feature_4", "feature_6"),
+            drop_empty_samples = TRUE
+          )
         )
       })
     })
@@ -396,8 +399,8 @@ describe("selecting", {
     describe("state", {})
   })
 
-  describe("drop_empty", {
-    describe("drop_empty is FALSE", {
+  describe("drop_empty_samples", {
+    describe("drop_empty_samples is FALSE", {
       it("throws if removing any feature leaves any samples with zero observations", {
         x <- micropraxis(
           counts = matrix(
@@ -417,13 +420,13 @@ describe("selecting", {
         )
 
         expect_error(
-          select_features(x, c(1, 2), drop_empty = FALSE),
+          select_features(x, c(1, 2), drop_empty_samples = FALSE),
           class = "micropraxis_assertion_error"
         )
       })
     })
 
-    describe("drop_empty is TRUE", {
+    describe("drop_empty_samples is TRUE", {
       sample_ids <- paste0("Sample_", seq_len(5))
       feature_ids <- paste0("Feature_", seq_len(4))
       counts <- matrix(
@@ -463,7 +466,7 @@ describe("selecting", {
 
       it("drops any features if removing samples causes them to drop out", {
         result <- x |>
-          select_features(3:4, drop_empty = TRUE)
+          select_features(3:4, drop_empty_samples = TRUE)
 
         expected <- micropraxis(
           counts = counts[3:5, 3:4, drop = FALSE],
@@ -483,26 +486,26 @@ describe("selecting", {
           object = select_features(
             x,
             3:4,
-            drop_empty = TRUE
+            drop_empty_samples = TRUE
           ),
           expected = select_samples(
             x,
             3:5,
-            drop_empty = TRUE
+            drop_empty_features = TRUE
           ),
           attributes = "micropraxis_provenance"
         )
       })
     })
 
-    it("rejects a drop_empty that is not a single TRUE or FALSE", {
+    it("rejects a drop_empty_samples that is not a single TRUE or FALSE", {
       expect_error(
         object = select_features(
           test_micropraxis_object(),
           keep = 1:3,
-          drop_empty = NA
+          drop_empty_samples = NA
         ),
-        regexp = "drop_empty",
+        regexp = "drop_empty_samples",
         class = "micropraxis_assertion_error"
       )
     })

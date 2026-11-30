@@ -4,9 +4,9 @@
 #' Filter samples
 #'
 #' Samples can only be filtered while the data are counts, so filter before
-#' [clr()]. `drop_empty` treats a feature that is zero in every remaining
-#' sample as absent, but in CLR data such a feature sits at the geometric mean
-#' of every sample and is not absent at all.
+#' [clr()]. `drop_empty_features` treats a feature that is zero in every
+#' remaining sample as absent, but in CLR data such a feature sits at the
+#' geometric mean of every sample and is not absent at all.
 #'
 #' @param x A dataset with `data_type` `"counts"`.
 #'
@@ -14,20 +14,22 @@
 #'   `NA` is not allowed; use `%in%` or `!is.na()` to decide what happens to
 #'   samples with missing values.
 #'
-#' @param drop_empty Whether to drop features that have zero counts in all
-#' remaining samples. If `FALSE`, an error is raised when removing samples
-#' leaves any such features.
+#' @param drop_empty_features Whether to drop features that have zero counts in
+#' all remaining samples. If `FALSE`, an error is raised when removing samples
+#' leaves any such features. The default is `TRUE`, unlike the `drop_empty_*`
+#' arguments of [micropraxis()]: here the features are left empty by the filter
+#' you asked for, so dropping them follows from it.
 #'
 #' @export
 #'
-filter_samples <- function(x, where, drop_empty = TRUE) {
+filter_samples <- function(x, where, drop_empty_features = TRUE) {
   UseMethod("filter_samples")
 }
 
 #' @rdname filter_samples
 #' @export
 #'
-filter_samples.default <- function(x, where, drop_empty = TRUE) {
+filter_samples.default <- function(x, where, drop_empty_features = TRUE) {
   stop_dispatch(
     generic = "filter_samples",
     actual_class = class(x),
@@ -39,20 +41,27 @@ filter_samples.default <- function(x, where, drop_empty = TRUE) {
 #' @rdname filter_samples
 #' @export
 #'
-filter_samples.micropraxis_dataset <- function(x, where, drop_empty = TRUE) {
+filter_samples.micropraxis_dataset <- function(
+  x,
+  where,
+  drop_empty_features = TRUE
+) {
   user_call <- sys.call(-1L)
 
   validate_dataset(x, call = user_call)
-  check_flag(drop_empty, "drop_empty", call = user_call)
+  check_flag(drop_empty_features, "drop_empty_features", call = user_call)
   assert_data_type(x, allowed = "counts", call = user_call)
 
   where_expression <- substitute(where)
 
   x |>
-    do_filter_samples(where, drop_empty, call = user_call) |>
+    do_filter_samples(where, drop_empty_features, call = user_call) |>
     add_step(
       step = "filter_samples",
-      arguments = list(where = where, drop_empty = drop_empty),
+      arguments = list(
+        where = where,
+        drop_empty_features = drop_empty_features
+      ),
       call = match.call()
     ) |>
     audit_dataset()
@@ -67,7 +76,7 @@ filter_samples.micropraxis_dataset <- function(x, where, drop_empty = TRUE) {
 # calls this, since only the caller knows the "real" user-facing argument
 # (e.g. `keep` vs `where`) that should be recorded. `call` is the user's
 # call to that generic, which the errors name.
-do_filter_samples <- function(x, where, drop_empty, call) {
+do_filter_samples <- function(x, where, drop_empty_features, call) {
   nsamples <- nrow(x$counts)
 
   if (is.function(where)) {
@@ -129,7 +138,7 @@ do_filter_samples <- function(x, where, drop_empty, call) {
   #
   # TODO: document that zero_count_features is using zero-ish, which should be fine because this should only be working on actual count data...but worth calling out?
   zero_count_features <- zero_count_features(filtered_counts)
-  if (length(zero_count_features) > 0 && drop_empty) {
+  if (length(zero_count_features) > 0 && drop_empty_features) {
     # TODO: we still need to track the empty features so that we can track it
     # in provenance at some point.
 
@@ -144,23 +153,24 @@ do_filter_samples <- function(x, where, drop_empty, call) {
     # do_select_features so we wouldn't have to do the above conversion.)
 
     filtered_x |>
-      # You might be wondering why drop_empty = FALSE here. Since this is sort
-      # of like a k-core operation where k=1 on a bipartite graph, it is
+      # You might be wondering why drop_empty_samples = FALSE here. Since this
+      # is sort of like a k-core operation where k=1 on a bipartite graph, it is
       # impossible for this clean up step to need to recurse (that is, the
       # following do_filter_features step should not cause any more samples to
-      # drop out to trigger a recursion). So setting drop_empty = FALSE works as
-      # a sort of internal assertion. If the property doesn't hold, then
-      # drop_empty=FALSE will cause the following do_filter_features to throw,
-      # which will be sort of a confusing error to the user, but at least it
-      # will signal a bug for us rather than silently mess up the data.
+      # drop out to trigger a recursion). So setting drop_empty_samples = FALSE
+      # works as a sort of internal assertion. If the property doesn't hold,
+      # then drop_empty_samples = FALSE will cause the following
+      # do_filter_features to throw, which will be sort of a confusing error to
+      # the user, but at least it will signal a bug for us rather than silently
+      # mess up the data.
       do_filter_features(
         where = keep_these_features,
-        drop_empty = FALSE,
+        drop_empty_samples = FALSE,
         call = call
       )
   } else if (length(zero_count_features) > 0) {
-    # If user passed in drop_empty = FALSE, then empty features become an
-    # error that has to be reported.
+    # If user passed in drop_empty_features = FALSE, then empty features become
+    # an error that has to be reported.
 
     feature_ids <- colnames(filtered_counts)[zero_count_features]
 
@@ -170,8 +180,8 @@ do_filter_samples <- function(x, where, drop_empty, call) {
     )
 
     message <- paste0(
-      "Some features in have zero counts after filtering\n",
-      "You should filter them out first, or pass `drop_empty = TRUE` to this method.\n",
+      "Some features have zero counts after filtering\n",
+      "You should filter them out first, or pass `drop_empty_features = TRUE` to this method.\n",
       features_with_zero_counts
     )
 

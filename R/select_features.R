@@ -17,18 +17,22 @@
 #'   are an error. The order of `keep` is ignored: the result keeps the
 #'   features in their original order.
 #'
-#' @param drop_empty Whether to drop empty features.
+#' @param drop_empty_samples Whether to drop samples that have zero counts in
+#' all remaining features. If `FALSE`, an error is raised when removing features
+#' leaves any such samples. The default is `TRUE`, unlike the `drop_empty_*`
+#' arguments of [micropraxis()]: here the samples are left empty by the
+#' selection you asked for, so dropping them follows from it.
 #'
 #' @export
 #'
-select_features <- function(x, keep, drop_empty = TRUE) {
+select_features <- function(x, keep, drop_empty_samples = TRUE) {
   UseMethod("select_features")
 }
 
 #' @rdname select_features
 #' @export
 #'
-select_features.default <- function(x, keep, drop_empty = TRUE) {
+select_features.default <- function(x, keep, drop_empty_samples = TRUE) {
   stop_dispatch(
     generic = "select_features",
     actual_class = class(x),
@@ -39,11 +43,15 @@ select_features.default <- function(x, keep, drop_empty = TRUE) {
 #' @rdname select_features
 #' @export
 #'
-select_features.micropraxis_dataset <- function(x, keep, drop_empty = TRUE) {
+select_features.micropraxis_dataset <- function(
+  x,
+  keep,
+  drop_empty_samples = TRUE
+) {
   user_call <- sys.call(-1L)
 
   validate_dataset(x, call = user_call)
-  check_flag(drop_empty, "drop_empty", call = user_call)
+  check_flag(drop_empty_samples, "drop_empty_samples", call = user_call)
   assert_data_type(x, allowed = "counts", call = user_call)
 
   where <- selection_mask(
@@ -54,10 +62,10 @@ select_features.micropraxis_dataset <- function(x, keep, drop_empty = TRUE) {
   )
 
   x |>
-    do_filter_features(where, drop_empty, call = user_call) |>
+    do_filter_features(where, drop_empty_samples, call = user_call) |>
     add_step(
       step = "select_features",
-      arguments = list(keep = keep, drop_empty = drop_empty),
+      arguments = list(keep = keep, drop_empty_samples = drop_empty_samples),
       call = match.call()
     ) |>
     audit_dataset()

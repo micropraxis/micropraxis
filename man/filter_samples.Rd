@@ -6,11 +6,11 @@
 \alias{filter_samples.micropraxis_dataset}
 \title{Filter samples}
 \usage{
-filter_samples(x, where, drop_empty = TRUE)
+filter_samples(x, where, drop_empty_features = TRUE)
 
-\method{filter_samples}{default}(x, where, drop_empty = TRUE)
+\method{filter_samples}{default}(x, where, drop_empty_features = TRUE)
 
-\method{filter_samples}{micropraxis_dataset}(x, where, drop_empty = TRUE)
+\method{filter_samples}{micropraxis_dataset}(x, where, drop_empty_features = TRUE)
 }
 \arguments{
 \item{x}{A dataset with \code{data_type} \code{"counts"}.}
@@ -19,13 +19,15 @@ filter_samples(x, where, drop_empty = TRUE)
 \code{NA} is not allowed; use \code{\%in\%} or \code{!is.na()} to decide what happens to
 samples with missing values.}
 
-\item{drop_empty}{Whether to drop features that have zero counts in all
-remaining samples. If \code{FALSE}, an error is raised when removing samples
-leaves any such features.}
+\item{drop_empty_features}{Whether to drop features that have zero counts in
+all remaining samples. If \code{FALSE}, an error is raised when removing samples
+leaves any such features. The default is \code{TRUE}, unlike the \verb{drop_empty_*}
+arguments of \code{\link[=micropraxis]{micropraxis()}}: here the features are left empty by the filter
+you asked for, so dropping them follows from it.}
 }
 \description{
 Samples can only be filtered while the data are counts, so filter before
-\code{\link[=clr]{clr()}}. \code{drop_empty} treats a feature that is zero in every remaining
-sample as absent, but in CLR data such a feature sits at the geometric mean
-of every sample and is not absent at all.
+\code{\link[=clr]{clr()}}. \code{drop_empty_features} treats a feature that is zero in every
+remaining sample as absent, but in CLR data such a feature sits at the
+geometric mean of every sample and is not absent at all.
 }

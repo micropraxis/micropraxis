@@ -6,11 +6,11 @@
 \alias{select_features.micropraxis_dataset}
 \title{Select features}
 \usage{
-select_features(x, keep, drop_empty = TRUE)
+select_features(x, keep, drop_empty_samples = TRUE)
 
-\method{select_features}{default}(x, keep, drop_empty = TRUE)
+\method{select_features}{default}(x, keep, drop_empty_samples = TRUE)
 
-\method{select_features}{micropraxis_dataset}(x, keep, drop_empty = TRUE)
+\method{select_features}{micropraxis_dataset}(x, keep, drop_empty_samples = TRUE)
 }
 \arguments{
 \item{x}{A dataset with \code{data_type} \code{"counts"}.}
@@ -22,7 +22,11 @@ not accepted (use \code{\link[=filter_features]{filter_features()}} to drop feat
 are an error. The order of \code{keep} is ignored: the result keeps the
 features in their original order.}
 
-\item{drop_empty}{Whether to drop empty features.}
+\item{drop_empty_samples}{Whether to drop samples that have zero counts in
+all remaining features. If \code{FALSE}, an error is raised when removing features
+leaves any such samples. The default is \code{TRUE}, unlike the \verb{drop_empty_*}
+arguments of \code{\link[=micropraxis]{micropraxis()}}: here the samples are left empty by the
+selection you asked for, so dropping them follows from it.}
 }
 \description{
 Features can only be selected while the data are counts, so select before
