@@ -138,6 +138,14 @@ group_features_by_taxonomy.micropraxis_dataset <- function(x, level) {
     x$counts[, keep_these_columns, drop = FALSE] |> rowSums()
   })
 
+  # With a single sample, sapply() simplifies to a plain vector rather than a
+  # one-row matrix, so build the matrix explicitly.
+  grouped_counts <- matrix(
+    grouped_counts,
+    nrow = sample_count(x),
+    dimnames = list(sample_ids(x), unique_ranks)
+  )
+
   # Internal consistency check
   if (any(colnames(grouped_counts) != unique_ranks)) {
     stop_internal("grouped counts columns should equal unique ranks")

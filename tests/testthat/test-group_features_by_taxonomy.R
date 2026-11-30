@@ -840,6 +840,33 @@ describe("empty-string taxonomy entries kept as names", {
   })
 })
 
+describe("a dataset with a single sample", {
+  it("returns a one-row counts matrix", {
+    x <- micropraxis(
+      counts = matrix(
+        c(1, 2, 3),
+        nrow = 1,
+        dimnames = list("s1", c("f1", "f2", "f3"))
+      ),
+      taxonomy = data.frame(
+        Phylum = c("P1", "P1", "P2"),
+        row.names = c("f1", "f2", "f3")
+      )
+    )
+
+    actual <- group_features_by_taxonomy(x, level = "Phylum")
+
+    expect_identical(
+      object = actual$counts,
+      expected = matrix(
+        c(3, 3),
+        nrow = 1,
+        dimnames = list("s1", c("P1", "P2"))
+      )
+    )
+  })
+})
+
 test_that("factor data in the taxonomy is handled properly", {
   # TODO: probably only allow character data
 })
