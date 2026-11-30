@@ -93,6 +93,43 @@ describe("validating outlier_proportion", {
   })
 })
 
+describe("when winsorizing would empty part of the data", {
+  it("throws a data error if a rare feature would have all zero counts", {
+    # rare_feature is nonzero in 1 of 40 samples, so its 0.97 quantile is 0
+    # and its only count is clipped to 0.
+    counts <- cbind(
+      common_feature = rep(10, times = 40),
+      rare_feature = c(5, rep(0, times = 39))
+    )
+    rownames(counts) <- paste0("sample_", 1:40)
+    x <- micropraxis(counts = counts)
+
+    expect_error(
+      object = winsorize(x, outlier_proportion = 0.03),
+      regexp = "rare_feature",
+      class = "micropraxis_data_error"
+    )
+  })
+
+  it("throws a data error if a sample would have all zero counts", {
+    # feature_1 is 40% of every sample except the last, whose single count is
+    # all feature_1. Clipping that sample to 40% leaves 0.4 counts, which
+    # rounds to 0.
+    counts <- cbind(
+      feature_1 = c(rep(400, times = 39), 1),
+      feature_2 = c(rep(600, times = 39), 0)
+    )
+    rownames(counts) <- paste0("sample_", 1:40)
+    x <- micropraxis(counts = counts)
+
+    expect_error(
+      object = winsorize(x, outlier_proportion = 0.03),
+      regexp = "sample_40",
+      class = "micropraxis_data_error"
+    )
+  })
+})
+
 describe("provenance tracking", {
   it("extends the provenance chain", {
     x <- micropraxis(counts = test_counts())

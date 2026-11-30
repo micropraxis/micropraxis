@@ -48,6 +48,12 @@ winsorize_proportions <- function(proportions, winsorization_quantile) {
 #' function. (This is similar to how LinDA does it internally: Winsorize if the
 #' user requests it, then handle zeros.)
 #'
+#' A feature that is nonzero in fewer than about `outlier_proportion` of the
+#' samples has all of its counts clipped to zero. If that would happen to any
+#' feature, or leave any sample with all zero counts, `winsorize()` stops with a
+#' `micropraxis_data_error` (see [micropraxis_conditions]) rather than dropping
+#' anything. Remove rare features first, for example with [filter_features()].
+#'
 #' @param x An object
 #'
 #' @param outlier_proportion The expected proportion of outliers, a single
@@ -112,6 +118,8 @@ winsorize.micropraxis_dataset <- function(x, outlier_proportion) {
     winsorization_quantile = 1 - outlier_proportion
   )
 
+  assert_nothing_emptied(t(y), call = user_call)
+
   x$counts <- t(y)
 
   state$winsorized <- TRUE
@@ -125,4 +133,38 @@ winsorize.micropraxis_dataset <- function(x, outlier_proportion) {
   )
 
   audit_dataset(x)
+}
+
+# A feature that is nonzero in fewer than about outlier_proportion of samples
+# has a cut quantile of 0, so every value is clipped to 0 and the feature is
+# emptied. A sample whose only counts are in such features is emptied too.
+# Either is a property of the user's data, not a package bug, so report it as a
+# data error before audit_dataset() would report it as an internal one. Nothing
+# is dropped automatically, as datasets never lose features or samples unless
+# the user asks for it.
+assert_nothing_emptied <- function(counts, call) {
+  empty_features <- zero_count_features(counts)
+  if (length(empty_features) > 0) {
+    stop_data(
+      paste0(
+        "winsorizing would leave these features with all zero counts: ",
+        paste(colnames(counts)[empty_features], collapse = ", "),
+        "; remove rare features first, for example with filter_features()"
+      ),
+      call = call
+    )
+  }
+
+  empty_samples <- zero_count_samples(counts)
+  if (length(empty_samples) > 0) {
+    stop_data(
+      paste0(
+        "winsorizing would leave these samples with all zero counts: ",
+        paste(rownames(counts)[empty_samples], collapse = ", "),
+        "; remove rare features or these samples first, for example with ",
+        "filter_features() or filter_samples()"
+      ),
+      call = call
+    )
+  }
 }

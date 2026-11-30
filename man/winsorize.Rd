@@ -27,3 +27,10 @@ none. You may need to run a zero replacement method \emph{after} running this
 function. (This is similar to how LinDA does it internally: Winsorize if the
 user requests it, then handle zeros.)
 }
+\details{
+A feature that is nonzero in fewer than about \code{outlier_proportion} of the
+samples has all of its counts clipped to zero. If that would happen to any
+feature, or leave any sample with all zero counts, \code{winsorize()} stops with a
+\code{micropraxis_data_error} (see \link{micropraxis_conditions}) rather than dropping
+anything. Remove rare features first, for example with \code{\link[=filter_features]{filter_features()}}.
+}
