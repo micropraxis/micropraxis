@@ -379,7 +379,7 @@ describe("linda", {
   })
 
   describe("when a mixed-effects model cannot be fit", {
-    it("stops with an assertion error naming the feature", {
+    it("stops with a data error naming the feature", {
       # Every sample has the same composition, so each feature's CLR values
       # are constant and nlme::lme() fails to converge on the first feature.
       sample_data <- data.frame(
@@ -399,7 +399,7 @@ describe("linda", {
           p_adjustment_method = "BH"
         ),
         regexp = "could not be fit for feature 'feature_1'",
-        class = "micropraxis_assertion_error"
+        class = "micropraxis_data_error"
       )
     })
   })

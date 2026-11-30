@@ -152,7 +152,8 @@ bind_lm_summary_coefs <- function(fit) {
 #'
 #' With `random_effects`, a linear mixed-effects model is fit to each feature
 #' with [nlme::lme()]. If any feature's model cannot be fit, for example because
-#' it fails to converge, `linda()` stops with an error naming that feature.
+#' it fails to converge, `linda()` stops with a `micropraxis_data_error` (see
+#' [micropraxis_conditions]) naming that feature.
 #' Warnings from the fits are passed on unchanged.
 #'
 #' @return A `micropraxis_linda` object (see [micropraxis_classes]), a list
@@ -397,7 +398,7 @@ linda.micropraxis_dataset <- function(
           message = function(cond) invokeRestart("muffleMessage")
         ),
         error = function(cond) {
-          stop_assertion(
+          stop_data(
             paste0(
               "The mixed-effects model could not be fit for feature '",
               taxa.name[i],

@@ -69,7 +69,8 @@ scaling does not change \code{statistic}, \code{p_value}, or \code{adjusted_p_va
 
 With \code{random_effects}, a linear mixed-effects model is fit to each feature
 with \code{\link[nlme:lme]{nlme::lme()}}. If any feature's model cannot be fit, for example because
-it fails to converge, \code{linda()} stops with an error naming that feature.
+it fails to converge, \code{linda()} stops with a \code{micropraxis_data_error} (see
+\link{micropraxis_conditions}) naming that feature.
 Warnings from the fits are passed on unchanged.
 }
 \section{Validation}{
