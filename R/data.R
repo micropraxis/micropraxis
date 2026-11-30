@@ -24,11 +24,6 @@
 #' 2015, Frontiers in Microbiology.
 "lee"
 
-#' Super Cool Example Data
-#'
-#' TODO
-"probiotics"
-
 #' Moving Pictures Data
 #'
 #' TODO
