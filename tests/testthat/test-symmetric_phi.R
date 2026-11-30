@@ -444,3 +444,50 @@ describe("errors from symmetric_phi()", {
     )
   })
 })
+
+# Reference test (for checking reproducibility commitments): pins the output for
+# a fixed input and seed, and the number and order of random draws through the
+# next runif(1). A change here will needs a major bump. 
+# 
+# Outputs were computed manually. They're inline as magic numbers b/c we are
+# pinning the results.
+describe("reference output", {
+  it("matches the pinned values for a fixed seed", {
+    set.seed(1)
+    result <- symmetric_phi(
+      reference_clr_dataset(),
+      cutoffs = c(0.05, 0.5, 2),
+      permutation_count = 5,
+      target_false_discovery_rate = 0.5
+    )
+    next_draw <- runif(1)
+
+    feature_ids <- paste0("asv_", 1:4)
+    expect_equal(
+      object = result$values,
+      expected = matrix(
+        # fmt: skip
+        c(
+          0,           24.82452526, 0.05592508826, 24.11179246,
+          24.82452526, 0,           15.40159186,   0.1008110215,
+          0.05592508826, 15.40159186, 0,           54.82281251,
+          24.11179246, 0.1008110215, 54.82281251,  0
+        ),
+        nrow = 4,
+        byrow = TRUE,
+        dimnames = list(feature_ids, feature_ids)
+      ),
+      tolerance = 1e-6
+    )
+    expect_equal(
+      object = result$false_discovery_rates,
+      expected = data.frame(
+        cutoff = c(0.05, 0.5, 2),
+        false_discovery_rate = c(0, 0.5, 1.4)
+      ),
+      tolerance = 1e-6
+    )
+    expect_equal(object = result$cutoff, expected = 0.05)
+    expect_identical(object = next_draw, expected = 0.23962941509671509)
+  })
+})

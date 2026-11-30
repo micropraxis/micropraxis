@@ -453,3 +453,78 @@ describe("weird-ish inputs", {
     )
   })
 })
+
+# Reference test (for checking reproducibility commitments): pins the output for
+# a fixed input and seed, and the number and order of random draws through the
+# next runif(1). A change here will needs a major bump.
+#
+# Outputs were computed manually. They're inline as magic numbers b/c we are
+# pinning the results.
+describe("reference output", {
+  it("matches the pinned values for a fixed seed", {
+    counts <- matrix(
+      # fmt: skip
+      c(
+        12, 30, 5,
+        9, 25, 7,
+        40, 10, 22,
+        35, 14, 18
+      ),
+      nrow = 4,
+      byrow = TRUE,
+      dimnames = list(paste0("sample_", 1:4), paste0("asv_", 1:3))
+    )
+    sample_data <- data.frame(
+      group = rep(c("a", "b"), each = 2),
+      row.names = rownames(counts)
+    )
+    x <- micropraxis(counts = counts, sample_data = sample_data)
+
+    set.seed(1)
+    result <- suppressMessages(divnet_community_estimates(
+      x,
+      covariates = ~group,
+      base_feature_index = 1,
+      expectation_maximization_iterations = 4,
+      monte_carlo_iterations = 4,
+      step_size = 0.01,
+      zero_replacement_value = 0.5,
+      bootstrap_count = 2
+    ))
+    next_draw <- runif(1)
+
+    # Samples in the same group share covariates, so they share estimates.
+    estimates <- function(group_a, group_b) {
+      matrix(
+        c(group_a, group_a, group_b, group_b),
+        nrow = 4,
+        byrow = TRUE,
+        dimnames = list(paste0("sample_", 1:4), paste0("asv_", 1:3))
+      )
+    }
+
+    expect_equal(
+      object = result$community_estimate,
+      expected = estimates(
+        c(0.2390837644, 0.6239708146, 0.1369454210),
+        c(0.5409190309, 0.1703759304, 0.2887050387)
+      ),
+      tolerance = 1e-6
+    )
+    expect_equal(
+      object = result$replicates,
+      expected = list(
+        estimates(
+          c(0.2310530808, 0.6039414079, 0.1650055113),
+          c(0.5818315243, 0.1722100047, 0.2459584710)
+        ),
+        estimates(
+          c(0.2380492990, 0.6402976310, 0.1216530701),
+          c(0.6140280168, 0.1921009544, 0.1938710289)
+        )
+      ),
+      tolerance = 1e-6
+    )
+    expect_identical(object = next_draw, expected = 0.99477050942368805)
+  })
+})

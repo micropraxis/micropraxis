@@ -169,3 +169,30 @@ make_clr_community_estimates <- function(method) {
     stop("Unknown method: ", method)
   }
 }
+
+# Input for the reference tests of the permutation methods (permanova(),
+# permdisp(), symmetric_phi()): six samples in two groups of three, so permdisp()
+# has the three samples per group it needs, and no zeros, so clr() applies
+# directly. Changing it changes every reference value pinned against it.
+reference_clr_dataset <- function() {
+  counts <- matrix(
+    # fmt: skip
+    c(
+      12, 30, 5, 41,
+      9, 25, 7, 38,
+      15, 28, 4, 45,
+      40, 10, 22, 6,
+      35, 14, 18, 9,
+      44, 8, 25, 5
+    ),
+    nrow = 6,
+    byrow = TRUE,
+    dimnames = list(paste0("sample_", 1:6), paste0("asv_", 1:4))
+  )
+  sample_data <- data.frame(
+    group = rep(c("a", "b"), each = 3),
+    row.names = rownames(counts)
+  )
+
+  micropraxis(counts = counts, sample_data = sample_data) |> clr(base = 2)
+}

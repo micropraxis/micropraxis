@@ -650,3 +650,41 @@ describe("errors from permdisp()", {
     expect_identical(object = error$call[[1]], expected = quote(permdisp))
   })
 })
+
+# Reference test (for checking reproducibility commitments): pins the output for
+# a fixed input and seed, and the number and order of random draws through the
+# next runif(1). A change here will needs a major bump. 
+# 
+# Outputs were computed manually. They're inline as magic numbers b/c we are
+# pinning the results.
+describe("reference output", {
+  it("matches the pinned values for a fixed seed", {
+    set.seed(1)
+    result <- permdisp(
+      reference_clr_dataset(),
+      grouping_variable = "group",
+      permutation_count = 5,
+      ordination_maximum_dimensions = 3
+    )
+    next_draw <- runif(1)
+
+    expect_equal(
+      object = result$f_value,
+      expected = 0.02023382432,
+      tolerance = 1e-6
+    )
+    expect_equal(
+      object = result$f_value_null_distribution,
+      expected = c(
+        0.2702480475,
+        0.6354763190,
+        0.06462661120,
+        0.02266783530,
+        2.412811840e-06
+      ),
+      tolerance = 1e-6
+    )
+    expect_equal(object = result$p_value, expected = 5 / 6, tolerance = 1e-6)
+    expect_identical(object = next_draw, expected = 0.18621760141104460)
+  })
+})
