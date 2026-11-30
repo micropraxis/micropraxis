@@ -251,8 +251,9 @@ estimate_phis_no_replicates <- function(
 
   # Stopping at the first crossing is deliberate, even though the estimated
   # false discovery rate may not increase with the cutoff. Choosing the largest
-  # cutoff below the target instead. This way every stricter cutoff also meets
-  # the target.
+  # cutoff below the target instead could pick one past a stricter cutoff that
+  # exceeds the target. Stopping at the first crossing guarantees that every
+  # stricter cutoff also meets the target.
   first_gte_index <- which(
     result$false_discovery_rates >= target_false_discovery_rate
   )[1]
