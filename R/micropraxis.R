@@ -713,9 +713,6 @@ micropraxis <- function(
     taxonomy = taxonomy,
     sample_ids = sample_ids,
     feature_ids = feature_ids,
-    # TODO: we should probably check that the user has actually provided counts.
-    # In theory, a user might try and provide log ratio transformed values, or
-    # relative abundances, proportions, etc.
     state = state,
     provenance = new_provenance() |>
       append_step(
