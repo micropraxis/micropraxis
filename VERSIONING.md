@@ -58,7 +58,6 @@ Examples of changes and what type of version bump they require.
 | Changing the type of a public field                                                                                                      | Major |
 | Changing the structure of a return value: class, field or column names, order, dimensions, types                                         | Major |
 | Any change to what micropraxis computes (results for the same inputs, seed, and environment), including bug fixes and method corrections | Major |
-| Changing how many random numbers a function draws, or in what order                                                                      | Major |
 | Changing values in a bundled dataset                                                                                                     | Major |
 | Removing an obsolete or incorrect method                                                                                                 | Major |
 
