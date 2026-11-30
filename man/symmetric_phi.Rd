@@ -18,7 +18,9 @@ symmetric_phi(x, cutoffs, permutation_count, target_false_discovery_rate)
 \item{cutoffs}{A numeric vector of finite cutoff values in strictly
 increasing order for FDR testing, e.g.
 \code{seq(from = 0.01, to = 1, by = 0.01)}. Repeated or out-of-order values are
-rejected. A single cutoff is allowed. Names, if any, are ignored.}
+rejected. A single cutoff is allowed, but it is both the first and the
+last cutoff, so the chosen \code{cutoff} always comes with a warning (see the
+return value). Names, if any, are ignored.}
 
 \item{permutation_count}{The number of permutations for FDR testing (e.g.,
 100). Must be a whole number of at least 1.}
@@ -57,4 +59,13 @@ At least two samples and two features are required.
 
 Degenerate pairs, including constant or exactly/near anti-correlated
 features, are returned as \code{Inf} and are never counted as discoveries.
+
+A pair counts as a discovery at a cutoff when its phi_s value is strictly
+less than the cutoff, so the discoveries at the chosen \code{cutoff} are the pairs
+with \code{values < cutoff}.
+
+The chosen \code{cutoff} is conservative: it and every cutoff before it have a
+false discovery rate below \code{target_false_discovery_rate}, even if some later
+cutoff dips back below the target. A false discovery rate equal to the
+target counts as reaching it.
 }

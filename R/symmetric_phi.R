@@ -8,7 +8,9 @@
 #' @param cutoffs A numeric vector of finite cutoff values in strictly
 #'   increasing order for FDR testing, e.g.
 #'   `seq(from = 0.01, to = 1, by = 0.01)`. Repeated or out-of-order values are
-#'   rejected. A single cutoff is allowed. Names, if any, are ignored.
+#'   rejected. A single cutoff is allowed, but it is both the first and the
+#'   last cutoff, so the chosen `cutoff` always comes with a warning (see the
+#'   return value). Names, if any, are ignored.
 #'
 #' @param permutation_count The number of permutations for FDR testing (e.g.,
 #' 100). Must be a whole number of at least 1.
@@ -21,6 +23,15 @@
 #'
 #' Degenerate pairs, including constant or exactly/near anti-correlated
 #' features, are returned as `Inf` and are never counted as discoveries.
+#'
+#' A pair counts as a discovery at a cutoff when its phi_s value is strictly
+#' less than the cutoff, so the discoveries at the chosen `cutoff` are the pairs
+#' with `values < cutoff`.
+#'
+#' The chosen `cutoff` is conservative, that is, it and every cutoff before it
+#' have a false discovery rate below `target_false_discovery_rate`, even if some
+#' later cutoff dips back below the target. A false discovery rate equal to the
+#' target counts as reaching it.
 #'
 #' @return A `micropraxis_proportionality` object (see [micropraxis_classes]),
 #'   a list with these fields:
@@ -228,6 +239,10 @@ estimate_phis_no_replicates <- function(
     result$values
   ) <- colnames(sample_x_feature_clr)
 
+  # Stopping at the first crossing is deliberate, even though the estimated
+  # false discovery rate may not increase with the cutoff. Choosing the largest
+  # cutoff below the target instead. This way every stricter cutoff also meets
+  # the target.
   first_gte_index <- which(
     result$false_discovery_rates >= target_false_discovery_rate
   )[1]
@@ -236,7 +251,8 @@ estimate_phis_no_replicates <- function(
   # (We include a check to make sure an element actually exists before it)
   # Both edge cases warn because the answer is bounded by the cutoff grid the
   # user supplied, not by the data: a smaller (or larger) cutoff that was not
-  # tried might have been chosen.
+  # tried might have been chosen. A single cutoff is always one of these edges,
+  # so it always warns, which is intended: one cutoff cannot locate the target.
   if (is.na(first_gte_index)) {
     cutoff <- cutoffs[length(cutoffs)]
     warn_micropraxis(

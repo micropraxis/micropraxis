@@ -110,7 +110,9 @@ hello$false_discovery_rates |>
   ylab("False Discovery Rate")
 ```
 
-TODO: check if cutoff is < or <=
+A pair counts as a discovery at a cutoff when its $\phi_s$ is strictly less
+than the cutoff, so the discoveries at the chosen cutoff are the pairs with
+`phi_s < hello$cutoff`.
 
 Look at all the phi values:
 
