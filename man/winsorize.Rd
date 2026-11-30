@@ -13,7 +13,8 @@ winsorize(x, outlier_proportion)
 \method{winsorize}{micropraxis_dataset}(x, outlier_proportion)
 }
 \arguments{
-\item{x}{An object}
+\item{x}{A dataset with \code{data_type} \code{"counts"}, whose counts are whole
+numbers.}
 
 \item{outlier_proportion}{The expected proportion of outliers, a single
 number at least 0 and less than 1. Values above the \code{1 - outlier_proportion}
@@ -33,4 +34,7 @@ samples has all of its counts clipped to zero. If that would happen to any
 feature, or leave any sample with all zero counts, \code{winsorize()} stops with a
 \code{micropraxis_data_error} (see \link{micropraxis_conditions}) rather than dropping
 anything. Remove rare features first, for example with \code{\link[=filter_features]{filter_features()}}.
+
+Clipped values are rounded to whole numbers, as in LinDA, so the counts must
+already be whole numbers; other counts are rejected.
 }

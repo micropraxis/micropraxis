@@ -54,7 +54,11 @@ winsorize_proportions <- function(proportions, winsorization_quantile) {
 #' `micropraxis_data_error` (see [micropraxis_conditions]) rather than dropping
 #' anything. Remove rare features first, for example with [filter_features()].
 #'
-#' @param x An object
+#' Clipped values are rounded to whole numbers, as in LinDA, so the counts must
+#' already be whole numbers; other counts are rejected.
+#'
+#' @param x A dataset with `data_type` `"counts"`, whose counts are whole
+#'   numbers.
 #'
 #' @param outlier_proportion The expected proportion of outliers, a single
 #' number at least 0 and less than 1. Values above the `1 - outlier_proportion`
@@ -90,6 +94,17 @@ winsorize.micropraxis_dataset <- function(x, outlier_proportion) {
   refute_winsorized(state, call = user_call)
 
   refute_user_replaced_zeros(state, call = user_call)
+
+  # winsorize_counts() follows LinDA's winsor.fun and rounds every value after
+  # scaling back to counts. For whole-number counts that changes only the
+  # clipped values; for other counts it would silently change every value, so
+  # they are rejected instead of departing from upstream.
+  if (any(x$counts != round(x$counts))) {
+    stop_assertion(
+      "counts must be whole numbers to be winsorized",
+      call = user_call
+    )
+  }
 
   # 1 is excluded because the 0 quantile is each feature's minimum, so every
   # value would be clipped to it. Unchecked, TRUE would be taken as 1, and a

@@ -22,6 +22,17 @@ describe("checking data and state conditions", {
     )
   })
 
+  it("throws if counts are not whole numbers", {
+    counts <- test_counts()
+    counts[1, 1] <- counts[1, 1] + 0.5
+    x <- micropraxis(counts = counts)
+
+    expect_error(
+      winsorize(x, outlier_proportion = 0.03),
+      class = "micropraxis_assertion_error"
+    )
+  })
+
   it("throws if data has been zero replaced", {
     x <- micropraxis(counts = test_counts()) |>
       replace_zeros_constant(zero_replacement_value = 0.5)
@@ -155,9 +166,16 @@ describe("working with LinDA", {
       micropraxis(
         # Subset the OTUs to speed up the test. It's just a smoke test so not
         # important to have them all here.
-        counts = t(linda_00_input$otus)[, 1:20],
+        #
+        # The fixture's zeros were already replaced with 0.5; floor() restores
+        # them, since winsorize() needs whole-number counts.
+        counts = floor(t(linda_00_input$otus)[, 1:20]),
         sample_data = linda_00_input$metadata
       ) |>
+        # Winsorizing empties features that are nonzero in fewer than about 3%
+        # of samples, so remove rare features first, as LinDA does with its
+        # prevalence filter.
+        filter_features(where = function(feature) mean(feature > 0) >= 0.1) |>
         winsorize(outlier_proportion = 0.03) |>
         replace_zeros_linda() |>
         clr(log_base = 2) |>
