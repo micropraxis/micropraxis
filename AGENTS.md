@@ -18,10 +18,14 @@ permitted in user-facing string literals when explicitly required, or in citatio
 - Mandatory S3 generics. All public accessors and object operations must be S3
   generics, even if they currently have only a single default or class method.
 - Use micropraxis conditions (`stop_assertion`, `warn_micropraxis`, etc.) rather
-  than standard `stop`, `warn`, etc. Fill in the call with a value beneficial
-  to the reader of the error message, which might always be the exact function
-  in the call stack. I.e., the call of the public function would be more
-  useful, when possible.
+  than standard `stop`, `warn`, etc. Every condition that a user's input or
+  arguments can trigger names the user's call to the public function, not an
+  internal helper: capture it once at the top of the public function
+  (`sys.call(-1L)` in an S3 method, which gives the generic as the user wrote
+  it rather than the dispatched method; `match.call()` in a plain function)
+  and pass it down as `call`. Don't pass function names as strings. Internal
+  errors (`stop_internal`) name the user's call where it is already in scope,
+  but don't add a `call` argument to a helper just for them.
 - Validate arguments against correctness, not good judgment. Reject inputs
   that are ill-defined, ambiguous, or silently coerced into something else
   (`TRUE` taken as 1, a vector where a scalar is expected, a proportion that
