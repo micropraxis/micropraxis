@@ -143,7 +143,8 @@ mlv <-
 mlv.default <-
   function(x, bw = NULL, method, na.rm = FALSE, ...) {
     if (!is.numeric(x)) {
-      stop_internal("argument 'x' must be numeric")
+      # linda() is the only user of mlv().
+      stop_internal("argument 'x' must be numeric", call = quote(linda()))
     }
     x <- as.vector(x)
 

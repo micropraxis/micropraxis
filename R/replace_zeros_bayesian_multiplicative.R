@@ -60,7 +60,7 @@ replace_zeros_bayesian_multiplicative.micropraxis_dataset <- function(x) {
   assert_zeros_present(x, call = user_call)
   assert_features_in_two_samples(x$counts, call = user_call)
 
-  x$counts <- cmultRepl_gbm(x$counts)
+  x$counts <- cmultRepl_gbm(x$counts, call = user_call)
 
   x <- add_step(
     x,

@@ -270,14 +270,6 @@ message_micropraxis <- function(message, context = NULL, call = NULL) {
 # Returns the name of the called function, e.g. "clr" for `clr(x, base = 2)`,
 # so that messages can name the function the user called ("cannot apply
 # 'clr': ...").
-#
-# TODO: some callers still pass the function name as a string rather than the
-# user's call, so strings are returned as they are. Drop that branch once every
-# caller passes a call.
 called_function_name <- function(call) {
-  if (is.call(call)) {
-    deparse1(call[[1]])
-  } else {
-    as.character(call)
-  }
+  deparse1(call[[1]])
 }

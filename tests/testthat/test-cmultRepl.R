@@ -5,7 +5,7 @@ describe("cmultRepl error and warning conditions", {
   it("throws when given negative values", {
     m <- matrix(c(-1, 2, 3, 4, 5, 6), nrow = 2, ncol = 3)
     expect_error(
-      object = cmultRepl(m, label = 0),
+      object = cmultRepl(m, label = 0, call = NULL),
       regexp = "negative values",
       class = "micropraxis_assertion_error"
     )
@@ -14,7 +14,7 @@ describe("cmultRepl error and warning conditions", {
   it("throws if data isn't a matrix with more than one row", {
     m <- matrix(1:4, nrow = 1, ncol = 4)
     expect_error(
-      object = cmultRepl(m, label = 0),
+      object = cmultRepl(m, label = 0, call = NULL),
       regexp = "data matrix",
       class = "micropraxis_assertion_error"
     )
@@ -23,7 +23,7 @@ describe("cmultRepl error and warning conditions", {
   it("throws if the zero label is not present in the dataset", {
     m <- matrix(1:12, nrow = 3, ncol = 4)
     expect_error(
-      object = cmultRepl(m, label = 0),
+      object = cmultRepl(m, label = 0, call = NULL),
       regexp = "was not found in the data set",
       class = "micropraxis_assertion_error"
     )
@@ -37,7 +37,7 @@ describe("cmultRepl error and warning conditions", {
       ncol = 4
     )
     expect_error(
-      object = cmultRepl(m, label = 99),
+      object = cmultRepl(m, label = 99, call = NULL),
       regexp = "not labelled as count zeros",
       class = "micropraxis_assertion_error"
     )
@@ -51,7 +51,7 @@ describe("cmultRepl error and warning conditions", {
       ncol = 4
     )
     expect_error(
-      object = cmultRepl(m, label = 0),
+      object = cmultRepl(m, label = 0, call = NULL),
       regexp = "NA values not labelled",
       class = "micropraxis_assertion_error"
     )
@@ -66,7 +66,13 @@ describe("cmultRepl error and warning conditions", {
       ncol = 4
     )
     expect_warning(
-      object = cmultRepl(m, label = 0, delta = 0.5, suppress.print = TRUE),
+      object = cmultRepl(
+        m,
+        label = 0,
+        delta = 0.5,
+        suppress.print = TRUE,
+        call = NULL
+      ),
       regexp = "deprecated",
       class = "micropraxis_warning"
     )
@@ -88,7 +94,13 @@ describe("cmultRepl error and warning conditions", {
         byrow = TRUE
       )
       expect_error(
-        object = cmultRepl(m, label = 0, z.warning = 0.5, z.delete = TRUE),
+        object = cmultRepl(
+          m,
+          label = 0,
+          z.warning = 0.5,
+          z.delete = TRUE,
+          call = NULL
+        ),
         regexp = "Almost all columns",
         class = "micropraxis_assertion_error"
       )
@@ -115,7 +127,8 @@ describe("cmultRepl error and warning conditions", {
           label = 0,
           z.warning = 0.5,
           z.delete = TRUE,
-          suppress.print = TRUE
+          suppress.print = TRUE,
+          call = NULL
         ),
         regexp = "deleted",
         class = "micropraxis_warning"
@@ -140,7 +153,13 @@ describe("cmultRepl error and warning conditions", {
         byrow = TRUE
       )
       expect_error(
-        object = cmultRepl(m, label = 0, z.warning = 0.5, z.delete = TRUE),
+        object = cmultRepl(
+          m,
+          label = 0,
+          z.warning = 0.5,
+          z.delete = TRUE,
+          call = NULL
+        ),
         regexp = "Almost all rows",
         class = "micropraxis_assertion_error"
       )
@@ -168,7 +187,8 @@ describe("cmultRepl error and warning conditions", {
           label = 0,
           z.warning = 0.5,
           z.delete = TRUE,
-          suppress.print = TRUE
+          suppress.print = TRUE,
+          call = NULL
         ),
         regexp = "deleted",
         class = "micropraxis_warning"
@@ -200,7 +220,8 @@ describe("cmultRepl error and warning conditions", {
           label = 0,
           z.warning = 0.5,
           z.delete = FALSE,
-          suppress.print = TRUE
+          suppress.print = TRUE,
+          call = NULL
         ),
         regexp = "found",
         class = "micropraxis_warning"
@@ -230,7 +251,8 @@ describe("cmultRepl error and warning conditions", {
           label = 0,
           z.warning = 0.5,
           z.delete = FALSE,
-          suppress.print = TRUE
+          suppress.print = TRUE,
+          call = NULL
         ),
         regexp = "found",
         class = "micropraxis_warning"
@@ -257,7 +279,13 @@ describe("cmultRepl error and warning conditions", {
         byrow = TRUE
       )
       expect_error(
-        object = cmultRepl(m, label = 0, method = "GBM", z.warning = 9999),
+        object = cmultRepl(
+          m,
+          label = 0,
+          method = "GBM",
+          z.warning = 9999,
+          call = NULL
+        ),
         regexp = "hyper-parameter",
         class = "micropraxis_assertion_error"
       )

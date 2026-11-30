@@ -125,7 +125,7 @@ add_step.default <- function(x, step, arguments, call) {
 #' @exportS3Method add_step micropraxis_dataset
 #' @noRd
 add_step.micropraxis_dataset <- function(x, step, arguments, call) {
-  check_object_version(x, call = "add_step")
+  check_object_version(x)
   do_add_step(x, step, arguments, call)
 }
 
@@ -137,7 +137,7 @@ add_step.micropraxis_divnet_community_estimates <- function(
   arguments,
   call
 ) {
-  check_object_version(x, call = "add_step")
+  check_object_version(x)
   do_add_step(x, step, arguments, call)
 }
 
@@ -177,7 +177,7 @@ append_step.default <- function(provenance, step, arguments, call) {
 #' @exportS3Method append_step micropraxis_provenance
 #' @noRd
 append_step.micropraxis_provenance <- function(provenance, step, arguments, call) {
-  check_object_version(provenance, call = "append_step")
+  check_object_version(provenance)
   # Assign in place rather than rebuilding with structure(), which would keep
   # only the class and drop the provenance object's own version stamp.
   #

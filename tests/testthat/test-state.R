@@ -5,7 +5,7 @@
 
 test_that("assert_data_type passes when data_type is in allowed", {
   x <- micropraxis(counts = test_counts())
-  expect_no_error(assert_data_type(x, allowed = "counts", call = "test"))
+  expect_no_error(assert_data_type(x, allowed = "counts", call = quote(test())))
 })
 
 test_that("assert_data_type passes when data_type is one of several allowed", {
@@ -14,7 +14,7 @@ test_that("assert_data_type passes when data_type is one of several allowed", {
     assert_data_type(
       x,
       allowed = c("counts", "relative_abundance"),
-      call = "test"
+      call = quote(test())
     )
   )
 })
@@ -23,7 +23,7 @@ test_that("assert_data_type throws state_error when data_type not in allowed", {
   x <- micropraxis(counts = test_counts())
 
   expect_error(
-    assert_data_type(x, allowed = "clr", call = "test_fn"),
+    assert_data_type(x, allowed = "clr", call = quote(test_fn())),
     class = "micropraxis_state_error"
   )
 })
@@ -32,7 +32,7 @@ test_that("assert_data_type state_error carries current and expected", {
   x <- micropraxis(counts = test_counts())
 
   err <- tryCatch(
-    assert_data_type(x, allowed = c("clr", "relative_abundance"), call = "f"),
+    assert_data_type(x, allowed = c("clr", "relative_abundance"), call = quote(f())),
     micropraxis_state_error = function(e) e
   )
 
@@ -50,7 +50,7 @@ test_that("assert_data_type throws internal_error when data_type is NULL", {
   attr(x, "micropraxis_state") <- state
 
   expect_error(
-    assert_data_type(x, allowed = "counts", call = "test"),
+    assert_data_type(x, allowed = "counts", call = quote(test())),
     class = "micropraxis_internal_error"
   )
 })
@@ -64,7 +64,7 @@ test_that("assert_zeros_absent passes when no zeros are present", {
     dimnames = list(c("s1", "s2"), c("f1", "f2"))
   )
   x <- micropraxis(counts = counts)
-  expect_no_error(assert_zeros_absent(x, call = "test"))
+  expect_no_error(assert_zeros_absent(x, call = quote(test())))
 })
 
 test_that("assert_zeros_absent throws state_error when zeros are present", {
@@ -76,7 +76,7 @@ test_that("assert_zeros_absent throws state_error when zeros are present", {
   x <- micropraxis(counts = counts)
 
   expect_error(
-    assert_zeros_absent(x, call = "clr"),
+    assert_zeros_absent(x, call = quote(clr())),
     class = "micropraxis_state_error"
   )
 })
@@ -90,7 +90,7 @@ test_that("assert_zeros_present passes when zeros are present", {
     dimnames = list(c("s1", "s2"), c("f1", "f2"))
   )
   x <- micropraxis(counts = counts)
-  expect_no_error(assert_zeros_present(x, call = "test"))
+  expect_no_error(assert_zeros_present(x, call = quote(test())))
 })
 
 test_that("assert_zeros_present throws state_error when zeros are absent", {
@@ -102,7 +102,7 @@ test_that("assert_zeros_present throws state_error when zeros are absent", {
   x <- micropraxis(counts = counts)
 
   expect_error(
-    assert_zeros_present(x, call = "replace_zeros_pseudocount"),
+    assert_zeros_present(x, call = quote(replace_zeros_pseudocount())),
     class = "micropraxis_state_error"
   )
 })
