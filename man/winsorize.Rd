@@ -15,12 +15,11 @@ winsorize(x, outlier_proportion)
 \arguments{
 \item{x}{An object}
 
-\item{outlier_proportion}{The expected proportion of outliers, between 0 and
-\enumerate{
-\item Values above the \code{1 - outlier_proportion} quantile of
+\item{outlier_proportion}{The expected proportion of outliers, a single
+number at least 0 and less than 1. Values above the \code{1 - outlier_proportion}
+quantile of
 each feature will be winsorized. For reference, the default used in LinDA is
-0.03.
-}}
+0.03.}
 }
 \description{
 This procedure may introduce zeros into a count table that previously had

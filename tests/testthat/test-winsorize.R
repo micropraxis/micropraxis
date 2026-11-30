@@ -33,6 +33,66 @@ describe("checking data and state conditions", {
   })
 })
 
+describe("validating outlier_proportion", {
+  it("rejects an outlier proportion of 1", {
+    x <- micropraxis(counts = test_counts())
+
+    expect_error(
+      object = winsorize(x, outlier_proportion = 1),
+      regexp = "outlier_proportion must be a single number",
+      class = "micropraxis_assertion_error"
+    )
+  })
+
+  it("rejects TRUE rather than treating it as 1", {
+    x <- micropraxis(counts = test_counts())
+
+    expect_error(
+      object = winsorize(x, outlier_proportion = TRUE),
+      regexp = "outlier_proportion must be a single number",
+      class = "micropraxis_assertion_error"
+    )
+  })
+
+  it("rejects a negative outlier proportion", {
+    x <- micropraxis(counts = test_counts())
+
+    expect_error(
+      object = winsorize(x, outlier_proportion = -0.03),
+      regexp = "outlier_proportion must be a single number",
+      class = "micropraxis_assertion_error"
+    )
+  })
+
+  it("rejects a missing outlier proportion", {
+    x <- micropraxis(counts = test_counts())
+
+    expect_error(
+      object = winsorize(x, outlier_proportion = NA_real_),
+      regexp = "outlier_proportion must be a single number",
+      class = "micropraxis_assertion_error"
+    )
+  })
+
+  it("rejects more than one outlier proportion", {
+    x <- micropraxis(counts = test_counts())
+
+    expect_error(
+      object = winsorize(x, outlier_proportion = c(0.03, 0.05)),
+      regexp = "outlier_proportion must be a single number",
+      class = "micropraxis_assertion_error"
+    )
+  })
+
+  it("accepts an outlier proportion of 0 and leaves the counts unchanged", {
+    x <- micropraxis(counts = test_counts())
+
+    y <- winsorize(x, outlier_proportion = 0)
+
+    expect_equal(object = y$counts, expected = x$counts)
+  })
+})
+
 describe("provenance tracking", {
   it("extends the provenance chain", {
     x <- micropraxis(counts = test_counts())

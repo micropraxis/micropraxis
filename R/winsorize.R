@@ -50,8 +50,9 @@ winsorize_proportions <- function(proportions, winsorization_quantile) {
 #'
 #' @param x An object
 #'
-#' @param outlier_proportion The expected proportion of outliers, between 0 and
-#' 1. Values above the `1 - outlier_proportion` quantile of
+#' @param outlier_proportion The expected proportion of outliers, a single
+#' number at least 0 and less than 1. Values above the `1 - outlier_proportion`
+#' quantile of
 #' each feature will be winsorized. For reference, the default used in LinDA is
 #' 0.03.
 #'
@@ -82,7 +83,22 @@ winsorize.micropraxis_dataset <- function(x, outlier_proportion) {
 
   refute_user_replaced_zeros(state, "winsorize")
 
-  # TODO: check the outlier_proportion argument
+  # 1 is excluded because the 0 quantile is each feature's minimum, so every
+  # value would be clipped to it. Unchecked, TRUE would be taken as 1, and a
+  # vector would be passed to quantile() as several probabilities and recycled
+  # across the features.
+  if (
+    !is.numeric(outlier_proportion) ||
+      length(outlier_proportion) != 1 ||
+      !is.finite(outlier_proportion) ||
+      outlier_proportion < 0 ||
+      outlier_proportion >= 1
+  ) {
+    stop_assertion(
+      "outlier_proportion must be a single number at least 0 and less than 1",
+      call = "winsorize"
+    )
+  }
 
   # Only counts are accepted above. If proportions are ever allowed, they need
   # winsorize_proportions(): winsorize_counts() rounds its result, which would
