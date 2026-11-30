@@ -16,11 +16,25 @@ data_type(x)
 \method{data_type}{micropraxis_dataset}(x)
 }
 \arguments{
-\item{x}{An object from which to extract data type.}
+\item{x}{A micropraxis dataset or community estimates.}
 }
 \value{
-A data type
+A single string, one of:
+\describe{
+\item{\code{"counts"}}{Counts, as made by \code{\link[=micropraxis]{micropraxis()}}. Zero replacement,
+such as \code{\link[=replace_zeros_pseudocount]{replace_zeros_pseudocount()}}, keeps this data type even
+though the values may no longer be whole numbers.}
+\item{\code{"proportions"}}{Proportions that sum to one within each sample,
+as made by \code{\link[=divnet_community_estimates]{divnet_community_estimates()}}.}
+\item{\code{"clr"}}{CLR-transformed values, as made by \code{\link[=clr]{clr()}}. See
+\code{\link[=log_base]{log_base()}} for the logarithm base.}
+}
+A dataset starts as \code{"counts"} and community estimates start as
+\code{"proportions"}; either becomes \code{"clr"} after \code{\link[=clr]{clr()}}.
 }
 \description{
-Extract data type
+Returns the kind of values an object currently holds. Functions that need
+a particular kind of data, such as \code{\link[=pca]{pca()}} or \code{\link[=shannon]{shannon()}}, check it and
+refuse other data types with a \code{micropraxis_state_error} (see
+\link{micropraxis_conditions}).
 }

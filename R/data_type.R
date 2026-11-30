@@ -2,8 +2,27 @@
 # SPDX-FileCopyrightText: 2026 micropraxis authors
 
 #' Extract data type
-#' @param x An object from which to extract data type.
-#' @return A data type
+#'
+#' Returns the kind of values an object currently holds. Functions that need
+#' a particular kind of data, such as [pca()] or [shannon()], check it and
+#' refuse other data types with a `micropraxis_state_error` (see
+#' [micropraxis_conditions]).
+#'
+#' @param x A micropraxis dataset or community estimates.
+#'
+#' @return A single string, one of:
+#'   \describe{
+#'     \item{`"counts"`}{Counts, as made by [micropraxis()]. Zero replacement,
+#'       such as [replace_zeros_pseudocount()], keeps this data type even
+#'       though the values may no longer be whole numbers.}
+#'     \item{`"proportions"`}{Proportions that sum to one within each sample,
+#'       as made by [divnet_community_estimates()].}
+#'     \item{`"clr"`}{CLR-transformed values, as made by [clr()]. See
+#'       [log_base()] for the logarithm base.}
+#'   }
+#'   A dataset starts as `"counts"` and community estimates start as
+#'   `"proportions"`; either becomes `"clr"` after [clr()].
+#'
 #' @export
 data_type <- function(x) UseMethod("data_type")
 
