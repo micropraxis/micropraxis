@@ -421,6 +421,25 @@ describe("symmetric_phi cutoff values", {
   })
 })
 
+describe("estimated false discovery rates", {
+  # With this input and seed, the permutations give more discoveries than the
+  # data at the largest cutoff, an uncapped rate of 1.4.
+  it("caps them at 1", {
+    set.seed(1)
+    result <- symmetric_phi(
+      reference_clr_dataset(),
+      cutoffs = c(0.05, 0.5, 2),
+      permutation_count = 5,
+      target_false_discovery_rate = 0.5
+    )
+
+    expect_identical(
+      object = result$false_discovery_rates$false_discovery_rate[3],
+      expected = 1
+    )
+  })
+})
+
 describe("errors from symmetric_phi()", {
   it("name symmetric_phi() as the call when the cutoffs are rejected", {
     x <- micropraxis(counts = test_counts()) |>
@@ -447,8 +466,8 @@ describe("errors from symmetric_phi()", {
 
 # Reference test (for checking reproducibility commitments): pins the output for
 # a fixed input and seed, and the number and order of random draws through the
-# next runif(1). A change here will needs a major bump. 
-# 
+# next runif(1). A change here will needs a major bump.
+#
 # Outputs were computed manually. They're inline as magic numbers b/c we are
 # pinning the results.
 describe("reference output", {
@@ -483,7 +502,8 @@ describe("reference output", {
       object = result$false_discovery_rates,
       expected = data.frame(
         cutoff = c(0.05, 0.5, 2),
-        false_discovery_rate = c(0, 0.5, 1.4)
+        # Uncapped, the last rate is 1.4.
+        false_discovery_rate = c(0, 0.5, 1)
       ),
       tolerance = 1e-6
     )

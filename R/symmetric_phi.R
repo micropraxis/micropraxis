@@ -42,7 +42,10 @@
 #'     \item{`false_discovery_rates`}{A data frame with one row per cutoff, in
 #'       the order of `cutoffs`, and the numeric columns `cutoff` (the cutoff
 #'       value) and `false_discovery_rate` (its estimated false discovery
-#'       rate).}
+#'       rate). The estimate is the expected number of false discoveries,
+#'       from permutations of the data, divided by the number of discoveries.
+#'       It is capped at 1, since permuted data can give more discoveries than
+#'       the real data.}
 #'     \item{`cutoff`}{The cutoff just before the first one whose false
 #'       discovery rate is at least `target_false_discovery_rate`, a single
 #'       number taken from `cutoffs`. When no cutoff reaches the target, it is
@@ -249,6 +252,15 @@ estimate_phis_no_replicates <- function(
     cutoffs,
     permutation_count
   )
+
+  # The estimate is the expected number of false discoveries (from the
+  # permutations) over the observed number of discoveries, which exceeds 1 when
+  # the permuted data give more discoveries than the real data. A rate can't be
+  # above 1, so cap it. The cutoff chosen below is the same either way, since
+  # target_false_discovery_rate is at most 1. A cutoff with no discoveries gives
+  # Inf, capped to 1 as well, when the permutations had some, and NaN, which
+  # pmin() keeps, when they had none.
+  result$false_discovery_rates <- pmin(result$false_discovery_rates, 1)
 
   rownames(
     result$values

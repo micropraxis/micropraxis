@@ -38,7 +38,10 @@ as row and column names.}
 \item{\code{false_discovery_rates}}{A data frame with one row per cutoff, in
 the order of \code{cutoffs}, and the numeric columns \code{cutoff} (the cutoff
 value) and \code{false_discovery_rate} (its estimated false discovery
-rate).}
+rate). The estimate is the expected number of false discoveries,
+from permutations of the data, divided by the number of discoveries.
+It is capped at 1, since permuted data can give more discoveries than
+the real data.}
 \item{\code{cutoff}}{The cutoff just before the first one whose false
 discovery rate is at least \code{target_false_discovery_rate}, a single
 number taken from \code{cutoffs}. When no cutoff reaches the target, it is
