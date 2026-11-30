@@ -26,7 +26,7 @@ return value). Names, if any, are ignored.}
 100). Must be a whole number of at least 1.}
 
 \item{target_false_discovery_rate}{The target false discovery rate (e.g.,
-0.05)}
+0.05). Must be a single number greater than 0 and at most 1.}
 }
 \value{
 A \code{micropraxis_proportionality} object (see \link{micropraxis_classes}),
@@ -64,8 +64,8 @@ A pair counts as a discovery at a cutoff when its phi_s value is strictly
 less than the cutoff, so the discoveries at the chosen \code{cutoff} are the pairs
 with \code{values < cutoff}.
 
-The chosen \code{cutoff} is conservative: it and every cutoff before it have a
-false discovery rate below \code{target_false_discovery_rate}, even if some later
-cutoff dips back below the target. A false discovery rate equal to the
+The chosen \code{cutoff} is conservative, that is, it and every cutoff before it
+have a false discovery rate below \code{target_false_discovery_rate}, even if some
+later cutoff dips back below the target. A false discovery rate equal to the
 target counts as reaching it.
 }

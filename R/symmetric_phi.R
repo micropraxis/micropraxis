@@ -16,7 +16,7 @@
 #' 100). Must be a whole number of at least 1.
 #'
 #' @param target_false_discovery_rate The target false discovery rate (e.g.,
-#' 0.05)
+#' 0.05). Must be a single number greater than 0 and at most 1.
 #'
 #' @details
 #' At least two samples and two features are required.
@@ -99,6 +99,7 @@ symmetric_phi.micropraxis_dataset <- function(
   validate_phis_inputs(
     sample_x_feature_clr = tmp,
     permutation_count = permutation_count,
+    target_false_discovery_rate = target_false_discovery_rate,
     call = "symmetric_phi"
   )
   validate_phis_cutoffs(cutoffs)
@@ -161,6 +162,7 @@ new_proportionality <- function(
 validate_phis_inputs <- function(
   sample_x_feature_clr,
   permutation_count,
+  target_false_discovery_rate,
   call
 ) {
   # Should clean up this check a bit.... could be a number >= 0 type check.
@@ -175,6 +177,24 @@ validate_phis_inputs <- function(
   ) {
     stop_assertion(
       "permutation_count must be a whole number of at least 1",
+      call = call
+    )
+  }
+
+  # A target of 0 is excluded because every estimated false discovery rate is
+  # at least 0, so the first cutoff would always reach it and the chosen cutoff
+  # would always be NA. Unchecked, NA would reach the >= comparison and
+  # silently select the largest cutoff, and a vector would be recycled across
+  # the cutoffs.
+  if (
+    !is.numeric(target_false_discovery_rate) ||
+      length(target_false_discovery_rate) != 1 ||
+      !is.finite(target_false_discovery_rate) ||
+      target_false_discovery_rate <= 0 ||
+      target_false_discovery_rate > 1
+  ) {
+    stop_assertion(
+      "target_false_discovery_rate must be a single number greater than 0 and at most 1",
       call = call
     )
   }

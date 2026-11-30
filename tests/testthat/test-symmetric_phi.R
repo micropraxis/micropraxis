@@ -71,6 +71,71 @@ describe("symmetric_phi", {
       }
     })
 
+    it("rejects a target false discovery rate of 0", {
+      expect_error(
+        object = symmetric_phi(
+          clr_dataset,
+          cutoffs = cutoffs,
+          permutation_count = 1,
+          target_false_discovery_rate = 0
+        ),
+        regexp = "target_false_discovery_rate must be a single number",
+        class = "micropraxis_assertion_error"
+      )
+    })
+
+    it("rejects a target false discovery rate above 1", {
+      expect_error(
+        object = symmetric_phi(
+          clr_dataset,
+          cutoffs = cutoffs,
+          permutation_count = 1,
+          target_false_discovery_rate = 1.5
+        ),
+        regexp = "target_false_discovery_rate must be a single number",
+        class = "micropraxis_assertion_error"
+      )
+    })
+
+    it("rejects a missing target false discovery rate", {
+      expect_error(
+        object = symmetric_phi(
+          clr_dataset,
+          cutoffs = cutoffs,
+          permutation_count = 1,
+          target_false_discovery_rate = NA_real_
+        ),
+        regexp = "target_false_discovery_rate must be a single number",
+        class = "micropraxis_assertion_error"
+      )
+    })
+
+    it("rejects more than one target false discovery rate", {
+      expect_error(
+        object = symmetric_phi(
+          clr_dataset,
+          cutoffs = cutoffs,
+          permutation_count = 1,
+          target_false_discovery_rate = c(0.05, 0.1)
+        ),
+        regexp = "target_false_discovery_rate must be a single number",
+        class = "micropraxis_assertion_error"
+      )
+    })
+
+    it("rejects a non-numeric target false discovery rate", {
+      expect_error(
+        object = symmetric_phi(
+          clr_dataset,
+          cutoffs = cutoffs,
+          permutation_count = 1,
+          target_false_discovery_rate = "0.05"
+        ),
+        regexp = "target_false_discovery_rate must be a single number",
+        class = "micropraxis_assertion_error"
+      )
+    })
+
     it("requires at least two samples", {
       one_sample <- micropraxis(
         counts = matrix(
@@ -302,6 +367,20 @@ describe("symmetric_phi cutoff values", {
     expect_identical(object = result$cutoff, expected = 0)
   })
 
+  # The huge cutoff's false discovery rate is exactly 1 (see above), so a
+  # target of 1 is reached there rather than never reached.
+  it("accepts a target of 1 and counts a rate equal to it as reaching it", {
+    expect_no_warning(
+      result <- symmetric_phi(
+        x,
+        cutoffs = c(0, 1e6),
+        permutation_count = 2,
+        target_false_discovery_rate = 1
+      )
+    )
+    expect_identical(object = result$cutoff, expected = 0)
+  })
+
   it("chooses the largest cutoff with a warning when none reaches the target", {
     expect_warning(
       result <- symmetric_phi(
@@ -320,9 +399,9 @@ describe("symmetric_phi cutoff values", {
     expect_warning(
       result <- symmetric_phi(
         x,
-        cutoffs = c(0, 1e6),
+        cutoffs = c(1e6, 2e6),
         permutation_count = 2,
-        target_false_discovery_rate = 0
+        target_false_discovery_rate = 0.5
       ),
       regexp = "smaller cutoffs might reach the target",
       class = "micropraxis_warning"
