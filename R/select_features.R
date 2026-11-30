@@ -32,6 +32,7 @@ select_features.default <- function(x, keep, drop_empty = TRUE) {
 #'
 select_features.micropraxis_dataset <- function(x, keep, drop_empty = TRUE) {
   validate_dataset(x)
+  check_flag(drop_empty, "drop_empty", call = "select_features")
 
   if (is.function(keep)) {
     stop_assertion(

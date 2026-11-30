@@ -297,7 +297,7 @@ audit_dataset <- function(x) {
 }
 
 
-# Validates that a constructor flag is a single non-NA logical.
+# Validates that a flag argument is a single non-NA logical.
 check_flag <- function(value, name, call) {
   if (!is.logical(value) || length(value) != 1 || is.na(value)) {
     stop_assertion(

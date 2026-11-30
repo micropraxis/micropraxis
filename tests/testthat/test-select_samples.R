@@ -464,5 +464,17 @@ describe("selecting", {
         )
       })
     })
+
+    it("rejects a drop_empty that is not a single TRUE or FALSE", {
+      expect_error(
+        object = select_samples(
+          test_micropraxis_object(),
+          keep = 1:2,
+          drop_empty = NA
+        ),
+        regexp = "drop_empty",
+        class = "micropraxis_assertion_error"
+      )
+    })
   })
 })

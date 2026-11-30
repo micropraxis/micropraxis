@@ -34,6 +34,7 @@ filter_samples.default <- function(x, where, drop_empty = TRUE) {
 #'
 filter_samples.micropraxis_dataset <- function(x, where, drop_empty = TRUE) {
   validate_dataset(x)
+  check_flag(drop_empty, "drop_empty", call = "filter_samples")
 
   # TODO: assert data type, and other restrictions
 
@@ -104,8 +105,7 @@ do_filter_samples <- function(x, where, drop_empty) {
   #
   # TODO: document that zero_count_features is using zero-ish, which should be fine because this should only be working on actual count data...but worth calling out?
   zero_count_features <- zero_count_features(filtered_counts)
-  # TODO: validate the drop_empty argument up top before getting here
-  if (length(zero_count_features) > 0 && isTRUE(drop_empty)) {
+  if (length(zero_count_features) > 0 && drop_empty) {
     # TODO: we still need to track the empty features so that we can track it
     # in provenance at some point.
 

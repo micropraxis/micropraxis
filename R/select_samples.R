@@ -34,6 +34,7 @@ select_samples.default <- function(x, keep, drop_empty = TRUE) {
 #'
 select_samples.micropraxis_dataset <- function(x, keep, drop_empty = TRUE) {
   validate_dataset(x)
+  check_flag(drop_empty, "drop_empty", call = "select_samples")
 
   if (is.function(keep)) {
     stop_assertion(
