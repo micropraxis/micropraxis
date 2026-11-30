@@ -69,6 +69,8 @@ Objects saved with `saveRDS()` and loaded with `readRDS()` keep working as long 
 
 To use such an object, either rerun the code that created it with the micropraxis you have installed, or install the latest release of the major version that created it. Rebuilding is the supported path, so to keep an analysis usable across major versions, save your input data and code rather than only the objects they produce.
 
+Refusing these objects is deliberate. A major version can change what micropraxis computes, so continuing an analysis from an object made by another major would mix results from two versions, and its provenance could no longer say which version produced what. Major versions can come often, but they only reach you when you update. If a project saves intermediate objects, pin the micropraxis version for the life of the project (for example with `renv`), and update between projects rather than in the middle of one. Or, rebuild any RDS files with the new version.
+
 The exception is `read_provenance()`, which shows how such an object was made: each step, the call that ran it, and the micropraxis version that ran it. Use it to see what to rerun. It is best effort. It warns that rerunning the steps with your installed version may give different results, and for an object from a major version it doesn't know, it can only guess at the steps, or fail.
 
 Each step of an object's provenance also records the exact micropraxis version that ran it. `print(provenance(x), layout = "steps")` shows these versions, so you can check whether any step falls in a version range listed under "Known issues in earlier versions" in `NEWS.md`.

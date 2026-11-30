@@ -140,7 +140,7 @@ Each object records the major version that created it, and each step of its
 provenance records the full version that ran it. Every exported function that
 receives an object from a different major version, older or newer, stops with a
 message naming that version and how to rebuild the object. This includes
-printing and `provenance()`. Rebuilding is the supported path.
+printing and `provenance()`. Rebuilding is the correct fix.
 
 The one exception is `read_provenance()`, which reads the provenance of an
 object from any major version, so users can see how it was made before
