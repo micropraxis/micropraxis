@@ -69,7 +69,7 @@ sample_data <- sample_data |>
 # drop_empty_features = TRUE.
 count_data <- count_data[rowSums(count_data) > 0, , drop = FALSE]
 
-# Reorder so samples and features in decreasing prevalence order
+# Reorder so samples and features are in decreasing order of total count
 count_data <- count_data[
   order(rowSums(count_data), decreasing = TRUE),
   order(colSums(count_data), decreasing = TRUE)
