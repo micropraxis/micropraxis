@@ -4,6 +4,7 @@
 \alias{micropraxis_conditions}
 \alias{micropraxis_error}
 \alias{micropraxis_assertion_error}
+\alias{micropraxis_data_error}
 \alias{micropraxis_state_error}
 \alias{micropraxis_version_error}
 \alias{micropraxis_dispatch_error}
@@ -25,8 +26,15 @@ Every condition also has the standard \code{message} and \code{call} fields.
 Every micropraxis error inherits from \code{micropraxis_error}, then \code{error} and
 \code{condition}. Catch \code{micropraxis_error} to handle all of them.
 \itemize{
-\item \code{micropraxis_assertion_error}: an argument is invalid, for example a
-formula naming variables that aren't in the sample data.
+\item \code{micropraxis_assertion_error}: an argument is invalid. It breaks a
+documented requirement that is checked before any computation, for
+example a formula naming variables that aren't in the sample data, or a
+count table with negative values.
+\item \code{micropraxis_data_error}: the arguments are valid, but the method cannot
+produce a result for these particular data, which only shows once the
+computation runs. For example, \code{\link[=pca]{pca()}} on data with zero total variance,
+or a mixed-effects model in \code{\link[=linda]{linda()}} that fails to converge for a
+feature. The remedy is to reconsider the data or the model, not the call.
 \item \code{micropraxis_state_error}: the data is in the wrong state for the
 operation, for example Aitchison distance on data that isn't CLR
 transformed. Extra fields: \code{current} and \code{expected}, character vectors

@@ -141,3 +141,5 @@ This is a decision log: the reasoning behind changes, and what changed, in the o
   - Requiring a published evaluation or our own simulation for every uncertainty estimate would rule out sound methods, such as the variances of `aitchison_distance()` on DivNet estimates, which follow DivNet's implementation but were never evaluated in print.
   - Some trust in other groups' methods is unavoidable. Reading their code or working with them is a reasonable basis for it, while our own contrary evidence still overrides it.
   - The Validation section must name which basis a function rests on, so users can weigh it themselves.
+- Added `micropraxis_data_error`: the arguments are valid, but the method cannot produce a result for these data (rule: `?micropraxis_conditions`). If a check of the arguments could have caught it up front, it is an assertion error instead.
+  - Rejected `fit_error` (too narrow) and `computation_error` (reads like a package bug).

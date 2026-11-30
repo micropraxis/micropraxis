@@ -16,8 +16,15 @@
 #' Every micropraxis error inherits from `micropraxis_error`, then `error` and
 #' `condition`. Catch `micropraxis_error` to handle all of them.
 #'
-#' - `micropraxis_assertion_error`: an argument is invalid, for example a
-#'   formula naming variables that aren't in the sample data.
+#' - `micropraxis_assertion_error`: an argument is invalid. It breaks a
+#'   documented requirement that is checked before any computation, for
+#'   example a formula naming variables that aren't in the sample data, or a
+#'   count table with negative values.
+#' - `micropraxis_data_error`: the arguments are valid, but the method cannot
+#'   produce a result for these particular data, which only shows once the
+#'   computation runs. For example, [pca()] on data with zero total variance,
+#'   or a mixed-effects model in [linda()] that fails to converge for a
+#'   feature. The remedy is to reconsider the data or the model, not the call.
 #' - `micropraxis_state_error`: the data is in the wrong state for the
 #'   operation, for example Aitchison distance on data that isn't CLR
 #'   transformed. Extra fields: `current` and `expected`, character vectors
@@ -52,6 +59,7 @@
 #' @name micropraxis_conditions
 #' @aliases micropraxis_error
 #' @aliases micropraxis_assertion_error
+#' @aliases micropraxis_data_error
 #' @aliases micropraxis_state_error
 #' @aliases micropraxis_version_error
 #' @aliases micropraxis_dispatch_error
@@ -69,6 +77,22 @@ new_assertion_error <- function(message, call = NULL) {
   structure(
     class = c(
       "micropraxis_assertion_error",
+      "micropraxis_error",
+      "error",
+      "condition"
+    ),
+    list(message = message, call = call)
+  )
+}
+
+# Data errors are when every argument is valid, but the method cannot produce a
+# result for these particular values, which is only found out by running the
+# computation (a model that does not converge, zero total variance). Anything
+# a check of the arguments could catch up front is an assertion error instead.
+new_data_error <- function(message, call = NULL) {
+  structure(
+    class = c(
+      "micropraxis_data_error",
       "micropraxis_error",
       "error",
       "condition"
@@ -150,6 +174,10 @@ new_dispatch_error <- function(message, generic, actual_class, call = NULL) {
 
 stop_assertion <- function(message, call = NULL) {
   stop(new_assertion_error(message, call = call))
+}
+
+stop_data <- function(message, call = NULL) {
+  stop(new_data_error(message, call = call))
 }
 
 # current and expected are character vectors describing the state field(s)

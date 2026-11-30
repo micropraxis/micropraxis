@@ -118,6 +118,23 @@ describe("errors", {
       )
     })
 
+    test_that("new_data_error produces correct class hierarchy", {
+      e <- new_data_error("no result for these data")
+
+      expect_s3_class(e, "micropraxis_data_error")
+      expect_s3_class(e, "micropraxis_error")
+      expect_false(inherits(e, "micropraxis"))
+      expect_identical(
+        class(e),
+        c(
+          "micropraxis_data_error",
+          "micropraxis_error",
+          "error",
+          "condition"
+        )
+      )
+    })
+
     test_that("new_state_error produces correct class hierarchy", {
       e <- new_state_error("wrong state", current = "counts", expected = "clr")
 
@@ -241,6 +258,10 @@ describe("errors", {
       expect_error(stop_assertion("bad"), class = "micropraxis_assertion_error")
     })
 
+    test_that("stop_data throws data_error", {
+      expect_error(stop_data("no result"), class = "micropraxis_data_error")
+    })
+
     test_that("stop_state throws state_error", {
       expect_error(
         stop_state("wrong state", current = "counts", expected = "clr"),
@@ -281,6 +302,10 @@ describe("errors", {
   describe("all errors are catchable as micropraxis_error", {
     test_that("assertion_error is catchable as micropraxis_error", {
       expect_error(stop_assertion("bad"), class = "micropraxis_error")
+    })
+
+    test_that("data_error is catchable as micropraxis_error", {
+      expect_error(stop_data("no result"), class = "micropraxis_error")
     })
 
     test_that("state_error is catchable as micropraxis_error", {
