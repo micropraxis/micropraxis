@@ -110,11 +110,16 @@ describe("symmetric_phi", {
       x <- micropraxis(counts = exp(degenerate_clr)) |>
         clr(base = exp(1))
 
-      result <- symmetric_phi(
-        x,
-        cutoffs = cutoffs,
-        permutation_count = 1,
-        target_false_discovery_rate = 0.1
+      # A single cutoff is always an edge of the cutoff grid, so the chosen
+      # cutoff warns; this test is about the values only.
+      result <- suppressWarnings(
+        symmetric_phi(
+          x,
+          cutoffs = cutoffs,
+          permutation_count = 1,
+          target_false_discovery_rate = 0.1
+        ),
+        classes = "micropraxis_warning"
       )
 
       expect_identical(result$values["asv_1", "asv_2"], Inf)
@@ -188,11 +193,16 @@ describe("symmetric_phi cutoff ordering", {
   })
 
   it("accepts one cutoff", {
-    result <- symmetric_phi(
-      x,
-      cutoffs = 0.5,
-      permutation_count = 2,
-      target_false_discovery_rate = 0.05
+    # A single cutoff is always an edge of the cutoff grid, so the chosen
+    # cutoff warns; this test is about accepting the input only.
+    result <- suppressWarnings(
+      symmetric_phi(
+        x,
+        cutoffs = 0.5,
+        permutation_count = 2,
+        target_false_discovery_rate = 0.05
+      ),
+      classes = "micropraxis_warning"
     )
     expect_equal(
       object = result$false_discovery_rates$cutoff,
@@ -210,11 +220,16 @@ describe("symmetric_phi cutoff values", {
   it("reports exactly the cutoffs it was given", {
     cutoff_values <- seq(from = 0.1, to = 1, by = 0.1)
 
-    result <- symmetric_phi(
-      x,
-      cutoffs = cutoff_values,
-      permutation_count = 2,
-      target_false_discovery_rate = 0.05
+    # Whether the chosen cutoff lands on an edge of the grid (and warns)
+    # depends on the permutations; this test is about the reported table only.
+    result <- suppressWarnings(
+      symmetric_phi(
+        x,
+        cutoffs = cutoff_values,
+        permutation_count = 2,
+        target_false_discovery_rate = 0.05
+      ),
+      classes = "micropraxis_warning"
     )
     expect_identical(
       object = result$false_discovery_rates$cutoff,
@@ -223,11 +238,16 @@ describe("symmetric_phi cutoff values", {
   })
 
   it("ignores names on the cutoffs", {
-    result <- symmetric_phi(
-      x,
-      cutoffs = c("0.9" = 0.1, "0.1" = 0.5),
-      permutation_count = 2,
-      target_false_discovery_rate = 0.05
+    # Whether the chosen cutoff lands on an edge of the grid (and warns)
+    # depends on the permutations; this test is about the reported table only.
+    result <- suppressWarnings(
+      symmetric_phi(
+        x,
+        cutoffs = c("0.9" = 0.1, "0.1" = 0.5),
+        permutation_count = 2,
+        target_false_discovery_rate = 0.05
+      ),
+      classes = "micropraxis_warning"
     )
     expect_identical(
       object = result$false_discovery_rates$cutoff,
@@ -259,6 +279,50 @@ describe("symmetric_phi cutoff values", {
       regexp = "cutoffs must be a non-empty numeric vector of finite values",
       class = "micropraxis_assertion_error"
     )
+  })
+
+  # phi_s is never negative, so no pair, real or permuted, falls below a
+  # cutoff of 0 or less and its false discovery rate is exactly 0. Every pair
+  # falls below a huge cutoff, so its false discovery rate is exactly 1. This
+  # keeps the chosen cutoff independent of the random permutations.
+  it("chooses the cutoff just before the first one reaching the target", {
+    expect_no_warning(
+      result <- symmetric_phi(
+        x,
+        cutoffs = c(0, 1e6),
+        permutation_count = 2,
+        target_false_discovery_rate = 0.5
+      )
+    )
+    expect_identical(object = result$cutoff, expected = 0)
+  })
+
+  it("chooses the largest cutoff with a warning when none reaches the target", {
+    expect_warning(
+      result <- symmetric_phi(
+        x,
+        cutoffs = c(-1, 0),
+        permutation_count = 2,
+        target_false_discovery_rate = 0.5
+      ),
+      regexp = "larger cutoffs might also stay below the target",
+      class = "micropraxis_warning"
+    )
+    expect_identical(object = result$cutoff, expected = 0)
+  })
+
+  it("gives NA with a warning when the first cutoff reaches the target", {
+    expect_warning(
+      result <- symmetric_phi(
+        x,
+        cutoffs = c(0, 1e6),
+        permutation_count = 2,
+        target_false_discovery_rate = 0
+      ),
+      regexp = "smaller cutoffs might reach the target",
+      class = "micropraxis_warning"
+    )
+    expect_identical(object = result$cutoff, expected = NA_real_)
   })
 
   it("rejects empty cutoffs", {

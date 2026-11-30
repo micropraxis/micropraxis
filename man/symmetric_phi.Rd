@@ -39,8 +39,11 @@ value) and \code{false_discovery_rate} (its estimated false discovery
 rate).}
 \item{\code{cutoff}}{The cutoff just before the first one whose false
 discovery rate is at least \code{target_false_discovery_rate}, a single
-number taken from \code{cutoffs}. \code{NULL} when the first cutoff already
-reaches the target, or when no cutoff does.}
+number taken from \code{cutoffs}. When no cutoff reaches the target, it is
+the largest cutoff, with a warning that larger cutoffs might also
+stay below the target. When the first cutoff already reaches the
+target, it is \code{NA_real_}, with a warning that smaller cutoffs might
+not.}
 \item{\code{method}}{The name of the proportionality measure,
 \code{"symmetric_phi"}.}
 }

@@ -34,8 +34,11 @@
 #'       rate).}
 #'     \item{`cutoff`}{The cutoff just before the first one whose false
 #'       discovery rate is at least `target_false_discovery_rate`, a single
-#'       number taken from `cutoffs`. `NULL` when the first cutoff already
-#'       reaches the target, or when no cutoff does.}
+#'       number taken from `cutoffs`. When no cutoff reaches the target, it is
+#'       the largest cutoff, with a warning that larger cutoffs might also
+#'       stay below the target. When the first cutoff already reaches the
+#'       target, it is `NA_real_`, with a warning that smaller cutoffs might
+#'       not.}
 #'     \item{`method`}{The name of the proportionality measure,
 #'       `"symmetric_phi"`.}
 #'   }
@@ -231,11 +234,33 @@ estimate_phis_no_replicates <- function(
 
   # Extract the value directly before it (index - 1)
   # (We include a check to make sure an element actually exists before it)
-  if (!is.na(first_gte_index) && first_gte_index > 1) {
-    cutoff <- cutoffs[first_gte_index - 1]
+  # Both edge cases warn because the answer is bounded by the cutoff grid the
+  # user supplied, not by the data: a smaller (or larger) cutoff that was not
+  # tried might have been chosen.
+  if (is.na(first_gte_index)) {
+    cutoff <- cutoffs[length(cutoffs)]
+    warn_micropraxis(
+      paste(
+        "every cutoff has a false discovery rate below",
+        "target_false_discovery_rate, so cutoff is the largest one;",
+        "larger cutoffs might also stay below the target"
+      ),
+      call = "symmetric_phi"
+    )
+  } else if (first_gte_index == 1) {
+    # NA rather than NULL keeps the field a length-1 double, and comparisons
+    # against it propagate NA instead of silently returning logical(0).
+    cutoff <- NA_real_
+    warn_micropraxis(
+      paste(
+        "the first cutoff already has a false discovery rate at or above",
+        "target_false_discovery_rate, so cutoff is NA;",
+        "smaller cutoffs might reach the target"
+      ),
+      call = "symmetric_phi"
+    )
   } else {
-    # No value exists to the left
-    cutoff <- NULL
+    cutoff <- cutoffs[first_gte_index - 1]
   }
   result$cutoff <- cutoff
 
