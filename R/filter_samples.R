@@ -10,7 +10,9 @@
 #'
 #' @param x A dataset with `data_type` `"counts"`.
 #'
-#' @param where A logical vector or predicate function used to filter samples
+#' @param where A logical vector or predicate function used to filter samples.
+#'   `NA` is not allowed; use `%in%` or `!is.na()` to decide what happens to
+#'   samples with missing values.
 #'
 #' @param drop_empty Whether to drop features that have zero counts in all
 #' remaining samples. If `FALSE`, an error is raised when removing samples
@@ -80,8 +82,18 @@ do_filter_samples <- function(x, where, drop_empty, call) {
     stop_assertion("'where' must evaluate to a logical vector", call = call)
   }
 
-  # Explicitly convert NA to FALSE before we check the all true all false edge cases.
-  where[is.na(where)] <- FALSE
+  # NA is rejected rather than taken as FALSE: whether to keep a sample with an
+  # unknown value is the caller's decision, and silently dropping it would hide
+  # that one was made. `%in%` or `!is.na()` make the choice explicit.
+  if (anyNA(where)) {
+    stop_assertion(
+      paste(
+        "'where' must not contain NA;",
+        "use %in% or !is.na() to decide which samples to keep"
+      ),
+      call = call
+    )
+  }
 
   if (length(where) != nsamples) {
     stop_assertion(

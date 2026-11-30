@@ -15,7 +15,9 @@ filter_samples(x, where, drop_empty = TRUE)
 \arguments{
 \item{x}{A dataset with \code{data_type} \code{"counts"}.}
 
-\item{where}{A logical vector or predicate function used to filter samples}
+\item{where}{A logical vector or predicate function used to filter samples.
+\code{NA} is not allowed; use \code{\%in\%} or \code{!is.na()} to decide what happens to
+samples with missing values.}
 
 \item{drop_empty}{Whether to drop features that have zero counts in all
 remaining samples. If \code{FALSE}, an error is raised when removing samples

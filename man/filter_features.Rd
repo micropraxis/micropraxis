@@ -16,7 +16,7 @@ filter_features(x, where, drop_empty = TRUE)
 \item{x}{A dataset with \code{data_type} \code{"counts"}.}
 
 \item{where}{A logical vector or predicate function used to filter features.
-The result must retain at least two features.}
+The result must retain at least two features. \code{NA} is not allowed.}
 
 \item{drop_empty}{Whether to drop empty features.}
 }

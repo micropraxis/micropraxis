@@ -350,26 +350,6 @@ describe("filtering", {
 
     describe("edge cases", {
       describe("edge cases that work out okay", {
-        it("treats NA the same as false", {
-          x <- test_micropraxis_object()
-
-          actual <- filter_features(
-            x,
-            where = c(NA, TRUE, FALSE, NA, TRUE, NA)
-          )
-
-          expected <- filter_features(
-            x,
-            where = c(FALSE, TRUE, FALSE, FALSE, TRUE, FALSE)
-          )
-
-          expect_equal_ignoring(
-            actual,
-            expected,
-            attributes = "micropraxis_provenance"
-          )
-        })
-
         it("works if no taxonomy info is present", {})
         it("works if no sample data are present", {})
       })
@@ -390,6 +370,15 @@ describe("filtering", {
 
           expect_error(
             x |> filter_features(where = letters[1:5]),
+            class = "micropraxis_assertion_error"
+          )
+        })
+
+        it("fails if the logical vector contains NA", {
+          x <- test_micropraxis_object()
+
+          expect_error(
+            x |> filter_features(where = c(NA, TRUE, FALSE, NA, TRUE, NA)),
             class = "micropraxis_assertion_error"
           )
         })

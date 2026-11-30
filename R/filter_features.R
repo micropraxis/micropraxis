@@ -11,7 +11,7 @@
 #' @param x A dataset with `data_type` `"counts"`.
 #'
 #' @param where A logical vector or predicate function used to filter features.
-#'   The result must retain at least two features.
+#'   The result must retain at least two features. `NA` is not allowed.
 #'
 #' @param drop_empty Whether to drop empty features.
 #'
@@ -79,8 +79,18 @@ do_filter_features <- function(x, where, drop_empty, call) {
     stop_assertion("'where' must evaluate to a logical vector", call = call)
   }
 
-  # Explicitly convert NA to FALSE before we check the all true all false edge cases.
-  where[is.na(where)] <- FALSE
+  # NA is rejected rather than taken as FALSE: whether to keep a feature with an
+  # unknown value is the caller's decision, and silently dropping it would hide
+  # that one was made. `%in%` or `!is.na()` make the choice explicit.
+  if (anyNA(where)) {
+    stop_assertion(
+      paste(
+        "'where' must not contain NA;",
+        "use %in% or !is.na() to decide which features to keep"
+      ),
+      call = call
+    )
+  }
 
   if (length(where) != nfeatures) {
     stop_assertion(

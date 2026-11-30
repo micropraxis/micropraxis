@@ -284,26 +284,6 @@ describe("filtering", {
           )
         })
 
-        it("treats NA the same as false", {
-          x <- test_micropraxis_object()
-
-          actual <- filter_samples(
-            x,
-            where = c(NA, TRUE, FALSE, TRUE)
-          )
-
-          expected <- filter_samples(
-            x,
-            where = c(FALSE, TRUE, FALSE, TRUE)
-          )
-
-          expect_equal_ignoring(
-            actual,
-            expected,
-            attributes = "micropraxis_provenance"
-          )
-        })
-
         it("works if no taxonomy info is present", {})
         it("works if no sample data are present", {})
       })
@@ -324,6 +304,16 @@ describe("filtering", {
 
           expect_error(
             x |> filter_samples(where = letters[1:4]),
+            class = "micropraxis_assertion_error"
+          )
+        })
+
+        it("fails if the logical vector contains NA", {
+          # Sample_3 has no Location, so `==` gives NA for it.
+          x <- test_micropraxis_object()
+
+          expect_error(
+            x |> filter_samples(where = x$sample_data$Location == "Spain"),
             class = "micropraxis_assertion_error"
           )
         })
