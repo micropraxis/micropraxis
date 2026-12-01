@@ -23,10 +23,6 @@ library(dplyr)
 
 set.seed(39847)
 
-# `new_timer()` is an internal helper for timing vignette chunks, not part of
-# the public API, hence `:::`. Don't use it in your own code.
-timer <- micropraxis:::new_timer()
-
 pr <- function(df, msg = NULL, rows = 5, cols = 5, round_to = 2) {
   if (!is.null(msg)) {
     cat(msg, "\n", sep = "")
@@ -55,17 +51,15 @@ tiny_counts <- moving_pictures$counts[, seq_len(nfeatures)]
 PERMUTATION_COUNT <- 250
 TARGET_FDR_RATE <- 0.05
 
-timer$start("mp and clr")
 x <- micropraxis(
   counts = tiny_counts,
   sample_data = moving_pictures$sample_data
 ) |>
   replace_zeros_constant(zero_replacement_value = 0.5) |>
   clr(log_base = exp(1))
-timer$stop()
 ```
 
-Really filtering should take into account samples size, feature prevalence, total feature abuncance. The issue with total feature abundance is that something can be really abundant, but only be like three samples and then we still won't be able to say anything about it. It's proportionality to other stuff because it's just not enough observations. Almost everything we know about it is going to be noise or you know this sort of randomness from the 0.5 pseudocount.
+Filtering should take into account sample size, feature prevalence, and total feature abundance. Abundance alone is not enough: a feature can be very abundant but present in only a few samples. That is too few observations to say anything about its proportionality to other features, since most of its values are the 0.5 that replaced its zeros.
 
 
 ```{r}
@@ -87,14 +81,12 @@ Takes a few seconds with the top 100 features.
 ```{r}
 cutoffs <- seq(from = 0.01, to = 1, by = 0.01)
 
-timer$start("Hello, Proportionality!")
 hello <- x |>
   symmetric_phi(
     cutoffs = cutoffs,
     permutation_count = PERMUTATION_COUNT,
     target_false_discovery_rate = TARGET_FDR_RATE
   )
-timer$stop()
 
 hello$values |> pr()
 hello$false_discovery_rates |> head()
@@ -103,7 +95,6 @@ hello$cutoff
 
 ```{r}
 hello$false_discovery_rates |>
-  mutate(false_discovery_rate = pmin(false_discovery_rate, 1)) |>
   ggplot(aes(x = cutoff, y = false_discovery_rate)) +
   geom_path() +
   xlab(expression(phi[s])) +
@@ -144,7 +135,7 @@ phis_long <- hello$values |>
   as.data.frame() |>
   rownames_to_column("FeatureA") |>
   pivot_longer(-FeatureA, names_to = "FeatureB", values_to = "PhiS") |>
-  filter(PhiS < (hello$cutoff / 1)) |>
+  filter(PhiS < hello$cutoff) |>
   # Only keep one of the pairs (A-B only not B-A, not A-A, not B-B)
   filter(FeatureA < FeatureB) |>
   mutate(Weight = 1 / PhiS)
@@ -198,7 +189,7 @@ ComplexHeatmap::Heatmap(
 # All pairs, but values above cutoff are "ignored"
 
 all_pairs <- hello$values
-all_pairs[all_pairs >= max_good_phis] <- fill_value * 10
+all_pairs[all_pairs >= hello$cutoff] <- fill_value * 10
 ComplexHeatmap::Heatmap(
   all_pairs,
   name = "PhiS",
@@ -249,8 +240,4 @@ x$counts |>
   facet_wrap(~Cluster) +
   geom_path() +
   theme(axis.text.x = element_text(angle = 90, hjust = 1, size = 6))
-```
-
-```{r}
-1
 ```
