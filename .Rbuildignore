@@ -21,7 +21,6 @@
 ^data-raw$
 ^justfile$
 ^LICENSE\.md$
-^licenses$
 ^src/core/CMakeLists\.txt$
 ^tests/cpp$
 ^VERSIONING.md$

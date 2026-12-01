@@ -13,7 +13,8 @@ Description: Opinionated, composable building blocks for microbiome count
     refuse invalid operations. Every result records how it was produced,
     including the methods' citations, so analyses can be reported and
     reproduced. Dependencies are kept to a minimum.
-License: GPL (>= 3) + file LICENSE
+License: GPL-3
+Copyright: See file inst/COPYRIGHTS
 Depends:
     R (>= 4.1.0)
 Imports:

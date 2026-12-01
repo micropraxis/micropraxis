@@ -1,0 +1,33 @@
+micropraxis is licensed under the GNU General Public License, version 3
+(GPL-3). Copyright 2026 micropraxis authors, except for the files below,
+which are adapted from other packages. Each retains the copyright of its
+original authors; modifications are copyright 2026 micropraxis authors.
+
+R/linda.R
+R/winsorize.R
+    Adapted from MicrobiomeStat
+    (https://github.com/cafferychen777/MicrobiomeStat), last updated against
+    commit 11fb6e01f271c11bd8f6f1a97ad5a13908ab19a0.
+    Authors: Xianyang Zhang, Jun Chen, Huijuan Zhou, Caffery (Chen) Yang
+    License: GPL-3
+
+R/modeest.R
+    Adapted from modeest (https://github.com/paulponcet/modeest), commit
+    a168f94460b2f5cd3d6236702354c4d152713953.
+    Author: Paul Poncet
+    License: GPL-3
+    The internal function .deal.ties() was itself adapted in modeest from a
+    function written by Wolfgang Huber and Ligia Pedroso Bras in the
+    Bioconductor package genefilter.
+
+R/statip.R
+    Adapted from statip (https://github.com/paulponcet/statip), commit
+    ed5cfd7d00db470f9b32a812399f9b3c0bd7b229.
+    Author: Paul Poncet
+    License: GPL-3
+
+R/cmultRepl.R
+    Adapted from zCompositions (https://github.com/Japal/zCompositions),
+    commit e1acb7fb388badeca69de297a655a75e2ca71121.
+    Authors: Javier Palarea-Albaladejo, Josep Antoni Martin-Fernandez
+    License: GPL (>= 2)

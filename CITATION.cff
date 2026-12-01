@@ -17,7 +17,7 @@ authors:
     family-names: Bennett
     orcid: "https://orcid.org/0000-0002-7643-2868"
 repository-code: "https://github.com/micropraxis/micropraxis"
-license: GPL-3.0-or-later
+license: GPL-3.0-only
 keywords:
   - R
   - microbiome
