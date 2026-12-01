@@ -349,6 +349,5 @@ Use the project's existing tooling and documented workflows.
 ### GitHub Actions
 
 Full checks, test coverage, and the Air format check run on pushes to `main`,
-on pull requests, and on pushes to `full-check`. Pushing to `staging` runs a
-short check (Ubuntu, R release) plus the format check, for a quicker signal
-before pushing to `main`.
+on pull requests, and on pushes to `full-check`. Push to `full-check` to run CI
+on work before it lands on `main`.
