@@ -20,9 +20,9 @@ column names as feature IDs. Values must be finite and non-negative. They
 need not be whole numbers, so counts that have already had zeros replaced
 are accepted.}
 
-\item{sample_data}{A data frame with one row per sample, or \code{NULL}. When
-\code{NULL} a minimal data frame containing only a \code{sample_id} column is
-created automatically.}
+\item{sample_data}{A data frame with one row per sample, or \code{NULL}. It may
+have no columns. When \code{NULL}, a data frame with no columns is created, with
+the sample IDs as row names.}
 
 \item{taxonomy}{A data frame or character matrix with one row per feature and
 one column per taxonomy level, or \code{NULL}. Row names are the feature IDs and
@@ -74,8 +74,8 @@ column names the feature IDs. It holds the data in its current form
 and keeps the name \code{counts} throughout: counts, or after \code{\link[=clr]{clr()}} the
 CLR-transformed counts. Use \code{\link[=data_type]{data_type()}} to tell which.}
 \item{\code{sample_data}}{A data frame with one row per sample, in the same
-order as the rows of \code{counts}, with the sample IDs as row names. When
-\code{sample_data} is \code{NULL}, it has a single \code{sample_id} column.}
+order as the rows of \code{counts}, with the sample IDs as row names. It
+is always a data frame, with no columns when \code{sample_data} is \code{NULL}.}
 \item{\code{taxonomy}}{The taxonomy table as a character matrix, with one row
 per feature, in the same order as the columns of \code{counts}, the feature
 IDs as row names, and one column per taxonomy level. Entries matching

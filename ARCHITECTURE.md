@@ -130,3 +130,10 @@ Decisions made while preparing the exported surface for 1.0.0. Each was revised 
 - Grouped feature IDs from `group_features_by_taxonomy()` join the taxonomy path with a fixed `;`, and names containing `;` in the grouped levels are rejected.
   - IDs are public output, so they must not depend on the data. A `separator` argument can be added later without breaking anything.
   - Replaced: the separator grew (`;`, `;;`, ...) until no name contained it, which made each ID depend on every other name and still merged paths whose names begin or end with `;`.
+
+### 2026-11-30
+
+- A dataset's `sample_data` is always a data frame, with no columns when the user gives none; its `taxonomy` is `NULL` when absent.
+  - The rows of `sample_data` are the samples, which always exist, so a table with no variables still describes them accurately. Every consumer either subsets its rows or looks up a named column, and both work on a zero-column table without a special case. A taxonomy with no ranks would hold nothing usable, so its absence is real and code branches on it.
+  - `NULL` sample data would need `is.null()` guards wherever rows are subset, and would give a silently wrong result in `divnet_community_estimates()`: `model.matrix(~ 1, NULL)` has no rows, where a zero-column data frame gives one intercept row per sample. It would also give "no sample data" two representations, since users can already pass a zero-column data frame.
+  - Replaced: the default was a single `sample_id` column duplicating the row names, required by a check that `sample_data` have at least one column. Nothing else relied on the column, and since a user-supplied table never had it, no code could. The check was dropped: a table with no variables is unusual but well-defined.

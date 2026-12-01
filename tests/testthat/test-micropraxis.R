@@ -372,12 +372,13 @@ test_that("Canonical IDs are set up correctly", {
 
 
 test_that("sample data is resolved correctly", {
-  test_that("NULL sample_data produces a data frame with sample_id column", {
+  test_that("NULL sample_data produces a data frame with no columns", {
     m <- matrix(1:4, nrow = 2, dimnames = list(c("s1", "s2"), c("f1", "f2")))
     obj <- micropraxis(m)
-    expect_true(is.data.frame(obj$sample_data))
-    expect_true("sample_id" %in% names(obj$sample_data))
-    expect_identical(obj$sample_data$sample_id, c("s1", "s2"))
+    expect_identical(
+      object = obj$sample_data,
+      expected = data.frame(row.names = c("s1", "s2"))
+    )
   })
 
   test_that("NULL sample_data row names equal sample_ids", {
@@ -420,13 +421,11 @@ test_that("sample data is resolved correctly", {
     )
   })
 
-  test_that("sample_data with zero columns raises an error", {
+  test_that("sample_data with zero columns is accepted", {
     m <- matrix(1:4, nrow = 2, dimnames = list(c("s1", "s2"), c("f1", "f2")))
     md <- data.frame(row.names = c("s1", "s2"))
-    expect_error(
-      micropraxis(m, sample_data = md),
-      "sample_data must have at least one column"
-    )
+    obj <- micropraxis(m, sample_data = md)
+    expect_identical(object = obj$sample_data, expected = md)
   })
 
   test_that("out-of-order sample_data is reordered with a message", {

@@ -231,10 +231,6 @@ check_dataset_fields <- function(x, stop_fn) {
     stop_fn("feature_ids must be unique")
   }
 
-  if (ncol(sample_data) < 1) {
-    stop_fn("sample_data must have at least one column")
-  }
-
   if (data_type(x) == "counts") {
     # Only non-negativity is required, not whole numbers: zero replacement
     # legitimately leaves fractional values in a counts table.
@@ -396,9 +392,9 @@ describe_empty_ids <- function(kind, ids, argument, shown = 10) {
 #'   need not be whole numbers, so counts that have already had zeros replaced
 #'   are accepted.
 #'
-#' @param sample_data A data frame with one row per sample, or `NULL`. When
-#'   `NULL` a minimal data frame containing only a `sample_id` column is
-#'   created automatically.
+#' @param sample_data A data frame with one row per sample, or `NULL`. It may
+#'   have no columns. When `NULL`, a data frame with no columns is created, with
+#'   the sample IDs as row names.
 #'
 #' @param taxonomy A data frame or character matrix with one row per feature and
 #' one column per taxonomy level, or `NULL`. Row names are the feature IDs and
@@ -453,8 +449,8 @@ describe_empty_ids <- function(kind, ids, argument, shown = 10) {
 #'       and keeps the name `counts` throughout: counts, or after [clr()] the
 #'       CLR-transformed counts. Use [data_type()] to tell which.}
 #'     \item{`sample_data`}{A data frame with one row per sample, in the same
-#'       order as the rows of `counts`, with the sample IDs as row names. When
-#'       `sample_data` is `NULL`, it has a single `sample_id` column.}
+#'       order as the rows of `counts`, with the sample IDs as row names. It
+#'       is always a data frame, with no columns when `sample_data` is `NULL`.}
 #'     \item{`taxonomy`}{The taxonomy table as a character matrix, with one row
 #'       per feature, in the same order as the columns of `counts`, the feature
 #'       IDs as row names, and one column per taxonomy level. Entries matching
@@ -543,13 +539,11 @@ micropraxis <- function(
 
   # Setup sample_data -----------------------------------------------------------
 
-  # If user doesn't provide sample_data, we set up a basic sample_data table.
+  # Without sample_data, the samples still exist, so they get a table with no
+  # variables rather than NULL (unlike taxonomy). Consumers then subset rows and
+  # look up columns without a special case for missing sample data.
   if (is.null(sample_data)) {
-    sample_data <- data.frame(
-      sample_id = sample_ids,
-      row.names = sample_ids,
-      stringsAsFactors = FALSE
-    )
+    sample_data <- data.frame(row.names = sample_ids)
   } else {
     # sample_data tables are always stored as data.frames, even if they could be
     # stored as a matrix.
