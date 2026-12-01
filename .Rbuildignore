@@ -19,7 +19,6 @@
 ^CITATION\.cff$
 ^citations$
 ^data-raw$
-^HACKING\.md$
 ^justfile$
 ^LICENSE\.md$
 ^licenses$
