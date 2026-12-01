@@ -1,9 +1,20 @@
 # SPDX-License-Identifier: GPL-3.0
 # SPDX-FileCopyrightText: 2026 micropraxis authors
 
-#' Phi_s proportionality measure
+#' Symmetric phi proportionality
 #'
-#' @param x An object
+#' Measures how proportional each pair of features is across samples, with the
+#' symmetric phi (phi_s) statistic, and estimates a false discovery rate for a
+#' range of cutoffs by permutation. For the CLR values `x` and `y` of two
+#' features:
+#'
+#' `phi_s = var(x - y) / var(x + y)`
+#'
+#' It is 0 when the two features are perfectly proportional, and smaller values
+#' mean more proportional. Unlike phi, it gives the same value whichever feature
+#' of the pair comes first.
+#'
+#' @param x A dataset with `data_type` `"clr"`, as made by [clr()].
 #'
 #' @param cutoffs A numeric vector of finite cutoff values in strictly
 #'   increasing order for FDR testing, e.g.
@@ -32,6 +43,32 @@
 #' have a false discovery rate below `target_false_discovery_rate`, even if some
 #' later cutoff dips back below the target. A false discovery rate equal to the
 #' target counts as reaching it.
+#'
+#' The false discovery rate at each cutoff is estimated from
+#' `permutation_count` permutations. Each permutation shuffles every sample's
+#' CLR values across its features, which breaks any proportionality between
+#' features, and counts the pairs with phi_s below the cutoff. The mean count
+#' over the permutations, divided by the number of discoveries in the real
+#' data, is the estimate. Permutations use R's random number generator, so set
+#' a seed with [set.seed()] for reproducible false discovery rates.
+#'
+#' @section Validation:
+#' Lovell et al. (2015) introduce proportionality as an alternative to
+#' correlation for relative data. Quinn et al. (2017) describe phi_s and the
+#' permutation estimate of the false discovery rate, as implemented in the
+#' propr package. This function follows that implementation: its phi_s values
+#' match propr's `"phs"` metric, and its permutations match propr's
+#' `permutation_option = "sample-wise"`. Unlike propr, it caps the false
+#' discovery rate at 1 and chooses a cutoff from the target false discovery
+#' rate. The false discovery rates therefore rest on the propr implementation.
+#'
+#' @references Lovell, David, Vera Pawlowsky-Glahn, Juan José Egozcue, Samuel
+#' Marguerat, and Jürg Bähler. 2015. “Proportionality: A Valid Alternative to
+#' Correlation for Relative Data.” PLoS Computational Biology 11 (3): e1004075.
+#'
+#' @references Quinn, Thomas P., Mark F. Richardson, David Lovell, and Tamsyn M.
+#' Crowley. 2017. “Propr: An R-Package for Identifying Proportionally Abundant
+#' Features Using Compositional Data Analysis.” Scientific Reports 7 (1): 16252.
 #'
 #' @return A `micropraxis_proportionality` object (see [micropraxis_classes]),
 #'   a list with these fields:
