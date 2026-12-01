@@ -19,6 +19,12 @@ new_permanova <- function(
   )
 }
 
+# Called at the end of permanova() to verify the package produced a well-formed
+# object. Throws internal_error on failure.
+audit_permanova <- function(x) {
+  audit_object_version(x)
+}
+
 
 #' PERMANOVA: Permutational Multivariate Analysis of Variance
 #'
@@ -167,7 +173,8 @@ permanova.micropraxis_dataset <- function(
         ),
         call = match.call()
       )
-  )
+  ) |>
+    audit_permanova()
 }
 
 

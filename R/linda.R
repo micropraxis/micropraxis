@@ -35,6 +35,12 @@ new_linda <- function(
   )
 }
 
+# Called at the end of linda() to verify the package produced a well-formed
+# object. Throws internal_error on failure.
+audit_linda <- function(x) {
+  audit_object_version(x)
+}
+
 # Given how the current linda code works, this _should_ be all we need to
 # process the output from lme such that it behaves like the output from
 # lmerTest.
@@ -520,7 +526,8 @@ linda.micropraxis_dataset <- function(
         ),
         call = match.call()
       )
-  )
+  ) |>
+    audit_linda()
 }
 
 #' Convert a linda object to a data frame

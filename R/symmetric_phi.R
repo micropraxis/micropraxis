@@ -180,7 +180,8 @@ symmetric_phi.micropraxis_dataset <- function(
         ),
         call = match.call()
       )
-  )
+  ) |>
+    audit_proportionality()
 }
 
 new_proportionality <- function(
@@ -199,6 +200,13 @@ new_proportionality <- function(
     class = "micropraxis_proportionality",
     attributes = list(micropraxis_provenance = provenance)
   )
+}
+
+# Called at the end of proportionality-producing functions (e.g. symmetric_phi)
+# to verify the package produced a well-formed object. Throws internal_error on
+# failure.
+audit_proportionality <- function(x) {
+  audit_object_version(x)
 }
 
 validate_phis_inputs <- function(

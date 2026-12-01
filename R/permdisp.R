@@ -25,6 +25,12 @@ new_permdisp <- function(
   )
 }
 
+# Called at the end of permdisp() to verify the package produced a well-formed
+# object. Throws internal_error on failure.
+audit_permdisp <- function(x) {
+  audit_object_version(x)
+}
+
 
 #' PERMDISP: Test for Homogeneity of Multivariate Groups Dispersions
 #'
@@ -252,7 +258,8 @@ permdisp.micropraxis_dataset <- function(
         ),
         call = match.call()
       )
-  )
+  ) |>
+    audit_permdisp()
 }
 
 # `call` is the user's call to permdisp(), which the conditions name.
