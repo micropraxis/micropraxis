@@ -24,8 +24,10 @@
 #'
 #' \item{`sample_data`}{A data frame with one row per sample, in the same order
 #' as the rows of `counts`, with the sample IDs as row names. Its single
-#' column, `sample_type`, is the kind of sample: `"altered"` (8 samples),
-#' `"glassy"` (4), `"water"` (2), `"biofilm"` (1), or `"carbonate"` (1).}
+#' column, `sample_type`, is the kind of sample: `"Altered"` (8 samples),
+#' `"Glassy"` (4), `"Water"` (2), `"Biofilm"` (1), or `"Carbonate"` (1). The
+#' source (the `char` variable in DivNet's `Lee`) uses lowercase values such
+#' as `"altered"`; they are capitalized here to match [moving_pictures].}
 #'
 #' \item{`taxonomy`}{A data frame with one row per feature, in the same order
 #' as the columns of `counts`, with the feature IDs as row names, and columns
@@ -57,6 +59,11 @@
 #' The fields are named after the arguments of [micropraxis()], so the list can
 #' be passed straight to it with `do.call(micropraxis, moving_pictures)`.
 #'
+#' Categorical values in `sample_data` are recoded from the source to
+#' PascalCase, so that model term names, which R builds by pasting the level
+#' onto the variable name, are readable: `body_siteLeftPalm` rather than
+#' `` `body_siteleft palm` ``.
+#'
 #' @format A list with three fields:
 #'
 #' \describe{
@@ -68,9 +75,11 @@
 #' \item{`sample_data`}{A data frame with one row per sample, in the same order
 #' as the rows of `counts`, with the sample IDs as row names, and columns:
 #'   \describe{
-#'     \item{`body_site`}{Where the sample was taken: `"gut"`, `"tongue"`,
-#'       `"left palm"`, or `"right palm"`.}
-#'     \item{`subject`}{The person sampled: `"subject-1"` or `"subject-2"`.}
+#'     \item{`body_site`}{Where the sample was taken: `"Gut"`, `"Tongue"`,
+#'       `"LeftPalm"`, or `"RightPalm"`. The source writes these as `"gut"`,
+#'       `"tongue"`, `"left palm"`, and `"right palm"`.}
+#'     \item{`subject`}{The person sampled: `"A"` or `"B"`, which are
+#'       `"subject-1"` and `"subject-2"` in the source.}
 #'     \item{`days_since_experiment_start`}{Days from the start of the study
 #'       to collection, from 0 to 168.}
 #'   }

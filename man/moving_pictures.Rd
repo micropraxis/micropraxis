@@ -16,9 +16,11 @@ feature IDs.}
 \item{\code{sample_data}}{A data frame with one row per sample, in the same order
 as the rows of \code{counts}, with the sample IDs as row names, and columns:
 \describe{
-\item{\code{body_site}}{Where the sample was taken: \code{"gut"}, \code{"tongue"},
-\code{"left palm"}, or \code{"right palm"}.}
-\item{\code{subject}}{The person sampled: \code{"subject-1"} or \code{"subject-2"}.}
+\item{\code{body_site}}{Where the sample was taken: \code{"Gut"}, \code{"Tongue"},
+\code{"LeftPalm"}, or \code{"RightPalm"}. The source writes these as \code{"gut"},
+\code{"tongue"}, \code{"left palm"}, and \code{"right palm"}.}
+\item{\code{subject}}{The person sampled: \code{"A"} or \code{"B"}, which are
+\code{"subject-1"} and \code{"subject-2"} in the source.}
 \item{\code{days_since_experiment_start}}{Days from the start of the study
 to collection, from 0 to 168.}
 }
@@ -52,6 +54,11 @@ IDs are the hashes QIIME 2 assigns to ASVs.
 
 The fields are named after the arguments of \code{\link[=micropraxis]{micropraxis()}}, so the list can
 be passed straight to it with \code{do.call(micropraxis, moving_pictures)}.
+
+Categorical values in \code{sample_data} are recoded from the source to
+PascalCase, so that model term names, which R builds by pasting the level
+onto the variable name, are readable: \code{body_siteLeftPalm} rather than
+\code{`body_siteleft palm`}.
 }
 \examples{
 x <- do.call(micropraxis, moving_pictures)

@@ -52,6 +52,28 @@ sample_data <- sample_data[
   drop = FALSE
 ]
 
+# Categorical values are PascalCase, which makes model term names readable:
+# R pastes the level onto the variable name, so "left palm" gives the
+# non-syntactic `body_siteleft palm`, while "LeftPalm" gives body_siteLeftPalm.
+# Subjects become A and B, since "Subject1" would repeat the variable name in
+# the term (subjectSubject1). R/data.R documents the source values.
+body_site_values <- c(
+  "gut" = "Gut",
+  "left palm" = "LeftPalm",
+  "right palm" = "RightPalm",
+  "tongue" = "Tongue"
+)
+subject_values <- c(
+  "subject-1" = "A",
+  "subject-2" = "B"
+)
+stopifnot(
+  all(sample_data$body_site %in% names(body_site_values)),
+  all(sample_data$subject %in% names(subject_values))
+)
+sample_data$body_site <- unname(body_site_values[sample_data$body_site])
+sample_data$subject <- unname(subject_values[sample_data$subject])
+
 # OTU/ASV count table: features as rows, samples as columns
 counts <- read.table(
   file.path(dir, "table.tsv"),

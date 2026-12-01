@@ -291,14 +291,14 @@ describe("permdisp", {
         ordination_maximum_dimensions = 1
       )
 
-      # One row for each of gut, left palm, right palm, and tongue.
+      # One row for each of Gut, LeftPalm, RightPalm, and Tongue.
       expect_equal(object = dim(result$centroids), expected = c(4L, 1L))
     })
   })
 
   describe("grouping variable requirements", {
     # Moving pictures samples: L1S8, L1S57, and L1S76 are gut; L2S155, L2S175,
-    # and L2S204 are left palm.
+    # and L2S204 are LeftPalm.
     #
     # The pseudocount goes on the raw counts because small subsets have
     # all-zero features (rejected by micropraxis()), and once those are
@@ -355,8 +355,8 @@ describe("permdisp", {
             permutation_count = 10,
             ordination_maximum_dimensions = 10
           ),
-          regexp = "gut, left palm",
-          class = "micropraxis_argument_error"
+          regexp = "Gut, LeftPalm",
+          class = "micropraxis_assertion_error"
         )
       })
 
@@ -370,8 +370,8 @@ describe("permdisp", {
             permutation_count = 10,
             ordination_maximum_dimensions = 10
           ),
-          regexp = "didn't: left palm$",
-          class = "micropraxis_argument_error"
+          regexp = "didn't: LeftPalm$",
+          class = "micropraxis_assertion_error"
         )
       })
 

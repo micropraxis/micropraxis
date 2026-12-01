@@ -43,6 +43,20 @@ withr::with_libpaths(
     sample_data$char <- as.character(sample_data$char)
     names(sample_data) <- "sample_type"
 
+    # Categorical values are PascalCase, as in moving_pictures, so model term
+    # names read as sample_typeGlassy. R/data.R documents the source values.
+    sample_type_values <- c(
+      "altered" = "Altered",
+      "biofilm" = "Biofilm",
+      "carbonate" = "Carbonate",
+      "glassy" = "Glassy",
+      "water" = "Water"
+    )
+    stopifnot(all(sample_data$sample_type %in% names(sample_type_values)))
+    sample_data$sample_type <- unname(
+      sample_type_values[sample_data$sample_type]
+    )
+
     # Ranks below Phylum are NA after tax_glom(), so keep only the ranks the
     # features were merged at.
     taxonomy <- lee_phylum |>

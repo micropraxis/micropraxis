@@ -16,8 +16,10 @@ were merged.}
 
 \item{\code{sample_data}}{A data frame with one row per sample, in the same order
 as the rows of \code{counts}, with the sample IDs as row names. Its single
-column, \code{sample_type}, is the kind of sample: \code{"altered"} (8 samples),
-\code{"glassy"} (4), \code{"water"} (2), \code{"biofilm"} (1), or \code{"carbonate"} (1).}
+column, \code{sample_type}, is the kind of sample: \code{"Altered"} (8 samples),
+\code{"Glassy"} (4), \code{"Water"} (2), \code{"Biofilm"} (1), or \code{"Carbonate"} (1). The
+source (the \code{char} variable in DivNet's \code{Lee}) uses lowercase values such
+as \code{"altered"}; they are capitalized here to match \link{moving_pictures}.}
 
 \item{\code{taxonomy}}{A data frame with one row per feature, in the same order
 as the columns of \code{counts}, with the feature IDs as row names, and columns

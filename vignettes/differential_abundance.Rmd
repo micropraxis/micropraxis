@@ -21,24 +21,9 @@ library(micropraxis)
 ## Setup Data
 
 ```{r}
-moving_pictures_sample_data <- moving_pictures$sample_data
-moving_pictures_sample_data$body_site[
-  moving_pictures_sample_data$body_site == "gut"
-] <- "Gut"
-moving_pictures_sample_data$body_site[
-  moving_pictures_sample_data$body_site == "left palm"
-] <- "LeftPalm"
-moving_pictures_sample_data$body_site[
-  moving_pictures_sample_data$body_site == "right palm"
-] <- "RightPalm"
-moving_pictures_sample_data$body_site[
-  moving_pictures_sample_data$body_site == "tongue"
-] <- "Tongue"
-
-
 x <- micropraxis(
   counts = moving_pictures$counts[, 1:100],
-  sample_data = moving_pictures_sample_data
+  sample_data = moving_pictures$sample_data
 )
 ```
 

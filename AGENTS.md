@@ -48,6 +48,11 @@ permitted in user-facing string literals when explicitly required, or in citatio
 - Every name the package creates for users uses snake_case, with no
   exceptions: functions, arguments, fields, data frame columns, and generated
   labels such as matrix dimension names (`pc1`, not `PC1`).
+  This covers names, not data values. Categorical values in the bundled
+  datasets (`moving_pictures`, `lee`) are PascalCase (`LeftPalm`), because R
+  pastes a factor level onto its variable name to make model terms, and
+  `body_siteLeftPalm` reads better than `body_siteleft_palm`. Do not change
+  them to snake_case.
 - Prefer clear, explicit code over clever abstractions.
 - Prefer simple solutions that make the intended behavior obvious.
 - Do not introduce abstractions until they solve a real, demonstrated problem.
