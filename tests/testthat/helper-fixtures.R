@@ -149,7 +149,7 @@ make_clr_community_estimates <- function(method) {
   )
 
   data_type <- "clr"
-  sample_data <- NULL
+  sample_data <- data.frame(row.names = sample_ids)
   provenance <- new_provenance()
 
   if (method == "divnet") {

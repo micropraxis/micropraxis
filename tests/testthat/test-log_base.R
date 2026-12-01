@@ -56,7 +56,7 @@ describe("log_base on community estimates", {
       log_base = log_base,
       sample_ids = rownames(estimate),
       feature_ids = colnames(estimate),
-      sample_data = NULL,
+      sample_data = data.frame(row.names = rownames(estimate)),
       provenance = new_provenance()
     )
   }

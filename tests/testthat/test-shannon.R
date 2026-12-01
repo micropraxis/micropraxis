@@ -18,7 +18,7 @@ make_ce <- function() {
     data_type = "proportions",
     sample_ids = rownames(counts),
     feature_ids = colnames(counts),
-    sample_data = NULL,
+    sample_data = data.frame(row.names = rownames(counts)),
     provenance = new_provenance()
   )
 }
@@ -184,7 +184,7 @@ test_that("shannon gives one value and one variance for a single sample", {
     data_type = "proportions",
     sample_ids = "sample_1",
     feature_ids = c("asv_1", "asv_2", "asv_3"),
-    sample_data = NULL,
+    sample_data = data.frame(row.names = "sample_1"),
     provenance = new_provenance()
   )
 
@@ -264,7 +264,7 @@ test_that("shannon extends the source community_estimates provenance chain", {
     data_type = "proportions",
     sample_ids = rownames(counts),
     feature_ids = colnames(counts),
-    sample_data = NULL,
+    sample_data = data.frame(row.names = rownames(counts)),
     provenance = new_provenance() |>
       append_step(step = "prior_step", arguments = list(), call = NULL)
   )
@@ -345,7 +345,7 @@ test_that("shannon is correct", {
       data_type = "proportions",
       sample_ids = rownames(counts),
       feature_ids = colnames(counts),
-      sample_data = NULL,
+      sample_data = data.frame(row.names = rownames(counts)),
       provenance = new_provenance()
     )
   }
@@ -389,7 +389,7 @@ test_that("shannon excludes zeros from entropy calculation", {
     data_type = "proportions",
     sample_ids = "sample_1",
     feature_ids = c("asv_1", "asv_2", "asv_3"),
-    sample_data = NULL,
+    sample_data = data.frame(row.names = "sample_1"),
     provenance = new_provenance()
   )
 

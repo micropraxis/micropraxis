@@ -39,12 +39,13 @@ new_divnet_community_estimates <- function(
 # This indirection is so we can show better error messages to users depending on
 # context in which the error occurs.
 check_community_estimates_fields <- function(x, stop_fn) {
-  # TODO: check type of x
-  # TODO: check the sample_data field
+  if (!inherits(x, "micropraxis_community_estimates")) {
+    stop_fn("x must be a micropraxis_community_estimates object")
+  }
 
-  # TODO: actually check these
   community_estimate <- x$community_estimate
-  # replicates <- x$replicates
+  replicates <- x$replicates
+  sample_data <- x$sample_data
 
   sample_ids <- attr(x, "micropraxis_sample_ids", exact = TRUE)
   feature_ids <- attr(x, "micropraxis_feature_ids", exact = TRUE)
@@ -52,11 +53,27 @@ check_community_estimates_fields <- function(x, stop_fn) {
 
   # Type checks --------------------------------------------------------------
 
-  # TODO: check the matrices/data frames
+  if (!is_finite_numeric_matrix(community_estimate)) {
+    stop_fn("community_estimate must be a numeric matrix of finite values")
+  }
 
-  if (anyNA(community_estimate)) {
-    # TODO: add test for this
-    stop_fn("community_estimate must not contain NA values")
+  # Every method's estimates have at least one replicate: variance estimates
+  # come from them.
+  if (!is.list(replicates) || length(replicates) == 0) {
+    stop_fn("replicates must be a non-empty list")
+  }
+
+  replicates_good <- vapply(
+    replicates,
+    is_finite_numeric_matrix,
+    FUN.VALUE = logical(1L)
+  )
+  if (!all(replicates_good)) {
+    stop_fn("each replicate must be a numeric matrix of finite values")
+  }
+
+  if (!is.data.frame(sample_data)) {
+    stop_fn("sample_data must be a data frame")
   }
 
   if (!is.character(sample_ids) || anyNA(sample_ids)) {
@@ -97,8 +114,6 @@ check_community_estimates_fields <- function(x, stop_fn) {
 
   # Structure checks ---------------------------------------------------------
 
-  # TODO: check that matrices have correct dimensions
-
   if (anyDuplicated(sample_ids) > 0) {
     stop_fn("sample_ids must be unique")
   }
@@ -108,11 +123,6 @@ check_community_estimates_fields <- function(x, stop_fn) {
   }
 
   # Cross-field consistency checks -------------------------------------------
-
-  # Stuff like this...
-  # if (!identical(names(values), mpd$sample_ids)) {
-  #   stop_fn("names(values) must be identical to mpd$sample_ids")
-  # }
 
   if (length(sample_ids) != nrow(community_estimate)) {
     stop_fn("length of sample_ids must equal nrow(community_estimate)")
@@ -130,9 +140,28 @@ check_community_estimates_fields <- function(x, stop_fn) {
     stop_fn("colnames(community_estimate) must be identical to feature_ids")
   }
 
-  # TODO: check replicates too
+  if (!identical(rownames(sample_data), sample_ids)) {
+    stop_fn("rownames(sample_data) must be identical to sample_ids")
+  }
+
+  # Comparing dimnames also compares shape, since the dimnames of
+  # community_estimate were checked against the IDs above.
+  replicate_dimnames_good <- vapply(
+    replicates,
+    function(replicate) {
+      identical(dimnames(replicate), dimnames(community_estimate))
+    },
+    FUN.VALUE = logical(1L)
+  )
+  if (!all(replicate_dimnames_good)) {
+    stop_fn("each replicate must have the same dimnames as community_estimate")
+  }
 
   x
+}
+
+is_finite_numeric_matrix <- function(x) {
+  is.matrix(x) && is.numeric(x) && all(is.finite(x))
 }
 
 # Called when constructing an community_estimates object from user-supplied inputs.

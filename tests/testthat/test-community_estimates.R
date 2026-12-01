@@ -22,7 +22,7 @@ describe("community estimates log base invariant", {
       data_type = data_type,
       sample_ids = rownames(estimate),
       feature_ids = colnames(estimate),
-      sample_data = NULL,
+      sample_data = data.frame(row.names = rownames(estimate)),
       provenance = new_provenance()
     )
     if (!missing(log_base)) {
@@ -114,6 +114,122 @@ describe("validating community estimates passed to a public function", {
     expect_identical(
       object = error$call[[1]],
       expected = quote(aitchison_distance)
+    )
+  })
+})
+
+describe("validating community estimates fields", {
+  make_estimates <- function() {
+    estimate <- matrix(
+      c(0.4, 0.6, 0.7, 0.3),
+      nrow = 2,
+      byrow = TRUE,
+      dimnames = list(
+        c("sample_1", "sample_2"),
+        c("feature_1", "feature_2")
+      )
+    )
+
+    new_divnet_community_estimates(
+      community_estimate = estimate,
+      replicates = list(estimate, estimate),
+      data_type = "proportions",
+      sample_ids = rownames(estimate),
+      feature_ids = colnames(estimate),
+      sample_data = data.frame(row.names = rownames(estimate)),
+      provenance = new_provenance()
+    )
+  }
+
+  it("accepts well-formed estimates", {
+    expect_no_error(validate_community_estimates(make_estimates(), call = NULL))
+  })
+
+  it("rejects an object that is not community estimates", {
+    estimates <- make_estimates()
+    class(estimates) <- c("micropraxis_alpha", "micropraxis")
+
+    expect_error(
+      validate_community_estimates(estimates, call = NULL),
+      regexp = "x must be a micropraxis_community_estimates object",
+      class = "micropraxis_argument_error"
+    )
+  })
+
+  it("rejects a community estimate containing NA", {
+    estimates <- make_estimates()
+    estimates$community_estimate[1, 1] <- NA
+
+    expect_error(
+      validate_community_estimates(estimates, call = NULL),
+      regexp = "community_estimate must be a numeric matrix of finite values",
+      class = "micropraxis_argument_error"
+    )
+  })
+
+  it("rejects a community estimate that is a data frame", {
+    estimates <- make_estimates()
+    estimates$community_estimate <- as.data.frame(estimates$community_estimate)
+
+    expect_error(
+      validate_community_estimates(estimates, call = NULL),
+      regexp = "community_estimate must be a numeric matrix of finite values",
+      class = "micropraxis_argument_error"
+    )
+  })
+
+  it("rejects an empty list of replicates", {
+    estimates <- make_estimates()
+    estimates$replicates <- list()
+
+    expect_error(
+      validate_community_estimates(estimates, call = NULL),
+      regexp = "replicates must be a non-empty list",
+      class = "micropraxis_argument_error"
+    )
+  })
+
+  it("rejects a replicate containing an infinite value", {
+    estimates <- make_estimates()
+    estimates$replicates[[2]][1, 1] <- Inf
+
+    expect_error(
+      validate_community_estimates(estimates, call = NULL),
+      regexp = "each replicate must be a numeric matrix of finite values",
+      class = "micropraxis_argument_error"
+    )
+  })
+
+  it("rejects a replicate whose features differ from the estimate", {
+    estimates <- make_estimates()
+    estimates$replicates[[2]] <- estimates$replicates[[2]][, 2:1, drop = FALSE]
+
+    expect_error(
+      validate_community_estimates(estimates, call = NULL),
+      regexp = "each replicate must have the same dimnames as community_estimate",
+      class = "micropraxis_argument_error"
+    )
+  })
+
+  it("rejects sample data that is not a data frame", {
+    estimates <- make_estimates()
+    estimates["sample_data"] <- list(NULL)
+
+    expect_error(
+      validate_community_estimates(estimates, call = NULL),
+      regexp = "sample_data must be a data frame",
+      class = "micropraxis_argument_error"
+    )
+  })
+
+  it("rejects sample data whose rows are not the samples", {
+    estimates <- make_estimates()
+    estimates$sample_data <- data.frame(row.names = c("sample_2", "sample_1"))
+
+    expect_error(
+      validate_community_estimates(estimates, call = NULL),
+      regexp = "rownames\\(sample_data\\) must be identical to sample_ids",
+      class = "micropraxis_argument_error"
     )
   })
 })

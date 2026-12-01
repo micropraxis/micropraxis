@@ -190,7 +190,7 @@ test_that("clr works", {
         data_type = "proportions",
         sample_ids = rownames(counts),
         feature_ids = colnames(counts),
-        sample_data = NULL,
+        sample_data = data.frame(row.names = rownames(counts)),
         provenance = new_provenance()
       )
     }
@@ -386,7 +386,7 @@ describe("CLR log-base consistency", {
       data_type = "proportions",
       sample_ids = rownames(point),
       feature_ids = colnames(point),
-      sample_data = NULL,
+      sample_data = data.frame(row.names = rownames(point)),
       provenance = new_provenance()
     )
   }
