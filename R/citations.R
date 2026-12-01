@@ -22,7 +22,7 @@ citation_keys_for_step <- function(step) {
 
 # Return the bibentry objects for a character vector of citation keys, in
 # the same order as `keys`. Errors if a key isn't found: every key coming
-# from step_citation_keys should always have a matching entry, since bothstop_
+# from step_citation_keys should always have a matching entry, since both
 # are derived from the same citations/*.bib files in data-raw/citations.R,
 # so a miss here means R/sysdata.rda is stale relative to citations/*.bib.
 citation_entries_for_keys <- function(keys) {
