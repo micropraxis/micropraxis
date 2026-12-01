@@ -688,3 +688,79 @@ describe("reference output", {
     expect_identical(object = next_draw, expected = 0.18621760141104460)
   })
 })
+
+# The documentation says permdisp() follows scikit-bio's test = "centroid". The
+# expected values are scikit-bio's, written by data-raw/oracles/scikit_bio.py
+# (`just generate_scikit_bio_oracle`). Only the observed F and the distances
+# behind it are compared, since the permuted F values depend on each package's
+# random number generator. The distances, unlike the ordination coordinates, do
+# not depend on the sign each package gives an axis.
+#
+# The oracle data span 5 dimensions (6 features, minus one for the CLR).
+describe("agreement with scikit-bio", {
+  x <- scikit_bio_oracle_dataset()
+  expected <- utils::read.delim(
+    test_path("fixtures", "scikit_bio", "permdisp.tsv")
+  )
+  expected_distances <- utils::read.delim(
+    test_path("fixtures", "scikit_bio", "permdisp_distances.tsv")
+  )
+
+  describe("when the ordination keeps fewer axes than the data span", {
+    result <- permdisp(
+      x,
+      grouping_variable = "unequal_groups",
+      permutation_count = 1,
+      ordination_maximum_dimensions = 2
+    )
+
+    it("gives scikit-bio's F", {
+      expect_equal(
+        object = result$f_value,
+        expected = expected$f_value[expected$dimensions == 2]
+      )
+    })
+
+    it("gives scikit-bio's distances to the group centroids", {
+      expect_equal(
+        object = result$group_distances,
+        expected = expected_distances[
+          expected_distances$dimensions == 2,
+          c("group", "sample_id", "distance"),
+          drop = FALSE
+        ],
+        ignore_attr = "row.names"
+      )
+    })
+  })
+
+  # scikit-bio keeps the axes the data do not span, with zero coordinates,
+  # where permdisp() drops them. Neither changes the distances.
+  describe("when the ordination may keep more axes than the data span", {
+    result <- permdisp(
+      x,
+      grouping_variable = "unequal_groups",
+      permutation_count = 1,
+      ordination_maximum_dimensions = 10
+    )
+
+    it("gives scikit-bio's F", {
+      expect_equal(
+        object = result$f_value,
+        expected = expected$f_value[expected$dimensions == 10]
+      )
+    })
+
+    it("gives scikit-bio's distances to the group centroids", {
+      expect_equal(
+        object = result$group_distances,
+        expected = expected_distances[
+          expected_distances$dimensions == 10,
+          c("group", "sample_id", "distance"),
+          drop = FALSE
+        ],
+        ignore_attr = "row.names"
+      )
+    })
+  })
+})

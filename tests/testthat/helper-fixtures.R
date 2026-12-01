@@ -196,3 +196,23 @@ reference_clr_dataset <- function() {
 
   micropraxis(counts = counts, sample_data = sample_data) |> clr(log_base = 2)
 }
+
+# Input of the scikit-bio oracle tests of permanova() and permdisp(), as a CLR
+# dataset. data-raw/oracles/scikit_bio.py writes the counts and sample data
+# alongside the scikit-bio results computed from them. The CLR uses the natural
+# log, as scikit-bio's does.
+scikit_bio_oracle_dataset <- function() {
+  directory <- test_path("fixtures", "scikit_bio")
+  counts <- utils::read.delim(
+    file.path(directory, "counts.tsv"),
+    row.names = "sample_id"
+  ) |>
+    as.matrix()
+  sample_data <- utils::read.delim(
+    file.path(directory, "sample_data.tsv"),
+    row.names = "sample_id"
+  )
+
+  micropraxis(counts = counts, sample_data = sample_data) |>
+    clr(log_base = exp(1))
+}

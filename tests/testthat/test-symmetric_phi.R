@@ -511,3 +511,39 @@ describe("reference output", {
     expect_identical(object = next_draw, expected = 0.23962941509671509)
   })
 })
+
+# The documentation says the phi_s values match propr's "phs" metric. The
+# expected values are propr's, written by data-raw/oracles/propr.R (`just
+# generate_propr_oracle`). The false discovery rates are not compared, since
+# they depend on how each package draws its permutations from the random number
+# generator.
+describe("agreement with propr", {
+  it("gives propr's phi_s values", {
+    directory <- test_path("fixtures", "propr")
+    counts <- utils::read.delim(
+      file.path(directory, "counts.tsv"),
+      row.names = "sample_id"
+    ) |>
+      as.matrix()
+    expected <- utils::read.delim(
+      file.path(directory, "symmetric_phi.tsv"),
+      row.names = "feature_id"
+    ) |>
+      as.matrix()
+
+    # A single cutoff always warns about the chosen cutoff; this test is about
+    # the values only.
+    result <- suppressWarnings(
+      micropraxis(counts = counts) |>
+        clr(log_base = exp(1)) |>
+        symmetric_phi(
+          cutoffs = 1,
+          permutation_count = 1,
+          target_false_discovery_rate = 0.5
+        ),
+      classes = "micropraxis_warning"
+    )
+
+    expect_equal(object = result$values, expected = expected)
+  })
+})

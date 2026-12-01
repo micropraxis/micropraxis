@@ -264,3 +264,62 @@ describe("reference output", {
     expect_identical(object = next_draw, expected = 0.18621760141104460)
   })
 })
+
+# The documentation says permanova() follows scikit-bio. The expected values are
+# scikit-bio's, written by data-raw/oracles/scikit_bio.py (`just
+# generate_scikit_bio_oracle`). Only the observed pseudo-F is compared, since
+# the permuted ones depend on each package's random number generator.
+#
+# The pseudo-F weights each group's sum of squares by its size, so the cases
+# differ in their group sizes.
+describe("agreement with scikit-bio", {
+  x <- scikit_bio_oracle_dataset()
+  expected <- utils::read.delim(
+    test_path("fixtures", "scikit_bio", "permanova.tsv")
+  )
+
+  it("gives scikit-bio's pseudo-F when the groups are the same size", {
+    result <- permanova(
+      x,
+      grouping_variable = "equal_groups",
+      permutation_count = 1
+    )
+
+    expect_equal(
+      object = result$f_value,
+      expected = expected$f_value[
+        expected$grouping_variable == "equal_groups"
+      ]
+    )
+  })
+
+  it("gives scikit-bio's pseudo-F when the groups differ in size", {
+    result <- permanova(
+      x,
+      grouping_variable = "unequal_groups",
+      permutation_count = 1
+    )
+
+    expect_equal(
+      object = result$f_value,
+      expected = expected$f_value[
+        expected$grouping_variable == "unequal_groups"
+      ]
+    )
+  })
+
+  it("gives scikit-bio's pseudo-F when a group has a single sample", {
+    result <- permanova(
+      x,
+      grouping_variable = "singleton_group",
+      permutation_count = 1
+    )
+
+    expect_equal(
+      object = result$f_value,
+      expected = expected$f_value[
+        expected$grouping_variable == "singleton_group"
+      ]
+    )
+  })
+})

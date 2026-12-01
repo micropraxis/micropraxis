@@ -78,6 +78,21 @@ generate_moving_pictures_full_data:
 
     Rscript --vanilla ./data-raw/moving_pictures_full/create_data.R
 
+# Regenerate the scikit-bio results that permanova() and permdisp() are tested
+# against. Needs uv, which installs the pinned scikit-bio.
+generate_scikit_bio_oracle:
+    #!/usr/bin/env bash
+    set -euxo pipefail
+
+    uv run --script ./data-raw/oracles/scikit_bio.py
+
+# Regenerate the propr results that symmetric_phi() is tested against.
+generate_propr_oracle:
+    #!/usr/bin/env bash
+    set -euxo pipefail
+
+    Rscript --vanilla ./data-raw/oracles/propr.R
+
 # Save the read_provenance() test fixture for the running major version.
 # Run once per major version, at its release. Not part of generate_all_data,
 # since fixtures are never regenerated.
@@ -97,7 +112,7 @@ generate_citations_data:
     Rscript --vanilla ./data-raw/citations.R
 
 # Regenerate every generated data source in one pass.
-generate_all_data: generate_lee_pkg_data generate_lee_phylum_test_data generate_moving_pictures_data generate_citations_data
+generate_all_data: generate_lee_pkg_data generate_lee_phylum_test_data generate_moving_pictures_data generate_citations_data generate_scikit_bio_oracle generate_propr_oracle
     #!/usr/bin/env bash
     set -euo pipefail
 
