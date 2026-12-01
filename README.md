@@ -42,7 +42,7 @@ For code style, testing conventions, git hygiene, and other contribution rules, 
 
 ### Formatting
 
-R code is formatted with [Air](https://posit-dev.github.io/air/). Run `just format` to format everything. Run `just setup_git_hooks` (or `just setup_dev`) once to enable a pre-commit hook that rejects commits whose staged R files are not formatted. Pull requests and pushes to `staging` and `full-check` run the same check in CI.
+R code is formatted with [Air](https://posit-dev.github.io/air/). Run `just format` to format everything. Run `just setup_git_hooks` (or `just setup_dev`) once to enable a pre-commit hook that rejects commits whose staged R files are not formatted. Pull requests and pushes to `main`, `staging`, and `full-check` run the same check in CI.
 
 ### Citations
 

@@ -348,7 +348,7 @@ Use the project's existing tooling and documented workflows.
 
 ### GitHub Actions
 
-While the repository is private, we need to conserve action minutes. Full checks
-and test coverage are triggered by pushing to `full-check`, short checks by
-pushing to `staging`. The Air format check runs on both. No actions run on
-pushes to `main`.
+Full checks, test coverage, and the Air format check run on pushes to `main`,
+on pull requests, and on pushes to `full-check`. Pushing to `staging` runs a
+short check (Ubuntu, R release) plus the format check, for a quicker signal
+before pushing to `main`.

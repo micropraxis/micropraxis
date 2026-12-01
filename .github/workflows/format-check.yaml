@@ -1,7 +1,7 @@
 # Workflow derived from https://github.com/posit-dev/setup-air/tree/main/examples
 on:
   push:
-    branches: [staging, full-check]
+    branches: [main, staging, full-check]
   pull_request:
 
 name: format-check.yaml
