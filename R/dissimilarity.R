@@ -1,8 +1,7 @@
 # SPDX-License-Identifier: GPL-3.0
 # SPDX-FileCopyrightText: 2026 micropraxis authors
 
-# TODO: many checks needed here
-
+# Internal `dissimilarity` constructor. Does no validation.
 new_dissimilarity <- function(
   values,
   method,
@@ -34,6 +33,10 @@ new_quantified_dissimilarity <- function(
 # Shared invariant checks for all dissimilarity objects. stop_fn controls
 # which error class is thrown.
 check_dissimilarity_fields <- function(x, stop_fn) {
+  if (!inherits(x, "micropraxis_dissimilarity")) {
+    stop_fn("x must be a micropraxis_dissimilarity object")
+  }
+
   values <- x$values
   method <- x$method
   provenance <- attr(x, "micropraxis_provenance", exact = TRUE)
@@ -62,13 +65,38 @@ check_dissimilarity_fields <- function(x, stop_fn) {
     stop_fn("values must be a square matrix")
   }
 
+  # Checked before the comparisons below, which would be NA for NA values.
+  if (!all(is.finite(values))) {
+    stop_fn("values must contain only finite values")
+  }
+
+  if (any(values < 0)) {
+    stop_fn("values must be non-negative")
+  }
+
   if (!all(diag(values) == 0)) {
     stop_fn("diagonal of values must be zero")
   }
 
   # Cross-field consistency checks -------------------------------------------
 
-  # TODO
+  # Rows and columns are both the samples, so their names are the sample IDs.
+  sample_ids <- rownames(values)
+  if (!is.character(sample_ids) || anyNA(sample_ids)) {
+    stop_fn("rownames(values) must be a non-NA character vector")
+  }
+
+  if (anyDuplicated(sample_ids) > 0) {
+    stop_fn("rownames(values) must be unique")
+  }
+
+  if (!identical(colnames(values), sample_ids)) {
+    stop_fn("colnames(values) must be identical to rownames(values)")
+  }
+
+  if (!isSymmetric(values)) {
+    stop_fn("values must be symmetric")
+  }
 
   x
 }
@@ -77,6 +105,10 @@ check_dissimilarity_fields <- function(x, stop_fn) {
 # which error class is thrown.
 check_quantified_dissimilarity_fields <- function(x, stop_fn) {
   check_dissimilarity_fields(x, stop_fn)
+
+  if (!inherits(x, "micropraxis_quantified_dissimilarity")) {
+    stop_fn("x must be a micropraxis_quantified_dissimilarity object")
+  }
 
   variances <- x$variances
 
@@ -96,13 +128,26 @@ check_quantified_dissimilarity_fields <- function(x, stop_fn) {
     stop_fn("variances must be a square matrix")
   }
 
+  # Checked before the comparisons below, which would be NA for NA values.
+  if (!all(is.finite(variances))) {
+    stop_fn("variances must contain only finite values")
+  }
+
+  if (any(variances < 0)) {
+    stop_fn("variances must be non-negative")
+  }
+
   if (!all(diag(variances) == 0)) {
     stop_fn("diagonal of variances must be zero")
   }
 
   # Cross-field consistency checks -------------------------------------------
 
-  # TODO
+  # Comparing dimnames also compares shape, since values was checked to have
+  # the sample IDs as both row and column names.
+  if (!identical(dimnames(variances), dimnames(x$values))) {
+    stop_fn("variances must have the same dimnames as values")
+  }
 
   x
 }
