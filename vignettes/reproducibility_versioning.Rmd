@@ -13,17 +13,19 @@ knitr::opts_chunk$set(eval = FALSE)
 
 ## What the version number promises
 
-micropraxis version numbers are about reproducibility and breaking changes in the API. They give you an idea of what it might cost to update.
+micropraxis version numbers are about reproducibility and breaking changes in the API. They give you an idea of what it might cost to update. This is the ideal we aim for; the details are below.
 
 - If you pin a version and do not update, micropraxis should not change what it computes for your analyses.
 - If you update, your code or results may change. That is your choice as a researcher, and the version number tells you whether the choice may require action on your part.
-- We promise to say when an update could break your code. Any change that could alter what existing code does gets a major version bump and a `NEWS.md` entry saying what changed and how to migrate.
+- We aim to say when an update could break your code. Any change that could alter what existing code does gets a major version bump and a `NEWS.md` entry saying what changed and how to migrate.
 
-The goal is that the same version of micropraxis will give the same (or as similar as possible) results, when run on the same machine, on any R release that supports it, because micropraxis depends on as few other packages as possible.
+The goal is that the same version of micropraxis gives the same results on the same machine. On other machines, operating systems, or R versions, results should be very close, but that is best effort (see below).
 
 ## How this differs from semantic versioning
 
 Micropraxis uses the `MAJOR.MINOR.PATCH` format of [semantic versioning](https://semver.org/), but it counts more things as breaking than most packages do. In particular, **any change to results for the same inputs and seed requires a major release**, even when it fixes a bug or corrects a method. A bug fix that changes your numbers is something you should decide to adopt, not something that arrives in a patch update.
+
+Because of this, major versions may come often. Each one only reaches you when you update, so for a study or other long analysis, consider pinning micropraxis to one version for its whole length (for example with `renv`), and updating between studies, or ensuring you update all your analysis code at once.
 
 A major version does not mean the package is "finished" or newly hyped. Version 1.0.0 means the public interface is defined and changes to it are announced through the version number. A major bump only means incompatible changes occurred, so your code or analyses may need to change. A major version bump does not necessarily indicate major new functionality.
 
@@ -69,7 +71,7 @@ Objects saved with `saveRDS()` and loaded with `readRDS()` keep working as long 
 
 To use such an object, either rerun the code that created it with the micropraxis you have installed, or install the latest release of the major version that created it. Rebuilding is the supported path, so to keep an analysis usable across major versions, save your input data and code rather than only the objects they produce.
 
-Refusing these objects is deliberate. A major version can change what micropraxis computes, so continuing an analysis from an object made by another major would mix results from two versions, and its provenance could no longer say which version produced what. Major versions can come often, but they only reach you when you update. If a project saves intermediate objects, pin the micropraxis version for the life of the project (for example with `renv`), and update between projects rather than in the middle of one. Or, rebuild any RDS files with the new version.
+Refusing these objects is deliberate. A major version can change what micropraxis computes, so continuing an analysis from an object made by another major would mix results from two versions, and its provenance could no longer say which version produced what. If a project saves intermediate objects, pin the micropraxis version for the life of the project (for example with `renv`), and update between projects rather than in the middle of one. Or, rebuild any RDS files with the new version.
 
 The exception is `read_provenance()`, which shows how such an object was made: each step, the call that ran it, and the micropraxis version that ran it. Use it to see what to rerun. It is best effort. It warns that rerunning the steps with your installed version may give different results, and for an object from a major version it doesn't know, it can only guess at the steps, or fail.
 
@@ -99,11 +101,11 @@ Exported functions without a label are stable. Only functions that are on their 
 When a method is superseded but sound, you get a warning in a minor release before it is removed in the next major. When a method is obsolete or incorrect, it can be removed (or its results changed) in the next major
 without a prior warning, with the explanation in `NEWS.md`.
 
-Methods with no basis for trusting their statistical behavior are not included in releases. No exported function reports a test statistic, p-value, interval, or uncertainty estimate (such as a variance or standard error) without a documented basis for trusting its error-rate behavior. For intervals and uncertainty estimates, that behavior is whether intervals built from them contain the true value as often as they claim. The basis can be our own experiments, an evaluation in the published literature, or an established implementation of the method by a group we have reason to trust, which ours follows. If our own experiments show a method does not behave as claimed, that takes precedence. Each function's Validation section in its help page says which basis it rests on.
+Methods with no basis for trusting their statistical behavior should not be included in releases. Exported functions shouldn't report a test statistic, p-value, interval, or uncertainty estimate (such as a variance or standard error) without a documented basis for trusting its error-rate behavior. For intervals and uncertainty estimates, that behavior is whether intervals built from them contain the true value as often as they claim. The basis can be our own experiments, an evaluation in the published literature, or an established implementation of the method, which ours follows. If our own experiments show a method does not behave as claimed, that can take precedence. Each function's Validation section in its help page says which basis it rests on.
 
 ## Pinning a version for a paper or analysis
 
-Every release is a git tag and is archived on Zenodo with a DOI, so a cited version stays available. In a paper or tutorial, cite the exact version and DOI, and show how to install it:
+Every release is a git tag with a Zenodo DOI, so a cited version stays available. In a paper or tutorial, cite the exact version and DOI, and show how to install it:
 
 ```{r}
 # Install the exact version you cite
@@ -113,12 +115,10 @@ remotes::install_github("micropraxis/micropraxis@1.0.0")
 remotes::install_version("micropraxis", version = "1.0.0")
 ```
 
-The package version alone does not pin everything that affects numbers. Micropraxis imports only packages that ship with R (graphics, stats) or that are recommended packages distributed with R (nlme, mgcv), plus Rcpp. Its compiled code is built against whichever Rcpp and RcppEigen are installed when you install it. Packages micropraxis only suggests, such as plotting and tidyverse packages, never affect results. To reproduce an analysis as closely as possible, record your environment next to your results, for example with `renv` or:
+The package version alone does not pin everything that affects numbers. Micropraxis imports only packages that ship with R, plus Rcpp, and its compiled code is built against whichever Rcpp and RcppEigen are installed when you install it. Packages micropraxis only suggests, such as plotting and tidyverse packages, never affect results. To reproduce an analysis as closely as possible, record your environment next to your results, for example with `renv` or:
 
 ```{r}
 sessionInfo()
 ```
 
 For the closest match, reproduce the whole environment, not just the micropraxis version: the same R version and, ideally, the same operating system image (for example a Docker container). Even then, expect agreement to floating-point precision rather than bit for bit on different hardware.
-
-Each release also declares the minimum R version it was tested on.
