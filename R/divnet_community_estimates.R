@@ -27,7 +27,7 @@
 #' left unchanged.
 #'
 #' @param bootstrap_count The number of bootstrap replicates to perform, a whole
-#' number of at least 1.
+#' number of at least 2.
 #'
 #' @return An object of class `c("micropraxis_divnet_community_estimates",
 #'   "micropraxis_community_estimates", "micropraxis")` (see
@@ -149,13 +149,7 @@ divnet_community_estimates.micropraxis_dataset <- function(
     call = user_call
   )
 
-  # With no replicates there is nothing to estimate variance from, and the
-  # result's `replicates` field would be an empty list.
-  assert_whole_number_at_least_one(
-    bootstrap_count,
-    argument = "bootstrap_count",
-    call = user_call
-  )
+  assert_bootstrap_count(bootstrap_count, call = user_call)
 
   # The fit requires burn-in to be exactly half of the iterations, so it is
   # derived here rather than exposed as an argument.
@@ -259,6 +253,25 @@ assert_even_iteration_count <- function(value, argument, call) {
   ) {
     stop_argument(
       paste0("`", argument, "` must be an even whole number of at least 2."),
+      call = call
+    )
+  }
+
+  invisible(value)
+}
+
+# Variances are estimated from the replicates, and a sample variance needs at
+# least two values: with one replicate every variance would be NA.
+assert_bootstrap_count <- function(value, call) {
+  if (
+    !is.numeric(value) ||
+      length(value) != 1 ||
+      !is.finite(value) ||
+      value < 2 ||
+      value != floor(value)
+  ) {
+    stop_argument(
+      "`bootstrap_count` must be a whole number of at least 2.",
       call = call
     )
   }

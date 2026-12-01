@@ -295,7 +295,7 @@ describe("base_feature_index validation", {
       monte_carlo_iterations = 500,
       step_size = 0.01,
       zero_replacement_value = 0.5,
-      bootstrap_count = 1
+      bootstrap_count = 2
     ))
 
     expect_s3_class(
@@ -407,7 +407,24 @@ describe("bootstrap_count validation", {
         zero_replacement_value = 0.5,
         bootstrap_count = 0
       ),
-      regexp = "bootstrap_count must be a whole number of at least 1",
+      regexp = "`bootstrap_count` must be a whole number of at least 2",
+      class = "micropraxis_argument_error"
+    )
+  })
+
+  it("rejects a single replicate, which leaves no variance to estimate", {
+    expect_error(
+      divnet_community_estimates(
+        basic_divnet_start_data(),
+        covariates = ~group,
+        base_feature_index = 1,
+        expectation_maximization_iterations = 6,
+        monte_carlo_iterations = 500,
+        step_size = 0.01,
+        zero_replacement_value = 0.5,
+        bootstrap_count = 1
+      ),
+      regexp = "`bootstrap_count` must be a whole number of at least 2",
       class = "micropraxis_argument_error"
     )
   })
@@ -424,7 +441,7 @@ describe("bootstrap_count validation", {
         zero_replacement_value = 0.5,
         bootstrap_count = 2.5
       ),
-      regexp = "bootstrap_count must be a whole number of at least 1",
+      regexp = "`bootstrap_count` must be a whole number of at least 2",
       class = "micropraxis_argument_error"
     )
   })

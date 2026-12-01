@@ -64,7 +64,7 @@ the ALR transformation, a single positive finite number. Nonzero counts are
 left unchanged.}
 
 \item{bootstrap_count}{The number of bootstrap replicates to perform, a whole
-number of at least 1.}
+number of at least 2.}
 }
 \value{
 An object of class \code{c("micropraxis_divnet_community_estimates", "micropraxis_community_estimates", "micropraxis")} (see
