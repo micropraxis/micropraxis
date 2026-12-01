@@ -385,14 +385,16 @@ describe("linda", {
 
   describe("when a mixed-effects model cannot be fit", {
     it("stops with a data error naming the feature", {
-      # Every sample has the same composition, so each feature's CLR values
-      # are constant and nlme::lme() fails to converge on the first feature.
+      # Every count is 1, so every CLR value is exactly 0 and nlme::lme() fails
+      # on the first feature. Counts that are only proportional (and so give
+      # CLR values constant up to rounding) are not enough: whether the fit
+      # fails, and on which feature, then depends on the platform's libm.
       sample_data <- data.frame(
         Group = rep(c("a", "b"), each = 4),
         Individual = rep(1:4, each = 2),
         row.names = paste0("S", 1:8)
       )
-      counts <- outer(1:8, c(5, 10, 20, 40))
+      counts <- matrix(1, nrow = 8, ncol = 4)
       dimnames(counts) <- list(rownames(sample_data), paste0("feature_", 1:4))
       x <- micropraxis(counts, sample_data = sample_data) |> clr(log_base = 2)
 
