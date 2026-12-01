@@ -96,6 +96,36 @@ test_that("it stores the sample data", {
   expect_equal(result$sample_data, x$sample_data)
 })
 
+# The validators don't check that values match the data type, so this is what
+# guards the "proportions" label that clr() and shannon() rely on.
+describe("divnet community estimates values", {
+  it("are non-negative in the estimate and every replicate", {
+    result <- basic_divnet_start_data() |>
+      run_divnet_community_estimates(~group)
+    all_estimates <- c(list(result$community_estimate), result$replicates)
+
+    expect_true(all(vapply(
+      all_estimates,
+      function(estimate) all(estimate >= 0),
+      FUN.VALUE = logical(1L)
+    )))
+  })
+
+  it("have rows summing to 1 in the estimate and every replicate", {
+    result <- basic_divnet_start_data() |>
+      run_divnet_community_estimates(~group)
+    all_estimates <- c(list(result$community_estimate), result$replicates)
+
+    expect_equal(
+      object = unlist(lapply(all_estimates, rowSums), use.names = FALSE),
+      expected = rep(
+        1,
+        times = length(all_estimates) * nrow(result$community_estimate)
+      )
+    )
+  })
+})
+
 
 # Provenance
 
