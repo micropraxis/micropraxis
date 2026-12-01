@@ -145,7 +145,9 @@ do_filter_features <- function(x, where, drop_empty_samples, call) {
 
   # We need to see if removing features caused any samples to drop out.
   #
-  # TODO: document that zero_count_samples is using zero-ish, which should be fine because this should only be working on actual count data...but worth calling out?
+  # zero_count_samples() uses all_zeroish(), which would also count values
+  # such as "0" or FALSE as zero. Counts are validated as finite doubles, so
+  # here it is an exact zero check.
   zero_count_samples <- zero_count_samples(filtered_counts)
 
   if (length(zero_count_samples) > 0 && drop_empty_samples) {

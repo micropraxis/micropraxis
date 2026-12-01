@@ -166,7 +166,7 @@ group_features_by_taxonomy.micropraxis_dataset <- function(x, level) {
     # So rowSums gives the total count for each sample across all features with
     # the targeted rank.
     #
-    # TODO: na.rm = TRUE is present in the group samples
+    # Counts are validated as finite, so rowSums() needs no na.rm.
     x$counts[, keep_these_columns, drop = FALSE] |> rowSums()
   })
 

@@ -218,7 +218,8 @@ check_dataset_fields <- function(x, stop_fn) {
     stop_fn("counts must have storage mode double")
   }
 
-  # Pretty sure I can use is.finite to check for all the naughty things including NA.
+  # is.finite() is FALSE for NA, NaN, and Inf, so this one check covers all
+  # of them.
   if (!all(is.finite(counts))) {
     stop_fn("counts must contain only finite values")
   }

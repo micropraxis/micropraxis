@@ -26,7 +26,8 @@ new_state <- function(
   )
 }
 
-# TODO: this is really checking the state object as a whole too, not just fields.
+# Despite the name, this also checks the state object as a whole (its class),
+# not only its fields.
 check_state_fields <- function(x, stop_fn) {
   errors <- character(0)
 

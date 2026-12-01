@@ -39,7 +39,7 @@ new_linda <- function(
 # process the output from lme such that it behaves like the output from
 # lmerTest.
 #
-# TODO: the df will be a little different between the two analyses, and what is
+# The df will be a little different between the two analyses, and what is
 # reported as the df for the intercept will be quite different, but their
 # t-values are close enough.
 lme_coef_to_lmerTest_coef <- function(lme_coef) {
