@@ -344,6 +344,7 @@ describe("replacing zeros with zCompositions cmultRepl GBM", {
     # sample_2's zero for asv_3 is imputed above asv_3's smallest observed
     # proportion (3 / 103, in sample_1), so it is adjusted.
     counts <- matrix(
+      # fmt: skip
       c(
         100, 0, 3,
         4, 1, 0,
@@ -379,6 +380,7 @@ describe("replacing zeros with zCompositions cmultRepl GBM", {
     it("raises an argument error naming the feature", {
       x <- micropraxis(
         counts = matrix(
+          # fmt: skip
           c(
             10, 5, 0,
             8, 6, 0,

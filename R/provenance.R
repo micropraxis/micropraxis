@@ -176,7 +176,12 @@ append_step.default <- function(provenance, step, arguments, call) {
 
 #' @exportS3Method append_step micropraxis_provenance
 #' @noRd
-append_step.micropraxis_provenance <- function(provenance, step, arguments, call) {
+append_step.micropraxis_provenance <- function(
+  provenance,
+  step,
+  arguments,
+  call
+) {
   check_object_version(provenance)
   # Assign in place rather than rebuilding with structure(), which would keep
   # only the class and drop the provenance object's own version stamp.
@@ -297,7 +302,11 @@ format_step_entry <- function(entry, first_call, argument_style) {
     full = format_argument_full
   )
 
-  sprintf("%s(%s)", entry$step, format_step_arguments(entry$arguments, format_fn))
+  sprintf(
+    "%s(%s)",
+    entry$step,
+    format_step_arguments(entry$arguments, format_fn)
+  )
 }
 
 format_provenance <- function(

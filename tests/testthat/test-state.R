@@ -32,7 +32,11 @@ test_that("assert_data_type state_error carries current and expected", {
   x <- micropraxis(counts = test_counts())
 
   err <- tryCatch(
-    assert_data_type(x, allowed = c("clr", "relative_abundance"), call = quote(f())),
+    assert_data_type(
+      x,
+      allowed = c("clr", "relative_abundance"),
+      call = quote(f())
+    ),
     micropraxis_state_error = function(e) e
   )
 

@@ -52,12 +52,17 @@ describe("linda", {
 
     # Bias estimates should be quite close
     names(result$compositional_bias) <- NULL # ignore names, as original linda doesn't have them
-    expect_equal(result$compositional_bias, linda_00_output$bias, tolerance = 1e-5)
+    expect_equal(
+      result$compositional_bias,
+      linda_00_output$bias,
+      tolerance = 1e-5
+    )
 
     # Smokey output
 
     # Whether to reject or not should be the same
-    smokey_reject <- result$differential_abundance$Smokey$adjusted_p_value <= alpha_cutoff
+    smokey_reject <- result$differential_abundance$Smokey$adjusted_p_value <=
+      alpha_cutoff
     expect_equal(
       smokey_reject,
       linda_00_output$output$Smokey$reject
@@ -104,7 +109,8 @@ describe("linda", {
     # Sexmale output (same tests as for Smokey)
 
     # Whether to reject or not sure be the same
-    sexmale_reject <- result$differential_abundance$Sexmale$adjusted_p_value <= alpha_cutoff
+    sexmale_reject <- result$differential_abundance$Sexmale$adjusted_p_value <=
+      alpha_cutoff
     expect_equal(
       sexmale_reject,
       linda_00_output$output$Sexmale$reject

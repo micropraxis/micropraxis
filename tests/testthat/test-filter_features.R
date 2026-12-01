@@ -356,7 +356,10 @@ describe("filtering", {
             sample_data = test_sample_data()
           )
 
-          actual <- filter_features(x, where = c(TRUE, FALSE, TRUE, TRUE, FALSE, TRUE))
+          actual <- filter_features(
+            x,
+            where = c(TRUE, FALSE, TRUE, TRUE, FALSE, TRUE)
+          )
 
           expected <- micropraxis(
             counts = test_count_table()[, c(1, 3, 4, 6), drop = FALSE],
@@ -376,7 +379,10 @@ describe("filtering", {
             taxonomy = test_taxonomy()
           )
 
-          actual <- filter_features(x, where = c(TRUE, FALSE, TRUE, TRUE, FALSE, TRUE))
+          actual <- filter_features(
+            x,
+            where = c(TRUE, FALSE, TRUE, TRUE, FALSE, TRUE)
+          )
 
           expected <- micropraxis(
             counts = test_count_table()[, c(1, 3, 4, 6), drop = FALSE],

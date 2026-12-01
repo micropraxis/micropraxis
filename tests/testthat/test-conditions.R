@@ -271,7 +271,11 @@ describe("errors", {
 
     test_that("stop_version throws version_error", {
       expect_error(
-        stop_version("wrong version", object_version = 1L, current_version = 2L),
+        stop_version(
+          "wrong version",
+          object_version = 1L,
+          current_version = 2L
+        ),
         class = "micropraxis_version_error"
       )
     })
@@ -317,7 +321,11 @@ describe("errors", {
 
     test_that("version_error is catchable as micropraxis_error", {
       expect_error(
-        stop_version("wrong version", object_version = 1L, current_version = 2L),
+        stop_version(
+          "wrong version",
+          object_version = 1L,
+          current_version = 2L
+        ),
         class = "micropraxis_error"
       )
     })

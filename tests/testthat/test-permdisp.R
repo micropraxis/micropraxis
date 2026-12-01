@@ -676,8 +676,8 @@ describe("errors from permdisp()", {
 
 # Reference test (for checking reproducibility commitments): pins the output for
 # a fixed input and seed, and the number and order of random draws through the
-# next runif(1). A change here will needs a major bump. 
-# 
+# next runif(1). A change here will needs a major bump.
+#
 # Outputs were computed manually. They're inline as magic numbers b/c we are
 # pinning the results.
 describe("reference output", {
@@ -746,7 +746,8 @@ describe("agreement with scikit-bio", {
 
     it("gives scikit-bio's distances to the group centroids", {
       reference <- expected_distances[
-        expected_distances$dimensions == 2, ,
+        expected_distances$dimensions == 2,
+        ,
         drop = FALSE
       ]
       expect_equal(
@@ -779,7 +780,8 @@ describe("agreement with scikit-bio", {
 
     it("gives scikit-bio's distances to the group centroids", {
       reference <- expected_distances[
-        expected_distances$dimensions == 10, ,
+        expected_distances$dimensions == 10,
+        ,
         drop = FALSE
       ]
       expect_equal(

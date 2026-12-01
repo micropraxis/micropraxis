@@ -185,7 +185,10 @@ describe("selecting", {
         sample_data = test_sample_data()
       )
 
-      actual <- select_features(x, keep = c("Feature_1", "Feature_3", "Feature_4", "Feature_6"))
+      actual <- select_features(
+        x,
+        keep = c("Feature_1", "Feature_3", "Feature_4", "Feature_6")
+      )
 
       expected <- micropraxis(
         counts = test_count_table()[, c(1, 3, 4, 6), drop = FALSE],
@@ -205,7 +208,10 @@ describe("selecting", {
         taxonomy = test_taxonomy()
       )
 
-      actual <- select_features(x, keep = c("Feature_1", "Feature_3", "Feature_4", "Feature_6"))
+      actual <- select_features(
+        x,
+        keep = c("Feature_1", "Feature_3", "Feature_4", "Feature_6")
+      )
 
       expected <- micropraxis(
         counts = test_count_table()[, c(1, 3, 4, 6), drop = FALSE],

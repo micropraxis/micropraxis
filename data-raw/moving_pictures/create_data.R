@@ -42,8 +42,7 @@ stopifnot(!anyNA(names(sample_data)))
 # unique, and all samples share one start date, so year, month, and day follow
 # from days_since_experiment_start. Reported antibiotic usage is "Yes" for
 # exactly the day 0 samples, so it follows from it too.
-sample_data <- sample_data[
-  ,
+sample_data <- sample_data[,
   c(
     "body_site",
     "subject",

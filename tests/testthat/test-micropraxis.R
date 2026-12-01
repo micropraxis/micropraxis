@@ -617,7 +617,11 @@ describe("unassigned taxonomy entries", {
       )
       expect_identical(
         object = x$taxonomy[, "Genus"],
-        expected = c(asv_1 = "g__Lactobacillus", asv_2 = NA, asv_3 = "g__Bacteroides")
+        expected = c(
+          asv_1 = "g__Lactobacillus",
+          asv_2 = NA,
+          asv_3 = "g__Bacteroides"
+        )
       )
     })
   })
@@ -779,7 +783,10 @@ test_that("micropraxis handles factors properly", {
     dimnames = list(c("s1", "s2"), c("f1", "f2"))
   )
   sample_data <- data.frame(
-    group = factor(c("treatment", "control"), levels = c("control", "treatment")),
+    group = factor(
+      c("treatment", "control"),
+      levels = c("control", "treatment")
+    ),
     row.names = c("s1", "s2")
   )
 
@@ -1451,7 +1458,10 @@ describe("dropping empty samples and features", {
         expect_true(arguments$drop_empty_samples)
         expect_true(arguments$drop_empty_features)
         # The original counts are in the arguments, NOT the filtered ones
-        expect_equal(object = arguments$counts, expected = counts_with_empties())
+        expect_equal(
+          object = arguments$counts,
+          expected = counts_with_empties()
+        )
         expect_equal(
           object = arguments$sample_data,
           expected = sample_data_with_empties()

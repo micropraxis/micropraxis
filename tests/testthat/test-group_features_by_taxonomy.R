@@ -523,7 +523,14 @@ describe("unassigned (NA) taxonomy entries", {
       expect_identical(
         object = actual$taxonomy,
         expected = matrix(
-          c("Bacillota", "Pseudomonadota", "Bacillota", NA, NA, "Lactobacillus"),
+          c(
+            "Bacillota",
+            "Pseudomonadota",
+            "Bacillota",
+            NA,
+            NA,
+            "Lactobacillus"
+          ),
           ncol = 2,
           dimnames = list(
             c("Bacillota;NA", "Pseudomonadota;NA", "Bacillota;Lactobacillus"),
@@ -709,7 +716,10 @@ test_that("factor data in the taxonomy is handled properly", {
 
   expect_identical(
     object = group_features_by_taxonomy(with_factors, level = "Phylum")$counts,
-    expected = group_features_by_taxonomy(with_characters, level = "Phylum")$counts
+    expected = group_features_by_taxonomy(
+      with_characters,
+      level = "Phylum"
+    )$counts
   )
 })
 

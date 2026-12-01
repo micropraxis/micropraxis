@@ -42,7 +42,12 @@ test_that("provenance accumulates", {
 test_that("add step works", {
   test_that("add_step appends a step record to provenance", {
     obj <- micropraxis(counts = test_counts(), sample_data = test_sample_data())
-    obj2 <- add_step(obj, step = "my_step", arguments = list(a = 1), call = NULL)
+    obj2 <- add_step(
+      obj,
+      step = "my_step",
+      arguments = list(a = 1),
+      call = NULL
+    )
     expect_length(provenance(obj2), 2L)
     expect_identical(provenance(obj2)[[2]]$step, "my_step")
     expect_identical(provenance(obj2)[[2]]$arguments, list(a = 1))
@@ -173,7 +178,11 @@ describe("print.micropraxis_provenance", {
       # dumped in full.
       expect_match(object = text, regexp = "2 . 3 matrix")
       expect_no_match(object = text, regexp = "test_counts")
-      expect_match(object = text, regexp = "zero_replacement_value = 0.5", fixed = TRUE)
+      expect_match(
+        object = text,
+        regexp = "zero_replacement_value = 0.5",
+        fixed = TRUE
+      )
     })
 
     it("'full' deparses the full evaluated argument values", {
@@ -339,7 +348,12 @@ describe("append_step", {
   it("preserves the provenance object's version stamp", {
     original <- new_provenance()
 
-    result <- append_step(original, step = "my_step", arguments = list(), call = NULL)
+    result <- append_step(
+      original,
+      step = "my_step",
+      arguments = list(),
+      call = NULL
+    )
 
     expect_identical(
       object = attr(result, "micropraxis_major_version"),

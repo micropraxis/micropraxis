@@ -204,7 +204,8 @@ group_features_by_taxonomy.micropraxis_dataset <- function(x, level) {
   # back apart instead would turn NA into the text "NA" and drop trailing empty
   # names.
   new_taxonomy <- reduced_taxonomy[
-    match(new_feature_ids, feature_ranks), ,
+    match(new_feature_ids, feature_ranks),
+    ,
     drop = FALSE
   ]
   rownames(new_taxonomy) <- new_feature_ids

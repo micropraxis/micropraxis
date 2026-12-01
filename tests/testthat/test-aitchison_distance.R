@@ -98,7 +98,11 @@ describe("aitchison distance", {
         aitchison_distance()
 
       expect_length(provenance(result), 4)
-      expect_provenance_step(result, step = "aitchison_distance", arguments = list())
+      expect_provenance_step(
+        result,
+        step = "aitchison_distance",
+        arguments = list()
+      )
     })
 
     it("extends the provenance chain of divnet community estimates", {
@@ -111,7 +115,11 @@ describe("aitchison distance", {
         aitchison_distance()
 
       expect_length(provenance(result), 4)
-      expect_provenance_step(result, step = "aitchison_distance", arguments = list())
+      expect_provenance_step(
+        result,
+        step = "aitchison_distance",
+        arguments = list()
+      )
     })
 
     it("records the call as written for micropraxis objects", {
@@ -196,7 +204,6 @@ describe("aitchison distance", {
       })
     })
   })
-
 })
 
 describe("errors from aitchison_distance()", {
