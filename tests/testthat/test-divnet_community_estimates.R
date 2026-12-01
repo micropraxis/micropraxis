@@ -448,7 +448,15 @@ describe("bootstrap_count validation", {
 })
 
 describe("weird-ish inputs", {
-  it("works when there is only one sample", {})
+  it("rejects a dataset with only one sample", {
+    x <- basic_divnet_start_data() |> select_samples("sample_1")
+
+    expect_error(
+      run_divnet_community_estimates(x, ~group),
+      regexp = "divnet_community_estimates requires at least two samples",
+      class = "micropraxis_argument_error"
+    )
+  })
 
   test_that("divnet_community_estimates requires a dataset", {
     x <- test_counts()

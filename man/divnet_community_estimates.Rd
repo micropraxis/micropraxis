@@ -40,7 +40,7 @@ divnet_community_estimates(
 )
 }
 \arguments{
-\item{x}{A micropraxis dataset}
+\item{x}{A micropraxis dataset with at least two samples.}
 
 \item{covariates}{A one-sided formula specifying the sample covariates, such
 as \code{~ BodySite}. Variables are taken from the sample data of \code{x}.}

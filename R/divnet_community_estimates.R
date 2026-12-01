@@ -3,7 +3,7 @@
 
 #' Generate community estimates using DivNet
 #'
-#' @param x A micropraxis dataset
+#' @param x A micropraxis dataset with at least two samples.
 #'
 #' @param covariates A one-sided formula specifying the sample covariates, such
 #' as `~ BodySite`. Variables are taken from the sample data of `x`.
@@ -117,6 +117,16 @@ divnet_community_estimates.micropraxis_dataset <- function(
     attr(x, "micropraxis_state", exact = TRUE),
     call = user_call
   )
+
+  # DivNet estimates the covariance of the log-ratios across samples, which
+  # needs at least two samples. With one, model.matrix() would fail on the
+  # covariates with an error that does not say why.
+  if (sample_count(x) < 2) {
+    stop_argument(
+      "divnet_community_estimates requires at least two samples",
+      call = user_call
+    )
+  }
 
   assert_even_iteration_count(
     expectation_maximization_iterations,
