@@ -155,7 +155,7 @@ private:
 
 // A square covariance matrix.
 //
-// We use a private memebers here to enforce the square invariant
+// We use private members here to enforce the square invariant
 class CovarianceMatrix {
 public:
   // Constructor: takes a matrix, checks that it's square, and stores it.

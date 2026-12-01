@@ -11,6 +11,10 @@
 // the One Definition Rule (ODR) when this header is included in multiple
 // translation units. This is a linkage directive, not an optimization hint.
 
+// Comments below that mention "the Rust code" refer to divnet-rs
+// (https://github.com/mooreryan/divnet-rs), an earlier Rust implementation of
+// DivNet's fitting algorithm, mainly src/fit_aitchison.rs.
+
 namespace micropraxis {
 
 namespace fit_aitchison {
@@ -262,11 +266,9 @@ fit_aitchison(const data::Counts &counts, const Eigen::Index base_taxa_index,
   // eY <- tcrossprod(rep(1, N), b0) -- N is samples, b0 is lr taxa means
   // in R this will give rows=samples, cols=taxa, where each col/taxa takes the
   // value of its mean
-  // data::AlrData expected_logratios = logratios.expected_logratios();
 
   // Needed for OLS solving
 
-  // data::AlrData centered_logratios = logratios.centered_by_taxa();
   // Center columns (subtract each variable's mean across samples):
   // col_means is a row vector (one per column/variable)
   data::CenteredCovariates centered_covariates =
@@ -276,16 +278,12 @@ fit_aitchison(const data::Counts &counts, const Eigen::Index base_taxa_index,
   // X_c is centered covariates
   // Y_c is centered logratios
 
-  // b
-  // auto ols_coefficients =
-  //     data::OlsCoefficients::solve(centered_covariates, centered_logratios);
-
   // R code:  eY <- eY + X_c %*% b
   // This is eY in the Rust code
   // Note: this is slightly confusing because the method centers the logratios
   //
   // sigma is the taxa covariance matrix
-  // (logratios - expected_logrations) are essentially the residuals
+  // (logratios - expected_logratios) are essentially the residuals
   //
   data::AlrData expected_logratios =
       data::expected_logratios(logratios, centered_covariates);
@@ -301,7 +299,7 @@ fit_aitchison(const data::Counts &counts, const Eigen::Index base_taxa_index,
   Eigen::MatrixXd all_em_logratios_taxa_means =
       Eigen::MatrixXd::Zero(taxa_count - 1, em_iterations - em_burn);
 
-  // b is coefficients I believe, better name
+  // b holds the OLS coefficients (the name comes from the original DivNet code)
   // We do it like this so we can push_back with std::move to move the data into
   // this vector.
   std::vector<data::OlsCoefficients> all_em_b =
@@ -314,9 +312,9 @@ fit_aitchison(const data::Counts &counts, const Eigen::Index base_taxa_index,
                       std::to_string(em_iterations) + "\n";
     logger(msg);
 
-    // Y is logrations, i is this one, MH: Metropolis-Hastings
+    // Y is logratios, i is the sample, MH: Metropolis-Hastings
     //
-    // Anyway, it's a leftover name from the old code. Please change!
+    // This is a leftover name from the old code and could be renamed.
     //
     // Size is taxa_count - 1 x sample_count, init with zeros
     Eigen::MatrixXd Yi_MH = Eigen::MatrixXd::Zero(taxa_count - 1, sample_count);
@@ -333,8 +331,8 @@ fit_aitchison(const data::Counts &counts, const Eigen::Index base_taxa_index,
     mc_iter_logratios.reserve(mc_iterations - mc_burn);
     // Set everything to zero matrices for now.
     for (int i = 0; i < mc_iterations - mc_burn; ++i) {
-      // Use empace_back to forward this arg directly to the AlrData
-      // constructor, even though it's constructor is marked explicit...this is
+      // Use emplace_back to forward this arg directly to the AlrData
+      // constructor, even though its constructor is marked explicit...this is
       // fine.
       mc_iter_logratios.emplace_back(
           Eigen::MatrixXd::Zero(taxa_count - 1, sample_count));
@@ -342,21 +340,18 @@ fit_aitchison(const data::Counts &counts, const Eigen::Index base_taxa_index,
 
     // This loop is the core of mcmat function from rust
     for (int sample_index = 0; sample_index < sample_count; ++sample_index) {
-      // SIGNPOST_SCOPE("SAMPLE ITER!");
-
       // Probably these assertions could be somewhere else.
       assert(mc_iterations > 0);
       assert(mc_burn > 0);
       assert(em_iterations > 0);
       assert(em_burn > 0);
-      // Putting them always at double let's us do a little hack to halve the
+      // Putting them always at double lets us do a little hack to halve the
       // memory.
       assert(mc_iterations == mc_burn * 2);
       assert(em_iterations == em_burn * 2);
 
-      // Yeah the 'i' is the sample index from the paper. In our code, that
-      // would be called 'sample_index'... Yi ... that's the logratios for taxa
-      // for this sample.
+      // The 'i' in Yi is the sample index from the paper ('sample_index'
+      // here), so Yi holds the logratios of the taxa in this sample.
       Eigen::VectorXd Yi = logratios.sample(sample_index);
       Eigen::VectorXd Yi_star = Eigen::VectorXd::Zero(Yi.size());
       Eigen::VectorXd Yi_mean = Eigen::VectorXd::Zero(taxa_count - 1);
@@ -383,7 +378,7 @@ fit_aitchison(const data::Counts &counts, const Eigen::Index base_taxa_index,
 
         detail::set_Yi_star(Yi, Yi_star, step_size, rng_normal);
 
-        // My old Rust code and the original DivNet code have 5.x style names.
+        // The Rust code and the original DivNet code have 5.x style names.
         // These were both written before the paper. It would be nice to
         // harmonize them with the paper!
 

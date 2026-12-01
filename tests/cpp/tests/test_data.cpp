@@ -449,10 +449,11 @@ TEST_CASE("expected_logratios with covariates") {
   //
   // Then in C++:
   //   auto counts     = micropraxis::data::Counts(W_matrix);
-  //   auto alr_data   = micropraxis::transforms::alr(counts, base_taxon,
-  //   epsilon); auto covariates = micropraxis::data::Covariates(X_matrix); auto
-  //   X_c        = covariates.centered_by_variable(); auto result     =
-  //   micropraxis::data::expected_logratios(alr_data, X_c);
+  //   auto alr_data   =
+  //       micropraxis::transforms::alr(counts, base_taxon, epsilon);
+  //   auto covariates = micropraxis::data::Covariates(X_matrix);
+  //   auto X_c        = covariates.centered_by_variable();
+  //   auto result     = micropraxis::data::expected_logratios(alr_data, X_c);
   //   requireApproxEqual(result, expected_eY);
 
   SKIP("TODO: fill in with R oracle data");

@@ -178,11 +178,12 @@ phis_matrix(const Eigen::MatrixXd &sample_by_feature_clr) {
 
   // Recall:
   //
-  // var(x - y) = var(x) + var(y) - 2·cov(x, y)
-  // var(x + y) = var(x) + var(y) + 2·cov(x, y)
+  // var(x - y) = var(x) + var(y) - 2 * cov(x, y)
+  // var(x + y) = var(x) + var(y) + 2 * cov(x, y)
   //
   // phi(x, y) = var(x - y) / var(x + y)
-  //           = (var(x) + var(y) - 2·cov(x, y)) / var(x) + var(y) + 2·cov(x, y)
+  //           = (var(x) + var(y) - 2 * cov(x, y)) /
+  //             (var(x) + var(y) + 2 * cov(x, y))
   //
   // All those values are in `C`.
 
@@ -288,7 +289,7 @@ ProportionalityEstimate estimate_phis(
 
   assert(sample_x_feature_clr_replicates.size() > 1);
 
-  // Do the first one seperately so when can get starting values for the mean
+  // Do the first one separately so we can get starting values for the mean
   // and variance.
   auto result = estimate_phis_for_replicate(sample_x_feature_clr_replicates[0],
                                             cutoffs, permutation_count, rng);

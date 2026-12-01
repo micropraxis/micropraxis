@@ -313,16 +313,16 @@ cmultRepl_gbm <- function(sample_by_feature_counts, call) {
     s = NULL,
     # Threshold used to identify individual rows or columns
     # including an excess of zeros/unobserved values (to be specify
-    # in proportions, default ‘z.warning=0.8’)
+    # in proportions, default 'z.warning=0.8')
     #
     # Set to some silly large value that will never trigger the warning, and so
     # never trigger the deletion. We don't want implicit data clean up to
     # happen.
     z.warning = 9999,
-    # If set to ‘TRUE’, rows/columns identified by
-    # ‘z.warning’ are omitted in the imputed data set. Otherwise,
+    # If set to 'TRUE', rows/columns identified by
+    # 'z.warning' are omitted in the imputed data set. Otherwise,
     # the function stops in error when rows/columns are identified
-    # by ‘z.warning’ (default ‘z.delete=TRUE’).
+    # by 'z.warning' (default 'z.delete=TRUE').
     z.delete = TRUE,
     # The only feedback is a count of adjusted imputations, which is a routine
     # part of the method and nothing the user can act on. The adjustment is
