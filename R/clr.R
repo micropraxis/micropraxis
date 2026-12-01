@@ -1,8 +1,6 @@
 # SPDX-License-Identifier: GPL-3.0
 # SPDX-FileCopyrightText: 2026 micropraxis authors
 
-# START HERE: NEED THE NFEATURES NSAMPLES NVARIABLES AND OTHER GETTERS, SO THAT WE CAN DO CONSISTENCY CHECKS THAT WORK ACROSS IMPLS OF CLR
-
 #' CLR transform
 #'
 #' Applies the centered log-ratio (CLR) transform to the data. Each sample is

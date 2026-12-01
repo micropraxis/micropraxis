@@ -177,8 +177,6 @@ check_unassigned_taxonomy_labels <- function(value, call) {
 #
 # TODO: we want to collect all errors and show them all to the user
 check_dataset_fields <- function(x, stop_fn) {
-  # TODO: need to check the taxonomy table
-
   if (!inherits(x, "micropraxis_dataset")) {
     stop_fn("x must be a micropraxis_dataset object")
   }

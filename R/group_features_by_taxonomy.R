@@ -82,8 +82,6 @@ group_features_by_taxonomy.micropraxis_dataset <- function(x, level) {
   # NOTE: we're pretty much trusting that the user has provided a sensible
   # taxonomy.
 
-  # TODO: also assumes that taxonomy colnames are unique
-
   column_index <- which(level == taxonomy_level_names)
   if (column_index < 1) {
     stop_internal("column_index should be >= 1", call = user_call)
