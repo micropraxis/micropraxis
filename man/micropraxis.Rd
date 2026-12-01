@@ -70,9 +70,9 @@ An object of class \code{c("micropraxis_dataset", "micropraxis")} (see
 \describe{
 \item{\code{counts}}{A numeric matrix (storage mode double) with one row per
 sample and one column per feature. Row names are the sample IDs and
-column names the feature IDs. It holds the data in its current form:
-counts, or the values left by transformations such as \code{\link[=clr]{clr()}} (see
-\code{\link[=data_type]{data_type()}}).}
+column names the feature IDs. It holds the data in its current form
+and keeps the name \code{counts} throughout: counts, or after \code{\link[=clr]{clr()}} the
+CLR-transformed counts. Use \code{\link[=data_type]{data_type()}} to tell which.}
 \item{\code{sample_data}}{A data frame with one row per sample, in the same
 order as the rows of \code{counts}, with the sample IDs as row names. When
 \code{sample_data} is \code{NULL}, it has a single \code{sample_id} column.}

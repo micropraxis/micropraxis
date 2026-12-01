@@ -122,6 +122,7 @@ Decisions made while preparing the exported surface for 1.0.0. Each was revised 
   - "mpd" named only the package; "dataset" says what the object is: a sample-by-feature table bundled with its sample data, taxonomy, state, and provenance.
   - Rejected `counts`/`table` (wrong after `clr()`), `community` (reads as the observed counterpart of `micropraxis_community_estimates`), `experiment` (implies a design structure), and `data` (vague, and overloaded in R).
   - Class renames must happen before 1.0.0: the class attribute is stored in saved objects, so a later rename breaks dispatch on them.
+  - The dataset's `counts` field keeps its name after `clr()`, unlike the class. The values are still counts, CLR-transformed, and every neutral name (`values`, `table`, `abundances`) is vaguer for the common case. `data_type()` says what the field holds.
 - Unexported `add_step()`, `append_step()`, and `new_provenance()`. They are internal provenance plumbing and were exported by mistake.
 - Grouped feature IDs from `group_features_by_taxonomy()` join the taxonomy path with a fixed `;`, and names containing `;` in the grouped levels are rejected.
   - IDs are public output, so they must not depend on the data. A `separator` argument can be added later without breaking anything.

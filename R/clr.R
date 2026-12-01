@@ -25,7 +25,10 @@
 #'   and every replicate, when replicates are present. Common choices are `2`,
 #'   `exp(1)`, and `10`.
 #'
-#' @return A data object of the same class as `x` with CLR-transformed counts.
+#' @return An object of the same class as `x`, with [data_type()] `"clr"` and
+#'   [log_base()] `log_base`. For a dataset, the CLR-transformed counts replace
+#'   the `counts` field, which keeps its name. For community estimates,
+#'   `community_estimate` and each of `replicates` are transformed.
 #'
 #' @export
 #'

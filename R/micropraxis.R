@@ -451,9 +451,9 @@ describe_empty_ids <- function(kind, ids, argument, shown = 10) {
 #'   \describe{
 #'     \item{`counts`}{A numeric matrix (storage mode double) with one row per
 #'       sample and one column per feature. Row names are the sample IDs and
-#'       column names the feature IDs. It holds the data in its current form:
-#'       counts, or the values left by transformations such as [clr()] (see
-#'       [data_type()]).}
+#'       column names the feature IDs. It holds the data in its current form
+#'       and keeps the name `counts` throughout: counts, or after [clr()] the
+#'       CLR-transformed counts. Use [data_type()] to tell which.}
 #'     \item{`sample_data`}{A data frame with one row per sample, in the same
 #'       order as the rows of `counts`, with the sample IDs as row names. When
 #'       `sample_data` is `NULL`, it has a single `sample_id` column.}
