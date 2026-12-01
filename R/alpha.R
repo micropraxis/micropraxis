@@ -127,10 +127,16 @@ audit_quantified_alpha <- function(x) {
 }
 
 
-#' Plot micropraxis alpha objects
+#' Plot quantified alpha diversity
 #'
-#' @param x A micropraxis alpha object.
+#' Plots each sample's alpha diversity, with error bars two standard deviations
+#' (the square root of the variance) either side.
+#'
+#' @param x A `micropraxis_quantified_alpha` object, as made by [shannon()] on
+#'   community estimates.
 #' @param ... Additional arguments (ignored).
+#'
+#' @return `NULL`, invisibly. Called for its side effect of drawing the plot.
 #'
 #' @export
 #'
@@ -215,4 +221,6 @@ plot.micropraxis_quantified_alpha <- function(x, ...) {
     y1 = ymax,
     lwd = 2
   )
+
+  invisible(NULL)
 }

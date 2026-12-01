@@ -1,13 +1,18 @@
 # SPDX-License-Identifier: GPL-3.0
 # SPDX-FileCopyrightText: 2026 micropraxis authors
 
-#' micropraxis: A magical one-line overview
+#' @details Start with [micropraxis()], which bundles a
+#' count table with its sample data and taxonomy into a dataset. The package's
+#' functions take and return these objects, check that each step suits the
+#' data's current state, and record every step in its [provenance()].
 #'
-#' @description
-#' Super nice!
-#'
-#' @details
-#' Really great details
+#' Useful entry points:
+#' - `vignette("package_overview", package = "micropraxis")` for a tour of a
+#'   typical analysis.
+#' - `vignette("reproducibility_versioning", package = "micropraxis")` for what
+#'   version numbers promise and how to pin a version.
+#' - [micropraxis_classes] and [micropraxis_conditions] for the classes of
+#'   returned objects and of errors, warnings, and messages.
 #'
 #' @seealso
 #' Useful links:

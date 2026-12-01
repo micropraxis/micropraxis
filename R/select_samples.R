@@ -23,6 +23,9 @@
 #' arguments of [micropraxis()]: here the features are left empty by the
 #' selection you asked for, so dropping them follows from it.
 #'
+#' @return The filtered dataset, with its sample data and taxonomy subset to
+#'   match and a `"select_samples"` step added to its provenance.
+#'
 #' @export
 #'
 select_samples <- function(x, keep, drop_empty_features = TRUE) {

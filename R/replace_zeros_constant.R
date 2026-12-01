@@ -13,6 +13,9 @@
 #' @param zero_replacement_value A single positive finite number with which any
 #'   zeros in `counts` will be replaced.
 #'
+#' @return The input dataset with zeros replaced in `counts` and a
+#'   `"replace_zeros_constant"` step added to its provenance.
+#'
 #' @export
 #'
 replace_zeros_constant <- function(x, zero_replacement_value) {

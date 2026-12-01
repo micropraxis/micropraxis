@@ -66,6 +66,9 @@ winsorize_proportions <- function(proportions, winsorization_quantile) {
 #' each feature will be winsorized. For reference, the default used in LinDA is
 #' 0.03.
 #'
+#' @return The input dataset with outlier counts clipped and a
+#'   `"winsorize"` step added to its provenance.
+#'
 #' @export
 #'
 winsorize <- function(x, outlier_proportion) UseMethod("winsorize")

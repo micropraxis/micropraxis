@@ -3,7 +3,7 @@
 
 #' Aitchison distance
 #'
-#' Computes the Aitchison distance between all pairs of samples in an community
+#' Computes the Aitchison distance between all pairs of samples in a community
 #' estimates object. Aitchison distance is the Euclidean distance in
 #' CLR-transformed space:
 #'

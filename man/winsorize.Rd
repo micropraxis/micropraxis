@@ -22,6 +22,10 @@ quantile of
 each feature will be winsorized. For reference, the default used in LinDA is
 0.03.}
 }
+\value{
+The input dataset with outlier counts clipped and a
+\code{"winsorize"} step added to its provenance.
+}
 \description{
 This procedure may introduce zeros into a count table that previously had
 none. You may need to run a zero replacement method \emph{after} running this

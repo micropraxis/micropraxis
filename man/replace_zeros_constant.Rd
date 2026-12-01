@@ -18,6 +18,10 @@ replace_zeros_constant(x, zero_replacement_value)
 \item{zero_replacement_value}{A single positive finite number with which any
 zeros in \code{counts} will be replaced.}
 }
+\value{
+The input dataset with zeros replaced in \code{counts} and a
+\code{"replace_zeros_constant"} step added to its provenance.
+}
 \description{
 Replaces each zero count with \code{zero_replacement_value}. Nonzero counts are
 left unchanged; the value is not added to them, as a pseudocount would be.

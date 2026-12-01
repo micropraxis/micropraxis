@@ -17,6 +17,10 @@ replace_zeros_bayesian_multiplicative(x)
 least one zero. Every feature must have positive counts in at least two
 samples; see Details.}
 }
+\value{
+The input dataset with zeros replaced in \code{counts} and a
+\code{"replace_zeros_bayesian_multiplicative"} step added to its provenance.
+}
 \description{
 Replaces count zeros with the geometric Bayesian-multiplicative (GBM) method
 of zCompositions::cmultRepl. It picks the Dirichlet prior hyper-parameters

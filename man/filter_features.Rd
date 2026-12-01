@@ -24,6 +24,10 @@ leaves any such samples. The default is \code{TRUE}, unlike the \verb{drop_empty
 arguments of \code{\link[=micropraxis]{micropraxis()}}: here the samples are left empty by the filter
 you asked for, so dropping them follows from it.}
 }
+\value{
+The filtered dataset, with its sample data and taxonomy subset to
+match and a \code{"filter_features"} step added to its provenance.
+}
 \description{
 Features can only be filtered while the data are counts, so filter before
 \code{\link[=clr]{clr()}}. Each CLR value depends on every feature in its sample, so after

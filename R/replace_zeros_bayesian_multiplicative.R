@@ -33,6 +33,9 @@
 #' Data under a Compositional Approach." Chemometrics and Intelligent Laboratory
 #' Systems 143 (April): 85–96.
 #'
+#' @return The input dataset with zeros replaced in `counts` and a
+#'   `"replace_zeros_bayesian_multiplicative"` step added to its provenance.
+#'
 #' @export
 #'
 replace_zeros_bayesian_multiplicative <- function(x) {

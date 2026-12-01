@@ -2,15 +2,20 @@
 % Please edit documentation in R/alpha.R
 \name{plot.micropraxis_quantified_alpha}
 \alias{plot.micropraxis_quantified_alpha}
-\title{Plot micropraxis alpha objects}
+\title{Plot quantified alpha diversity}
 \usage{
 \method{plot}{micropraxis_quantified_alpha}(x, ...)
 }
 \arguments{
-\item{x}{A micropraxis alpha object.}
+\item{x}{A \code{micropraxis_quantified_alpha} object, as made by \code{\link[=shannon]{shannon()}} on
+community estimates.}
 
 \item{...}{Additional arguments (ignored).}
 }
+\value{
+\code{NULL}, invisibly. Called for its side effect of drawing the plot.
+}
 \description{
-Plot micropraxis alpha objects
+Plots each sample's alpha diversity, with error bars two standard deviations
+(the square root of the variance) either side.
 }

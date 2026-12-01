@@ -13,6 +13,11 @@
 
 \item{...}{Any additional arguments to this function are ignored.}
 }
+\value{
+A data frame with one row per feature and model term: a
+\code{feature_id} column, a \code{term} column, then the columns of the tables in
+the \code{differential_abundance} field of \code{x} (see \code{\link[=linda]{linda()}}).
+}
 \description{
 Convert a linda object to a data frame
 }

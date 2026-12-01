@@ -28,6 +28,10 @@ leaves any such features. The default is \code{TRUE}, unlike the \verb{drop_empt
 arguments of \code{\link[=micropraxis]{micropraxis()}}: here the features are left empty by the
 selection you asked for, so dropping them follows from it.}
 }
+\value{
+The filtered dataset, with its sample data and taxonomy subset to
+match and a \code{"select_samples"} step added to its provenance.
+}
 \description{
 Samples can only be selected while the data are counts, so select before
 \code{\link[=clr]{clr()}}. \code{drop_empty_features} treats a feature that is zero in every

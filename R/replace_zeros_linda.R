@@ -19,7 +19,7 @@
 #'
 #' The goal is to reduce false positives in LinDA when library size is
 #' correlated with the covariate of interest. In the LinDA paper, the authors
-#' show that pseudocount works well except in their scenario in which libray
+#' show that pseudocount works well except in their scenario in which library
 #' size differed between groups by 10-fold. However, it was found to be slightly
 #' less powerful than pseudocount when library size was not correlated with the
 #' covariate of interest.
@@ -28,8 +28,8 @@
 #'   least one zero.
 #'
 #' @return The input dataset with zeros replaced in the count
-#'   matrix and a `"replace_zeros_linda"` step appended to the audit
-#'   log.
+#'   matrix and a `"replace_zeros_linda"` step added to its
+#'   provenance.
 #'
 #' @references Zhou, Huijuan, Kejun He, Jun Chen, and Xianyang Zhang. 2022.
 #' "LinDA: Linear Models for Differential Abundance Analysis of Microbiome

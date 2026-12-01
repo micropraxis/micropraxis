@@ -3,12 +3,25 @@
 \docType{package}
 \name{micropraxis-package}
 \alias{micropraxis-package}
-\title{micropraxis: A magical one-line overview}
+\title{micropraxis: Reproducible Analysis of Microbiome Data}
 \description{
-Super nice!
+Opinionated, composable building blocks for microbiome count data analysis. A deliberately small set of validated methods covers each step, and the package keeps track of the analysis state so it can refuse invalid operations. Every result records how it was produced, including the methods' citations, so analyses can be reported and reproduced. Dependencies are kept to a minimum.
 }
 \details{
-Really great details
+Start with \code{\link[=micropraxis]{micropraxis()}}, which bundles a
+count table with its sample data and taxonomy into a dataset. The package's
+functions take and return these objects, check that each step suits the
+data's current state, and record every step in its \code{\link[=provenance]{provenance()}}.
+
+Useful entry points:
+\itemize{
+\item \code{vignette("package_overview", package = "micropraxis")} for a tour of a
+typical analysis.
+\item \code{vignette("reproducibility_versioning", package = "micropraxis")} for what
+version numbers promise and how to pin a version.
+\item \link{micropraxis_classes} and \link{micropraxis_conditions} for the classes of
+returned objects and of errors, warnings, and messages.
+}
 }
 \seealso{
 Useful links:

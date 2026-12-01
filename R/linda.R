@@ -551,6 +551,10 @@ linda.micropraxis_dataset <- function(
 #' @param row.names Provide row names for the output data frame.
 #' @param ... Any additional arguments to this function are ignored.
 #'
+#' @return A data frame with one row per feature and model term: a
+#'   `feature_id` column, a `term` column, then the columns of the tables in
+#'   the `differential_abundance` field of `x` (see [linda()]).
+#'
 #' @export
 #'
 as.data.frame.micropraxis_linda <- function(x, row.names = NULL, ...) {
