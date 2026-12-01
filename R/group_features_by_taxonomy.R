@@ -217,7 +217,6 @@ group_features_by_taxonomy.micropraxis_dataset <- function(x, level) {
     arguments = list(level = level),
     call = match.call()
   )
-  # TODO: This is a good example of why it would be nice to have setters....
   state <- attr(new_x, "micropraxis_state", exact = TRUE)
   state$features_grouped_by_taxonomy_level <- level
   attr(new_x, "micropraxis_state") <- state

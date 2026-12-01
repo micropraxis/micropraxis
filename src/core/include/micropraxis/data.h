@@ -176,9 +176,6 @@ public:
     return CovarianceMatrix(Eigen::MatrixXd::Zero(taxa_count, taxa_count));
   }
 
-  // TODO: the other classes data accessors return copies....ideally these are
-  // unified. (No copies...)
-  //
   // Read-only access to the underlying matrix. The "&" means we return a
   // reference (like a pointer, but safer) rather than a copy, so this is
   // cheap even for large matrices.  const at the front marks the returned
@@ -187,8 +184,6 @@ public:
   const Eigen::MatrixXd &data() const { return data_; }
 
   // Non-const version that lets us modify the underlying data if required.
-  // TODO: this is probably not a good idea! Better to provide explicit
-  // functions that do what we want to do.
   Eigen::MatrixXd &data() { return data_; }
 
   Eigen::Index taxa_count() const { return data_.rows(); }
@@ -232,9 +227,6 @@ public:
 
   /**
    * Mutable reference to the underlying matrix. Used by update_mean.
-   *
-   * TODO: this is probably not a good idea! See comment above.
-   *
    */
   Eigen::MatrixXd &data() { return data_; }
 
@@ -358,13 +350,10 @@ class OlsCoefficients {
       : data_(std::move(m)), sample_count_(sample_count) {}
 
 public:
-  // TODO: either ensure these are centered or create a new type that is
-  // definitely centered.
   // R code:  b <- OLS(X_c, Y_c)
   // X_c is centered covariates
   // Y_c is centered logratios
 
-  // TODO: these were the solve comments from the old solve function.
   // Solves Ax = b for x (least squares if m != n, "exact" (up to floating point
   // residual errors) if m == n and A is full rank). Uses column-pivoting QR
   // decomposition, which is a good general-purpose choice.
@@ -377,11 +366,6 @@ public:
   // singular: consider switching to
   // .bdcSvd(ComputeThinU | ComputeThinV).solve(b) which is more robust in that
   // case.
-  //
-  /**
-   * Yo!
-   */
-  // TODO: does this ever get used outside of the AlrData context?
   static OlsCoefficients solve(const CenteredCovariates &X_c,
                                const AlrData &centered_alr_data) {
     assert(X_c.sample_count() == centered_alr_data.sample_count());
@@ -409,7 +393,6 @@ public:
   Eigen::MatrixXd &data() { return data_; }
   const Eigen::MatrixXd &data() const { return data_; }
 
-  // TODO: this function is a bit confusing.
   // Apply coefficients to the covariates (ie centered_covariates %*%
   // ols_coefficients)
   AlrData apply(const CenteredCovariates &X_c) const {
@@ -435,7 +418,6 @@ public:
  *   }
  *
  */
-// TODO: this should take a CenteredAlrData thingy
 inline AlrData expected_logratios(const AlrData &alr,
                                   const CenteredCovariates &X_c) {
   // We first get the expected values without covariate info.

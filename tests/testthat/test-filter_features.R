@@ -255,7 +255,7 @@ describe("filtering", {
         })
 
         describe("bubbles in the taxonomy", {
-          # TODO: we would like to be able to handle bubbles sometimes! But it
+          # We would like to be able to handle bubbles sometimes, but it
           # is tricky, because if a user says Genus_1, do they mean the one
           # associated with Phylum_1 or Phylum_2? Since we don't have a way to
           # know that, we don't have a dedicated function for it.

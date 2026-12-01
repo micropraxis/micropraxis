@@ -99,7 +99,6 @@ struct RngUniformMock : public RngUniformPolicy {
    */
   double operator()(double min, double max) const override {
     if (values.empty()) {
-      // TODO: throw a micropraxis error instead
       throw std::runtime_error("RngUniformMock: no values provided");
     }
 

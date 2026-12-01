@@ -106,8 +106,6 @@ count_upper_triangle_values_less_than_cutoffs(const Eigen::VectorXd &cutoffs,
                                               const Eigen::MatrixXd &values) {
   Eigen::VectorXd result = Eigen::VectorXd::Zero(cutoffs.size());
 
-  // TODO: assert cutoffs are sorted
-
   // Iterate through upper triangle
   for (auto j = 1; j < values.cols(); ++j) {
     for (auto i = 0; i < j; ++i) {
@@ -218,9 +216,6 @@ phis_matrix(const Eigen::MatrixXd &sample_by_feature_clr) {
   // tolerance scaled by var_sum. Cancellation error scales with the operands,
   // not with a fixed absolute value, so a fixed epsilon is inappropriate.
   // Report these pairs as maximally non-proportional instead of dividing.
-  //
-  // TODO: phi (and phi_s) should never be negative anyway, so we should
-  // probably have some check for it somewhere
   //
   // A large finite sentinel is used rather than positive infinity so
   // downstream consumers, in particular update_mean_and_M2's Welford

@@ -101,7 +101,6 @@ describe("split_by_variable", {
         )
       )
 
-      # TODO: pull this out into its own assertion (it)
       # only includes present levels in the names
       expect_equal(names(result), c("A", "B"))
     })

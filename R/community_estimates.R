@@ -71,9 +71,6 @@ check_community_estimates_fields <- function(x, stop_fn) {
     stop_fn("provenance must be a list")
   }
 
-  # TODO: these data_type checks are very similar to the ones in state.R
-  # TODO: put count back in if we do some sort of dirichlet-multinomial
-  #       estimates later.
   allowed_data_types <- c("proportions", "clr")
   current_data_type <- data_type(x)
   data_type_good <- is.character(current_data_type) &&

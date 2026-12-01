@@ -25,7 +25,6 @@ describe("linda", {
 
     x <- micropraxis::micropraxis(
       t(linda_00_input$otus),
-      # TODO: change this test data to use the new sample_data name
       linda_00_input$metadata
     ) |>
       micropraxis::clr(log_base = 2)
@@ -538,8 +537,6 @@ describe("linda", {
 
   test_that("NA in sample data are handled correctly", {
     # This is something the user should filter out
-    # TODO: docs
-    # TODO: is this a state or argument error? Probably argument, because the state error is for validation of dataset itself. And the dataset isn't in a bad state, just what the user wants to do with it.
 
     # We do it like this so we can mess with the internals for the tests.
     make_test_data <- function() {

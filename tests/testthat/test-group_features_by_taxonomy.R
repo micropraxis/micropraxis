@@ -65,10 +65,7 @@ test_that("group features by taxonomy works", {
     )
   }
 
-  # TODO: rowname weirdness when there are duplicate tax names?
-
   test_that("taxonomy table as a matrix is okay", {
-    # TODO: probably gets converted to dataframe internally?
   })
 
   test_that("grouping works", {
@@ -323,7 +320,6 @@ test_that("group features by taxonomy works", {
         Phylum = c("Phylum_1", "Phylum_1", "Phylum_2", "Phylum_1"),
         Genus = c("Genus_1", "Genus_1", "Genus_1", "Genus_2"),
         Species = c("Species_1", "Species_2", "Species_3", "Species_4"),
-        # TODO: rownames for each of these in the other tests too?
         row.names = paste0("Feature_", 1:4)
       )
     )
@@ -680,7 +676,6 @@ describe("a dataset with a single sample", {
 })
 
 test_that("factor data in the taxonomy is handled properly", {
-  # TODO: probably only allow character data
 })
 
 describe("input validation", {

@@ -53,7 +53,6 @@ describe("citation_entries_for_keys", {
   })
 
   it("errors if a key has no matching citation entry", {
-    # TODO: test specific error
     expect_error(citation_entries_for_keys("no-such-key"))
   })
 

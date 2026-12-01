@@ -17,7 +17,6 @@ inline data::AlrData alr(const data::Counts &W, const Eigen::Index base,
   int rows = W.taxa_count();
   int cols = W.sample_count();
 
-  // TODO: epsilon check for zero?
   Eigen::MatrixXd taxa = W.data().unaryExpr([zero_replacement_value](double x) {
     return x == 0.0 ? zero_replacement_value : x;
   });
@@ -34,7 +33,6 @@ inline data::AlrData alr(const data::Counts &W, const Eigen::Index base,
     result.topRows(base) = transformed.topRows(base);
   }
 
-  // TODO: double check this
   if (base < rows - 1) {
     result.bottomRows(rows - 1 - base) =
         transformed.bottomRows(rows - 1 - base);
@@ -46,8 +44,6 @@ inline data::AlrData alr(const data::Counts &W, const Eigen::Index base,
   return data::AlrData(std::move(result));
 }
 
-// TODO: use the internal methods of logratios?
-// TODO: this would be way simpler with for loop
 /// logratios is (NT-1) x NS
 inline Eigen::MatrixXd to_composition_matrix(const data::AlrData &logratios,
                                              const Eigen::Index base_taxa) {

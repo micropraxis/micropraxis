@@ -5,7 +5,6 @@ CXX_STD = CXX17
 
 PKG_CPPFLAGS = -I./core/include
 
-# TODO: make sure these match the cmakelists file
 PKG_CXXFLAGS ?= -DNDEBUG -DEIGEN_NO_DEBUG
 
 SOURCES = \

@@ -48,9 +48,6 @@ check_state_fields <- function(x, stop_fn) {
   }
 
   # TODO: test
-  #
-  # TODO: grouped_by must refer to a legit variable. But, if this
-  # isn't public then it should be okay unless we pkg authors made a mistake.
   grouped_by_good <- is.null(x$grouped_by) ||
     (is.character(x$grouped_by) && length(x$grouped_by) == 1)
   if (!grouped_by_good) {
@@ -61,9 +58,6 @@ check_state_fields <- function(x, stop_fn) {
   }
 
   # TODO: test
-  #
-  # TODO: grouped_by must refer to a legit variable. But, if this
-  # isn't public then it should be okay unless we pkg authors made a mistake.
   features_grouped_by_taxonomy_level_good <- is.null(
     x$features_grouped_by_taxonomy_level
   ) ||
@@ -95,7 +89,6 @@ check_state_fields <- function(x, stop_fn) {
     )
   }
 
-  # TODO split this up into two error messages
   is_clr <- identical(x$data_type, "clr")
   log_base_presence_good <- is_clr != is.null(x$log_base)
   if (!log_base_presence_good) {
@@ -130,10 +123,6 @@ audit_state <- function(x) {
   check_state_fields(x, stop_fn = stop_internal)
 }
 
-
-# TODO: worth writing a comment or two about what "stop" is (ie the function)
-
-# TODO: slightly confusing that these assertions work on the dataset and not the state object. Probably should make them all work on the state object.
 
 assert_zeros_absent <- function(x, call) {
   if (isTRUE(has_zeros(x$counts))) {

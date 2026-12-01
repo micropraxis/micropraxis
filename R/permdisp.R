@@ -236,7 +236,6 @@ permdisp.micropraxis_dataset <- function(
   p_value <- do_p_value(f_value, f_null)
 
   new_permdisp(
-    # TODO: assert that all the dimensions are the same
     sample_scores = points |> `colnames<-`(dimension_names),
     centroids = centroids |> `colnames<-`(dimension_names),
     group_distances = group_distances_table,
@@ -331,8 +330,6 @@ permute_column <- function(data_frame, column) {
   result[, column] <- sample(result[, column])
   result
 }
-
-# TODO: handle more complex groupings (split can take a list...)
 
 # Returns a list with one element per level of the grouping variable that exists
 # in the data.

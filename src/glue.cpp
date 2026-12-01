@@ -76,7 +76,6 @@ Rcpp::List glue_fit_aitchison(const Eigen::MatrixXd &counts,
   RngUniformR rng_uniform;
   LoggerR logger;
 
-  // TODO: fix this error handling
   try {
     micropraxis::fit_aitchison::FitAitchisonResult result =
         micropraxis::fit_aitchison::fit_aitchison(
@@ -88,7 +87,6 @@ Rcpp::List glue_fit_aitchison(const Eigen::MatrixXd &counts,
             step_size, mc_iterations, mc_burn, zero_replacement_value,
             rng_normal, rng_uniform, logger);
 
-    // TODO: change these names, for now this is what all the test code expects.
     return Rcpp::List::create(
         Rcpp::Named("em_taxa_means") = Rcpp::wrap(result.logratios_taxa_means),
         Rcpp::Named("em_beta") = Rcpp::wrap(result.coefficients.data()),

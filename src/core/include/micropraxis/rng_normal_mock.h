@@ -99,7 +99,6 @@ struct RngNormalMock : public RngNormalPolicy {
    */
   double operator()(double mean, double sd) const override {
     if (values.empty()) {
-      // TODO: throw a micropraxis error instead
       throw std::runtime_error("RngNormalMock: no values provided");
     }
 

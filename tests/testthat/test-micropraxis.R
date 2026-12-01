@@ -140,11 +140,6 @@ test_that("names are required on the counts", {
 })
 
 test_that("invalid inputs throw argument errors", {
-  # TODO: might want a few more tests for this behavior?
-
-  # TODO: probably need to ensure the user doesn't accidentally provide something
-  # else though....
-
   test_that("invalid counts throw errors", {
     test_that("invalid counts input throws argument_error", {
       m <- matrix(1:4, nrow = 2, dimnames = list(NULL, c("f1", "f2")))
@@ -185,7 +180,6 @@ test_that("invalid inputs throw argument errors", {
         dimnames = list(c("s1", "s2"), c("f1", "f2"))
       )
 
-      # TODO: switch all error assertions to asserting a class
       expect_error(
         micropraxis(m),
         regexp = "counts must contain only finite values",
@@ -216,8 +210,6 @@ test_that("invalid inputs throw argument errors", {
     })
     test_that("proportions raise errors unless user specifies them", {})
 
-    # TODO: test proportions and clr too, though, it's trickier as you can't
-    # directly construct those.
     describe("when data_type is counts", {
       test_that("every sample must contain at least one non-zero value", {
         m <- matrix(
@@ -246,8 +238,6 @@ test_that("invalid inputs throw argument errors", {
   })
 
   test_that("invalid taxonomy data throws", {
-    # TODO: need to decide about valid and invalid data here. Probably use a character matrix?
-
     test_that("taxonomy column names must be unique", {
       m <- matrix(1:4, nrow = 2, dimnames = list(c("s1", "s2"), c("f1", "f2")))
       tax <- data.frame(
@@ -899,8 +889,6 @@ describe("check_dataset_fields", {
       class = "micropraxis_internal_error"
     )
   })
-
-  # TODO: would be nice to ensure the check_dataset hits every invariant that we care about...
 })
 
 # The call names the public function the user called, so the error points at
@@ -1237,7 +1225,6 @@ describe("dropping empty samples and features", {
         expect_equal(
           object = x$taxonomy,
           # The validator stores taxonomy as a matrix.
-          # TODO: need to check if this is really want we want
           expected = as.matrix(taxonomy[c("f1", "f2", "f4"), , drop = FALSE])
         )
       })

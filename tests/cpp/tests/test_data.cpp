@@ -253,7 +253,6 @@ TEST_CASE("AlrData: taxa and sample accessors") {
   }
 }
 
-// TODO: make non square
 TEST_CASE("AlrData::taxa_means") {
   // taxa 0: {1, 3} -> mean 2
   // taxa 1: {2, 8} -> mean 5
@@ -271,7 +270,6 @@ TEST_CASE("AlrData::taxa_means") {
   }
 }
 
-// TODO: make non square
 TEST_CASE("AlrData::centered_by_taxa") {
   // taxa 0: {1, 3} -> mean 2 -> centered: {-1,  1}
   // taxa 1: {2, 8} -> mean 5 -> centered: {-3,  3}
@@ -321,7 +319,6 @@ TEST_CASE("AlrData::expected_logratios (no covariates)") {
   }
 }
 
-// TODO: double check this too
 TEST_CASE("AlrData::taxa_covariance") {
   // 2 taxa, 3 samples.
   // taxa 0: {1, 3, 5} -> mean 3, centered: {-2,  0,  2}
@@ -416,7 +413,7 @@ TEST_CASE("OlsCoefficients::solve") {
   //   auto result     = micropraxis::data::OlsCoefficients::solve(X_c, Y_c);
   //   requireApproxEqual(result.data(), expected_b);
 
-  SKIP("TODO: fill in with R oracle data");
+  SKIP("Needs R oracle data");
 }
 
 // ============================================================================
@@ -456,5 +453,5 @@ TEST_CASE("expected_logratios with covariates") {
   //   auto result     = micropraxis::data::expected_logratios(alr_data, X_c);
   //   requireApproxEqual(result, expected_eY);
 
-  SKIP("TODO: fill in with R oracle data");
+  SKIP("Needs R oracle data");
 }

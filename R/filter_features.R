@@ -151,9 +151,6 @@ do_filter_features <- function(x, where, drop_empty_samples, call) {
   zero_count_samples <- zero_count_samples(filtered_counts)
 
   if (length(zero_count_samples) > 0 && drop_empty_samples) {
-    # TODO: we still need to track the empty samples so that we can track it
-    # in provenance at some point.
-
     total_samples <- nrow(filtered_counts)
 
     # We need to convert the list of indices to a boolean
@@ -161,8 +158,7 @@ do_filter_features <- function(x, where, drop_empty_samples, call) {
     keep_these_samples[zero_count_samples] <- FALSE
 
     # Now, use the do_filter_samples helper, because it will ensure internal
-    # consistency in our return object. (TODO would be nice to have a
-    # do_select_samples so we wouldn't have to do the above conversion.)
+    # consistency in our return object.
 
     filtered_x |>
       # You might be wondering why drop_empty_features = FALSE here. Since this

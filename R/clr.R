@@ -51,7 +51,6 @@ clr.micropraxis_dataset <- function(x, log_base) {
 
   assert_data_type(
     x,
-    # TODO: could use an assertion to make sure these are actually valid data_types
     allowed = "counts",
     call = user_call
   )
@@ -86,7 +85,6 @@ clr.micropraxis_community_estimates <- function(x, log_base) {
 
   assert_data_type(
     x,
-    # TODO: could use an assertion to make sure these are actually valid data_types
     allowed = "proportions",
     call = user_call
   )

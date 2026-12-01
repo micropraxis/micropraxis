@@ -270,8 +270,6 @@ describe("replacing zeros with LinDA method", {
       )
     })
   })
-
-  # TODO: the rest of the state/provenance/error tests.
 })
 
 describe("replacing zeros with zCompositions cmultRepl GBM", {
@@ -417,6 +415,4 @@ describe("replacing zeros with zCompositions cmultRepl GBM", {
       )
     })
   })
-
-  # TODO: the rest of the state/provenance/error tests.
 })

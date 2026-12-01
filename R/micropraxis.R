@@ -174,8 +174,6 @@ check_unassigned_taxonomy_labels <- function(value, call) {
 # The whole point of this indirection is to ensure that the user is presented
 # with clear and actionable error messages. That is, we don't want the user to
 # think they did something wrong if it is an internal error.
-#
-# TODO: we want to collect all errors and show them all to the user
 check_dataset_fields <- function(x, stop_fn) {
   if (!inherits(x, "micropraxis_dataset")) {
     stop_fn("x must be a micropraxis_dataset object")

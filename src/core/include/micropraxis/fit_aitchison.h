@@ -257,7 +257,6 @@ fit_aitchison(const data::Counts &counts, const Eigen::Index base_taxa_index,
   data::AlrData logratios =
       transforms::alr(counts, base_taxa_index, zero_replacement_value);
 
-  // TODO: need to do assertions on these values, either here or in the caller.
   Eigen::Index sample_count = logratios.sample_count();
   Eigen::Index taxa_count = logratios.full_taxa_count();
 
@@ -484,8 +483,6 @@ fit_aitchison(const data::Counts &counts, const Eigen::Index base_taxa_index,
       expected_logratios = data::AlrData(std::move(tmp));
     }
 
-    // TODO: original code tracks the b0 for each EM step too. Should we?
-
     // and if we're passed the EM burn period, we need to update sigma mean, and
     // other stuff.
     if (em_index >= em_burn) {
@@ -515,8 +512,6 @@ fit_aitchison(const data::Counts &counts, const Eigen::Index base_taxa_index,
   // basically broadcasting beta0 across columns.
   // or, add same vector to every column, that is broadcasting over the row
   // axis.
-  //
-  // TODO: this should really be in a testable function.
   Eigen::MatrixXd tmp = em_beta.apply(centered_covariates).data().colwise() +
                         em_logratios_taxa_means;
   data::AlrData em_fitted_y = data::AlrData(std::move(tmp));

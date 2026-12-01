@@ -270,7 +270,6 @@ linda.micropraxis_dataset <- function(
     fixed_effects = fixed_effects,
     random_effects = random_effects
   )
-  # TODO: this should probably be renamed to check presence or something
   check_all_variables(
     allvars = allvars,
     sample_data_names = colnames(meta.dat),
@@ -289,8 +288,6 @@ linda.micropraxis_dataset <- function(
     stop_argument(msg, call = user_call)
   }
 
-  # TODO: this Z data frame will have weird colnames. Not sure if it's important to fix or not.
-  #
   # drop = FALSE guards against single-variable formulas (allvars of length 1)
   # collapsing meta.dat[, allvars] to a vector instead of a data frame.
   Z <- as.data.frame(meta.dat[, allvars, drop = FALSE])
@@ -329,7 +326,6 @@ linda.micropraxis_dataset <- function(
   ind <- sapply(seq_len(ncol(Z)), function(i) is.numeric(Z[, i]))
   Z[, ind] <- scale(Z[, ind])
 
-  # TODO: clean this up now that we provide both
   # Determine if the model includes random effects
   if (!is.null(random_effects)) {
     random.effect <- TRUE
@@ -360,8 +356,6 @@ linda.micropraxis_dataset <- function(
   # Then the code does the CLR transformation. But we also assume the user has
   # done this already.
 
-  # TODO: this is not really how we want to handle warnings and stuff.
-  #
   # Fit linear models or linear mixed effects models
   if (!random.effect) {
     fixed_formula <- formula_with_response(fixed_effects, response = "W")

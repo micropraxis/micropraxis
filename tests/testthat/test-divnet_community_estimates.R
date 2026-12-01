@@ -21,7 +21,7 @@ run_divnet_community_estimates <- function(x, covariates) {
 # State Guards
 
 test_that("divnet_community_estimates throws state_error when data is not counts", {
-  # TODO: there are other types of data than transformed, but use CLR for this
+  # There are other types of data than transformed, but use CLR for this
   # one test.
   x <- test_dataset_clr()
 

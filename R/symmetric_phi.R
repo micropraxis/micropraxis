@@ -201,7 +201,6 @@ new_proportionality <- function(
   )
 }
 
-# TODO: make sure these checks are documented.
 validate_phis_inputs <- function(
   sample_x_feature_clr,
   permutation_count,

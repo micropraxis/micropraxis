@@ -1,9 +1,6 @@
 # SPDX-License-Identifier: GPL-3.0
 # SPDX-FileCopyrightText: 2026 micropraxis authors
 
-# TODO: do I really want to enforce zeros present, or rather that zeros have not
-# yet been replaced?
-
 #' Replace zeros with a constant
 #'
 #' Replaces each zero count with `zero_replacement_value`. Nonzero counts are
