@@ -60,7 +60,9 @@ permitted in user-facing string literals when explicitly required, or in citatio
   they put IDs in columns (`sample_id`, `feature_id`) and leave row names
   unset, since their rows are often not keyed by a single ID and `merge()` and
   `rbind()` drop or mangle row names. Keys that are values rather than IDs,
-  such as cutoffs, are always columns.
+  such as cutoffs, are always columns. Dimnames are unnamed
+  (`names(dimnames(x))` is `NULL`); the ID columns of `as.data.frame()`
+  output carry those names instead.
 - Prefer clear, explicit code over clever abstractions.
 - Prefer simple solutions that make the intended behavior obvious.
 - Do not introduce abstractions until they solve a real, demonstrated problem.
