@@ -356,7 +356,7 @@ describe("permdisp", {
             ordination_maximum_dimensions = 10
           ),
           regexp = "Gut, LeftPalm",
-          class = "micropraxis_assertion_error"
+          class = "micropraxis_argument_error"
         )
       })
 
@@ -371,7 +371,7 @@ describe("permdisp", {
             ordination_maximum_dimensions = 10
           ),
           regexp = "didn't: LeftPalm$",
-          class = "micropraxis_assertion_error"
+          class = "micropraxis_argument_error"
         )
       })
 
