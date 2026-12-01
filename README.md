@@ -15,7 +15,12 @@ Install a tagged release from GitHub (micropraxis contains C++ code, so you need
 
 ```r
 # install.packages("remotes")
-remotes::install_github("micropraxis/micropraxis@1.0.0")
+
+# Once 1.0.0 is tagged:
+# remotes::install_github("micropraxis/micropraxis@1.0.0")
+
+# For now:
+remotes::install_github("micropraxis/micropraxis")
 ```
 
 ## Releases
