@@ -35,6 +35,10 @@ Requires R >= 4.1 (released May 2021). This is for the pipe (`|>`) operator, and
 
 For code style, testing conventions, git hygiene, and other contribution rules, see [AGENTS.md](./AGENTS.md). For the reasoning behind past design decisions, see [ARCHITECTURE.md](./ARCHITECTURE.md). The rest of this section is setup and operational notes.
 
+### Formatting
+
+R code is formatted with [Air](https://posit-dev.github.io/air/). Run `just format` to format everything. Run `just setup_git_hooks` (or `just setup_dev`) once to enable a pre-commit hook that rejects commits whose staged R files are not formatted.
+
 ### Citations
 
 Provenance cites the methods behind each step. `citations/` holds one BibTeX file per provenance step, named after the step (`citations/linda.bib` for the `linda` step), with one or more entries for the works that step cites. A step without a file prints no citations. After adding, removing, or editing a file, re-run `just generate_citations_data` to regenerate `R/sysdata.rda`.

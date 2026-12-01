@@ -341,6 +341,8 @@ Use the project's existing tooling and documented workflows.
 
 - Test C++: `just test_cpp`
 - Document: `just document`
+- Format: `just format` (the pre-commit hook from `just setup_git_hooks`
+  rejects commits whose staged R files are not formatted with Air)
 - Lint: `just lint` or `just lint_file <file>`
 - Package check: `just check`
 

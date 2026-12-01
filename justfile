@@ -118,6 +118,10 @@ generate_all_data: generate_lee_pkg_data generate_lee_phylum_test_data generate_
 
     printf "done!"
 
+# Format all R code with Air.
+format:
+    air format .
+
 # Lint the package source after loading and documenting it.
 lint:
     #!/usr/bin/env -S Rscript --vanilla
@@ -221,8 +225,12 @@ test_file file_id:
     devtools::document()
     testthat::test_file("tests/testthat/test-{{ file_id }}.R")
 
-# Generate .clangd for editor support and C++ test headers.
-setup_dev:
+# Enable the Git hooks in .githooks/ (an Air format check before each commit).
+setup_git_hooks:
+    git config core.hooksPath .githooks
+
+# Enable the Git hooks and generate .clangd for editor support and C++ tests.
+setup_dev: setup_git_hooks
     #!/usr/bin/env bash
     set -euo pipefail
 
