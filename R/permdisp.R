@@ -57,10 +57,9 @@ new_permdisp <- function(
 #'       by level, and the same columns as `sample_scores`.}
 #'     \item{`group_distances`}{A data frame with one row per sample and the
 #'       columns `group` (character, the sample's level of
-#'       `grouping_variable`), `sample_id` (character, the sample ID), and
-#'       `distance` (numeric, the sample's distance to its group's centroid).
-#'       Rows are grouped by level, in the same order as the rows of
-#'       `centroids`.}
+#'       `grouping_variable`) and `distance` (numeric, the sample's distance to
+#'       its group's centroid). Row names are the sample IDs, in the same order
+#'       as the rows of `sample_scores`.}
 #'     \item{`f_value`}{The F statistic comparing the groups' distances to
 #'       their centroids, a single number.}
 #'     \item{`f_value_null_distribution`}{A numeric vector of the F
@@ -220,14 +219,13 @@ permdisp.micropraxis_dataset <- function(
   distances <- permdisp_info$distances
   groups <- permdisp_info$groups
 
-  # Rows are grouped by level, with the levels in the order split() gives them,
-  # as in the centroids. order() is stable, so samples within a level keep their
-  # order.
+  # The distances are computed row by row from the points, so their names, and
+  # these rows, are in the order of the rows of sample_scores.
   group_distances_table <- data.frame(
     group = as.character(groups),
-    sample_id = names(distances),
-    distance = distances
-  )[order(factor(groups)), , drop = FALSE]
+    distance = unname(distances),
+    row.names = names(distances)
+  )
 
   dimension_names <- paste0("pc", seq_len(ncol(points)))
 

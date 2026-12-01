@@ -210,7 +210,31 @@ describe("permdisp", {
 
       expect_named(
         object = result$group_distances,
-        expected = c("group", "sample_id", "distance")
+        expected = c("group", "distance")
+      )
+    })
+
+    # moving_pictures is sorted by body site, so in its own order, sample order
+    # and group order agree. Reversed, they don't.
+    it("has the sample IDs as group_distances row names, in sample order", {
+      reversed_ids <- rev(rownames(moving_pictures$sample_data))
+      reversed <- micropraxis(
+        counts = moving_pictures$counts[reversed_ids, 1:20, drop = FALSE],
+        sample_data = moving_pictures$sample_data[reversed_ids, , drop = FALSE]
+      ) |>
+        replace_zeros_constant(0.5) |>
+        clr(log_base = exp(1))
+
+      result <- permdisp(
+        reversed,
+        grouping_variable = "body_site",
+        permutation_count = 10,
+        ordination_maximum_dimensions = 10
+      )
+
+      expect_identical(
+        object = rownames(result$group_distances),
+        expected = sample_ids(reversed)
       )
     })
   })
@@ -722,14 +746,17 @@ describe("agreement with scikit-bio", {
     })
 
     it("gives scikit-bio's distances to the group centroids", {
+      reference <- expected_distances[
+        expected_distances$dimensions == 2, ,
+        drop = FALSE
+      ]
       expect_equal(
         object = result$group_distances,
-        expected = expected_distances[
-          expected_distances$dimensions == 2,
-          c("group", "sample_id", "distance"),
-          drop = FALSE
-        ],
-        ignore_attr = "row.names"
+        expected = data.frame(
+          group = reference$group,
+          distance = reference$distance,
+          row.names = reference$sample_id
+        )
       )
     })
   })
@@ -752,14 +779,17 @@ describe("agreement with scikit-bio", {
     })
 
     it("gives scikit-bio's distances to the group centroids", {
+      reference <- expected_distances[
+        expected_distances$dimensions == 10, ,
+        drop = FALSE
+      ]
       expect_equal(
         object = result$group_distances,
-        expected = expected_distances[
-          expected_distances$dimensions == 10,
-          c("group", "sample_id", "distance"),
-          drop = FALSE
-        ],
-        ignore_attr = "row.names"
+        expected = data.frame(
+          group = reference$group,
+          distance = reference$distance,
+          row.names = reference$sample_id
+        )
       )
     })
   })

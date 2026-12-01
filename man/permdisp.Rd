@@ -58,10 +58,9 @@ the ordination, with one row per level of \code{grouping_variable}, named
 by level, and the same columns as \code{sample_scores}.}
 \item{\code{group_distances}}{A data frame with one row per sample and the
 columns \code{group} (character, the sample's level of
-\code{grouping_variable}), \code{sample_id} (character, the sample ID), and
-\code{distance} (numeric, the sample's distance to its group's centroid).
-Rows are grouped by level, in the same order as the rows of
-\code{centroids}.}
+\code{grouping_variable}) and \code{distance} (numeric, the sample's distance to
+its group's centroid). Row names are the sample IDs, in the same order
+as the rows of \code{sample_scores}.}
 \item{\code{f_value}}{The F statistic comparing the groups' distances to
 their centroids, a single number.}
 \item{\code{f_value_null_distribution}}{A numeric vector of the F
