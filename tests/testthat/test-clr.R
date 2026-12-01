@@ -271,11 +271,23 @@ test_that("clr works", {
       })
     })
 
-    test_that("it works with proportions", {})
-    test_that("it throws if data is already CLR transformed", {})
-    test_that("clr sets data_type to 'clr'", {})
-    test_that("clr records provenance step with arguments", {})
-    test_that("clr throws if the input is bad", {})
+    test_that("it throws if data is already CLR transformed", {
+      ce <- make_divnet_community_estimates() |> clr(log_base = 2)
+
+      expect_error(clr(ce, log_base = 2), class = "micropraxis_state_error")
+    })
+
+    test_that("clr sets data_type to 'clr'", {
+      ce <- make_divnet_community_estimates() |> clr(log_base = 2)
+
+      expect_identical(object = data_type(ce), expected = "clr")
+    })
+
+    test_that("clr records provenance step with arguments", {
+      ce <- make_divnet_community_estimates() |> clr(log_base = 2)
+
+      expect_provenance_step(ce, step = "clr", arguments = list(log_base = 2))
+    })
   })
 })
 

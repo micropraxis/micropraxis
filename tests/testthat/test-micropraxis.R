@@ -208,7 +208,6 @@ test_that("invalid inputs throw argument errors", {
         class = "micropraxis_argument_error"
       )
     })
-    test_that("proportions raise errors unless user specifies them", {})
 
     describe("when data_type is counts", {
       test_that("every sample must contain at least one non-zero value", {
@@ -773,7 +772,21 @@ describe("a dataset from another major version", {
 # factor, then we should keep it a factor. If they provide it as character data,
 # then we should keep it like that too. Some downstream functions like grouping
 # and stuff does need to be aware if the groups are factors or not though.
-test_that("micropraxis handles factors properly", {})
+test_that("micropraxis handles factors properly", {
+  counts <- matrix(
+    c(1, 2, 3, 4),
+    nrow = 2,
+    dimnames = list(c("s1", "s2"), c("f1", "f2"))
+  )
+  sample_data <- data.frame(
+    group = factor(c("treatment", "control"), levels = c("control", "treatment")),
+    row.names = c("s1", "s2")
+  )
+
+  x <- micropraxis(counts = counts, sample_data = sample_data)
+
+  expect_identical(object = x$sample_data$group, expected = sample_data$group)
+})
 
 test_that("data fields and ID accessors", {
   test_that("the counts field holds the counts matrix", {
@@ -986,7 +999,18 @@ describe("handling count tables with weird dimensions", {
     )
   })
 
-  it("TODO: does something if the count table has only one sample", {})
+  it("accepts a count table with only one sample", {
+    counts <- matrix(
+      c(1, 2, 3),
+      nrow = 1,
+      dimnames = list("sample_1", c("feature_1", "feature_2", "feature_3"))
+    )
+
+    x <- micropraxis(counts = counts)
+
+    expect_identical(object = sample_ids(x), expected = "sample_1")
+    expect_identical(object = x$counts, expected = counts)
+  })
 })
 
 describe("printing", {

@@ -179,8 +179,45 @@ describe("selecting", {
       )
     })
 
-    it("works if no taxonomy info is present", {})
-    it("works if no sample data are present", {})
+    it("works if no taxonomy info is present", {
+      x <- micropraxis(
+        counts = test_count_table(),
+        sample_data = test_sample_data()
+      )
+
+      actual <- select_features(x, keep = c("Feature_1", "Feature_3", "Feature_4", "Feature_6"))
+
+      expected <- micropraxis(
+        counts = test_count_table()[, c(1, 3, 4, 6), drop = FALSE],
+        sample_data = test_sample_data()
+      )
+
+      expect_equal_ignoring(
+        actual,
+        expected,
+        attributes = "micropraxis_provenance"
+      )
+    })
+
+    it("works if no sample data are present", {
+      x <- micropraxis(
+        counts = test_count_table(),
+        taxonomy = test_taxonomy()
+      )
+
+      actual <- select_features(x, keep = c("Feature_1", "Feature_3", "Feature_4", "Feature_6"))
+
+      expected <- micropraxis(
+        counts = test_count_table()[, c(1, 3, 4, 6), drop = FALSE],
+        taxonomy = test_taxonomy()[c(1, 3, 4, 6), , drop = FALSE]
+      )
+
+      expect_equal_ignoring(
+        actual,
+        expected,
+        attributes = "micropraxis_provenance"
+      )
+    })
 
     describe("things that cause it to fail", {
       it("only accepts character or integer type arguments", {
@@ -396,7 +433,19 @@ describe("selecting", {
       })
     })
 
-    describe("state", {})
+    describe("state", {
+      it("keeps the state of the input", {
+        x <- test_micropraxis_object() |>
+          group_features_by_taxonomy(level = "Phylum")
+
+        result <- select_features(x, keep = c("Phylum_1", "Phylum_3"))
+
+        expect_identical(
+          object = attr(result, "micropraxis_state", exact = TRUE),
+          expected = attr(x, "micropraxis_state", exact = TRUE)
+        )
+      })
+    })
   })
 
   describe("drop_empty_samples", {

@@ -3,8 +3,12 @@
 
 describe("aitchison distance", {
   describe("handling good and bad state", {
-    it("throws state_error if data is not CLR-transformed")
-    it("throws if the input is bad")
+    it("throws a dispatch error if the input is not a micropraxis object", {
+      expect_error(
+        aitchison_distance(matrix(1:4, nrow = 2)),
+        class = "micropraxis_dispatch_error"
+      )
+    })
   })
 
   describe("output structure", {
@@ -193,7 +197,6 @@ describe("aitchison distance", {
     })
   })
 
-  describe("integration testing", {})
 })
 
 describe("errors from aitchison_distance()", {

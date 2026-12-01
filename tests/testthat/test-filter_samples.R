@@ -284,8 +284,45 @@ describe("filtering", {
           )
         })
 
-        it("works if no taxonomy info is present", {})
-        it("works if no sample data are present", {})
+        it("works if no taxonomy info is present", {
+          x <- micropraxis(
+            counts = test_count_table(),
+            sample_data = test_sample_data()
+          )
+
+          actual <- filter_samples(x, where = c(TRUE, FALSE, FALSE, TRUE))
+
+          expected <- micropraxis(
+            counts = test_count_table()[c(1, 4), , drop = FALSE],
+            sample_data = test_sample_data()[c(1, 4), , drop = FALSE]
+          )
+
+          expect_equal_ignoring(
+            actual,
+            expected,
+            attributes = "micropraxis_provenance"
+          )
+        })
+
+        it("works if no sample data are present", {
+          x <- micropraxis(
+            counts = test_count_table(),
+            taxonomy = test_taxonomy()
+          )
+
+          actual <- filter_samples(x, where = c(TRUE, FALSE, FALSE, TRUE))
+
+          expected <- micropraxis(
+            counts = test_count_table()[c(1, 4), , drop = FALSE],
+            taxonomy = test_taxonomy()
+          )
+
+          expect_equal_ignoring(
+            actual,
+            expected,
+            attributes = "micropraxis_provenance"
+          )
+        })
       })
 
       describe("failures", {
@@ -407,7 +444,19 @@ describe("filtering", {
       )
     })
 
-    describe("state", {})
+    describe("state", {
+      it("keeps the state of the input", {
+        x <- test_micropraxis_object() |>
+          group_features_by_taxonomy(level = "Phylum")
+
+        result <- filter_samples(x, where = c(TRUE, TRUE, FALSE, TRUE))
+
+        expect_identical(
+          object = attr(result, "micropraxis_state", exact = TRUE),
+          expected = attr(x, "micropraxis_state", exact = TRUE)
+        )
+      })
+    })
   })
 
   describe("drop_empty_features", {

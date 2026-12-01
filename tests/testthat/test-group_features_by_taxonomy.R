@@ -66,6 +66,20 @@ test_that("group features by taxonomy works", {
   }
 
   test_that("taxonomy table as a matrix is okay", {
+    from_data_frame <- example_data()
+    # The dataset stores its taxonomy as a character matrix, so passing it back
+    # in gives the same taxonomy in matrix form.
+    from_matrix <- micropraxis(
+      counts = from_data_frame$counts,
+      sample_data = from_data_frame$sample_data,
+      taxonomy = from_data_frame$taxonomy
+    )
+
+    expect_equal_ignoring(
+      group_features_by_taxonomy(from_matrix, level = "Phylum"),
+      group_features_by_taxonomy(from_data_frame, level = "Phylum"),
+      attributes = "micropraxis_provenance"
+    )
   })
 
   test_that("grouping works", {
@@ -468,12 +482,6 @@ describe("taxonomy names containing the separator", {
   })
 })
 
-test_that("grouping by taxonomy and by sample works", {
-  test_that("you can group by taxonomy after grouping by sample", {})
-
-  test_that("you can group by taxonomy before grouping by sample", {})
-})
-
 describe("unassigned (NA) taxonomy entries", {
   four_feature_counts <- function() {
     matrix(
@@ -676,6 +684,33 @@ describe("a dataset with a single sample", {
 })
 
 test_that("factor data in the taxonomy is handled properly", {
+  counts <- matrix(
+    c(1, 2, 3, 4, 5, 6),
+    nrow = 2,
+    dimnames = list(c("s1", "s2"), c("f1", "f2", "f3"))
+  )
+  # The factor levels are deliberately not in the order the ranks appear, so
+  # grouping on the level codes rather than the labels would give a different
+  # result.
+  with_factors <- micropraxis(
+    counts = counts,
+    taxonomy = data.frame(
+      Phylum = factor(c("P1", "P1", "P2"), levels = c("P2", "P1")),
+      row.names = c("f1", "f2", "f3")
+    )
+  )
+  with_characters <- micropraxis(
+    counts = counts,
+    taxonomy = data.frame(
+      Phylum = c("P1", "P1", "P2"),
+      row.names = c("f1", "f2", "f3")
+    )
+  )
+
+  expect_identical(
+    object = group_features_by_taxonomy(with_factors, level = "Phylum")$counts,
+    expected = group_features_by_taxonomy(with_characters, level = "Phylum")$counts
+  )
 })
 
 describe("input validation", {

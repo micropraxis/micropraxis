@@ -350,8 +350,45 @@ describe("filtering", {
 
     describe("edge cases", {
       describe("edge cases that work out okay", {
-        it("works if no taxonomy info is present", {})
-        it("works if no sample data are present", {})
+        it("works if no taxonomy info is present", {
+          x <- micropraxis(
+            counts = test_count_table(),
+            sample_data = test_sample_data()
+          )
+
+          actual <- filter_features(x, where = c(TRUE, FALSE, TRUE, TRUE, FALSE, TRUE))
+
+          expected <- micropraxis(
+            counts = test_count_table()[, c(1, 3, 4, 6), drop = FALSE],
+            sample_data = test_sample_data()
+          )
+
+          expect_equal_ignoring(
+            actual,
+            expected,
+            attributes = "micropraxis_provenance"
+          )
+        })
+
+        it("works if no sample data are present", {
+          x <- micropraxis(
+            counts = test_count_table(),
+            taxonomy = test_taxonomy()
+          )
+
+          actual <- filter_features(x, where = c(TRUE, FALSE, TRUE, TRUE, FALSE, TRUE))
+
+          expected <- micropraxis(
+            counts = test_count_table()[, c(1, 3, 4, 6), drop = FALSE],
+            taxonomy = test_taxonomy()[c(1, 3, 4, 6), , drop = FALSE]
+          )
+
+          expect_equal_ignoring(
+            actual,
+            expected,
+            attributes = "micropraxis_provenance"
+          )
+        })
       })
 
       describe("failures", {
@@ -490,7 +527,19 @@ describe("filtering", {
       })
     })
 
-    describe("state", {})
+    describe("state", {
+      it("keeps the state of the input", {
+        x <- test_micropraxis_object() |>
+          group_features_by_taxonomy(level = "Phylum")
+
+        result <- filter_features(x, where = c(TRUE, FALSE, TRUE))
+
+        expect_identical(
+          object = attr(result, "micropraxis_state", exact = TRUE),
+          expected = attr(x, "micropraxis_state", exact = TRUE)
+        )
+      })
+    })
   })
 
   describe("drop_empty_samples", {

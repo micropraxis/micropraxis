@@ -65,9 +65,27 @@ describe("divnet community estimates fields", {
   })
 })
 
-test_that("it stores the data type", {})
-test_that("it stores the sample IDs", {})
-test_that("it stores the feature IDs", {})
+test_that("it stores the data type", {
+  result <- basic_divnet_start_data() |> run_divnet_community_estimates(~group)
+
+  expect_identical(object = data_type(result), expected = "proportions")
+})
+
+test_that("it stores the sample IDs", {
+  x <- basic_divnet_start_data()
+
+  result <- x |> run_divnet_community_estimates(~group)
+
+  expect_identical(object = sample_ids(result), expected = sample_ids(x))
+})
+
+test_that("it stores the feature IDs", {
+  x <- basic_divnet_start_data()
+
+  result <- x |> run_divnet_community_estimates(~group)
+
+  expect_identical(object = feature_ids(result), expected = feature_ids(x))
+})
 
 test_that("it stores the sample data", {
   x <- basic_divnet_start_data()
