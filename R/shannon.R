@@ -111,7 +111,6 @@ replicate_shannon_values <- function(x, log_base) {
   # When x has only one sample, sapply returns a vector instead of a matrix.
   # Force it to a matrix so that apply() works correctly in both cases.
   if (!is.matrix(replicate_shannon_values)) {
-    # TODO: make sure there's a test for this
     replicate_shannon_values <- matrix(
       replicate_shannon_values,
       nrow = 1,

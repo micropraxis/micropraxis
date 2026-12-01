@@ -168,6 +168,34 @@ test_that("shannon variances are named with sample IDs", {
   expect_identical(names(result$variances), sample_ids(ce))
 })
 
+test_that("shannon gives one value and one variance for a single sample", {
+  # With one sample, the per-replicate values come back from sapply() as a
+  # vector rather than a one-row matrix.
+  counts <- matrix(
+    c(4.0, 2.0, 2.0),
+    nrow = 1,
+    dimnames = list("sample_1", c("asv_1", "asv_2", "asv_3"))
+  )
+  ce <- new_divnet_community_estimates(
+    community_estimate = counts_to_proportions(counts),
+    replicates = lapply(1:4, function(x) {
+      counts_to_proportions(counts + c(x, 0, 0))
+    }),
+    data_type = "proportions",
+    sample_ids = "sample_1",
+    feature_ids = c("asv_1", "asv_2", "asv_3"),
+    sample_data = NULL,
+    provenance = new_provenance()
+  )
+
+  result <- shannon(ce, log_base = 2)
+
+  expect_equal(object = result$values, expected = c(sample_1 = 1.5))
+  expect_length(result$variances, 1)
+  expect_identical(object = names(result$variances), expected = "sample_1")
+  expect_gt(result$variances[["sample_1"]], 0)
+})
+
 # Provenance -----------------------------------------------------------------
 
 describe("provenance tracking for micropraxis objects", {
@@ -177,7 +205,11 @@ describe("provenance tracking for micropraxis objects", {
     result <- shannon(x, log_base = 2)
 
     expect_length(provenance(result), 2)
-    expect_provenance_step(result, step = "shannon", arguments = list(log_base = 2))
+    expect_provenance_step(
+      result,
+      step = "shannon",
+      arguments = list(log_base = 2)
+    )
   })
 })
 
@@ -240,7 +272,11 @@ test_that("shannon extends the source community_estimates provenance chain", {
   result <- shannon(ce, log_base = 2)
 
   expect_length(provenance(result), 2)
-  expect_provenance_step(result, step = "shannon", arguments = list(log_base = 2))
+  expect_provenance_step(
+    result,
+    step = "shannon",
+    arguments = list(log_base = 2)
+  )
 })
 
 # Correctness ----------------------------------------------------------------
