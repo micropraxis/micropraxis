@@ -75,7 +75,7 @@ read_provenance.default <- function(x) {
   }
 
   if (is.null(steps) && same_major) {
-    stop_assertion(
+    stop_argument(
       sprintf("A \"%s\" object has no provenance.", class(x)[1]),
       call = user_call
     )

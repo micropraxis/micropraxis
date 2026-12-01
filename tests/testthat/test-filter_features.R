@@ -99,7 +99,7 @@ describe("filtering", {
 
       expect_error(
         filter_features(x, where = matrix(TRUE, nrow = 4, ncol = 5)),
-        class = "micropraxis_assertion_error"
+        class = "micropraxis_argument_error"
       )
     })
 
@@ -360,7 +360,7 @@ describe("filtering", {
 
           expect_error(
             x |> filter_features(where = c(TRUE, TRUE, FALSE, FALSE)),
-            class = "micropraxis_assertion_error"
+            class = "micropraxis_argument_error"
           )
         })
 
@@ -370,7 +370,7 @@ describe("filtering", {
 
           expect_error(
             x |> filter_features(where = letters[1:5]),
-            class = "micropraxis_assertion_error"
+            class = "micropraxis_argument_error"
           )
         })
 
@@ -379,7 +379,7 @@ describe("filtering", {
 
           expect_error(
             x |> filter_features(where = c(NA, TRUE, FALSE, NA, TRUE, NA)),
-            class = "micropraxis_assertion_error"
+            class = "micropraxis_argument_error"
           )
         })
 
@@ -388,7 +388,7 @@ describe("filtering", {
 
           expect_error(
             x |> filter_features(where = rep(FALSE, ncol(test_count_table()))),
-            class = "micropraxis_assertion_error"
+            class = "micropraxis_argument_error"
           )
         })
 
@@ -401,7 +401,7 @@ describe("filtering", {
               where = c(FALSE, FALSE, FALSE, FALSE, TRUE, FALSE)
             ),
             regexp = "at least two features are required",
-            class = "micropraxis_assertion_error"
+            class = "micropraxis_argument_error"
           )
         })
 
@@ -410,7 +410,7 @@ describe("filtering", {
 
           expect_error(
             filter_features(x, where = function(feature) feature > 50),
-            class = "micropraxis_assertion_error"
+            class = "micropraxis_argument_error"
           )
         })
 
@@ -419,7 +419,7 @@ describe("filtering", {
 
           expect_error(
             filter_features(x, where = function(feature) 50),
-            class = "micropraxis_assertion_error"
+            class = "micropraxis_argument_error"
           )
         })
       })
@@ -519,7 +519,7 @@ describe("filtering", {
             where = c(TRUE, TRUE, FALSE),
             drop_empty_samples = FALSE
           ),
-          class = "micropraxis_assertion_error"
+          class = "micropraxis_argument_error"
         )
       })
 
@@ -635,7 +635,7 @@ describe("filtering", {
           drop_empty_samples = NA
         ),
         regexp = "drop_empty_samples",
-        class = "micropraxis_assertion_error"
+        class = "micropraxis_argument_error"
       )
     })
   })
@@ -660,7 +660,7 @@ describe("errors from the shared filtering helper", {
     error <- expect_error(
       filter_features(x, where = c(TRUE, FALSE)),
       regexp = "'where' must be the same length as the number of features",
-      class = "micropraxis_assertion_error"
+      class = "micropraxis_argument_error"
     )
 
     expect_identical(

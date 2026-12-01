@@ -47,7 +47,7 @@ describe("replacing zeros with pseudocount", {
       expect_error(
         object = replace_zeros_constant(x, zero_replacement_value = -0.5),
         regexp = "zero_replacement_value must be a single positive finite number",
-        class = "micropraxis_assertion_error"
+        class = "micropraxis_argument_error"
       )
     })
 
@@ -57,7 +57,7 @@ describe("replacing zeros with pseudocount", {
       expect_error(
         object = replace_zeros_constant(x, zero_replacement_value = 0),
         regexp = "zero_replacement_value must be a single positive finite number",
-        class = "micropraxis_assertion_error"
+        class = "micropraxis_argument_error"
       )
     })
 
@@ -67,7 +67,7 @@ describe("replacing zeros with pseudocount", {
       expect_error(
         object = replace_zeros_constant(x, zero_replacement_value = TRUE),
         regexp = "zero_replacement_value must be a single positive finite number",
-        class = "micropraxis_assertion_error"
+        class = "micropraxis_argument_error"
       )
     })
 
@@ -77,7 +77,7 @@ describe("replacing zeros with pseudocount", {
       error <- expect_error(
         object = replace_zeros_constant(x, zero_replacement_value = NA_real_),
         regexp = "zero_replacement_value must be a single positive finite number",
-        class = "micropraxis_assertion_error"
+        class = "micropraxis_argument_error"
       )
 
       expect_identical(
@@ -92,7 +92,7 @@ describe("replacing zeros with pseudocount", {
       expect_error(
         object = replace_zeros_constant(x, zero_replacement_value = c(0.5, 1)),
         regexp = "zero_replacement_value must be a single positive finite number",
-        class = "micropraxis_assertion_error"
+        class = "micropraxis_argument_error"
       )
     })
   })
@@ -168,7 +168,7 @@ describe("replacing zeros with pseudocount", {
 
     expect_error(
       replace_zeros_constant(x, zero_replacement_value = 0.5),
-      class = "micropraxis_assertion_error"
+      class = "micropraxis_argument_error"
     )
   })
 
@@ -378,7 +378,7 @@ describe("replacing zeros with zCompositions cmultRepl GBM", {
   })
 
   describe("when a feature has positive counts in only one sample", {
-    it("raises an assertion error naming the feature", {
+    it("raises an argument error naming the feature", {
       x <- micropraxis(
         counts = matrix(
           c(
@@ -398,7 +398,7 @@ describe("replacing zeros with zCompositions cmultRepl GBM", {
       expect_error(
         replace_zeros_bayesian_multiplicative(x),
         regexp = "at least two samples, but these do not: asv_3\\.",
-        class = "micropraxis_assertion_error"
+        class = "micropraxis_argument_error"
       )
     })
   })

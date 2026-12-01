@@ -34,7 +34,7 @@ new_divnet_community_estimates <- function(
 }
 
 # Shared invariant checks for community_estimates objects. stop_fn controls which error
-# class is thrown: stop_assertion (user context) or stop_internal (audit).
+# class is thrown: stop_argument (user context) or stop_internal (audit).
 #
 # This indirection is so we can show better error messages to users depending on
 # context in which the error occurs.
@@ -139,7 +139,7 @@ check_community_estimates_fields <- function(x, stop_fn) {
 }
 
 # Called when constructing an community_estimates object from user-supplied inputs.
-# Throws assertion_error on failure.
+# Throws argument_error on failure.
 #
 # `call` is the user's call to the public function, which the errors name.
 validate_community_estimates <- function(x, call) {
@@ -148,7 +148,7 @@ validate_community_estimates <- function(x, call) {
   check_object_version(x, call = call)
   check_community_estimates_fields(
     x,
-    stop_fn = function(message) stop_assertion(message, call = call)
+    stop_fn = function(message) stop_argument(message, call = call)
   )
 }
 

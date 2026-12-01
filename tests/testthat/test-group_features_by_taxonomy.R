@@ -376,21 +376,21 @@ test_that("group features by taxonomy works", {
     test_that("level is not present in the taxonomy", {
       expect_error(
         group_features_by_taxonomy(mpd, level = "COLORS"),
-        class = "micropraxis_assertion_error"
+        class = "micropraxis_argument_error"
       )
     })
 
     test_that("level is NULL", {
       expect_error(
         group_features_by_taxonomy(mpd, level = NULL),
-        class = "micropraxis_assertion_error"
+        class = "micropraxis_argument_error"
       )
     })
 
     test_that("level is NA", {
       expect_error(
         group_features_by_taxonomy(mpd, level = NA),
-        class = "micropraxis_assertion_error"
+        class = "micropraxis_argument_error"
       )
     })
 
@@ -398,7 +398,7 @@ test_that("group features by taxonomy works", {
       expect_error(
         group_features_by_taxonomy(mpd, level = c("Phylum", "Genus")),
         regexp = "single taxonomy level name",
-        class = "micropraxis_assertion_error"
+        class = "micropraxis_argument_error"
       )
     })
   })
@@ -461,7 +461,7 @@ describe("taxonomy names containing the separator", {
       object = group_features_by_taxonomy(x, level = "Genus"),
       regexp = "must not contain \";\", which separates levels in the grouped feature IDs; found \"G;1\", \"G;3\"",
       fixed = TRUE,
-      class = "micropraxis_assertion_error"
+      class = "micropraxis_argument_error"
     )
   })
 
@@ -579,7 +579,7 @@ describe("unassigned (NA) taxonomy entries", {
         object = group_features_by_taxonomy(x, level = "Genus"),
         regexp = "contains both NA and the text \"NA\"",
         fixed = TRUE,
-        class = "micropraxis_assertion_error"
+        class = "micropraxis_argument_error"
       )
     })
 
@@ -647,7 +647,7 @@ describe("when every feature shares the same path down to the level", {
 
     expect_error(
       object = group_features_by_taxonomy(x, level = "Domain"),
-      class = "micropraxis_assertion_error"
+      class = "micropraxis_argument_error"
     )
   })
 })
@@ -696,7 +696,7 @@ describe("input validation", {
 
     expect_error(
       group_features_by_taxonomy(x, level = "Genus"),
-      class = "micropraxis_assertion_error"
+      class = "micropraxis_argument_error"
     )
   })
 })
@@ -724,7 +724,7 @@ describe("errors from group_features_by_taxonomy()", {
     error <- expect_error(
       group_features_by_taxonomy(x, level = "Species"),
       regexp = "`level` must be present in the taxonomy",
-      class = "micropraxis_assertion_error"
+      class = "micropraxis_argument_error"
     )
 
     expect_identical(

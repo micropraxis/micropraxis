@@ -90,7 +90,7 @@ assert_features_in_two_samples <- function(sample_by_feature_counts, call) {
 
   if (length(too_few) > 0) {
     shown <- 10
-    stop_assertion(
+    stop_argument(
       paste0(
         "every feature must have positive counts in at least two samples, ",
         "but these do not: ",

@@ -45,13 +45,13 @@ describe("read_provenance()", {
       )
     })
 
-    it("stops with an assertion error when the object has no provenance", {
+    it("stops with an argument error when the object has no provenance", {
       local_mocked_bindings(micropraxis_version = function() "1.2.0")
       x <- micropraxis(counts = test_counts())
 
       expect_error(
         read_provenance(attr(x, "micropraxis_state", exact = TRUE)),
-        class = "micropraxis_assertion_error"
+        class = "micropraxis_argument_error"
       )
     })
   })

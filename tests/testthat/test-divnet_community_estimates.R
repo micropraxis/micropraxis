@@ -121,14 +121,14 @@ describe("covariates validation", {
   it("rejects a value that is not a formula", {
     expect_error(
       run_divnet_community_estimates(basic_divnet_start_data(), "group"),
-      class = "micropraxis_assertion_error"
+      class = "micropraxis_argument_error"
     )
   })
 
   it("rejects a two-sided formula", {
     expect_error(
       run_divnet_community_estimates(basic_divnet_start_data(), y ~ group),
-      class = "micropraxis_assertion_error"
+      class = "micropraxis_argument_error"
     )
   })
 
@@ -139,7 +139,7 @@ describe("covariates validation", {
 
     expect_error(
       run_divnet_community_estimates(basic_divnet_start_data(), ~site),
-      class = "micropraxis_assertion_error"
+      class = "micropraxis_argument_error"
     )
   })
 
@@ -150,28 +150,28 @@ describe("covariates validation", {
 
     expect_error(
       run_divnet_community_estimates(x, ~group),
-      class = "micropraxis_assertion_error"
+      class = "micropraxis_argument_error"
     )
   })
 
   it("rejects a formula with no terms", {
     expect_error(
       run_divnet_community_estimates(basic_divnet_start_data(), ~0),
-      class = "micropraxis_assertion_error"
+      class = "micropraxis_argument_error"
     )
   })
 
   it("rejects an intercept only formula", {
     expect_error(
       run_divnet_community_estimates(basic_divnet_start_data(), ~1),
-      class = "micropraxis_assertion_error"
+      class = "micropraxis_argument_error"
     )
   })
 
   it("rejects a formula without an intercept", {
     expect_error(
       run_divnet_community_estimates(basic_divnet_start_data(), ~ group - 1),
-      class = "micropraxis_assertion_error"
+      class = "micropraxis_argument_error"
     )
   })
 })
@@ -192,7 +192,7 @@ describe("iteration count validation", {
         bootstrap_count = 5
       ),
       regexp = "`expectation_maximization_iterations` must be an even",
-      class = "micropraxis_assertion_error"
+      class = "micropraxis_argument_error"
     )
   })
 
@@ -209,7 +209,7 @@ describe("iteration count validation", {
         bootstrap_count = 5
       ),
       regexp = "`monte_carlo_iterations` must be an even whole number",
-      class = "micropraxis_assertion_error"
+      class = "micropraxis_argument_error"
     )
   })
 
@@ -226,7 +226,7 @@ describe("iteration count validation", {
         bootstrap_count = 5
       ),
       regexp = "`expectation_maximization_iterations` must be an even",
-      class = "micropraxis_assertion_error"
+      class = "micropraxis_argument_error"
     )
   })
 })
@@ -245,7 +245,7 @@ describe("base_feature_index validation", {
         bootstrap_count = 5
       ),
       regexp = "`base_feature_index` must be a whole number between 1 and",
-      class = "micropraxis_assertion_error"
+      class = "micropraxis_argument_error"
     )
   })
 
@@ -262,7 +262,7 @@ describe("base_feature_index validation", {
         bootstrap_count = 5
       ),
       regexp = "`base_feature_index` must be a whole number between 1 and",
-      class = "micropraxis_assertion_error"
+      class = "micropraxis_argument_error"
     )
   })
 
@@ -279,7 +279,7 @@ describe("base_feature_index validation", {
         bootstrap_count = 5
       ),
       regexp = "`base_feature_index` must be a whole number between 1 and",
-      class = "micropraxis_assertion_error"
+      class = "micropraxis_argument_error"
     )
 
     expect_identical(
@@ -321,7 +321,7 @@ describe("step_size validation", {
         bootstrap_count = 5
       ),
       regexp = "`step_size` must be a single positive finite number",
-      class = "micropraxis_assertion_error"
+      class = "micropraxis_argument_error"
     )
   })
 
@@ -338,7 +338,7 @@ describe("step_size validation", {
         bootstrap_count = 5
       ),
       regexp = "`step_size` must be a single positive finite number",
-      class = "micropraxis_assertion_error"
+      class = "micropraxis_argument_error"
     )
   })
 })
@@ -357,7 +357,7 @@ describe("zero_replacement_value validation", {
         bootstrap_count = 5
       ),
       regexp = "`zero_replacement_value` must be a single positive finite",
-      class = "micropraxis_assertion_error"
+      class = "micropraxis_argument_error"
     )
   })
 
@@ -374,7 +374,7 @@ describe("zero_replacement_value validation", {
         bootstrap_count = 5
       ),
       regexp = "`zero_replacement_value` must be a single positive finite",
-      class = "micropraxis_assertion_error"
+      class = "micropraxis_argument_error"
     )
   })
 
@@ -391,7 +391,7 @@ describe("zero_replacement_value validation", {
         bootstrap_count = 5
       ),
       regexp = "`zero_replacement_value` must be a single positive finite",
-      class = "micropraxis_assertion_error"
+      class = "micropraxis_argument_error"
     )
   })
 })
@@ -410,7 +410,7 @@ describe("bootstrap_count validation", {
         bootstrap_count = 0
       ),
       regexp = "bootstrap_count must be a whole number of at least 1",
-      class = "micropraxis_assertion_error"
+      class = "micropraxis_argument_error"
     )
   })
 
@@ -427,7 +427,7 @@ describe("bootstrap_count validation", {
         bootstrap_count = 2.5
       ),
       regexp = "bootstrap_count must be a whole number of at least 1",
-      class = "micropraxis_assertion_error"
+      class = "micropraxis_argument_error"
     )
   })
 })

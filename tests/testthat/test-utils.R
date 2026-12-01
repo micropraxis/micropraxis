@@ -47,35 +47,35 @@ describe("match_choice", {
   it("rejects a unique prefix of a choice", {
     expect_error(
       match_choice("sec", choices, argument_name = "method"),
-      class = "micropraxis_assertion_error"
+      class = "micropraxis_argument_error"
     )
   })
 
   it("rejects a value that differs only in case", {
     expect_error(
       match_choice("Second", choices, argument_name = "method"),
-      class = "micropraxis_assertion_error"
+      class = "micropraxis_argument_error"
     )
   })
 
   it("rejects more than one value", {
     expect_error(
       match_choice(c("second", "first"), choices, argument_name = "method"),
-      class = "micropraxis_assertion_error"
+      class = "micropraxis_argument_error"
     )
   })
 
   it("rejects NA", {
     expect_error(
       match_choice(NA_character_, choices, argument_name = "method"),
-      class = "micropraxis_assertion_error"
+      class = "micropraxis_argument_error"
     )
   })
 
   it("rejects a non-character value", {
     expect_error(
       match_choice(1, choices, argument_name = "method"),
-      class = "micropraxis_assertion_error"
+      class = "micropraxis_argument_error"
     )
   })
 

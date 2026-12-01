@@ -31,7 +31,7 @@ new_quantified_alpha <- function(
 }
 
 # Shared invariant checks for all alpha objects. stop_fn controls which error
-# class is thrown: stop_assertion (user context) or stop_internal (audit).
+# class is thrown: stop_argument (user context) or stop_internal (audit).
 #
 # This indirection is so we can show better error messages to users depending on
 # context in which the error occurs.
@@ -104,16 +104,16 @@ check_quantified_alpha_fields <- function(x, stop_fn) {
   x
 }
 
-# validate_* variants throw assertion_error; used when constructing from
+# validate_* variants throw argument_error; used when constructing from
 # user-supplied inputs. audit_* variants throw internal_error; used after
 # package functions produce these objects.
 
 validate_alpha <- function(x) {
-  check_alpha_fields(x, stop_fn = stop_assertion)
+  check_alpha_fields(x, stop_fn = stop_argument)
 }
 
 validate_quantified_alpha <- function(x) {
-  check_quantified_alpha_fields(x, stop_fn = stop_assertion)
+  check_quantified_alpha_fields(x, stop_fn = stop_argument)
 }
 
 audit_alpha <- function(x) {

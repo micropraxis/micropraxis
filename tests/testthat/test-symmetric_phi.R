@@ -64,7 +64,7 @@ describe("symmetric_phi", {
             target_false_discovery_rate = 0.1
           ),
           regexp = "permutation_count",
-          class = "micropraxis_assertion_error"
+          class = "micropraxis_argument_error"
         )
       }
     })
@@ -78,7 +78,7 @@ describe("symmetric_phi", {
           target_false_discovery_rate = 0
         ),
         regexp = "target_false_discovery_rate must be a single number",
-        class = "micropraxis_assertion_error"
+        class = "micropraxis_argument_error"
       )
     })
 
@@ -91,7 +91,7 @@ describe("symmetric_phi", {
           target_false_discovery_rate = 1.5
         ),
         regexp = "target_false_discovery_rate must be a single number",
-        class = "micropraxis_assertion_error"
+        class = "micropraxis_argument_error"
       )
     })
 
@@ -104,7 +104,7 @@ describe("symmetric_phi", {
           target_false_discovery_rate = NA_real_
         ),
         regexp = "target_false_discovery_rate must be a single number",
-        class = "micropraxis_assertion_error"
+        class = "micropraxis_argument_error"
       )
     })
 
@@ -117,7 +117,7 @@ describe("symmetric_phi", {
           target_false_discovery_rate = c(0.05, 0.1)
         ),
         regexp = "target_false_discovery_rate must be a single number",
-        class = "micropraxis_assertion_error"
+        class = "micropraxis_argument_error"
       )
     })
 
@@ -130,7 +130,7 @@ describe("symmetric_phi", {
           target_false_discovery_rate = "0.05"
         ),
         regexp = "target_false_discovery_rate must be a single number",
-        class = "micropraxis_assertion_error"
+        class = "micropraxis_argument_error"
       )
     })
 
@@ -152,7 +152,7 @@ describe("symmetric_phi", {
           target_false_discovery_rate = 0.1
         ),
         regexp = "at least two samples",
-        class = "micropraxis_assertion_error"
+        class = "micropraxis_argument_error"
       )
     })
   })
@@ -206,7 +206,7 @@ describe("symmetric_phi cutoff ordering", {
         target_false_discovery_rate = 0.05
       ),
       regexp = "cutoffs must be in strictly increasing order",
-      class = "micropraxis_assertion_error"
+      class = "micropraxis_argument_error"
     )
   })
 
@@ -221,7 +221,7 @@ describe("symmetric_phi cutoff ordering", {
         target_false_discovery_rate = 0.05
       ),
       regexp = "cutoffs must be in strictly increasing order",
-      class = "micropraxis_assertion_error"
+      class = "micropraxis_argument_error"
     )
   })
 
@@ -236,7 +236,7 @@ describe("symmetric_phi cutoff ordering", {
         target_false_discovery_rate = 0.05
       ),
       regexp = "cutoffs must be in strictly increasing order",
-      class = "micropraxis_assertion_error"
+      class = "micropraxis_argument_error"
     )
   })
 
@@ -332,7 +332,7 @@ describe("symmetric_phi cutoff values", {
         target_false_discovery_rate = 0.05
       ),
       regexp = "cutoffs must be a non-empty numeric vector of finite values",
-      class = "micropraxis_assertion_error"
+      class = "micropraxis_argument_error"
     )
   })
 
@@ -345,7 +345,7 @@ describe("symmetric_phi cutoff values", {
         target_false_discovery_rate = 0.05
       ),
       regexp = "cutoffs must be a non-empty numeric vector of finite values",
-      class = "micropraxis_assertion_error"
+      class = "micropraxis_argument_error"
     )
   })
 
@@ -416,7 +416,7 @@ describe("symmetric_phi cutoff values", {
         target_false_discovery_rate = 0.05
       ),
       regexp = "cutoffs must be a non-empty numeric vector of finite values",
-      class = "micropraxis_assertion_error"
+      class = "micropraxis_argument_error"
     )
   })
 })
@@ -454,7 +454,7 @@ describe("errors from symmetric_phi()", {
         target_false_discovery_rate = 0.1
       ),
       regexp = "cutoffs must be in strictly increasing order",
-      class = "micropraxis_assertion_error"
+      class = "micropraxis_argument_error"
     )
 
     expect_identical(

@@ -158,7 +158,7 @@ mark_unassigned_taxonomy <- function(taxonomy, unassigned_labels, call) {
 # already unassigned, so listing NA would suggest it does something.
 check_unassigned_taxonomy_labels <- function(value, call) {
   if (!is.character(value) || anyNA(value)) {
-    stop_assertion(
+    stop_argument(
       "unassigned_taxonomy_labels must be a character vector with no NA values",
       call = call
     )
@@ -168,7 +168,7 @@ check_unassigned_taxonomy_labels <- function(value, call) {
 
 
 # Shared invariant checks for datasets. stop_fn is called with a single
-# message string; callers pass stop_assertion (user context) or stop_internal
+# message string; callers pass stop_argument (user context) or stop_internal
 # (post-transform audit context) to control which error class is thrown.
 #
 # The whole point of this indirection is to ensure that the user is presented
@@ -323,10 +323,10 @@ check_dataset_fields <- function(x, stop_fn) {
 }
 
 # Called from micropraxis() to validate user-supplied inputs.
-# Throws assertion_error on failure.
+# Throws argument_error on failure.
 #
 # That is, the user has provided data that triggers one of these errors, so show
-# them an assertion error.
+# them an argument error.
 #
 # `call` is the user's call to the public function, which the errors name.
 validate_dataset <- function(x, call) {
@@ -335,7 +335,7 @@ validate_dataset <- function(x, call) {
   check_object_version(x, call = call)
   check_dataset_fields(
     x,
-    stop_fn = function(message) stop_assertion(message, call = call)
+    stop_fn = function(message) stop_argument(message, call = call)
   )
 }
 
@@ -353,7 +353,7 @@ audit_dataset <- function(x) {
 # Validates that a flag argument is a single non-NA logical.
 check_flag <- function(value, name, call) {
   if (!is.logical(value) || length(value) != 1 || is.na(value)) {
-    stop_assertion(
+    stop_argument(
       paste0(name, " must be a single TRUE or FALSE"),
       call = call
     )
@@ -491,18 +491,18 @@ micropraxis <- function(
   }
 
   if (!is.matrix(counts)) {
-    stop_assertion("counts must be a matrix", call = user_call)
+    stop_argument("counts must be a matrix", call = user_call)
   }
 
   if (ncol(counts) < 2) {
-    stop_assertion(
+    stop_argument(
       "counts must contain at least two features",
       call = user_call
     )
   }
 
   if (!is.numeric(counts)) {
-    stop_assertion("counts must be numeric", call = user_call)
+    stop_argument("counts must be numeric", call = user_call)
   }
 
   storage.mode(counts) <- "double"
@@ -510,25 +510,25 @@ micropraxis <- function(
   # Require names on counts --------------------------------------------------
 
   if (is.null(rownames(counts))) {
-    stop_assertion("counts must have row names (sample IDs)", call = user_call)
+    stop_argument("counts must have row names (sample IDs)", call = user_call)
   }
 
   if (is.null(colnames(counts))) {
-    stop_assertion(
+    stop_argument(
       "counts must have column names (feature IDs)",
       call = user_call
     )
   }
 
   if (anyDuplicated(rownames(counts))) {
-    stop_assertion(
+    stop_argument(
       "counts must have unique sample IDs (rownames)",
       call = user_call
     )
   }
 
   if (anyDuplicated(colnames(counts))) {
-    stop_assertion(
+    stop_argument(
       "counts must have unique feature IDs (colnames)",
       call = user_call
     )
@@ -558,7 +558,7 @@ micropraxis <- function(
     }
 
     if (!setequal(rownames(sample_data), sample_ids)) {
-      stop_assertion(
+      stop_argument(
         "sample IDs specified in rownames of sample_data and counts must match",
         call = user_call
       )
@@ -581,7 +581,7 @@ micropraxis <- function(
   # subset_dataset() can never misalign taxonomy and features.
   if (!is.null(taxonomy)) {
     if (is.null(rownames(taxonomy))) {
-      stop_assertion(
+      stop_argument(
         "features in the taxonomy must be named",
         call = user_call
       )
@@ -589,14 +589,14 @@ micropraxis <- function(
 
     # Checked separately because setequal() would accept duplicated names.
     if (anyDuplicated(rownames(taxonomy))) {
-      stop_assertion(
+      stop_argument(
         "taxonomy must have unique feature IDs (rownames)",
         call = user_call
       )
     }
 
     if (!setequal(rownames(taxonomy), feature_ids)) {
-      stop_assertion(
+      stop_argument(
         "feature IDs specified in rownames of taxonomy and counts must match",
         call = user_call
       )
@@ -661,7 +661,7 @@ micropraxis <- function(
     )
   }
   if (length(unwanted_empty) > 0) {
-    stop_assertion(
+    stop_argument(
       paste(
         c(
           "counts must not contain all-zero samples or features:",
@@ -703,10 +703,10 @@ micropraxis <- function(
     )
   }
   if (length(emptied) > 0) {
-    stop_assertion(paste(emptied, collapse = "\n"), call = user_call)
+    stop_argument(paste(emptied, collapse = "\n"), call = user_call)
   }
   if (sum(keep_features) < 2) {
-    stop_assertion(
+    stop_argument(
       paste0(
         "after dropping ",
         sum(!keep_features),

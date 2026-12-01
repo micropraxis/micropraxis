@@ -131,7 +131,7 @@ describe("state log base invariant", {
 
     expect_error(
       validate_state(state),
-      class = "micropraxis_assertion_error"
+      class = "micropraxis_argument_error"
     )
     expect_error(
       audit_state(state),
@@ -145,7 +145,7 @@ describe("state log base invariant", {
     expect_error(
       validate_state(state),
       regexp = "data_type must be one of",
-      class = "micropraxis_assertion_error"
+      class = "micropraxis_argument_error"
     )
     expect_error(
       audit_state(state),
@@ -160,7 +160,7 @@ describe("state log base invariant", {
       state <- default_state_object_with(data_type = "clr", log_base = base)
       expect_error(
         validate_state(state),
-        class = "micropraxis_assertion_error"
+        class = "micropraxis_argument_error"
       )
       expect_error(
         audit_state(state),
@@ -173,7 +173,7 @@ describe("state log base invariant", {
     state <- default_state_object_with(data_type = "counts", log_base = 2)
     expect_error(
       validate_state(state),
-      class = "micropraxis_assertion_error"
+      class = "micropraxis_argument_error"
     )
     expect_error(
       audit_state(state),
@@ -187,7 +187,7 @@ describe("state log base invariant", {
     expect_error(
       validate_state(state),
       regexp = "data_type must be one of",
-      class = "micropraxis_assertion_error"
+      class = "micropraxis_argument_error"
     )
     expect_error(
       audit_state(state),

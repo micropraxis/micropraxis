@@ -61,7 +61,7 @@ lme_coef_to_lmerTest_coef <- function(lme_coef) {
 # LinDA supplies its own response, so effects must be one-sided formulas.
 validate_linda_effects_formula <- function(formula, argument, call) {
   if (!inherits(formula, "formula") || length(formula) != 2) {
-    stop_assertion(
+    stop_argument(
       paste0(
         "`",
         argument,
@@ -97,7 +97,7 @@ all_variables <- function(fixed_effects, random_effects) {
 check_all_variables <- function(allvars, sample_data_names, call) {
   missing_vars <- setdiff(allvars, sample_data_names)
   if (length(missing_vars) > 0) {
-    stop_assertion(
+    stop_argument(
       paste0(
         "The following variables are not present in the sample data: ",
         paste(missing_vars, collapse = ", ")
@@ -286,7 +286,7 @@ linda.micropraxis_dataset <- function(
       paste(bad_cols, collapse = ", "),
       "\nPlease remove or impute these values before running linda."
     )
-    stop_assertion(msg, call = user_call)
+    stop_argument(msg, call = user_call)
   }
 
   # TODO: this Z data frame will have weird colnames. Not sure if it's important to fix or not.

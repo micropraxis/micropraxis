@@ -420,7 +420,7 @@ print.micropraxis_provenance <- function(
   # Anything that lands in `...` is then a positional, abbreviated, or
   # misspelled option, so reject it rather than silently ignore it.
   if (...length() > 0L) {
-    stop_assertion(
+    stop_argument(
       "Arguments after `x` must be `layout` or `argument_style`, named in full",
       call = quote(print(x))
     )

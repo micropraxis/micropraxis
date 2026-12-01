@@ -17,9 +17,12 @@
 #'
 #' @section Errors:
 #' Every micropraxis error inherits from `micropraxis_error`, then `error` and
-#' `condition`. Catch `micropraxis_error` to handle all of them.
+#' `condition`. Catch `micropraxis_error` to handle all of them. The classes
+#' below don't inherit from each other, so each error has exactly one of them.
+#' In particular, a dataset in the wrong state or an object of the wrong class
+#' is a state or dispatch error, not an argument error.
 #'
-#' - `micropraxis_assertion_error`: an argument is invalid. It breaks a
+#' - `micropraxis_argument_error`: an argument is invalid. It breaks a
 #'   documented requirement that is checked before any computation, for
 #'   example a formula naming variables that aren't in the sample data, or a
 #'   count table with negative values.
@@ -54,7 +57,7 @@
 #'
 #' @name micropraxis_conditions
 #' @aliases micropraxis_error
-#' @aliases micropraxis_assertion_error
+#' @aliases micropraxis_argument_error
 #' @aliases micropraxis_data_error
 #' @aliases micropraxis_state_error
 #' @aliases micropraxis_version_error
@@ -67,12 +70,12 @@ NULL
 
 # Error constructors ---------------------------------------------------------
 
-# Assertion errors are more like when user provides a formula with variables
+# Argument errors are more like when user provides a formula with variables
 # that aren't in the data.
-new_assertion_error <- function(message, call = NULL) {
+new_argument_error <- function(message, call = NULL) {
   structure(
     class = c(
-      "micropraxis_assertion_error",
+      "micropraxis_argument_error",
       "micropraxis_error",
       "error",
       "condition"
@@ -84,7 +87,7 @@ new_assertion_error <- function(message, call = NULL) {
 # Data errors are when every argument is valid, but the method cannot produce a
 # result for these particular values, which is only found out by running the
 # computation (a model that does not converge, zero total variance). Anything
-# a check of the arguments could catch up front is an assertion error instead.
+# a check of the arguments could catch up front is an argument error instead.
 new_data_error <- function(message, call = NULL) {
   structure(
     class = c(
@@ -168,8 +171,8 @@ new_dispatch_error <- function(message, generic, actual_class, call = NULL) {
 
 # stop_* wrappers ------------------------------------------------------------
 
-stop_assertion <- function(message, call = NULL) {
-  stop(new_assertion_error(message, call = call))
+stop_argument <- function(message, call = NULL) {
+  stop(new_argument_error(message, call = call))
 }
 
 stop_data <- function(message, call = NULL) {

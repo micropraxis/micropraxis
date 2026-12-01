@@ -257,7 +257,7 @@ assert_even_iteration_count <- function(value, argument, call) {
       value < 2 ||
       value %% 2 != 0
   ) {
-    stop_assertion(
+    stop_argument(
       paste0("`", argument, "` must be an even whole number of at least 2."),
       call = call
     )
@@ -278,7 +278,7 @@ assert_base_feature_index <- function(value, feature_count, call) {
       value > feature_count ||
       value != floor(value)
   ) {
-    stop_assertion(
+    stop_argument(
       paste0(
         "`base_feature_index` must be a whole number between 1 and the ",
         "number of features (",
@@ -299,7 +299,7 @@ assert_positive_finite_number <- function(value, argument, call) {
       !is.finite(value) ||
       value <= 0
   ) {
-    stop_assertion(
+    stop_argument(
       paste0("`", argument, "` must be a single positive finite number."),
       call = call
     )
@@ -313,7 +313,7 @@ formula_to_covariate_matrix <- function(covariates, x, call) {
   # DivNet has no response variable, so a two-sided formula has no meaning
   # here.
   if (!inherits(covariates, "formula") || length(covariates) != 2) {
-    stop_assertion(
+    stop_argument(
       "`covariates` must be a one-sided formula, such as `~ BodySite`.",
       call = call
     )
@@ -325,7 +325,7 @@ formula_to_covariate_matrix <- function(covariates, x, call) {
   variables <- all.vars(covariates)
   missing_variables <- setdiff(variables, colnames(x$sample_data))
   if (length(missing_variables) > 0) {
-    stop_assertion(
+    stop_argument(
       paste0(
         "`covariates` uses variables not present in the sample data: ",
         paste(missing_variables, collapse = ", "),
@@ -341,7 +341,7 @@ formula_to_covariate_matrix <- function(covariates, x, call) {
     x$sample_data[, variables, drop = FALSE]
   )
   if (length(na_columns) > 0) {
-    stop_assertion(
+    stop_argument(
       paste0(
         "`covariates` uses sample data columns with NA values: ",
         paste(na_columns, collapse = ", "),
@@ -355,7 +355,7 @@ formula_to_covariate_matrix <- function(covariates, x, call) {
 
   # A formula such as `~ 0` produces no columns at all.
   if (ncol(mm) == 0) {
-    stop_assertion(
+    stop_argument(
       "`covariates` specified no covariates.",
       call = call
     )
@@ -365,7 +365,7 @@ formula_to_covariate_matrix <- function(covariates, x, call) {
   # matrix, which is an error. They probably meant to specify a model in which
   # every sample is "unique" or in it's own group. So maybe want to warn them.
   if (ncol(mm) == 1 && colnames(mm)[[1]] == "(Intercept)") {
-    stop_assertion(
+    stop_argument(
       "`covariates` specified an intercept only model. Did you mean to specify a covariate?",
       call = call
     )
@@ -379,7 +379,7 @@ formula_to_covariate_matrix <- function(covariates, x, call) {
   # the columns will be a, then all levels of b, so it would be tricky to
   # reliably remove the first column of the one-hot encoding.
   if (!("(Intercept)" %in% colnames(mm))) {
-    stop_assertion(
+    stop_argument(
       "`covariates` specified no intercept column. Did you add a `- 1` to remove it? That will do one-hot encoding for factors, but we want treatment encoding.",
       call = call
     )

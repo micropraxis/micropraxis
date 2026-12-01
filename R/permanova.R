@@ -110,13 +110,13 @@ permanova.micropraxis_dataset <- function(
   # of squares.
   group_count <- length(unique(x$sample_data[, grouping_variable]))
   if (group_count < 2) {
-    stop_assertion(
+    stop_argument(
       "permanova needs at least 2 levels in the grouping variable",
       call = user_call
     )
   }
   if (group_count == nrow(x$counts)) {
-    stop_assertion(
+    stop_argument(
       paste(
         "permanova needs at least one level of the grouping variable with",
         "more than one sample"

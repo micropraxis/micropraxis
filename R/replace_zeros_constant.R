@@ -55,7 +55,7 @@ replace_zeros_constant.micropraxis_dataset <- function(
       !is.finite(zero_replacement_value) ||
       zero_replacement_value <= 0
   ) {
-    stop_assertion(
+    stop_argument(
       "zero_replacement_value must be a single positive finite number",
       call = user_call
     )

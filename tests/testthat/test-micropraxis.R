@@ -139,16 +139,16 @@ test_that("names are required on the counts", {
   })
 })
 
-test_that("invalid inputs throw assertion errors", {
+test_that("invalid inputs throw argument errors", {
   # TODO: might want a few more tests for this behavior?
 
   # TODO: probably need to ensure the user doesn't accidentally provide something
   # else though....
 
   test_that("invalid counts throw errors", {
-    test_that("invalid counts input throws assertion_error", {
+    test_that("invalid counts input throws argument_error", {
       m <- matrix(1:4, nrow = 2, dimnames = list(NULL, c("f1", "f2")))
-      expect_error(micropraxis(m), class = "micropraxis_assertion_error")
+      expect_error(micropraxis(m), class = "micropraxis_argument_error")
     })
 
     test_that("non-numeric counts raise an error", {
@@ -160,22 +160,22 @@ test_that("invalid inputs throw assertion errors", {
           c("asv_1", "asv_2")
         )
       )
-      expect_error(micropraxis(m), class = "micropraxis_assertion_error")
+      expect_error(micropraxis(m), class = "micropraxis_argument_error")
     })
 
     test_that("empty counts matrix raises an error", {
       m <- matrix(numeric(0), nrow = 0, ncol = 0)
-      expect_error(micropraxis(m), class = "micropraxis_assertion_error")
+      expect_error(micropraxis(m), class = "micropraxis_argument_error")
     })
 
     test_that("counts with duplicate row names raises an error", {
       m <- matrix(1:4, nrow = 2, dimnames = list(c("s1", "s1"), c("f1", "f2")))
-      expect_error(micropraxis(m), class = "micropraxis_assertion_error")
+      expect_error(micropraxis(m), class = "micropraxis_argument_error")
     })
 
     test_that("counts with duplicate column names raises an error", {
       m <- matrix(1:4, nrow = 2, dimnames = list(c("s1", "s2"), c("f1", "f1")))
-      expect_error(micropraxis(m), class = "micropraxis_assertion_error")
+      expect_error(micropraxis(m), class = "micropraxis_argument_error")
     })
 
     test_that("counts with Inf values raises an error", {
@@ -189,7 +189,7 @@ test_that("invalid inputs throw assertion errors", {
       expect_error(
         micropraxis(m),
         regexp = "counts must contain only finite values",
-        class = "micropraxis_assertion_error"
+        class = "micropraxis_argument_error"
       )
     })
 
@@ -199,7 +199,7 @@ test_that("invalid inputs throw assertion errors", {
         nrow = 2,
         dimnames = list(c("s1", "s2"), c("f1", "f2"))
       )
-      expect_error(micropraxis(m), class = "micropraxis_assertion_error")
+      expect_error(micropraxis(m), class = "micropraxis_argument_error")
     })
 
     test_that("negative counts raise errors", {
@@ -211,7 +211,7 @@ test_that("invalid inputs throw assertion errors", {
       expect_error(
         micropraxis(m),
         regexp = "counts must not contain negative values; found 1",
-        class = "micropraxis_assertion_error"
+        class = "micropraxis_argument_error"
       )
     })
     test_that("proportions raise errors unless user specifies them", {})
@@ -228,7 +228,7 @@ test_that("invalid inputs throw assertion errors", {
           dimnames = list(c("s1", "s2"), c("f1", "f2", "f3"))
         )
 
-        expect_error(micropraxis(m), class = "micropraxis_assertion_error")
+        expect_error(micropraxis(m), class = "micropraxis_argument_error")
       })
 
       test_that("every feature must contain at least one non-zero value", {
@@ -240,7 +240,7 @@ test_that("invalid inputs throw assertion errors", {
           dimnames = list(c("s1", "s2"), c("f1", "f2", "f3"))
         )
 
-        expect_error(micropraxis(m), class = "micropraxis_assertion_error")
+        expect_error(micropraxis(m), class = "micropraxis_argument_error")
       })
     })
   })
@@ -260,7 +260,7 @@ test_that("invalid inputs throw assertion errors", {
       expect_error(
         micropraxis(m, taxonomy = tax),
         regexp = "taxonomy levels must be unique",
-        class = "micropraxis_assertion_error"
+        class = "micropraxis_argument_error"
       )
     })
 
@@ -278,7 +278,7 @@ test_that("invalid inputs throw assertion errors", {
             )
           ),
           regexp = "taxonomy must contain only character data",
-          class = "micropraxis_assertion_error"
+          class = "micropraxis_argument_error"
         )
       })
 
@@ -311,7 +311,7 @@ test_that("invalid inputs throw assertion errors", {
           )
         ),
         regexp = "taxonomy levels must be named",
-        class = "micropraxis_assertion_error"
+        class = "micropraxis_argument_error"
       )
     })
 
@@ -330,7 +330,7 @@ test_that("invalid inputs throw assertion errors", {
           )
         ),
         regexp = "features in the taxonomy must be named",
-        class = "micropraxis_assertion_error"
+        class = "micropraxis_argument_error"
       )
     })
 
@@ -349,7 +349,7 @@ test_that("invalid inputs throw assertion errors", {
           )
         ),
         regexp = "feature IDs specified in rownames of taxonomy and counts",
-        class = "micropraxis_assertion_error"
+        class = "micropraxis_argument_error"
       )
     })
   })
@@ -491,7 +491,7 @@ describe("taxonomy is aligned with the features in the counts", {
       expect_error(
         object = micropraxis(test_counts(), taxonomy = taxonomy),
         regexp = "feature IDs specified in rownames of taxonomy and counts",
-        class = "micropraxis_assertion_error"
+        class = "micropraxis_argument_error"
       )
     })
 
@@ -500,7 +500,7 @@ describe("taxonomy is aligned with the features in the counts", {
       expect_error(
         object = micropraxis(test_counts(), taxonomy = taxonomy),
         regexp = "feature IDs specified in rownames of taxonomy and counts",
-        class = "micropraxis_assertion_error"
+        class = "micropraxis_argument_error"
       )
     })
 
@@ -513,7 +513,7 @@ describe("taxonomy is aligned with the features in the counts", {
       expect_error(
         object = micropraxis(test_counts(), taxonomy = taxonomy),
         regexp = "taxonomy must have unique feature IDs",
-        class = "micropraxis_assertion_error"
+        class = "micropraxis_argument_error"
       )
     })
   })
@@ -659,7 +659,7 @@ describe("unassigned taxonomy entries", {
           unassigned_taxonomy_labels = NULL
         ),
         regexp = "unassigned_taxonomy_labels must be a character vector",
-        class = "micropraxis_assertion_error"
+        class = "micropraxis_argument_error"
       )
     })
 
@@ -671,7 +671,7 @@ describe("unassigned taxonomy entries", {
           unassigned_taxonomy_labels = c("", NA)
         ),
         regexp = "unassigned_taxonomy_labels must be a character vector",
-        class = "micropraxis_assertion_error"
+        class = "micropraxis_argument_error"
       )
     })
   })
@@ -817,8 +817,8 @@ describe("check_dataset_fields", {
     rownames(mpd$counts) <- rep("AAA", times = nrow(mpd$counts))
 
     expect_error(
-      check_dataset_fields(mpd, stop_fn = stop_assertion),
-      class = "micropraxis_assertion_error"
+      check_dataset_fields(mpd, stop_fn = stop_argument),
+      class = "micropraxis_argument_error"
     )
   })
 
@@ -828,10 +828,10 @@ describe("check_dataset_fields", {
     rownames(mpd$sample_data) <- c("other_1", "other_2")
 
     expect_error(
-      check_dataset_fields(mpd, stop_fn = stop_assertion),
+      check_dataset_fields(mpd, stop_fn = stop_argument),
       regexp = "rownames(sample_data) must be identical to sample_ids",
       fixed = TRUE,
-      class = "micropraxis_assertion_error"
+      class = "micropraxis_argument_error"
     )
   })
 
@@ -841,10 +841,10 @@ describe("check_dataset_fields", {
     colnames(mpd$counts) <- c("other_1", "other_2", "other_3")
 
     expect_error(
-      check_dataset_fields(mpd, stop_fn = stop_assertion),
+      check_dataset_fields(mpd, stop_fn = stop_argument),
       regexp = "colnames(counts) must be identical to feature_ids",
       fixed = TRUE,
-      class = "micropraxis_assertion_error"
+      class = "micropraxis_argument_error"
     )
   })
 
@@ -858,10 +858,10 @@ describe("check_dataset_fields", {
     rownames(mpd$taxonomy) <- c("asv_3", "asv_2", "asv_1")
 
     expect_error(
-      check_dataset_fields(mpd, stop_fn = stop_assertion),
+      check_dataset_fields(mpd, stop_fn = stop_argument),
       regexp = "rownames(x$taxonomy) must be identical to feature_ids",
       fixed = TRUE,
-      class = "micropraxis_assertion_error"
+      class = "micropraxis_argument_error"
     )
   })
 
@@ -887,7 +887,7 @@ describe("conditions name the user's call", {
   it("names micropraxis() when the counts are rejected up front", {
     error <- expect_error(
       micropraxis(counts = "not a matrix"),
-      class = "micropraxis_assertion_error"
+      class = "micropraxis_argument_error"
     )
 
     expect_identical(object = error$call[[1]], expected = quote(micropraxis))
@@ -903,7 +903,7 @@ describe("conditions name the user's call", {
     error <- expect_error(
       micropraxis(counts = counts),
       regexp = "counts must not contain negative values",
-      class = "micropraxis_assertion_error"
+      class = "micropraxis_argument_error"
     )
 
     expect_identical(object = error$call[[1]], expected = quote(micropraxis))
@@ -928,7 +928,7 @@ describe("conditions name the user's call", {
     error <- expect_error(
       filter_features(x, where = c(TRUE, TRUE, FALSE)),
       regexp = "counts must not contain negative values",
-      class = "micropraxis_assertion_error"
+      class = "micropraxis_argument_error"
     )
 
     expect_identical(
@@ -954,7 +954,7 @@ test_that("taxonomy data can be provided as a matrix", {
         dimnames = list(c("feature1", "feature2"), c("taxlevel1", "taxlevel2"))
       )
     ),
-    class = "micropraxis_assertion_error"
+    class = "micropraxis_argument_error"
   )
 })
 
@@ -972,7 +972,7 @@ describe("handling count tables with weird dimensions", {
 
     expect_error(
       micropraxis(counts = counts),
-      class = "micropraxis_assertion_error"
+      class = "micropraxis_argument_error"
     )
   })
 
@@ -1075,7 +1075,7 @@ describe("dropping empty samples and features", {
         expect_error(
           object = micropraxis(counts),
           regexp = "drop_empty_samples",
-          class = "micropraxis_assertion_error"
+          class = "micropraxis_argument_error"
         )
       })
 
@@ -1085,14 +1085,14 @@ describe("dropping empty samples and features", {
         expect_error(
           object = micropraxis(counts),
           regexp = "drop_empty_features",
-          class = "micropraxis_assertion_error"
+          class = "micropraxis_argument_error"
         )
       })
 
       it("reports both kinds in one error", {
         error <- expect_error(
           object = micropraxis(counts_with_empties()),
-          class = "micropraxis_assertion_error"
+          class = "micropraxis_argument_error"
         )
         expect_match(
           object = conditionMessage(error),
@@ -1146,7 +1146,7 @@ describe("dropping empty samples and features", {
             drop_empty_features = TRUE
           ),
           regexp = "drop_empty_samples",
-          class = "micropraxis_assertion_error"
+          class = "micropraxis_argument_error"
         )
       })
 
@@ -1157,7 +1157,7 @@ describe("dropping empty samples and features", {
             drop_empty_samples = TRUE
           ),
           regexp = "drop_empty_features",
-          class = "micropraxis_assertion_error"
+          class = "micropraxis_argument_error"
         )
       })
 
@@ -1243,7 +1243,7 @@ describe("dropping empty samples and features", {
         expect_error(
           object = micropraxis(counts, drop_empty_features = TRUE),
           regexp = "only 1 remain",
-          class = "micropraxis_assertion_error"
+          class = "micropraxis_argument_error"
         )
       })
 
@@ -1261,7 +1261,7 @@ describe("dropping empty samples and features", {
             drop_empty_features = TRUE
           ),
           regexp = "all samples are empty",
-          class = "micropraxis_assertion_error"
+          class = "micropraxis_argument_error"
         )
       })
 
@@ -1279,7 +1279,7 @@ describe("dropping empty samples and features", {
             drop_empty_features = TRUE
           ),
           regexp = "all features are empty",
-          class = "micropraxis_assertion_error"
+          class = "micropraxis_argument_error"
         )
       })
 
@@ -1329,7 +1329,7 @@ describe("dropping empty samples and features", {
             drop_empty_features = TRUE
           ),
           regexp = "feature IDs specified in rownames of taxonomy and counts",
-          class = "micropraxis_assertion_error"
+          class = "micropraxis_argument_error"
         )
       })
 
@@ -1345,7 +1345,7 @@ describe("dropping empty samples and features", {
             drop_empty_features = TRUE
           ),
           regexp = "must be named",
-          class = "micropraxis_assertion_error"
+          class = "micropraxis_argument_error"
         )
       })
     })
@@ -1355,7 +1355,7 @@ describe("dropping empty samples and features", {
         expect_error(
           object = micropraxis(test_counts(), drop_empty_samples = NA),
           regexp = "drop_empty_samples",
-          class = "micropraxis_assertion_error"
+          class = "micropraxis_argument_error"
         )
       })
 
@@ -1363,7 +1363,7 @@ describe("dropping empty samples and features", {
         expect_error(
           object = micropraxis(test_counts(), drop_empty_features = NA),
           regexp = "drop_empty_features",
-          class = "micropraxis_assertion_error"
+          class = "micropraxis_argument_error"
         )
       })
 
@@ -1371,7 +1371,7 @@ describe("dropping empty samples and features", {
         expect_error(
           object = micropraxis(test_counts(), drop_empty_samples = "yes"),
           regexp = "drop_empty_samples",
-          class = "micropraxis_assertion_error"
+          class = "micropraxis_argument_error"
         )
       })
 
@@ -1379,7 +1379,7 @@ describe("dropping empty samples and features", {
         expect_error(
           object = micropraxis(test_counts(), drop_empty_features = "yes"),
           regexp = "drop_empty_features",
-          class = "micropraxis_assertion_error"
+          class = "micropraxis_argument_error"
         )
       })
 
@@ -1390,7 +1390,7 @@ describe("dropping empty samples and features", {
             drop_empty_samples = c(TRUE, FALSE)
           ),
           regexp = "drop_empty_samples",
-          class = "micropraxis_assertion_error"
+          class = "micropraxis_argument_error"
         )
       })
 
@@ -1401,7 +1401,7 @@ describe("dropping empty samples and features", {
             drop_empty_features = c(TRUE, FALSE)
           ),
           regexp = "drop_empty_features",
-          class = "micropraxis_assertion_error"
+          class = "micropraxis_argument_error"
         )
       })
     })

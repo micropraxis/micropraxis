@@ -165,7 +165,7 @@ describe("selecting", {
       expect_error(
         select_features(x, "Feature_5"),
         regexp = "at least two features are required",
-        class = "micropraxis_assertion_error"
+        class = "micropraxis_argument_error"
       )
     })
 
@@ -175,7 +175,7 @@ describe("selecting", {
       expect_error(
         select_features(x, 5),
         regexp = "at least two features are required",
-        class = "micropraxis_assertion_error"
+        class = "micropraxis_argument_error"
       )
     })
 
@@ -188,7 +188,7 @@ describe("selecting", {
 
         expect_error(
           select_features(x, c(TRUE, FALSE)),
-          class = "micropraxis_assertion_error"
+          class = "micropraxis_argument_error"
         )
 
         expect_error(
@@ -197,7 +197,7 @@ describe("selecting", {
             abundance_in_spain <- feature[x$sample_data$Location %in% "Spain"]
             sum(abundance_in_spain) > 50
           }),
-          class = "micropraxis_assertion_error"
+          class = "micropraxis_argument_error"
         )
       })
 
@@ -206,7 +206,7 @@ describe("selecting", {
 
         expect_error(
           select_features(x, c(1, "Feature_3")),
-          class = "micropraxis_assertion_error"
+          class = "micropraxis_argument_error"
         )
       })
 
@@ -216,28 +216,28 @@ describe("selecting", {
         it("fails if you try to select a only a feature that doesn't exist (by name)", {
           expect_error(
             select_features(x, "Feature_Whatever"),
-            class = "micropraxis_assertion_error"
+            class = "micropraxis_argument_error"
           )
         })
 
         it("fails if you try to select a only a feature that doesn't exist (by index)", {
           expect_error(
             select_features(x, 57),
-            class = "micropraxis_assertion_error"
+            class = "micropraxis_argument_error"
           )
         })
 
         it("fails if you try to select a good feature with a bad one (by name)", {
           expect_error(
             select_features(x, c("Feature_1", "Feature_Whatever")),
-            class = "micropraxis_assertion_error"
+            class = "micropraxis_argument_error"
           )
         })
 
         it("fails if you try to select a good feature with a bad one (by index)", {
           expect_error(
             select_features(x, c(1, 57)),
-            class = "micropraxis_assertion_error"
+            class = "micropraxis_argument_error"
           )
         })
       })
@@ -247,7 +247,7 @@ describe("selecting", {
 
         expect_error(
           x |> select_features(character(0)),
-          class = "micropraxis_assertion_error"
+          class = "micropraxis_argument_error"
         )
       })
 
@@ -256,7 +256,7 @@ describe("selecting", {
 
         expect_error(
           select_features(x, c("Feature_1", NA, "Feature_3")),
-          class = "micropraxis_assertion_error"
+          class = "micropraxis_argument_error"
         )
       })
 
@@ -264,7 +264,7 @@ describe("selecting", {
         expect_error(
           select_features(test_micropraxis_object(), c(TRUE, FALSE)),
           regexp = "'keep' must be a character or numeric vector",
-          class = "micropraxis_assertion_error"
+          class = "micropraxis_argument_error"
         )
       })
 
@@ -274,7 +274,7 @@ describe("selecting", {
         expect_error(
           select_features(test_micropraxis_object(), -2),
           regexp = "negative indices: -2",
-          class = "micropraxis_assertion_error"
+          class = "micropraxis_argument_error"
         )
       })
 
@@ -282,7 +282,7 @@ describe("selecting", {
         expect_error(
           select_features(test_micropraxis_object(), c(1, -2)),
           regexp = "negative indices: -2",
-          class = "micropraxis_assertion_error"
+          class = "micropraxis_argument_error"
         )
       })
 
@@ -290,7 +290,7 @@ describe("selecting", {
         expect_error(
           select_features(test_micropraxis_object(), c(0, 1, 3)),
           regexp = "whole numbers of at least 1: 0",
-          class = "micropraxis_assertion_error"
+          class = "micropraxis_argument_error"
         )
       })
 
@@ -298,7 +298,7 @@ describe("selecting", {
         expect_error(
           select_features(test_micropraxis_object(), c(1, 2.7)),
           regexp = "whole numbers of at least 1: 2.7",
-          class = "micropraxis_assertion_error"
+          class = "micropraxis_argument_error"
         )
       })
 
@@ -309,7 +309,7 @@ describe("selecting", {
             c("Feature_1", "Feature_1", "Feature_3")
           ),
           regexp = "duplicate values: Feature_1",
-          class = "micropraxis_assertion_error"
+          class = "micropraxis_argument_error"
         )
       })
 
@@ -317,7 +317,7 @@ describe("selecting", {
         expect_error(
           select_features(test_micropraxis_object(), c(1, 1, 3)),
           regexp = "duplicate values: 1",
-          class = "micropraxis_assertion_error"
+          class = "micropraxis_argument_error"
         )
       })
     })
@@ -421,7 +421,7 @@ describe("selecting", {
 
         expect_error(
           select_features(x, c(1, 2), drop_empty_samples = FALSE),
-          class = "micropraxis_assertion_error"
+          class = "micropraxis_argument_error"
         )
       })
     })
@@ -506,7 +506,7 @@ describe("selecting", {
           drop_empty_samples = NA
         ),
         regexp = "drop_empty_samples",
-        class = "micropraxis_assertion_error"
+        class = "micropraxis_argument_error"
       )
     })
   })

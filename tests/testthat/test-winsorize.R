@@ -29,7 +29,7 @@ describe("checking data and state conditions", {
 
     expect_error(
       winsorize(x, outlier_proportion = 0.03),
-      class = "micropraxis_assertion_error"
+      class = "micropraxis_argument_error"
     )
   })
 
@@ -51,7 +51,7 @@ describe("validating outlier_proportion", {
     expect_error(
       object = winsorize(x, outlier_proportion = 1),
       regexp = "outlier_proportion must be a single number",
-      class = "micropraxis_assertion_error"
+      class = "micropraxis_argument_error"
     )
   })
 
@@ -61,7 +61,7 @@ describe("validating outlier_proportion", {
     expect_error(
       object = winsorize(x, outlier_proportion = TRUE),
       regexp = "outlier_proportion must be a single number",
-      class = "micropraxis_assertion_error"
+      class = "micropraxis_argument_error"
     )
   })
 
@@ -71,7 +71,7 @@ describe("validating outlier_proportion", {
     expect_error(
       object = winsorize(x, outlier_proportion = -0.03),
       regexp = "outlier_proportion must be a single number",
-      class = "micropraxis_assertion_error"
+      class = "micropraxis_argument_error"
     )
   })
 
@@ -81,7 +81,7 @@ describe("validating outlier_proportion", {
     expect_error(
       object = winsorize(x, outlier_proportion = NA_real_),
       regexp = "outlier_proportion must be a single number",
-      class = "micropraxis_assertion_error"
+      class = "micropraxis_argument_error"
     )
   })
 
@@ -91,7 +91,7 @@ describe("validating outlier_proportion", {
     expect_error(
       object = winsorize(x, outlier_proportion = c(0.03, 0.05)),
       regexp = "outlier_proportion must be a single number",
-      class = "micropraxis_assertion_error"
+      class = "micropraxis_argument_error"
     )
   })
 
@@ -209,7 +209,7 @@ describe("errors from winsorize()", {
 
     error <- expect_error(
       winsorize(x, outlier_proportion = 1),
-      class = "micropraxis_assertion_error"
+      class = "micropraxis_argument_error"
     )
 
     expect_identical(object = error$call[[1]], expected = quote(winsorize))

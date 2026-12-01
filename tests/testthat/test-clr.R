@@ -107,7 +107,7 @@ test_that("clr works", {
       x$counts[1, 1] <- NA
 
       # And we get an error!
-      expect_error(clr(x, log_base = 2), class = "micropraxis_assertion_error")
+      expect_error(clr(x, log_base = 2), class = "micropraxis_argument_error")
     })
   })
 
@@ -462,11 +462,11 @@ describe("CLR log-base consistency", {
     for (input in inputs) {
       for (base in invalid_bases) {
         # Every invalid base should raise the intended validation error.
-        # Check both its message and the package's assertion-error class.
+        # Check both its message and the package's argument-error class.
         expect_error(
           object = clr(input, log_base = base),
           regexp = "finite positive number other than 1",
-          class = "micropraxis_assertion_error"
+          class = "micropraxis_argument_error"
         )
       }
     }
@@ -485,7 +485,7 @@ describe("errors from clr()", {
 
     error <- expect_error(
       clr(x, log_base = 1),
-      class = "micropraxis_assertion_error"
+      class = "micropraxis_argument_error"
     )
 
     expect_identical(object = error$call[[1]], expected = quote(clr))

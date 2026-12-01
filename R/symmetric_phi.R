@@ -226,7 +226,7 @@ validate_phis_inputs <- function(
       target_false_discovery_rate <= 0 ||
       target_false_discovery_rate > 1
   ) {
-    stop_assertion(
+    stop_argument(
       "target_false_discovery_rate must be a single number greater than 0 and at most 1",
       call = call
     )
@@ -239,7 +239,7 @@ validate_phis_inputs <- function(
   }
 
   if (nrow(sample_x_feature_clr) < 2) {
-    stop_assertion("symmetric_phi requires at least two samples", call = call)
+    stop_argument("symmetric_phi requires at least two samples", call = call)
   }
 
   # A valid dataset always has at least two features, so failing this check
@@ -257,14 +257,14 @@ validate_phis_cutoffs <- function(cutoffs, call) {
       length(cutoffs) == 0 ||
       !all(is.finite(cutoffs))
   ) {
-    stop_assertion(
+    stop_argument(
       "cutoffs must be a non-empty numeric vector of finite values",
       call = call
     )
   }
 
   if (is.unsorted(cutoffs, strictly = TRUE)) {
-    stop_assertion(
+    stop_argument(
       "cutoffs must be in strictly increasing order",
       call = call
     )

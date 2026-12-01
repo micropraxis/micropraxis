@@ -87,18 +87,18 @@ do_filter_samples <- function(x, where, drop_empty_features, call) {
   }
 
   if (!is.vector(where)) {
-    stop_assertion("'where' must evaluate to a logical vector", call = call)
+    stop_argument("'where' must evaluate to a logical vector", call = call)
   }
 
   if (!is.logical(where)) {
-    stop_assertion("'where' must evaluate to a logical vector", call = call)
+    stop_argument("'where' must evaluate to a logical vector", call = call)
   }
 
   # NA is rejected rather than taken as FALSE: whether to keep a sample with an
   # unknown value is the caller's decision, and silently dropping it would hide
   # that one was made. `%in%` or `!is.na()` make the choice explicit.
   if (anyNA(where)) {
-    stop_assertion(
+    stop_argument(
       paste(
         "'where' must not contain NA;",
         "use %in% or !is.na() to decide which samples to keep"
@@ -108,14 +108,14 @@ do_filter_samples <- function(x, where, drop_empty_features, call) {
   }
 
   if (length(where) != nsamples) {
-    stop_assertion(
+    stop_argument(
       "'where' must be the same length as the number of samples",
       call = call
     )
   }
 
   if (all(where == FALSE)) {
-    stop_assertion(
+    stop_argument(
       "This operation would remove all samples, which is not allowed.",
       call = call
     )
@@ -188,7 +188,7 @@ do_filter_samples <- function(x, where, drop_empty_features, call) {
       features_with_zero_counts
     )
 
-    stop_assertion(message, call = call)
+    stop_argument(message, call = call)
   } else {
     # There are no zero count features
     filtered_x

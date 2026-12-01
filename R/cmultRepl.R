@@ -34,26 +34,26 @@ cmultRepl <- function(
   call
 ) {
   if (any(X < 0, na.rm = TRUE)) {
-    stop_assertion("X contains negative values", call = call)
+    stop_argument("X contains negative values", call = call)
   }
   if (is.vector(X) || is.character(X) || (nrow(X) == 1)) {
-    stop_assertion("X must be a data matrix", call = call)
+    stop_argument("X must be a data matrix", call = call)
   }
   if (!is.na(label)) {
     if (!any(X == label, na.rm = TRUE)) {
-      stop_assertion(
+      stop_argument(
         paste("Label", label, "was not found in the data set"),
         call = call
       )
     }
     if (label != 0 && any(X == 0, na.rm = TRUE)) {
-      stop_assertion(
+      stop_argument(
         "Zero values not labelled as count zeros were found in the data set",
         call = call
       )
     }
     if (any(is.na(X))) {
-      stop_assertion(
+      stop_argument(
         paste(
           "NA values not labelled as count zeros were found in the data set"
         ),
@@ -64,13 +64,13 @@ cmultRepl <- function(
 
   if (is.na(label)) {
     if (any(X == 0, na.rm = TRUE)) {
-      stop_assertion(
+      stop_argument(
         "Zero values not labelled as count zeros were found in the data set",
         call = call
       )
     }
     if (!any(is.na(X), na.rm = TRUE)) {
-      stop_assertion(
+      stop_argument(
         paste("Label", label, "was not found in the data set"),
         call = call
       )
@@ -95,7 +95,7 @@ cmultRepl <- function(
     cases <- which(checkNumZerosCol / nrow(X) > z.warning)
     if (z.delete == TRUE) {
       if (length(cases) > (ncol(X) - 2)) {
-        stop_assertion(
+        stop_argument(
           paste(
             "Almost all columns contain >",
             z.warning * 100,
@@ -144,7 +144,7 @@ cmultRepl <- function(
     cases <- which(checkNumZerosRow / ncol(X) > z.warning)
     if (z.delete == TRUE) {
       if (length(cases) > (nrow(X) - 2)) {
-        stop_assertion(
+        stop_argument(
           paste(
             "Almost all rows contain >",
             z.warning * 100,
@@ -207,7 +207,7 @@ cmultRepl <- function(
       }
       t <- alpha / rowSums(alpha)
       if ((method == "GBM") && (any(t == 0))) {
-        stop_assertion(
+        stop_argument(
           "GBM method: not enough information to compute t hyper-parameter,
                                                 probably there are columns with < 2 positive values.",
           call = call

@@ -97,7 +97,7 @@ describe("print.micropraxis_provenance", {
 
     expect_error(
       print(provenance(x), layout = "bogus"),
-      class = "micropraxis_assertion_error"
+      class = "micropraxis_argument_error"
     )
   })
 
@@ -106,7 +106,7 @@ describe("print.micropraxis_provenance", {
 
     expect_error(
       print(provenance(x), layout = "step"),
-      class = "micropraxis_assertion_error"
+      class = "micropraxis_argument_error"
     )
   })
 
@@ -115,7 +115,7 @@ describe("print.micropraxis_provenance", {
 
     expect_error(
       print(provenance(x), arg = "full"),
-      class = "micropraxis_assertion_error"
+      class = "micropraxis_argument_error"
     )
   })
 
@@ -124,7 +124,7 @@ describe("print.micropraxis_provenance", {
 
     expect_error(
       print(provenance(x), "steps"),
-      class = "micropraxis_assertion_error"
+      class = "micropraxis_argument_error"
     )
   })
 
@@ -133,7 +133,7 @@ describe("print.micropraxis_provenance", {
 
     expect_error(
       print(provenance(x), argument_style = "bogus"),
-      class = "micropraxis_assertion_error"
+      class = "micropraxis_argument_error"
     )
   })
 
@@ -142,7 +142,7 @@ describe("print.micropraxis_provenance", {
 
     expect_error(
       print(provenance(x), argument_style = "comp"),
-      class = "micropraxis_assertion_error"
+      class = "micropraxis_argument_error"
     )
   })
 

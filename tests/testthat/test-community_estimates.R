@@ -52,7 +52,7 @@ describe("community estimates log base invariant", {
 
       expect_error(
         validate_community_estimates(clr_without_base, call = NULL),
-        class = "micropraxis_assertion_error"
+        class = "micropraxis_argument_error"
       )
       expect_error(
         audit_community_estimates(clr_without_base),
@@ -60,7 +60,7 @@ describe("community estimates log base invariant", {
       )
       expect_error(
         validate_community_estimates(proportions_with_base, call = NULL),
-        class = "micropraxis_assertion_error"
+        class = "micropraxis_argument_error"
       )
       expect_error(
         audit_community_estimates(proportions_with_base),
@@ -89,7 +89,7 @@ describe("community estimates log base invariant", {
 
         expect_error(
           validate_community_estimates(estimates, call = NULL),
-          class = "micropraxis_assertion_error"
+          class = "micropraxis_argument_error"
         )
         expect_error(
           audit_community_estimates(estimates),
@@ -108,7 +108,7 @@ describe("validating community estimates passed to a public function", {
     error <- expect_error(
       aitchison_distance(estimates),
       regexp = "log_base must be a finite positive number",
-      class = "micropraxis_assertion_error"
+      class = "micropraxis_argument_error"
     )
 
     expect_identical(

@@ -324,7 +324,7 @@ describe("permdisp", {
             ordination_maximum_dimensions = 10
           ),
           regexp = "at least 2 levels",
-          class = "micropraxis_assertion_error"
+          class = "micropraxis_argument_error"
         )
       })
 
@@ -339,7 +339,7 @@ describe("permdisp", {
             ordination_maximum_dimensions = 10
           ),
           regexp = "at least 2 levels",
-          class = "micropraxis_assertion_error"
+          class = "micropraxis_argument_error"
         )
       })
     })
@@ -356,7 +356,7 @@ describe("permdisp", {
             ordination_maximum_dimensions = 10
           ),
           regexp = "gut, left palm",
-          class = "micropraxis_assertion_error"
+          class = "micropraxis_argument_error"
         )
       })
 
@@ -371,7 +371,7 @@ describe("permdisp", {
             ordination_maximum_dimensions = 10
           ),
           regexp = "didn't: left palm$",
-          class = "micropraxis_assertion_error"
+          class = "micropraxis_argument_error"
         )
       })
 
@@ -403,7 +403,7 @@ describe("permdisp", {
           ordination_maximum_dimensions = 10
         ),
         regexp = "not a column of the sample data: nope",
-        class = "micropraxis_assertion_error"
+        class = "micropraxis_argument_error"
       )
     })
 
@@ -427,7 +427,7 @@ describe("permdisp", {
           ordination_maximum_dimensions = 10
         ),
         regexp = "has NA values: body_site",
-        class = "micropraxis_assertion_error"
+        class = "micropraxis_argument_error"
       )
     })
   })
@@ -515,7 +515,7 @@ describe("permdisp", {
           ordination_maximum_dimensions = 10
         ),
         regexp = "permutation_count must be a whole number of at least 1",
-        class = "micropraxis_assertion_error"
+        class = "micropraxis_argument_error"
       )
     })
 
@@ -529,7 +529,7 @@ describe("permdisp", {
           ordination_maximum_dimensions = 0
         ),
         regexp = "ordination_maximum_dimensions must be a whole number",
-        class = "micropraxis_assertion_error"
+        class = "micropraxis_argument_error"
       )
     })
 
@@ -543,7 +543,7 @@ describe("permdisp", {
           ordination_maximum_dimensions = NA_real_
         ),
         regexp = "ordination_maximum_dimensions must be a whole number",
-        class = "micropraxis_assertion_error"
+        class = "micropraxis_argument_error"
       )
     })
   })
@@ -644,7 +644,7 @@ describe("errors from permdisp()", {
         ordination_maximum_dimensions = 2
       ),
       regexp = "not a column of the sample data: nope",
-      class = "micropraxis_assertion_error"
+      class = "micropraxis_argument_error"
     )
 
     expect_identical(object = error$call[[1]], expected = quote(permdisp))

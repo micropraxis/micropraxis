@@ -103,7 +103,7 @@ winsorize.micropraxis_dataset <- function(x, outlier_proportion) {
   # clipped values; for other counts it would silently change every value, so
   # they are rejected instead of departing from upstream.
   if (any(x$counts != round(x$counts))) {
-    stop_assertion(
+    stop_argument(
       "counts must be whole numbers to be winsorized",
       call = user_call
     )
@@ -120,7 +120,7 @@ winsorize.micropraxis_dataset <- function(x, outlier_proportion) {
       outlier_proportion < 0 ||
       outlier_proportion >= 1
   ) {
-    stop_assertion(
+    stop_argument(
       "outlier_proportion must be a single number at least 0 and less than 1",
       call = user_call
     )

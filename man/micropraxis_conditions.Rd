@@ -3,7 +3,7 @@
 \name{micropraxis_conditions}
 \alias{micropraxis_conditions}
 \alias{micropraxis_error}
-\alias{micropraxis_assertion_error}
+\alias{micropraxis_argument_error}
 \alias{micropraxis_data_error}
 \alias{micropraxis_state_error}
 \alias{micropraxis_version_error}
@@ -27,9 +27,12 @@ parse or depend on them.
 \section{Errors}{
 
 Every micropraxis error inherits from \code{micropraxis_error}, then \code{error} and
-\code{condition}. Catch \code{micropraxis_error} to handle all of them.
+\code{condition}. Catch \code{micropraxis_error} to handle all of them. The classes
+below don't inherit from each other, so each error has exactly one of them.
+In particular, a dataset in the wrong state or an object of the wrong class
+is a state or dispatch error, not an argument error.
 \itemize{
-\item \code{micropraxis_assertion_error}: an argument is invalid. It breaks a
+\item \code{micropraxis_argument_error}: an argument is invalid. It breaks a
 documented requirement that is checked before any computation, for
 example a formula naming variables that aren't in the sample data, or a
 count table with negative values.

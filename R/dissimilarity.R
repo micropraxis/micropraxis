@@ -107,16 +107,16 @@ check_quantified_dissimilarity_fields <- function(x, stop_fn) {
   x
 }
 
-# validate_* variants throw assertion_error; used when constructing from
+# validate_* variants throw argument_error; used when constructing from
 # user-supplied inputs. audit_* variants throw internal_error; used after
 # package functions produce these objects.
 
 validate_dissimilarity <- function(x) {
-  check_dissimilarity_fields(x, stop_fn = stop_assertion)
+  check_dissimilarity_fields(x, stop_fn = stop_argument)
 }
 
 validate_quantified_dissimilarity <- function(x) {
-  check_quantified_dissimilarity_fields(x, stop_fn = stop_assertion)
+  check_quantified_dissimilarity_fields(x, stop_fn = stop_argument)
 }
 
 audit_dissimilarity <- function(x) {

@@ -7,7 +7,7 @@ describe("cmultRepl error and warning conditions", {
     expect_error(
       object = cmultRepl(m, label = 0, call = NULL),
       regexp = "negative values",
-      class = "micropraxis_assertion_error"
+      class = "micropraxis_argument_error"
     )
   })
 
@@ -16,7 +16,7 @@ describe("cmultRepl error and warning conditions", {
     expect_error(
       object = cmultRepl(m, label = 0, call = NULL),
       regexp = "data matrix",
-      class = "micropraxis_assertion_error"
+      class = "micropraxis_argument_error"
     )
   })
 
@@ -25,7 +25,7 @@ describe("cmultRepl error and warning conditions", {
     expect_error(
       object = cmultRepl(m, label = 0, call = NULL),
       regexp = "was not found in the data set",
-      class = "micropraxis_assertion_error"
+      class = "micropraxis_argument_error"
     )
   })
 
@@ -39,7 +39,7 @@ describe("cmultRepl error and warning conditions", {
     expect_error(
       object = cmultRepl(m, label = 99, call = NULL),
       regexp = "not labelled as count zeros",
-      class = "micropraxis_assertion_error"
+      class = "micropraxis_argument_error"
     )
   })
 
@@ -53,7 +53,7 @@ describe("cmultRepl error and warning conditions", {
     expect_error(
       object = cmultRepl(m, label = 0, call = NULL),
       regexp = "NA values not labelled",
-      class = "micropraxis_assertion_error"
+      class = "micropraxis_argument_error"
     )
   })
 
@@ -102,7 +102,7 @@ describe("cmultRepl error and warning conditions", {
           call = NULL
         ),
         regexp = "Almost all columns",
-        class = "micropraxis_assertion_error"
+        class = "micropraxis_argument_error"
       )
     })
 
@@ -161,7 +161,7 @@ describe("cmultRepl error and warning conditions", {
           call = NULL
         ),
         regexp = "Almost all rows",
-        class = "micropraxis_assertion_error"
+        class = "micropraxis_argument_error"
       )
     })
 
@@ -287,7 +287,7 @@ describe("cmultRepl error and warning conditions", {
           call = NULL
         ),
         regexp = "hyper-parameter",
-        class = "micropraxis_assertion_error"
+        class = "micropraxis_argument_error"
       )
     })
   })

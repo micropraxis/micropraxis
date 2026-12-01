@@ -132,7 +132,7 @@ clr_check_x <- function(x) {
 # by clr() and shannon(), which both take a `log_base` argument.
 validate_log_base <- function(log_base, call) {
   if (is_invalid_log_base(log_base)) {
-    stop_assertion(
+    stop_argument(
       "`log_base` must be a finite positive number other than 1.",
       call = call
     )

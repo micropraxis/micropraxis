@@ -99,10 +99,10 @@ describe("warnings", {
 
 describe("errors", {
   describe("class hierarchy", {
-    test_that("new_assertion_error produces correct class hierarchy", {
-      e <- new_assertion_error("bad arg")
+    test_that("new_argument_error produces correct class hierarchy", {
+      e <- new_argument_error("bad arg")
 
-      expect_s3_class(e, "micropraxis_assertion_error")
+      expect_s3_class(e, "micropraxis_argument_error")
       expect_s3_class(e, "micropraxis_error")
       expect_s3_class(e, "error")
       expect_s3_class(e, "condition")
@@ -110,7 +110,7 @@ describe("errors", {
       expect_identical(
         class(e),
         c(
-          "micropraxis_assertion_error",
+          "micropraxis_argument_error",
           "micropraxis_error",
           "error",
           "condition"
@@ -254,8 +254,8 @@ describe("errors", {
   })
 
   describe("stop wrappers throw the correct class", {
-    test_that("stop_assertion throws assertion_error", {
-      expect_error(stop_assertion("bad"), class = "micropraxis_assertion_error")
+    test_that("stop_argument throws argument_error", {
+      expect_error(stop_argument("bad"), class = "micropraxis_argument_error")
     })
 
     test_that("stop_data throws data_error", {
@@ -300,8 +300,8 @@ describe("errors", {
   })
 
   describe("all errors are catchable as micropraxis_error", {
-    test_that("assertion_error is catchable as micropraxis_error", {
-      expect_error(stop_assertion("bad"), class = "micropraxis_error")
+    test_that("argument_error is catchable as micropraxis_error", {
+      expect_error(stop_argument("bad"), class = "micropraxis_error")
     })
 
     test_that("data_error is catchable as micropraxis_error", {

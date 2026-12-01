@@ -231,7 +231,7 @@ describe("linda", {
           random_effects = NULL,
           p_adjustment_method = "BH"
         ),
-        class = "micropraxis_assertion_error"
+        class = "micropraxis_argument_error"
       )
     })
 
@@ -311,7 +311,7 @@ describe("linda", {
           p_adjustment_method = "BH"
         ),
         regexp = "`fixed_effects` must be a one-sided formula",
-        class = "micropraxis_assertion_error"
+        class = "micropraxis_argument_error"
       )
     })
 
@@ -326,7 +326,7 @@ describe("linda", {
           p_adjustment_method = "BH"
         ),
         regexp = "`fixed_effects` must be a one-sided formula",
-        class = "micropraxis_assertion_error"
+        class = "micropraxis_argument_error"
       )
     })
 
@@ -341,7 +341,7 @@ describe("linda", {
           p_adjustment_method = "BH"
         ),
         regexp = "`random_effects` must be a one-sided formula",
-        class = "micropraxis_assertion_error"
+        class = "micropraxis_argument_error"
       )
     })
 
@@ -356,7 +356,7 @@ describe("linda", {
           p_adjustment_method = "BH"
         ),
         regexp = "`random_effects` must be a one-sided formula",
-        class = "micropraxis_assertion_error"
+        class = "micropraxis_argument_error"
       )
     })
 
@@ -434,7 +434,7 @@ describe("linda", {
           p_adjustment_method = "bonf"
         ),
         regexp = "`p_adjustment_method` must be one of",
-        class = "micropraxis_assertion_error"
+        class = "micropraxis_argument_error"
       )
     })
   })
@@ -454,7 +454,7 @@ describe("linda", {
         random_effects = NULL,
         p_adjustment_method = "BH"
       ),
-      class = "micropraxis_assertion_error"
+      class = "micropraxis_argument_error"
     )
   })
 
@@ -470,7 +470,7 @@ describe("linda", {
         p_adjustment_method = "BH"
       ),
       regexp = "not present in the sample data: BadVar$",
-      class = "micropraxis_assertion_error"
+      class = "micropraxis_argument_error"
     )
   })
 
@@ -486,7 +486,7 @@ describe("linda", {
         p_adjustment_method = "BH"
       ),
       regexp = "not present in the sample data: BadVar$",
-      class = "micropraxis_assertion_error"
+      class = "micropraxis_argument_error"
     )
   })
 
@@ -502,7 +502,7 @@ describe("linda", {
         p_adjustment_method = "BH"
       ),
       regexp = "not present in the sample data: BadVar$",
-      class = "micropraxis_assertion_error"
+      class = "micropraxis_argument_error"
     )
   })
 
@@ -518,7 +518,7 @@ describe("linda", {
         p_adjustment_method = "BH"
       ),
       regexp = "not present in the sample data: BadVar$",
-      class = "micropraxis_assertion_error"
+      class = "micropraxis_argument_error"
     )
   })
 
@@ -539,7 +539,7 @@ describe("linda", {
   test_that("NA in sample data are handled correctly", {
     # This is something the user should filter out
     # TODO: docs
-    # TODO: is this a state or assertion error? Probably assertion, because the state error is for validation of dataset itself. And the dataset isn't in a bad state, just what the user wants to do with it.
+    # TODO: is this a state or argument error? Probably argument, because the state error is for validation of dataset itself. And the dataset isn't in a bad state, just what the user wants to do with it.
 
     # We do it like this so we can mess with the internals for the tests.
     make_test_data <- function() {
@@ -584,7 +584,7 @@ describe("linda", {
           random_effects = NULL,
           p_adjustment_method = "BH"
         ),
-        class = "micropraxis_assertion_error",
+        class = "micropraxis_argument_error",
         regexp = "Group"
       )
     })
@@ -601,7 +601,7 @@ describe("linda", {
           random_effects = ~Individual,
           p_adjustment_method = "BH"
         ),
-        class = "micropraxis_assertion_error",
+        class = "micropraxis_argument_error",
         regexp = "Individual"
       )
     })
@@ -882,7 +882,7 @@ describe("errors from linda()", {
         p_adjustment_method = "BH"
       ),
       regexp = "`fixed_effects` must be a one-sided formula",
-      class = "micropraxis_assertion_error"
+      class = "micropraxis_argument_error"
     )
 
     expect_identical(object = error$call[[1]], expected = quote(linda))

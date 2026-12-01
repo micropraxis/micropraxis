@@ -99,7 +99,7 @@ describe("filtering", {
 
       expect_error(
         filter_samples(x, where = matrix(TRUE, nrow = 4, ncol = 5)),
-        class = "micropraxis_assertion_error"
+        class = "micropraxis_argument_error"
       )
     })
 
@@ -294,7 +294,7 @@ describe("filtering", {
 
           expect_error(
             x |> filter_samples(where = c(TRUE, TRUE, FALSE)),
-            class = "micropraxis_assertion_error"
+            class = "micropraxis_argument_error"
           )
         })
 
@@ -304,7 +304,7 @@ describe("filtering", {
 
           expect_error(
             x |> filter_samples(where = letters[1:4]),
-            class = "micropraxis_assertion_error"
+            class = "micropraxis_argument_error"
           )
         })
 
@@ -314,7 +314,7 @@ describe("filtering", {
 
           expect_error(
             x |> filter_samples(where = x$sample_data$Location == "Spain"),
-            class = "micropraxis_assertion_error"
+            class = "micropraxis_argument_error"
           )
         })
 
@@ -323,7 +323,7 @@ describe("filtering", {
 
           expect_error(
             x |> filter_samples(where = rep(FALSE, nrow(test_count_table()))),
-            class = "micropraxis_assertion_error"
+            class = "micropraxis_argument_error"
           )
         })
 
@@ -332,7 +332,7 @@ describe("filtering", {
 
           expect_error(
             filter_samples(x, where = function(sample) sample > 50),
-            class = "micropraxis_assertion_error"
+            class = "micropraxis_argument_error"
           )
         })
 
@@ -341,7 +341,7 @@ describe("filtering", {
 
           expect_error(
             filter_samples(x, where = function(sample) 50),
-            class = "micropraxis_assertion_error"
+            class = "micropraxis_argument_error"
           )
         })
       })
@@ -436,7 +436,7 @@ describe("filtering", {
             where = c(TRUE, TRUE, FALSE, FALSE),
             drop_empty_features = FALSE
           ),
-          class = "micropraxis_assertion_error"
+          class = "micropraxis_argument_error"
         )
       })
     })
@@ -524,7 +524,7 @@ describe("filtering", {
           drop_empty_features = NA
         ),
         regexp = "drop_empty_features",
-        class = "micropraxis_assertion_error"
+        class = "micropraxis_argument_error"
       )
     })
   })

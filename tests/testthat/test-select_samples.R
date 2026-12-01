@@ -185,13 +185,13 @@ describe("selecting", {
 
         expect_error(
           select_samples(x, c(TRUE, FALSE)),
-          class = "micropraxis_assertion_error"
+          class = "micropraxis_argument_error"
         )
 
         expect_error(
           # Can't "select" with a function
           select_samples(x, function(anything) TRUE),
-          class = "micropraxis_assertion_error"
+          class = "micropraxis_argument_error"
         )
       })
 
@@ -200,7 +200,7 @@ describe("selecting", {
 
         expect_error(
           select_samples(x, c(1, "Sample_3")),
-          class = "micropraxis_assertion_error"
+          class = "micropraxis_argument_error"
         )
       })
 
@@ -210,28 +210,28 @@ describe("selecting", {
         it("fails if you try to select a only a sample that doesn't exist (by name)", {
           expect_error(
             select_samples(x, "Sample_Whatever"),
-            class = "micropraxis_assertion_error"
+            class = "micropraxis_argument_error"
           )
         })
 
         it("fails if you try to select a only a sample that doesn't exist (by index)", {
           expect_error(
             select_samples(x, 57),
-            class = "micropraxis_assertion_error"
+            class = "micropraxis_argument_error"
           )
         })
 
         it("fails if you try to select a good sample with a bad one (by name)", {
           expect_error(
             select_samples(x, c("Sample_1", "Sample_Whatever")),
-            class = "micropraxis_assertion_error"
+            class = "micropraxis_argument_error"
           )
         })
 
         it("fails if you try to select a good sample with a bad one (by index)", {
           expect_error(
             select_samples(x, c(1, 57)),
-            class = "micropraxis_assertion_error"
+            class = "micropraxis_argument_error"
           )
         })
       })
@@ -244,7 +244,7 @@ describe("selecting", {
           # variable or something and it turns out to be empty and they didn't
           # realize it.
           x |> select_samples(character(0)),
-          class = "micropraxis_assertion_error"
+          class = "micropraxis_argument_error"
         )
       })
 
@@ -253,7 +253,7 @@ describe("selecting", {
 
         expect_error(
           select_samples(x, c("Sample_1", NA, "Sample_3")),
-          class = "micropraxis_assertion_error"
+          class = "micropraxis_argument_error"
         )
       })
 
@@ -261,7 +261,7 @@ describe("selecting", {
         expect_error(
           select_samples(test_micropraxis_object(), c(TRUE, FALSE)),
           regexp = "'keep' must be a character or numeric vector",
-          class = "micropraxis_assertion_error"
+          class = "micropraxis_argument_error"
         )
       })
 
@@ -271,7 +271,7 @@ describe("selecting", {
         expect_error(
           select_samples(test_micropraxis_object(), -2),
           regexp = "negative indices: -2",
-          class = "micropraxis_assertion_error"
+          class = "micropraxis_argument_error"
         )
       })
 
@@ -279,7 +279,7 @@ describe("selecting", {
         expect_error(
           select_samples(test_micropraxis_object(), c(1, -2)),
           regexp = "negative indices: -2",
-          class = "micropraxis_assertion_error"
+          class = "micropraxis_argument_error"
         )
       })
 
@@ -287,7 +287,7 @@ describe("selecting", {
         expect_error(
           select_samples(test_micropraxis_object(), c(0, 1)),
           regexp = "whole numbers of at least 1: 0",
-          class = "micropraxis_assertion_error"
+          class = "micropraxis_argument_error"
         )
       })
 
@@ -295,7 +295,7 @@ describe("selecting", {
         expect_error(
           select_samples(test_micropraxis_object(), c(1, 2.7)),
           regexp = "whole numbers of at least 1: 2.7",
-          class = "micropraxis_assertion_error"
+          class = "micropraxis_argument_error"
         )
       })
 
@@ -306,7 +306,7 @@ describe("selecting", {
             c("Sample_1", "Sample_1", "Sample_3")
           ),
           regexp = "duplicate values: Sample_1",
-          class = "micropraxis_assertion_error"
+          class = "micropraxis_argument_error"
         )
       })
 
@@ -314,7 +314,7 @@ describe("selecting", {
         expect_error(
           select_samples(test_micropraxis_object(), c(1, 1, 3)),
           regexp = "duplicate values: 1",
-          class = "micropraxis_assertion_error"
+          class = "micropraxis_argument_error"
         )
       })
     })
@@ -416,7 +416,7 @@ describe("selecting", {
 
         expect_error(
           select_samples(x, 1:2, drop_empty_features = FALSE),
-          class = "micropraxis_assertion_error"
+          class = "micropraxis_argument_error"
         )
       })
     })
@@ -501,7 +501,7 @@ describe("selecting", {
           drop_empty_features = NA
         ),
         regexp = "drop_empty_features",
-        class = "micropraxis_assertion_error"
+        class = "micropraxis_argument_error"
       )
     })
   })
@@ -526,7 +526,7 @@ describe("errors from the shared filtering helper", {
     error <- expect_error(
       select_samples(x, keep = "sample_2", drop_empty_features = FALSE),
       regexp = "Some features have zero counts after filtering",
-      class = "micropraxis_assertion_error"
+      class = "micropraxis_argument_error"
     )
 
     expect_identical(

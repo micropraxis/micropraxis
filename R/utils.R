@@ -26,7 +26,7 @@ match_choice <- function(value, choices, argument_name, call = NULL) {
     value %in% choices
 
   if (!is_one_of_choices) {
-    stop_assertion(
+    stop_argument(
       sprintf(
         "`%s` must be one of %s",
         argument_name,
@@ -65,7 +65,7 @@ assert_whole_number_at_least_one <- function(value, argument, call) {
       value < 1 ||
       value != floor(value)
   ) {
-    stop_assertion(
+    stop_argument(
       paste(argument, "must be a whole number of at least 1"),
       call = call
     )
@@ -85,7 +85,7 @@ assert_whole_number_at_least_one <- function(value, argument, call) {
 # change.
 selection_mask <- function(keep, all_ids, kind, call) {
   if (is.function(keep)) {
-    stop_assertion(
+    stop_argument(
       paste0(
         "'keep' must be a character or numeric vector, not a function. ",
         "Maybe you meant filter_",
@@ -97,23 +97,23 @@ selection_mask <- function(keep, all_ids, kind, call) {
   }
 
   if (!is.character(keep) && !is.numeric(keep)) {
-    stop_assertion(
+    stop_argument(
       "'keep' must be a character or numeric vector",
       call = call
     )
   }
 
   if (length(keep) < 1) {
-    stop_assertion("'keep' must contain at least one value", call = call)
+    stop_argument("'keep' must contain at least one value", call = call)
   }
 
   if (anyNA(keep)) {
-    stop_assertion("'keep' must not contain NA values", call = call)
+    stop_argument("'keep' must not contain NA values", call = call)
   }
 
   duplicates <- unique(keep[duplicated(keep)])
   if (length(duplicates) > 0) {
-    stop_assertion(
+    stop_argument(
       paste0(
         "'keep' must not contain duplicate values: ",
         paste(duplicates, collapse = ", ")
@@ -125,7 +125,7 @@ selection_mask <- function(keep, all_ids, kind, call) {
   if (is.character(keep)) {
     unknown_ids <- setdiff(keep, all_ids)
     if (length(unknown_ids) > 0) {
-      stop_assertion(
+      stop_argument(
         paste0(
           "unknown ",
           kind,
@@ -141,7 +141,7 @@ selection_mask <- function(keep, all_ids, kind, call) {
 
   negative_indices <- keep[keep < 0]
   if (length(negative_indices) > 0) {
-    stop_assertion(
+    stop_argument(
       paste0(
         "'keep' must not contain negative indices: ",
         paste(negative_indices, collapse = ", "),
@@ -160,7 +160,7 @@ selection_mask <- function(keep, all_ids, kind, call) {
   # Inf passes this check and is reported as out of bounds below.
   invalid_indices <- keep[keep < 1 | keep != floor(keep)]
   if (length(invalid_indices) > 0) {
-    stop_assertion(
+    stop_argument(
       paste0(
         "'keep' indices must be whole numbers of at least 1: ",
         paste(invalid_indices, collapse = ", ")
@@ -171,7 +171,7 @@ selection_mask <- function(keep, all_ids, kind, call) {
 
   out_of_bounds_indices <- keep[keep > length(all_ids)]
   if (length(out_of_bounds_indices) > 0) {
-    stop_assertion(
+    stop_argument(
       paste0(
         "'keep' contains at least one index that is out of bounds: ",
         paste(out_of_bounds_indices, collapse = ", ")
@@ -196,14 +196,14 @@ assert_grouping_variable <- function(sample_data, grouping_variable, call) {
       length(grouping_variable) != 1 ||
       is.na(grouping_variable)
   ) {
-    stop_assertion(
+    stop_argument(
       "`grouping_variable` must be a single sample data column name",
       call = call
     )
   }
 
   if (grouping_variable %not_in% colnames(sample_data)) {
-    stop_assertion(
+    stop_argument(
       paste0(
         "`grouping_variable` is not a column of the sample data: ",
         grouping_variable
@@ -213,7 +213,7 @@ assert_grouping_variable <- function(sample_data, grouping_variable, call) {
   }
 
   if (anyNA(sample_data[, grouping_variable])) {
-    stop_assertion(
+    stop_argument(
       paste0(
         "The grouping variable has NA values: ",
         grouping_variable,

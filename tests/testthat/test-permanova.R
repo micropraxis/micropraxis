@@ -135,7 +135,7 @@ describe("permanova", {
       expect_error(
         permanova(x, grouping_variable = "nope", permutation_count = 3),
         regexp = "not a column of the sample data: nope",
-        class = "micropraxis_assertion_error"
+        class = "micropraxis_argument_error"
       )
     })
 
@@ -149,7 +149,7 @@ describe("permanova", {
           permutation_count = 3
         ),
         regexp = "single sample data column name",
-        class = "micropraxis_assertion_error"
+        class = "micropraxis_argument_error"
       )
     })
 
@@ -163,7 +163,7 @@ describe("permanova", {
       expect_error(
         permanova(x, grouping_variable = "group", permutation_count = 3),
         regexp = "has NA values: group",
-        class = "micropraxis_assertion_error"
+        class = "micropraxis_argument_error"
       )
     })
 
@@ -173,7 +173,7 @@ describe("permanova", {
       expect_error(
         permanova(x, grouping_variable = "group", permutation_count = 3),
         regexp = "at least 2 levels",
-        class = "micropraxis_assertion_error"
+        class = "micropraxis_argument_error"
       )
     })
 
@@ -183,7 +183,7 @@ describe("permanova", {
       expect_error(
         permanova(x, grouping_variable = "group", permutation_count = 3),
         regexp = "more than one sample",
-        class = "micropraxis_assertion_error"
+        class = "micropraxis_argument_error"
       )
     })
 
@@ -206,7 +206,7 @@ describe("permanova", {
       expect_error(
         permanova(x, grouping_variable = "group", permutation_count = 0),
         regexp = "permutation_count must be a whole number of at least 1",
-        class = "micropraxis_assertion_error"
+        class = "micropraxis_argument_error"
       )
     })
   })
@@ -221,7 +221,7 @@ describe("errors from permanova()", {
     error <- expect_error(
       permanova(x, grouping_variable = "nope", permutation_count = 3),
       regexp = "not a column of the sample data: nope",
-      class = "micropraxis_assertion_error"
+      class = "micropraxis_argument_error"
     )
 
     expect_identical(object = error$call[[1]], expected = quote(permanova))

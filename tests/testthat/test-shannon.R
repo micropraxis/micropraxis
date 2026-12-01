@@ -52,7 +52,7 @@ describe("handling good and bad state", {
 
     expect_error(
       object = shannon(x, log_base = 2),
-      class = "micropraxis_assertion_error"
+      class = "micropraxis_argument_error"
     )
   })
 })
@@ -67,7 +67,7 @@ describe("validating base", {
       expect_error(
         object = shannon(x, log_base = 1),
         regexp = "finite positive number other than 1",
-        class = "micropraxis_assertion_error"
+        class = "micropraxis_argument_error"
       )
     })
 
@@ -77,7 +77,7 @@ describe("validating base", {
       expect_error(
         object = shannon(x, log_base = c(2, 10)),
         regexp = "finite positive number other than 1",
-        class = "micropraxis_assertion_error"
+        class = "micropraxis_argument_error"
       )
     })
 
@@ -87,7 +87,7 @@ describe("validating base", {
       expect_error(
         object = shannon(x, log_base = TRUE),
         regexp = "finite positive number other than 1",
-        class = "micropraxis_assertion_error"
+        class = "micropraxis_argument_error"
       )
     })
   })
@@ -97,7 +97,7 @@ describe("validating base", {
       expect_error(
         object = shannon(make_ce(), log_base = 1),
         regexp = "finite positive number other than 1",
-        class = "micropraxis_assertion_error"
+        class = "micropraxis_argument_error"
       )
     })
   })
@@ -406,7 +406,7 @@ test_that("shannon fails if user has corrupted the community_estimates object", 
   ce$community_estimate[1, 2] <- NA
 
   # Shannon errors out because we have invalidated the community_estimates object
-  expect_error(shannon(ce, log_base = 2), class = "micropraxis_assertion_error")
+  expect_error(shannon(ce, log_base = 2), class = "micropraxis_argument_error")
 })
 
 describe("plotting", {
@@ -426,7 +426,7 @@ describe("errors from shannon()", {
 
     error <- expect_error(
       shannon(x, log_base = 1),
-      class = "micropraxis_assertion_error"
+      class = "micropraxis_argument_error"
     )
 
     expect_identical(object = error$call[[1]], expected = quote(shannon))

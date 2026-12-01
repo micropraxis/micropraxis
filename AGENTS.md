@@ -17,7 +17,7 @@ permitted in user-facing string literals when explicitly required, or in citatio
   and base R idioms throughout.
 - Mandatory S3 generics. All public accessors and object operations must be S3
   generics, even if they currently have only a single default or class method.
-- Use micropraxis conditions (`stop_assertion`, `warn_micropraxis`, etc.) rather
+- Use micropraxis conditions (`stop_argument`, `warn_micropraxis`, etc.) rather
   than standard `stop`, `warn`, etc. Every condition that a user's input or
   arguments can trigger names the user's call to the public function, not an
   internal helper: capture it once at the top of the public function

@@ -158,7 +158,7 @@ permdisp.micropraxis_dataset <- function(
   unique_levels_in_grouping_variable <- x$sample_data[, grouping_variable] |>
     unique()
   if (length(unique_levels_in_grouping_variable) < 2) {
-    stop_assertion(
+    stop_argument(
       "permdisp needs at least 2 levels in the grouping variable",
       call = user_call
     )
@@ -185,7 +185,7 @@ permdisp.micropraxis_dataset <- function(
       bad_levels,
       collapse = ""
     )
-    stop_assertion(msg, call = user_call)
+    stop_argument(msg, call = user_call)
   }
 
   # Adjust the `k` param for cmdscale

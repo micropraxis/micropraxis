@@ -66,14 +66,14 @@ group_features_by_taxonomy.micropraxis_dataset <- function(x, level) {
   # Checked as a whole before the lookup: a vector would fail inside `if` with
   # a base R error, and a number would only be reported as a missing level.
   if (!is.character(level) || length(level) != 1 || is.na(level)) {
-    stop_assertion(
+    stop_argument(
       "`level` must be a single taxonomy level name",
       call = user_call
     )
   }
 
   if (level %not_in% taxonomy_level_names) {
-    stop_assertion(
+    stop_argument(
       "`level` must be present in the taxonomy",
       call = user_call
     )
@@ -95,7 +95,7 @@ group_features_by_taxonomy.micropraxis_dataset <- function(x, level) {
   # "NA". The constructor turns "NA" into NA by default, so this only happens if
   # the user took "NA" out of unassigned_taxonomy_labels.
   if (anyNA(reduced_taxonomy) && any(reduced_taxonomy == "NA", na.rm = TRUE)) {
-    stop_assertion(
+    stop_argument(
       paste0(
         "taxonomy up to level \"",
         level,
@@ -116,7 +116,7 @@ group_features_by_taxonomy.micropraxis_dataset <- function(x, level) {
   )
   if (length(names_with_separator) > 0) {
     shown <- 3
-    stop_assertion(
+    stop_argument(
       paste0(
         "taxonomy names up to level \"",
         level,
@@ -147,7 +147,7 @@ group_features_by_taxonomy.micropraxis_dataset <- function(x, level) {
   # Checked here rather than left to audit_dataset(), which would report it as
   # a package bug: the taxonomy alone decides how many groups there are.
   if (length(unique_ranks) < 2) {
-    stop_assertion(
+    stop_argument(
       paste0(
         "grouping at level \"",
         level,
