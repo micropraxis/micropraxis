@@ -261,17 +261,6 @@ linda.micropraxis_dataset <- function(
     call = user_call
   )
 
-  # Here are a bunch of to dos that the original code does. Many of these will
-  # be handled in earier steps in this package, but I'm putting them all down
-  # here so that we can ensure we have something implemented to take care of
-  # them all.
-  #
-  # TODO: remove samples with NA values in any of the variables of the formula (we throw in this function)
-  # TODO: remove samples with zero total (handle this in filtering functions)
-  # TODO: Filter features based on prevalence, mean abundance, and maximum abundance (handle in filtering functions)
-  # TODO: early return if all features were filtered out (handle in filtering functions)
-  # TODO: Warn about features with less than 3 nonzero values (handle in filtering functions and on dataset creation)
-
   # Set up the original variable names as the original linda function for now.
   feature.dat <- t(x$counts)
   meta.dat <- x$sample_data
@@ -306,16 +295,11 @@ linda.micropraxis_dataset <- function(
   # collapsing meta.dat[, allvars] to a vector instead of a data frame.
   Z <- as.data.frame(meta.dat[, allvars, drop = FALSE])
 
-  # TODO: linda should not be doing its own sample filtering, if there are NA
-  # values here, it should stop and the user should deal with them.
-  #
-  # Filter samples: remove samples with NA values in any of the variables
-  keep.sam <- which(rowSums(is.na(Z)) == 0)
-  # drop = FALSE guards against a single surviving sample collapsing Y/Z to
-  # vectors, which would break downstream matrix operations (t(Y), ncol(Y),
-  # etc.).
-  Y <- feature.dat[, keep.sam, drop = FALSE]
-  Z <- as.data.frame(Z[keep.sam, , drop = FALSE])
+  # The original code drops samples with NA values in the formula variables
+  # here. Those are rejected above instead, so every sample is kept. Like
+  # keep.tax below, keep.sam is still used downstream.
+  keep.sam <- seq_len(nrow(Z))
+  Y <- feature.dat
   names(Z) <- allvars
 
   n <- ncol(Y)
