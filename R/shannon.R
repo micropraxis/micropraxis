@@ -34,6 +34,20 @@
 #'   }
 #'   The provenance is available with [provenance()].
 #'
+#' @section Validation:
+#' Willis and Martin (2022) describe and evaluate DivNet's diversity estimates,
+#' including Shannon diversity, and their bootstrap variances. For DivNet
+#' community estimates, this function computes Shannon diversity from the
+#' estimates and takes its variance across their bootstrap replicates, as
+#' DivNet does.
+#'
+#' @references Shannon, C. E. 1948. "A Mathematical Theory of Communication."
+#' Bell System Technical Journal 27 (4): 623–56.
+#'
+#' @references Willis, Amy D., and Bryan D. Martin. 2022. “Estimating Diversity
+#' in Networked Ecological Communities.” Biostatistics (Oxford, England) 23 (1):
+#' 207–22.
+#'
 #' @export
 #'
 shannon <- function(x, log_base) UseMethod("shannon")
