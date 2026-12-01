@@ -350,4 +350,5 @@ Use the project's existing tooling and documented workflows.
 
 While the repository is private, we need to conserve action minutes. Full checks
 and test coverage are triggered by pushing to `full-check`, short checks by
-pushing to `staging`. No actions run on pushes to `main`.
+pushing to `staging`. The Air format check runs on both. No actions run on
+pushes to `main`.
