@@ -53,6 +53,14 @@ permitted in user-facing string literals when explicitly required, or in citatio
   pastes a factor level onto its variable name to make model terms, and
   `body_siteLeftPalm` reads better than `body_siteleft_palm`. Do not change
   them to snake_case.
+- Identify rows of returned tables the way base R does. A field of a result
+  object whose rows each stand for one sample, feature, or group, whether a
+  matrix or a data frame, carries that ID as row names and not also as a
+  column. `as.data.frame()` methods flatten a result for joining and plotting:
+  they put IDs in columns (`sample_id`, `feature_id`) and leave row names
+  unset, since their rows are often not keyed by a single ID and `merge()` and
+  `rbind()` drop or mangle row names. Keys that are values rather than IDs,
+  such as cutoffs, are always columns.
 - Prefer clear, explicit code over clever abstractions.
 - Prefer simple solutions that make the intended behavior obvious.
 - Do not introduce abstractions until they solve a real, demonstrated problem.
