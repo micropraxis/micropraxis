@@ -7,6 +7,17 @@
 
 <!-- badges: end -->
 
+Opinionated, composable building blocks for microbiome count data analysis. A deliberately small set of validated methods covers each step, and the package keeps track of the analysis state so it can refuse invalid operations. Every result records how it was produced, including the methods' citations, so analyses can be reported and reproduced. Dependencies are kept to a minimum.
+
+## Installation
+
+Install a tagged release from GitHub (micropraxis contains C++ code, so you need a working compiler toolchain):
+
+```r
+# install.packages("remotes")
+remotes::install_github("micropraxis/micropraxis@1.0.0")
+```
+
 ## Releases
 
 Development happens on `main`, which is usually working but occasionally in flux. Tagged releases are the recommended versions for regular use and reproducible work.
