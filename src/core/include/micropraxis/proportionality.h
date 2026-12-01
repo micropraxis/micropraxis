@@ -152,7 +152,6 @@ inline Eigen::Index upper_triangle_size(const Eigen::Index n) {
 // estimators must handle this internal marker.
 inline Eigen::MatrixXd
 phis_matrix(const Eigen::MatrixXd &sample_by_feature_clr) {
-  // TODO: rename to nsamples, nfeatures
   const Eigen::Index n = sample_by_feature_clr.rows();
   const Eigen::Index p = sample_by_feature_clr.cols();
 

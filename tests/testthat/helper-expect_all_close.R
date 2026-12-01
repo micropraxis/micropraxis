@@ -1,9 +1,6 @@
 # SPDX-License-Identifier: GPL-3.0
 # SPDX-FileCopyrightText: 2026 micropraxis authors
 
-# null-coalescing operator
-`%||%` <- function(a, b) if (is.null(a)) b else a
-
 #' Expect that actual and expected are within a combined absolute + relative
 #' tolerance (numpy-style: |actual - expected| <= atol + rtol * |expected|).
 #'

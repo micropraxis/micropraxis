@@ -171,7 +171,6 @@ plot.micropraxis_quantified_alpha <- function(x, ...) {
   )
 
   graphics::plot(
-    # TODO: x label names
     x = x_values,
     y = y_values,
     bty = "n",

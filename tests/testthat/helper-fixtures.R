@@ -1,8 +1,6 @@
 # SPDX-License-Identifier: GPL-3.0
 # SPDX-FileCopyrightText: 2026 micropraxis authors
 
-`%||%` <- function(x, y) if (is.null(x)) y else x
-
 # Create count data for tests (3 features, 2 samples)
 #
 test_counts <- function() {

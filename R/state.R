@@ -118,9 +118,6 @@ check_state_fields <- function(x, stop_fn) {
 
 # Called when constructing an state object from user-supplied inputs.
 # Throws argument_error on failure.
-#
-# TODO: will user ever be constructing state directly? E.g., we don't have a
-# `state` constructor that is public. So is this function even needed?
 validate_state <- function(x) {
   check_state_fields(x, stop_fn = stop_argument)
 }

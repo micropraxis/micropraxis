@@ -115,8 +115,6 @@ test_that("divnet_community_estimates extends the source dataset provenance chai
   )
 })
 
-# TODO: start here: enumerate the things that the result should have and then make the class.
-
 describe("covariates validation", {
   it("rejects a value that is not a formula", {
     expect_error(

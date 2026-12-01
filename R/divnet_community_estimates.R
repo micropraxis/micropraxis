@@ -308,7 +308,6 @@ assert_positive_finite_number <- function(value, argument, call) {
   invisible(value)
 }
 
-# TODO: does this need to be a matrix or dataframe or does it not matter?
 formula_to_covariate_matrix <- function(covariates, x, call) {
   # DivNet has no response variable, so a two-sided formula has no meaning
   # here.

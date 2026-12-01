@@ -1,7 +1,6 @@
 # SPDX-License-Identifier: GPL-3.0
 # SPDX-FileCopyrightText: 2026 micropraxis authors
 
-# TODO: this is duplicated in the test helpers
 `%||%` <- function(x, y) if (is.null(x)) y else x
 
 
