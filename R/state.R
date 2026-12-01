@@ -173,6 +173,25 @@ assert_zeros_present <- function(x, call) {
   invisible(NULL)
 }
 
+# A zero-replacement method that leaves zeros behind breaks its contract, and
+# clr() would later tell the user to replace zeros they just replaced. Methods
+# with known failure modes should reject the input up front (argument error) or
+# detect the failure themselves (data error); this only catches the rest, so a
+# failure here is a package bug. Only counts are checked: a CLR value can be
+# exactly 0 when a feature equals the geometric mean of its sample.
+audit_zeros_replaced <- function(x) {
+  state <- attr(x, "micropraxis_state", exact = TRUE)
+  if (
+    data_type(x) == "counts" &&
+      isTRUE(has_user_replaced_zeros(state)) &&
+      has_zeros(x$counts)
+  ) {
+    stop_internal("zeros remain in the counts after zero replacement")
+  }
+
+  invisible(x)
+}
+
 has_zeros <- function(x) {
   any(x == 0, na.rm = TRUE)
 }

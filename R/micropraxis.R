@@ -343,6 +343,7 @@ validate_dataset <- function(x, call) {
 audit_dataset <- function(x) {
   audit_object_version(x)
   check_dataset_fields(x, stop_fn = stop_internal)
+  audit_zeros_replaced(x)
 }
 
 

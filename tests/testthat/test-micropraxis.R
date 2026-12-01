@@ -712,6 +712,29 @@ test_that("audit_dataset throws internal_error for an unstamped object", {
   expect_error(audit_dataset(x), class = "micropraxis_internal_error")
 })
 
+# No public path leaves zeros after replacement today, so the counts are
+# corrupted directly to simulate a replacement method with that bug.
+describe("audit_dataset after zero replacement", {
+  it("throws internal_error when zeros remain in the counts", {
+    x <- micropraxis(counts = test_counts()) |>
+      replace_zeros_constant(zero_replacement_value = 0.5)
+    x$counts["sample_1", "asv_1"] <- 0
+
+    expect_error(
+      audit_dataset(x),
+      regexp = "zeros remain in the counts after zero replacement",
+      class = "micropraxis_internal_error"
+    )
+  })
+
+  it("accepts a CLR value of exactly zero", {
+    x <- test_dataset_clr()
+    x$counts["sample_1", "asv_1"] <- 0
+
+    expect_no_error(audit_dataset(x))
+  })
+})
+
 # Objects from another major version --------------------------------------------
 
 # Setting the stamp directly simulates reading a saved object that another major
