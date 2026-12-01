@@ -1,0 +1,25 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it using the metadata from this file."
+type: software
+title: "micropraxis: Reproducible Analysis of Microbiome Data"
+abstract: >-
+  Opinionated, composable building blocks for microbiome count data analysis.
+  A deliberately small set of validated methods covers each step, and the
+  package keeps track of the analysis state so it can refuse invalid
+  operations. Every result records how it was produced, including the
+  methods' citations, so analyses can be reported and reproduced.
+  Dependencies are kept to a minimum.
+authors:
+  - given-names: Ryan M.
+    family-names: Moore
+    orcid: "https://orcid.org/0000-0003-3337-8184"
+  - given-names: Alexa
+    family-names: Bennett
+    orcid: "https://orcid.org/0000-0002-7643-2868"
+repository-code: "https://github.com/micropraxis/micropraxis"
+license: GPL-3.0-or-later
+keywords:
+  - R
+  - microbiome
+  - compositional data analysis
+  - reproducibility
