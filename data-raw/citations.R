@@ -9,9 +9,6 @@
 # citations/*.bib is the single source of truth: one file per provenance
 # step, named after the step (e.g. citations/linda.bib -> step "linda"),
 # containing one or more BibTeX entries for the works that step should cite.
-# citations/README.md may contain open questions about which entries are
-# correct; those are a separate content-curation concern and are ignored
-# here, this script just takes the *.bib files as authoritative.
 #
 # bibtex::read.bib() is used (rather than hand-rolling a parser, or a
 # heavier package like RefManageR) because it parses BibTeX directly into

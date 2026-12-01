@@ -12,7 +12,6 @@
 /.Rprofile
 /.rules
 /.zed
-/citations/README.md
 /data-raw/**/.lib
 /data-raw/moving_pictures_full/moving_pictures_full.rds
 _*

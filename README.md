@@ -37,7 +37,7 @@ For code style, testing conventions, git hygiene, and other contribution rules, 
 
 ### Citations
 
-If you update the citations bibtex files, be sure to re-run the `just generate_citations_data` recipe.
+Provenance cites the methods behind each step. `citations/` holds one BibTeX file per provenance step, named after the step (`citations/linda.bib` for the `linda` step), with one or more entries for the works that step cites. A step without a file prints no citations. After adding, removing, or editing a file, re-run `just generate_citations_data` to regenerate `R/sysdata.rda`.
 
 ### Vendored Code
 
