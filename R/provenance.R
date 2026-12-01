@@ -398,8 +398,6 @@ format_provenance_steps <- function(
 
 #' Print micropraxis provenance objects
 #'
-#' @rdname print
-#'
 #' @param x A micropraxis object to print.
 #' @param layout Which layout to use when printing provenance. `"pipeline"`
 #'   (the default) renders the steps as a single `|>` chain. `"steps"` renders
@@ -414,7 +412,9 @@ format_provenance_steps <- function(
 #' @param ... Not used by the provenance method, where `layout` and
 #'   `argument_style` must be named in full and anything else is an error.
 #'
+#' @rdname print
 #' @export
+#'
 print.micropraxis_provenance <- function(
   x,
   ...,
