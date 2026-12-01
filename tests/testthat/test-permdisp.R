@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: GPL-3.0
 # SPDX-FileCopyrightText: 2026 micropraxis authors
 
-describe("group_by", {
+describe("split_by_variable", {
   it("works if one of the levels only has a single row in the data", {
     data <- matrix(
       # fmt: skip
@@ -27,7 +27,7 @@ describe("group_by", {
       row.names = c("Sample_1", "Sample_2", "Sample_3")
     )
 
-    result <- group_by(data, metadata, "group")
+    result <- split_by_variable(data, metadata, "group")
 
     expect_equal(length(result), 2)
     # It doesn't collapse anything down to a vector
@@ -79,7 +79,7 @@ describe("group_by", {
         row.names = c("Sample_1", "Sample_2", "Sample_3", "Sample_4")
       )
 
-      result <- group_by(data, metadata, "group")
+      result <- split_by_variable(data, metadata, "group")
 
       expect_equal(length(result), 2)
 
@@ -136,7 +136,7 @@ describe("group_by", {
       )
 
       expect_error(
-        group_by(data, metadata, "group"),
+        split_by_variable(data, metadata, "group"),
         class = "micropraxis_internal_error"
       )
     })

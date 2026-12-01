@@ -205,7 +205,7 @@ permdisp.micropraxis_dataset <- function(
 
   points <- permdisp_info$ordination$points
 
-  group_centroids <- group_by(
+  group_centroids <- split_by_variable(
     points,
     metadata = x$sample_data,
     variable = grouping_variable
@@ -341,7 +341,7 @@ permute_column <- function(data_frame, column) {
 #
 # Names of the resulting list are the unique levels of the grouping variable
 # present in the data.
-group_by <- function(data, metadata, variable) {
+split_by_variable <- function(data, metadata, variable) {
   if (!is.data.frame(metadata)) {
     stop_internal("metadata should be a data.frame")
   }

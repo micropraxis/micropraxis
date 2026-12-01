@@ -174,7 +174,7 @@ permanova.micropraxis_dataset <- function(
 do_permanova <- function(sample_distances, metadata, grouping_variable) {
   ss_total <- sum_of_squares(sample_distances)
 
-  within_group_sample_distances <- group_by(
+  within_group_sample_distances <- split_by_variable(
     as.matrix(sample_distances),
     metadata,
     grouping_variable
