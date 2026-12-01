@@ -11,8 +11,7 @@ Until 1.0.0, entries on the same topic are merged into one that states the final
 - Split `filter_*` (logical vector/predicate) and `select_*` (character IDs or integer indices) into separate verbs, rather than having `filter`'s `where` accept every input type.
   - Rationale: they make different provenance claims. A filter is recomputable: run on new data, it can keep a different subset ("drop features without enough observations"). A selection always returns the same set ("we want features A, C, D because we know something about them").
   - `select` accepts only indices or feature/sample IDs, not taxonomy or other metadata.
-  - `select` normalizes its input and delegates to `filter`, reusing its edge-case handling.
-    - Open question: calling the public `filter` functions would add extra entries to the provenance record. Best approach not yet settled.
+  - `select` normalizes its input and delegates to the internal `do_filter_*` helpers, reusing their edge-case handling. Calling the public `filter` functions would have added a second provenance step, so only the public functions add steps.
 
 ### 2026-07-23
 
@@ -82,7 +81,7 @@ Decisions made while preparing the exported surface for 1.0.0. Each was revised 
 - Versioning policy adopted. Rules: [VERSIONING.md](./VERSIONING.md); user-facing explanation: the `reproducibility_versioning` vignette.
   - Any change to results for the same inputs and seed is a major bump, bug fixes included. Majors are cheap, so a pinned analysis never changes silently and an unpinned one is warned by the version number.
   - No experimental exemption: exported means stable. Unproven code lives on per-feature `experimental-<feature>` branches, in its own files, so promotion to `main` (a minor bump) is a file-level move. Branches needn't track `main`; a long-parked one may need rebuilding.
-  - No `0.y.z` phase. The repo goes public at `1.0.0.9000`, and `1.0.0` is tagged before any manuscript submission, after reviewing the exported surface against the promotion criteria.
+  - No `0.y.z` phase. The repo goes public at `1.0.0.9000`, and `1.0.0` is tagged before any manuscript submission, after a final review of the exported surface.
   - Defunct stubs are kept for at least one major, on one help page: users who pin and skip majors most need the message. They may be kept longer; if they pile up, older ones can be removed. A name is reused only in a major release, with a `NEWS.md` entry.
   - "Same results" covers what micropraxis computes, not the environment (compiled code, BLAS/LAPACK, OS, R version). With the environment fixed, the algorithm, defaults, input handling, and random-number use don't change without a major bump. Across environments it is best effort: structure and random-number use are exact; numbers match at each reference test's tolerance. A deliberate change to what is computed is major even within tolerance.
   - Raising the minimum R version is minor: installation fails loudly and no results change silently.
@@ -91,7 +90,7 @@ Decisions made while preparing the exported surface for 1.0.0. Each was revised 
   - A trusted implementation counts as a basis because requiring a published evaluation or our own simulation would rule out sound methods, such as the variances of `aitchison_distance()` on DivNet estimates, which follow DivNet's implementation but were never evaluated in print. Some trust in other groups' methods is unavoidable; reading their code or working with them is a reasonable basis, and our own contrary evidence still overrides it.
   - The Validation section must name which basis a function rests on, so users can weigh it themselves.
   - Replaced: the first version (11-23) accepted only published evaluations and our own experiments.
-- Class names are the type contract. Users and package code test types with `inherits()` on the names documented in `?micropraxis_classes` and `?micropraxis_conditions`; there are no `is_*` predicates, exported or internal.
+- Class names are the type contract. Users and package code test types with `inherits()` on the names documented in `?micropraxis_classes` and `?micropraxis_conditions`; there are no `is_*` predicates for classes, exported or internal.
   - Class names were already public (S3 methods, `tryCatch()` handlers, `expect_error(class = )`), so each predicate was a second name for the same fact, with its own docs and major-version cost to remove. The help pages solve the memorability problem the predicates were added for.
   - Internal helpers (`is_dataset`, `is_state`, `is_provenance`, `is_micropraxis`) were one-line aliases for `inherits()`: a name to learn that hid no logic.
   - Class names keep the `micropraxis_` prefix: unprefixed names like `alpha` risk silent mis-dispatch with other packages.

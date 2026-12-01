@@ -92,11 +92,13 @@ Condition classes (`micropraxis_error` and its subclasses,
 root, so the package guard never matches a caught condition. Their roots are
 `micropraxis_error`, `micropraxis_warning`, and `micropraxis_message`.
 
-Class names are the public type contract. Do not export `is_*` predicates for
-them; users and extension authors test with `inherits()`. Internal `is_*`
-helpers are fine but stay unexported. When adding, renaming, or changing the
-class vector of a class, update `?micropraxis_classes` (`R/classes.R`), or
-`?micropraxis_conditions` (`R/conditions.R`) for conditions.
+Class names are the public type contract. Do not write `is_*` predicates for
+them, exported or internal; users, extension authors, and package code test
+with `inherits()`. Helpers that test something other than the class, such as
+`is_winsorized()`, are fine but stay unexported. When adding, renaming, or
+changing the class vector of a class, update `?micropraxis_classes`
+(`R/classes.R`), or `?micropraxis_conditions` (`R/conditions.R`) for
+conditions.
 
 List elements of a package object are public fields, covered by
 VERSIONING.md. Store internal data (state, provenance, stored IDs) in
@@ -320,7 +322,7 @@ Use the project's existing tooling and documented workflows.
 ### Preferred Commands
 
 - Test R: `just test_O2_debug_native` (_Avoid_ `just test`—lacks C++ optimizations)
-- Test single R file: `just test_file <id>` (e.g., `just test_file transform`)
+- Test single R file: `just test_file <id>` (e.g., `just test_file clr`)
   - If multiple R files need to be tested, prefer `just test_O2_debug_native`,
     as it will be faster and the output will be simpler.
 
