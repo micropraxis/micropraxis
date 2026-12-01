@@ -51,8 +51,8 @@ check_dissimilarity_fields <- function(x, stop_fn) {
     stop_fn("method must be a single non-NA character string")
   }
 
-  if (!is.list(provenance)) {
-    stop_fn("provenance must be a list")
+  if (!inherits(provenance, "micropraxis_provenance")) {
+    stop_fn("provenance must be a micropraxis_provenance object")
   }
 
   # Structure checks ---------------------------------------------------------

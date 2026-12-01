@@ -195,3 +195,63 @@ describe("state log base invariant", {
     )
   })
 })
+
+describe("state grouping fields", {
+  make_state <- function(
+    grouped_by = NULL,
+    features_grouped_by_taxonomy_level = NULL
+  ) {
+    new_state(
+      data_type = "counts",
+      log_base = NULL,
+      winsorized = FALSE,
+      user_replaced_zeros = FALSE,
+      grouped_by = grouped_by,
+      features_grouped_by_taxonomy_level = features_grouped_by_taxonomy_level
+    )
+  }
+
+  it("accepts a single grouping variable name", {
+    expect_no_error(validate_state(make_state(grouped_by = "body_site")))
+  })
+
+  it("rejects more than one grouping variable name", {
+    expect_error(
+      validate_state(make_state(grouped_by = c("body_site", "subject"))),
+      regexp = "grouped_by must be a non-NA character scalar or NULL",
+      class = "micropraxis_argument_error"
+    )
+  })
+
+  it("rejects an NA grouping variable name", {
+    expect_error(
+      validate_state(make_state(grouped_by = NA_character_)),
+      regexp = "grouped_by must be a non-NA character scalar or NULL",
+      class = "micropraxis_argument_error"
+    )
+  })
+
+  it("accepts a single taxonomy level", {
+    expect_no_error(
+      validate_state(make_state(features_grouped_by_taxonomy_level = "Phylum"))
+    )
+  })
+
+  it("rejects a taxonomy level that is not a string", {
+    expect_error(
+      validate_state(make_state(features_grouped_by_taxonomy_level = 2)),
+      regexp = "features_grouped_by_taxonomy_level must be a non-NA character",
+      class = "micropraxis_argument_error"
+    )
+  })
+
+  it("rejects an NA taxonomy level", {
+    expect_error(
+      validate_state(
+        make_state(features_grouped_by_taxonomy_level = NA_character_)
+      ),
+      regexp = "features_grouped_by_taxonomy_level must be a non-NA character",
+      class = "micropraxis_argument_error"
+    )
+  })
+})

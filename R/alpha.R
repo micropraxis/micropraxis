@@ -36,6 +36,10 @@ new_quantified_alpha <- function(
 # This indirection is so we can show better error messages to users depending on
 # context in which the error occurs.
 check_alpha_fields <- function(x, stop_fn) {
+  if (!inherits(x, "micropraxis_alpha")) {
+    stop_fn("x must be a micropraxis_alpha object")
+  }
+
   values <- x$values
   method <- x$method
   provenance <- attr(x, "micropraxis_provenance", exact = TRUE)
@@ -50,9 +54,8 @@ check_alpha_fields <- function(x, stop_fn) {
     stop_fn("method must be a single non-NA character string")
   }
 
-  # TODO: needs to check if its a provenance object
-  if (!is.list(provenance)) {
-    stop_fn("provenance must be a list")
+  if (!inherits(provenance, "micropraxis_provenance")) {
+    stop_fn("provenance must be a micropraxis_provenance object")
   }
 
   # Structure checks ---------------------------------------------------------
@@ -72,6 +75,10 @@ check_alpha_fields <- function(x, stop_fn) {
 # which error class is thrown.
 check_quantified_alpha_fields <- function(x, stop_fn) {
   check_alpha_fields(x, stop_fn)
+
+  if (!inherits(x, "micropraxis_quantified_alpha")) {
+    stop_fn("x must be a micropraxis_quantified_alpha object")
+  }
 
   variances <- x$variances
 

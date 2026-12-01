@@ -84,8 +84,8 @@ check_community_estimates_fields <- function(x, stop_fn) {
     stop_fn("feature_ids must be a non-NA character vector")
   }
 
-  if (!is.list(provenance)) {
-    stop_fn("provenance must be a list")
+  if (!inherits(provenance, "micropraxis_provenance")) {
+    stop_fn("provenance must be a micropraxis_provenance object")
   }
 
   allowed_data_types <- c("proportions", "clr")

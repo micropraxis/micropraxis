@@ -47,26 +47,30 @@ check_state_fields <- function(x, stop_fn) {
     )
   }
 
-  # TODO: test
   grouped_by_good <- is.null(x$grouped_by) ||
-    (is.character(x$grouped_by) && length(x$grouped_by) == 1)
+    (is.character(x$grouped_by) &&
+      length(x$grouped_by) == 1 &&
+      !is.na(x$grouped_by))
   if (!grouped_by_good) {
     errors <- append(
       errors,
-      "grouped_by must be a character scalar or NULL"
+      "grouped_by must be a non-NA character scalar or NULL"
     )
   }
 
-  # TODO: test
   features_grouped_by_taxonomy_level_good <- is.null(
     x$features_grouped_by_taxonomy_level
   ) ||
     (is.character(x$features_grouped_by_taxonomy_level) &&
-      length(x$features_grouped_by_taxonomy_level) == 1)
+      length(x$features_grouped_by_taxonomy_level) == 1 &&
+      !is.na(x$features_grouped_by_taxonomy_level))
   if (!features_grouped_by_taxonomy_level_good) {
     errors <- append(
       errors,
-      "features_grouped_by_taxonomy_level must be a character scalar or NULL"
+      paste0(
+        "features_grouped_by_taxonomy_level must be a non-NA character ",
+        "scalar or NULL"
+      )
     )
   }
 

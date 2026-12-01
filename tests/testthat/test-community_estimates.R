@@ -156,6 +156,17 @@ describe("validating community estimates fields", {
     )
   })
 
+  it("rejects provenance that is a plain list", {
+    estimates <- make_estimates()
+    attr(estimates, "micropraxis_provenance") <- list()
+
+    expect_error(
+      validate_community_estimates(estimates, call = NULL),
+      regexp = "provenance must be a micropraxis_provenance object",
+      class = "micropraxis_argument_error"
+    )
+  })
+
   it("rejects a community estimate containing NA", {
     estimates <- make_estimates()
     estimates$community_estimate[1, 1] <- NA

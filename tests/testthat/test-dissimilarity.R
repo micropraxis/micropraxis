@@ -50,6 +50,17 @@ describe("validating dissimilarity fields", {
     )
   })
 
+  it("rejects provenance that is a plain list", {
+    x <- make_dissimilarity()
+    attr(x, "micropraxis_provenance") <- list()
+
+    expect_error(
+      validate_dissimilarity(x),
+      regexp = "provenance must be a micropraxis_provenance object",
+      class = "micropraxis_argument_error"
+    )
+  })
+
   it("rejects values containing NA", {
     x <- make_dissimilarity()
     x$values[1, 2] <- NA
