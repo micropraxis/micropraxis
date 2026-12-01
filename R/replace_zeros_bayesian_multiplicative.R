@@ -84,6 +84,9 @@ replace_zeros_bayesian_multiplicative.micropraxis_dataset <- function(x) {
 # other samples, so a feature positive in only one sample gets t = 0 there, and
 # cmultRepl() stops with a message in zCompositions' terms. Checking up front
 # names the features and keeps the requirement on the documented contract.
+#
+# Note that this should also ensure that this BM ZR method never returns count
+# tables that still have zeros.
 assert_features_in_two_samples <- function(sample_by_feature_counts, call) {
   positive_sample_counts <- colSums(sample_by_feature_counts > 0)
   too_few <- names(positive_sample_counts)[positive_sample_counts < 2]
