@@ -182,3 +182,73 @@ describe("validating quantified dissimilarity fields", {
     )
   })
 })
+
+describe("as.data.frame for dissimilarity", {
+  describe("for dissimilarity", {
+    it("has one row per pair of distinct samples, each pair once", {
+      expect_identical(
+        object = as.data.frame(make_dissimilarity()),
+        expected = data.frame(
+          sample_id_1 = c("sample_1", "sample_1", "sample_2"),
+          sample_id_2 = c("sample_2", "sample_3", "sample_3"),
+          method = c("aitchison", "aitchison", "aitchison"),
+          value = c(1, 2, 3)
+        )
+      )
+    })
+
+    it("has no rows for a single sample", {
+      x <- new_dissimilarity(
+        values = matrix(0, dimnames = list("sample_1", "sample_1")),
+        method = "aitchison",
+        provenance = new_provenance()
+      )
+
+      expect_identical(
+        object = as.data.frame(x),
+        expected = data.frame(
+          sample_id_1 = character(),
+          sample_id_2 = character(),
+          method = character(),
+          value = numeric()
+        )
+      )
+    })
+
+    it("uses the given row names", {
+      expect_identical(
+        object = rownames(
+          as.data.frame(make_dissimilarity(), row.names = c("a", "b", "c"))
+        ),
+        expected = c("a", "b", "c")
+      )
+    })
+  })
+
+  describe("for quantified dissimilarity", {
+    it("adds the variance of each pair's dissimilarity", {
+      expect_identical(
+        object = as.data.frame(make_quantified_dissimilarity()),
+        expected = data.frame(
+          sample_id_1 = c("sample_1", "sample_1", "sample_2"),
+          sample_id_2 = c("sample_2", "sample_3", "sample_3"),
+          method = c("aitchison", "aitchison", "aitchison"),
+          value = c(1, 2, 3),
+          variance = c(0.1, 0.2, 0.3)
+        )
+      )
+    })
+
+    it("uses the given row names", {
+      expect_identical(
+        object = rownames(
+          as.data.frame(
+            make_quantified_dissimilarity(),
+            row.names = c("a", "b", "c")
+          )
+        ),
+        expected = c("a", "b", "c")
+      )
+    })
+  })
+})
