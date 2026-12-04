@@ -133,6 +133,65 @@ audit_quantified_alpha <- function(x) {
   check_quantified_alpha_fields(x, stop_fn = stop_internal)
 }
 
+#' Convert alpha diversity to a data frame
+#'
+#' Returns alpha diversity as a data frame with one row per sample, ready for
+#' plotting (e.g., with ggplot2). Join it to sample data by the `sample_id`
+#' column to annotate the plot. The `method` column records the diversity
+#' index, so data frames from different indices can be stacked with [rbind()]
+#' into one long table.
+#'
+#' @param x A `micropraxis_alpha` or `micropraxis_quantified_alpha` object, as
+#'   returned by [shannon()].
+#'
+#' @param row.names Provide row names for the output data frame.
+#'
+#' @param ... Any additional arguments to this function are ignored.
+#'
+#' @return A data frame with these columns:
+#'   \describe{
+#'     \item{`sample_id`}{The sample ID.}
+#'     \item{`method`}{The name of the diversity index, such as `"shannon"`.}
+#'     \item{`value`}{The sample's alpha diversity.}
+#'   }
+#'   For a `micropraxis_quantified_alpha` object, there is also:
+#'   \describe{
+#'     \item{`variance`}{The variance of the sample's alpha diversity, from the
+#'       `variances` field of `x`.}
+#'   }
+#'
+#' @export
+as.data.frame.micropraxis_alpha <- function(x, row.names = NULL, ...) {
+  check_object_version(x, call = sys.call(-1L))
+  result <- data.frame(
+    sample_id = names(x$values),
+    method = x$method,
+    value = unname(x$values)
+  )
+  rownames(result) <- row.names
+
+  result
+}
+
+#' @rdname as.data.frame.micropraxis_alpha
+#' @export
+as.data.frame.micropraxis_quantified_alpha <- function(
+  x,
+  row.names = NULL,
+  ...
+) {
+  check_object_version(x, call = sys.call(-1L))
+  result <- data.frame(
+    sample_id = names(x$values),
+    method = x$method,
+    value = unname(x$values),
+    variance = unname(x$variances)
+  )
+  rownames(result) <- row.names
+
+  result
+}
+
 
 #' Plot quantified alpha diversity
 #'
