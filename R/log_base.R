@@ -1,21 +1,15 @@
 # SPDX-License-Identifier: GPL-3.0
 # SPDX-FileCopyrightText: 2026 micropraxis authors
 
-#' Get the logarithm base
-#'
-#' Returns the base used to create CLR-transformed data. Returns `NULL` when
-#' the data are not CLR transformed.
-#'
-#' @param x A micropraxis dataset or community estimates.
-#'
-#' @return The CLR logarithm base, or `NULL` when the data are not CLR
-#'   transformed.
-#'
-#' @export
+# The logarithm base clr() used, or NULL when the data are not CLR transformed.
+#
+# Internal on purpose: it is read for change-of-base calculations (linda()).
+# Users who need the base, for example to report it, read it from provenance,
+# which records it with the step that used it.
 log_base <- function(x) UseMethod("log_base")
 
-#' @rdname log_base
-#' @export
+#' @exportS3Method log_base default
+#' @noRd
 log_base.default <- function(x) {
   stop_dispatch(
     generic = "log_base",
@@ -24,16 +18,16 @@ log_base.default <- function(x) {
   )
 }
 
-#' @rdname log_base
-#' @export
+#' @exportS3Method log_base micropraxis_dataset
+#' @noRd
 log_base.micropraxis_dataset <- function(x) {
-  check_object_version(x, call = sys.call(-1L))
+  check_object_version(x)
   attr(x, "micropraxis_state", exact = TRUE)$log_base
 }
 
-#' @rdname log_base
-#' @export
+#' @exportS3Method log_base micropraxis_community_estimates
+#' @noRd
 log_base.micropraxis_community_estimates <- function(x) {
-  check_object_version(x, call = sys.call(-1L))
+  check_object_version(x)
   attr(x, "micropraxis_log_base", exact = TRUE)
 }

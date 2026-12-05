@@ -13,7 +13,7 @@ test_that("assert_data_type passes when data_type is one of several allowed", {
   expect_no_error(
     assert_data_type(
       x,
-      allowed = c("counts", "relative_abundance"),
+      allowed = c("counts", "proportions"),
       call = quote(test())
     )
   )
@@ -34,14 +34,14 @@ test_that("assert_data_type state_error carries current and expected", {
   err <- tryCatch(
     assert_data_type(
       x,
-      allowed = c("clr", "relative_abundance"),
+      allowed = c("clr", "proportions"),
       call = quote(f())
     ),
     micropraxis_state_error = function(e) e
   )
 
   expect_identical(err$current, "counts")
-  expect_identical(err$expected, c("clr", "relative_abundance"))
+  expect_identical(err$expected, c("clr", "proportions"))
 })
 
 # See how this is using internal_error...this is signaling that it should really

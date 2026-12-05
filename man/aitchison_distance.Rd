@@ -16,7 +16,7 @@ aitchison_distance(x)
 \method{aitchison_distance}{micropraxis_divnet_community_estimates}(x)
 }
 \arguments{
-\item{x}{An object with \code{data_type} \code{"clr"}.}
+\item{x}{A CLR-transformed object, as made by \code{\link[=clr]{clr()}}.}
 }
 \value{
 A \code{micropraxis_dissimilarity} object, or a

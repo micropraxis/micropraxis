@@ -12,7 +12,7 @@
 #' The dataset must have CLR-transformed counts applied via
 #' [micropraxis::clr()] before calling this function.
 #'
-#' @param x An object with `data_type` `"clr"`.
+#' @param x A CLR-transformed object, as made by [clr()].
 #'
 #' @return A `micropraxis_dissimilarity` object, or a
 #'   `micropraxis_quantified_dissimilarity` object when `x` holds DivNet

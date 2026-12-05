@@ -8,7 +8,7 @@
 #' remaining sample as absent, but in CLR data such a feature sits at the
 #' geometric mean of every sample and is not absent at all.
 #'
-#' @param x A dataset with `data_type` `"counts"`.
+#' @param x A dataset of untransformed counts.
 #'
 #' @param where A logical vector or predicate function used to filter samples.
 #'   `NA` is not allowed; use `%in%` or `!is.na()` to decide what happens to

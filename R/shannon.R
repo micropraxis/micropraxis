@@ -12,8 +12,8 @@
 #' excluded before calculation, consistent with the convention that
 #' `0 * log(0) = 0`.
 #'
-#' @param x A dataset with `data_type` `"counts"`, or DivNet community
-#'   estimates with `data_type` `"proportions"`.
+#' @param x A dataset of untransformed counts, or DivNet community estimates
+#'   of untransformed proportions.
 #' @param log_base The base of the logarithm, a single finite positive number
 #'   other than 1. Common options are `2` for bits, `10` for decimal digits, or
 #'   `exp(1)` for nats.

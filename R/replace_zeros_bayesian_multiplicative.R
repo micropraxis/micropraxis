@@ -7,7 +7,7 @@
 #' of zCompositions::cmultRepl. It picks the Dirichlet prior hyper-parameters
 #' using the geometric mean for `s` and a leave-one-out estimate for `t`.
 #'
-#' @param x A micropraxis dataset with data type `"counts"` that contains at
+#' @param x A micropraxis dataset of untransformed counts that contains at
 #'   least one zero. Every feature must have positive counts in at least two
 #'   samples; see Details.
 #'

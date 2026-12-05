@@ -8,7 +8,7 @@
 #' dropping features the remaining values would no longer be the CLR of the
 #' features that remain.
 #'
-#' @param x A dataset with `data_type` `"counts"`.
+#' @param x A dataset of untransformed counts.
 #'
 #' @param where A logical vector or predicate function used to filter features.
 #'   The result must retain at least two features. `NA` is not allowed.

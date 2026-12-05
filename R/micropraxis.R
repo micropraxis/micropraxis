@@ -447,7 +447,8 @@ describe_empty_ids <- function(kind, ids, argument, shown = 10) {
 #'       sample and one column per feature. Row names are the sample IDs and
 #'       column names the feature IDs. It holds the data in its current form
 #'       and keeps the name `counts` throughout: counts, or after [clr()] the
-#'       CLR-transformed counts. Use [data_type()] to tell which.}
+#'       CLR-transformed counts. [provenance()] shows whether [clr()] was
+#'       applied.}
 #'     \item{`sample_data`}{A data frame with one row per sample, in the same
 #'       order as the rows of `counts`, with the sample IDs as row names. It
 #'       is always a data frame, with no columns when `sample_data` is `NULL`.}
@@ -457,9 +458,8 @@ describe_empty_ids <- function(kind, ids, argument, shown = 10) {
 #'       `unassigned_taxonomy_labels` are `NA`. `NULL` when no taxonomy was
 #'       supplied.}
 #'   }
-#'   The sample and feature IDs, data type, log base, and provenance are
-#'   available with [sample_ids()], [feature_ids()], [data_type()],
-#'   [log_base()], and [provenance()].
+#'   The sample and feature IDs and provenance are available with
+#'   [sample_ids()], [feature_ids()], and [provenance()].
 #'
 #' @export
 #'

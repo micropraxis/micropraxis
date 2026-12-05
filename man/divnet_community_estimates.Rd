@@ -74,15 +74,14 @@ An object of class \code{c("micropraxis_divnet_community_estimates", "micropraxi
 composition of each sample, with one row per sample and one column per
 feature. Row names are the sample IDs and column names the feature
 IDs. Each row holds proportions until the estimates are transformed,
-for example with \code{\link[=clr]{clr()}} (see \code{\link[=data_type]{data_type()}}).}
+for example with \code{\link[=clr]{clr()}}.}
 \item{\code{replicates}}{A list with one matrix per bootstrap replicate, each
 with the same shape, dimnames, and data type as \code{community_estimate}.}
 \item{\code{sample_data}}{The sample data of \code{x}, a data frame with one row
 per sample.}
 }
-The sample and feature IDs, data type, log base, and provenance are
-available with \code{\link[=sample_ids]{sample_ids()}}, \code{\link[=feature_ids]{feature_ids()}}, \code{\link[=data_type]{data_type()}},
-\code{\link[=log_base]{log_base()}}, and \code{\link[=provenance]{provenance()}}.
+The sample and feature IDs and provenance are available with
+\code{\link[=sample_ids]{sample_ids()}}, \code{\link[=feature_ids]{feature_ids()}}, and \code{\link[=provenance]{provenance()}}.
 }
 \description{
 Generate community estimates using DivNet

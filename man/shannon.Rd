@@ -16,8 +16,8 @@ shannon(x, log_base)
 \method{shannon}{micropraxis_divnet_community_estimates}(x, log_base)
 }
 \arguments{
-\item{x}{A dataset with \code{data_type} \code{"counts"}, or DivNet community
-estimates with \code{data_type} \code{"proportions"}.}
+\item{x}{A dataset of untransformed counts, or DivNet community estimates
+of untransformed proportions.}
 
 \item{log_base}{The base of the logarithm, a single finite positive number
 other than 1. Common options are \code{2} for bits, \code{10} for decimal digits, or

@@ -72,7 +72,8 @@ An object of class \code{c("micropraxis_dataset", "micropraxis")} (see
 sample and one column per feature. Row names are the sample IDs and
 column names the feature IDs. It holds the data in its current form
 and keeps the name \code{counts} throughout: counts, or after \code{\link[=clr]{clr()}} the
-CLR-transformed counts. Use \code{\link[=data_type]{data_type()}} to tell which.}
+CLR-transformed counts. \code{\link[=provenance]{provenance()}} shows whether \code{\link[=clr]{clr()}} was
+applied.}
 \item{\code{sample_data}}{A data frame with one row per sample, in the same
 order as the rows of \code{counts}, with the sample IDs as row names. It
 is always a data frame, with no columns when \code{sample_data} is \code{NULL}.}
@@ -82,9 +83,8 @@ IDs as row names, and one column per taxonomy level. Entries matching
 \code{unassigned_taxonomy_labels} are \code{NA}. \code{NULL} when no taxonomy was
 supplied.}
 }
-The sample and feature IDs, data type, log base, and provenance are
-available with \code{\link[=sample_ids]{sample_ids()}}, \code{\link[=feature_ids]{feature_ids()}}, \code{\link[=data_type]{data_type()}},
-\code{\link[=log_base]{log_base()}}, and \code{\link[=provenance]{provenance()}}.
+The sample and feature IDs and provenance are available with
+\code{\link[=sample_ids]{sample_ids()}}, \code{\link[=feature_ids]{feature_ids()}}, and \code{\link[=provenance]{provenance()}}.
 }
 \description{
 Creates a validated micropraxis dataset. \code{counts} must have row names

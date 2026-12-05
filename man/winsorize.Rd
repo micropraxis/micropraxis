@@ -13,8 +13,7 @@ winsorize(x, outlier_proportion)
 \method{winsorize}{micropraxis_dataset}(x, outlier_proportion)
 }
 \arguments{
-\item{x}{A dataset with \code{data_type} \code{"counts"}, whose counts are whole
-numbers.}
+\item{x}{A dataset of untransformed counts, which must be whole numbers.}
 
 \item{outlier_proportion}{The expected proportion of outliers, a single
 number at least 0 and less than 1. Values above the \code{1 - outlier_proportion}

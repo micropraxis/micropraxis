@@ -16,8 +16,8 @@ clr(x, log_base)
 \method{clr}{micropraxis_community_estimates}(x, log_base)
 }
 \arguments{
-\item{x}{A dataset with \code{data_type} \code{"counts"}, or community estimates with
-\code{data_type} \code{"proportions"}, with no zeros in the data.}
+\item{x}{A dataset of untransformed counts, or community estimates of
+untransformed proportions, with no zeros in the data.}
 
 \item{log_base}{The base of the logarithm, a finite numeric scalar greater
 than zero and unequal to one. The same base is used for the point estimate
@@ -25,10 +25,10 @@ and every replicate, when replicates are present. Common choices are \code{2},
 \code{exp(1)}, and \code{10}.}
 }
 \value{
-An object of the same class as \code{x}, with \code{\link[=data_type]{data_type()}} \code{"clr"} and
-\code{\link[=log_base]{log_base()}} \code{log_base}. For a dataset, the CLR-transformed counts replace
-the \code{counts} field, which keeps its name. For community estimates,
-\code{community_estimate} and each of \code{replicates} are transformed.
+An object of the same class as \code{x}, holding CLR-transformed values.
+Its \code{\link[=provenance]{provenance()}} records \code{log_base}. For a dataset, the CLR-transformed
+counts replace the \code{counts} field, which keeps its name. For community
+estimates, \code{community_estimate} and each of \code{replicates} are transformed.
 }
 \description{
 Applies the centered log-ratio (CLR) transform to the data. Each sample is

@@ -8,7 +8,7 @@
 #' dropping features the remaining values would no longer be the CLR of the
 #' features that remain.
 #'
-#' @param x A dataset with `data_type` `"counts"`.
+#' @param x A dataset of untransformed counts.
 #'
 #' @param keep A character vector of feature IDs or numeric vector of feature
 #'   indices to retain. At least two features must be selected. Indices must be

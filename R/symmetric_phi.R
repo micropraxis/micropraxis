@@ -14,7 +14,7 @@
 #' mean more proportional. Unlike phi, it gives the same value whichever feature
 #' of the pair comes first.
 #'
-#' @param x A dataset with `data_type` `"clr"`, as made by [clr()].
+#' @param x A CLR-transformed dataset, as made by [clr()].
 #'
 #' @param cutoffs A numeric vector of finite cutoff values in strictly
 #'   increasing order for FDR testing, e.g.

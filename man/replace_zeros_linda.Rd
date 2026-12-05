@@ -13,7 +13,7 @@ replace_zeros_linda(x)
 \method{replace_zeros_linda}{micropraxis_dataset}(x)
 }
 \arguments{
-\item{x}{A micropraxis dataset with data type \code{"counts"} that contains at
+\item{x}{A micropraxis dataset of untransformed counts that contains at
 least one zero.}
 }
 \value{

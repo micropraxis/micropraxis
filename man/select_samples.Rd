@@ -13,7 +13,7 @@ select_samples(x, keep, drop_empty_features = TRUE)
 \method{select_samples}{micropraxis_dataset}(x, keep, drop_empty_features = TRUE)
 }
 \arguments{
-\item{x}{A dataset with \code{data_type} \code{"counts"}.}
+\item{x}{A dataset of untransformed counts.}
 
 \item{keep}{A character vector of sample IDs or numeric vector of sample
 indices to retain. At least one sample must be selected. Indices must be

@@ -13,7 +13,7 @@ filter_samples(x, where, drop_empty_features = TRUE)
 \method{filter_samples}{micropraxis_dataset}(x, where, drop_empty_features = TRUE)
 }
 \arguments{
-\item{x}{A dataset with \code{data_type} \code{"counts"}.}
+\item{x}{A dataset of untransformed counts.}
 
 \item{where}{A logical vector or predicate function used to filter samples.
 \code{NA} is not allowed; use \code{\%in\%} or \code{!is.na()} to decide what happens to

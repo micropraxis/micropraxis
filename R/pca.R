@@ -99,10 +99,11 @@ as.data.frame.micropraxis_pca <- function(x, row.names = NULL, ...) {
 #' transformed data. Data are centered but not scaled, and the principal
 #' components are computed with singular value decomposition.
 #'
-#' The input must have the `"clr"` data type; otherwise an error is raised.
+#' The input must be CLR-transformed with [clr()]; otherwise an error is
+#' raised.
 #'
-#' @param x An object to analyze. Must be a `micropraxis_dataset` with the
-#' `"clr"` data type.
+#' @param x An object to analyze. Must be a CLR-transformed
+#' `micropraxis_dataset`.
 #'
 #' @section Proportion of variance explained:
 #'

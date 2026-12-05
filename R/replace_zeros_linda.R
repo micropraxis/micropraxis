@@ -24,7 +24,7 @@
 #' less powerful than pseudocount when library size was not correlated with the
 #' covariate of interest.
 #'
-#' @param x A micropraxis dataset with data type `"counts"` that contains at
+#' @param x A micropraxis dataset of untransformed counts that contains at
 #'   least one zero.
 #'
 #' @return The input dataset with zeros replaced in the count

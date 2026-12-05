@@ -8,7 +8,7 @@
 #' remaining sample as absent, but in CLR data such a feature sits at the
 #' geometric mean of every sample and is not absent at all.
 #'
-#' @param x A dataset with `data_type` `"counts"`.
+#' @param x A dataset of untransformed counts.
 #'
 #' @param keep A character vector of sample IDs or numeric vector of sample
 #' indices to retain. At least one sample must be selected. Indices must be

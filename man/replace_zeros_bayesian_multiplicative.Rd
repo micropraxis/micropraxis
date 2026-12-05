@@ -13,7 +13,7 @@ replace_zeros_bayesian_multiplicative(x)
 \method{replace_zeros_bayesian_multiplicative}{micropraxis_dataset}(x)
 }
 \arguments{
-\item{x}{A micropraxis dataset with data type \code{"counts"} that contains at
+\item{x}{A micropraxis dataset of untransformed counts that contains at
 least one zero. Every feature must have positive counts in at least two
 samples; see Details.}
 }

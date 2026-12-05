@@ -1,33 +1,17 @@
 # SPDX-License-Identifier: GPL-3.0
 # SPDX-FileCopyrightText: 2026 micropraxis authors
 
-#' Extract data type
-#'
-#' Returns the kind of values an object currently holds. Functions that need
-#' a particular kind of data, such as [pca()] or [shannon()], check it and
-#' refuse other data types with a `micropraxis_state_error` (see
-#' [micropraxis_conditions]).
-#'
-#' @param x A micropraxis dataset or community estimates.
-#'
-#' @return A single string, one of:
-#'   \describe{
-#'     \item{`"counts"`}{Counts, as made by [micropraxis()]. Zero replacement,
-#'       such as [replace_zeros_constant()], keeps this data type even
-#'       though the values may no longer be whole numbers.}
-#'     \item{`"proportions"`}{Proportions that sum to one within each sample,
-#'       as made by [divnet_community_estimates()].}
-#'     \item{`"clr"`}{CLR-transformed values, as made by [clr()]. See
-#'       [log_base()] for the logarithm base.}
-#'   }
-#'   A dataset starts as `"counts"` and community estimates start as
-#'   `"proportions"`; either becomes `"clr"` after [clr()].
-#'
-#' @export
+# The kind of values an object currently holds: "counts" (a dataset from
+# micropraxis(), including after zero replacement), "proportions" (community
+# estimates), or "clr" (either, after clr()). Functions that need a particular
+# kind check it with assert_data_type().
+#
+# This is internal on purpose: it backs consistency checks, not user analyses.
+# Users should learn what was done to their data from provenance.
 data_type <- function(x) UseMethod("data_type")
 
-#' @rdname data_type
-#' @export
+#' @exportS3Method data_type default
+#' @noRd
 data_type.default <- function(x) {
   stop_dispatch(
     generic = "data_type",
@@ -36,20 +20,19 @@ data_type.default <- function(x) {
   )
 }
 
-#' @rdname data_type
-#' @export
+#' @exportS3Method data_type micropraxis_community_estimates
+#' @noRd
 data_type.micropraxis_community_estimates <- function(x) {
-  check_object_version(x, call = sys.call(-1L))
+  check_object_version(x)
   attr(x, "micropraxis_data_type", exact = TRUE)
 }
 
-#' @rdname data_type
-#' @export
+#' @exportS3Method data_type micropraxis_dataset
+#' @noRd
 data_type.micropraxis_dataset <- function(x) {
-  check_object_version(x, call = sys.call(-1L))
+  check_object_version(x)
   attr(x, "micropraxis_state", exact = TRUE)$data_type
 }
-
 
 # Throws state error if data_type(x) is not in `allowed`.
 # Throws internal_error if data_type(x) is NULL, which indicates
@@ -67,13 +50,45 @@ assert_data_type <- function(x, allowed, call) {
     )
   }
 
+  # data_type() is internal, so the message describes the data in words rather
+  # than with its codes. The codes stay in `current` and `expected`. What the
+  # data hold is described generically ("transformed values"), since the user
+  # only needs to see that a transformation is in the way. What a function
+  # needs names the transformation, since another one (such as ALR) would not
+  # do.
+  held_descriptions <- c(
+    counts = "counts",
+    proportions = "proportions",
+    clr = "transformed values"
+  )
+  needed_descriptions <- c(
+    counts = "counts",
+    proportions = "proportions",
+    clr = "CLR-transformed values"
+  )
+  unknown <- c(
+    setdiff(current, names(held_descriptions)),
+    setdiff(allowed, names(needed_descriptions))
+  )
+  if (length(unknown) > 0) {
+    stop_internal(
+      sprintf(
+        "unknown data_type '%s' in '%s'; this is a bug in the package",
+        unknown[[1]],
+        called_function_name(call)
+      ),
+      call = call
+    )
+  }
+
   if (!current %in% allowed) {
     stop_state(
       message = sprintf(
-        "cannot apply '%s': data_type is '%s', expected %s",
+        "cannot apply '%s': the data hold %s, but '%s' needs %s",
         called_function_name(call),
-        current,
-        paste(sprintf("'%s'", allowed), collapse = " or ")
+        held_descriptions[[current]],
+        called_function_name(call),
+        paste(needed_descriptions[allowed], collapse = " or ")
       ),
       current = current,
       expected = allowed,

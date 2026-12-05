@@ -15,18 +15,18 @@
 #' are present, use [micropraxis::replace_zeros_constant()] or an
 #' equivalent before calling `clr()`.
 #'
-#' @param x A dataset with `data_type` `"counts"`, or community estimates with
-#' `data_type` `"proportions"`, with no zeros in the data.
+#' @param x A dataset of untransformed counts, or community estimates of
+#' untransformed proportions, with no zeros in the data.
 #'
 #' @param log_base The base of the logarithm, a finite numeric scalar greater
 #'   than zero and unequal to one. The same base is used for the point estimate
 #'   and every replicate, when replicates are present. Common choices are `2`,
 #'   `exp(1)`, and `10`.
 #'
-#' @return An object of the same class as `x`, with [data_type()] `"clr"` and
-#'   [log_base()] `log_base`. For a dataset, the CLR-transformed counts replace
-#'   the `counts` field, which keeps its name. For community estimates,
-#'   `community_estimate` and each of `replicates` are transformed.
+#' @return An object of the same class as `x`, holding CLR-transformed values.
+#'   Its [provenance()] records `log_base`. For a dataset, the CLR-transformed
+#'   counts replace the `counts` field, which keeps its name. For community
+#'   estimates, `community_estimate` and each of `replicates` are transformed.
 #'
 #' @export
 #'

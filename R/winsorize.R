@@ -57,8 +57,7 @@ winsorize_proportions <- function(proportions, winsorization_quantile) {
 #' Clipped values are rounded to whole numbers, as in LinDA, so the counts must
 #' already be whole numbers; other counts are rejected.
 #'
-#' @param x A dataset with `data_type` `"counts"`, whose counts are whole
-#'   numbers.
+#' @param x A dataset of untransformed counts, which must be whole numbers.
 #'
 #' @param outlier_proportion The expected proportion of outliers, a single
 #' number at least 0 and less than 1. Values above the `1 - outlier_proportion`

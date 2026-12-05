@@ -13,8 +13,8 @@ pca(x)
 \method{pca}{micropraxis_dataset}(x)
 }
 \arguments{
-\item{x}{An object to analyze. Must be a \code{micropraxis_dataset} with the
-\code{"clr"} data type.}
+\item{x}{An object to analyze. Must be a CLR-transformed
+\code{micropraxis_dataset}.}
 }
 \value{
 A \code{micropraxis_pca} object (see \link{micropraxis_classes}), a list with
@@ -34,7 +34,8 @@ transformed data. Data are centered but not scaled, and the principal
 components are computed with singular value decomposition.
 }
 \details{
-The input must have the \code{"clr"} data type; otherwise an error is raised.
+The input must be CLR-transformed with \code{\link[=clr]{clr()}}; otherwise an error is
+raised.
 }
 \section{Proportion of variance explained}{
 

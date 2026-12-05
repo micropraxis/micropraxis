@@ -13,7 +13,7 @@ symmetric_phi(x, cutoffs, permutation_count, target_false_discovery_rate)
 \method{symmetric_phi}{micropraxis_dataset}(x, cutoffs, permutation_count, target_false_discovery_rate)
 }
 \arguments{
-\item{x}{A dataset with \code{data_type} \code{"clr"}, as made by \code{\link[=clr]{clr()}}.}
+\item{x}{A CLR-transformed dataset, as made by \code{\link[=clr]{clr()}}.}
 
 \item{cutoffs}{A numeric vector of finite cutoff values in strictly
 increasing order for FDR testing, e.g.
