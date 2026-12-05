@@ -40,31 +40,38 @@ divnet_community_estimates(
 )
 }
 \arguments{
-\item{x}{A micropraxis dataset with at least two samples.}
+\item{x}{A micropraxis dataset of counts with at least two samples.}
 
 \item{covariates}{A one-sided formula specifying the sample covariates, such
 as \code{~ BodySite}. Variables are taken from the sample data of \code{x}.}
 
 \item{base_feature_index}{The index of the feature to use as the base for
-the ALR transformation, a whole number between 1 and the number of features.}
+the ALR transformation, a whole number between 1 and the number of features.
+See the "Choosing the base feature" section.}
 
 \item{expectation_maximization_iterations}{The number of
 Expectation-Maximization iterations to perform. The first half are
-discarded as burn-in. Must be an even whole number of at least 2.}
+discarded as burn-in. Must be an even whole number of at least 2. The
+original DivNet uses 6 in its "fast" preset and 10 in its "careful" preset.}
 
-\item{monte_carlo_iterations}{The number of Monte Carlo iterations to
-perform. The first half are discarded as burn-in. Must be an even whole
-number of at least 2.}
+\item{monte_carlo_iterations}{The number of Monte Carlo
+(Metropolis-Hastings) iterations to perform within each
+Expectation-Maximization iteration. The first half are discarded as burn-in.
+Must be an even whole number of at least 2. The original DivNet uses 500 in
+its "fast" preset and 1000 in its "careful" preset.}
 
-\item{step_size}{The step size to use for the Monte Carlo iterations, a
-single positive finite number.}
+\item{step_size}{The variance of the Metropolis-Hastings proposals in the
+Monte Carlo iterations, a single positive finite number. The original DivNet
+uses 0.01 in both its "fast" and "careful" presets.}
 
 \item{zero_replacement_value}{The value that replaces each zero count before
 the ALR transformation, a single positive finite number. Nonzero counts are
-left unchanged.}
+left unchanged. The original DivNet calls this the perturbation and uses 0.05
+by default.}
 
-\item{bootstrap_count}{The number of bootstrap replicates to perform, a whole
-number of at least 2.}
+\item{bootstrap_count}{The number of parametric bootstrap replicates to
+perform, a whole number of at least 2. The original DivNet uses 5 by
+default.}
 }
 \value{
 An object of class \code{c("micropraxis_divnet_community_estimates", "micropraxis_community_estimates", "micropraxis")} (see
@@ -84,14 +91,72 @@ The sample and feature IDs and provenance are available with
 \code{\link[=sample_ids]{sample_ids()}}, \code{\link[=feature_ids]{feature_ids()}}, and \code{\link[=provenance]{provenance()}}.
 }
 \description{
-Generate community estimates using DivNet
+Estimates the true composition of each sample with DivNet (Willis and Martin
+2022), and draws parametric bootstrap replicates of those estimates. DivNet
+models the ALR-transformed counts as multivariate normal, with a mean that
+depends on the sample covariates, and fits the model with a Monte Carlo
+Expectation-Maximization algorithm. Samples with the same covariate values
+share information, so they receive the same estimated composition.
+
+The estimates and replicates are inputs to diversity functions such as
+\code{\link[=shannon]{shannon()}} and \code{\link[=aitchison_distance]{aitchison_distance()}}, which use the replicates to estimate
+variances.
 }
+\section{Choosing the tuning settings}{
+
+The original DivNet R package offers two tuning presets, "fast" (its
+default) and "careful". In terms of this function's arguments they are:\tabular{lll}{
+   Argument \tab "fast" \tab "careful" \cr
+   \code{expectation_maximization_iterations} \tab 6 \tab 10 \cr
+   \code{monte_carlo_iterations} \tab 500 \tab 1000 \cr
+   \code{step_size} \tab 0.01 \tab 0.01 \cr
+}
+
+
+Both presets discard the first half of each set of iterations as burn-in,
+as this function always does. Outside the presets, the original DivNet
+defaults to a \code{zero_replacement_value} of 0.05 and a \code{bootstrap_count} of 5.
+
+More iterations give a more stable fit at the cost of run time, which grows
+roughly in proportion to the product of the two iteration counts and to
+\code{bootstrap_count} plus one, since every bootstrap replicate refits the
+model. This implementation is fast enough that the "careful" settings are
+usually practical.
+}
+
+\section{Choosing the base feature}{
+
+When no base is given, the original DivNet picks the most abundant feature,
+by total count, among the features observed in every sample, and fails if no
+feature is observed in every sample. That is a good default choice here as
+well. When no feature is observed in every sample, the original DivNet
+documentation recommends trying several highly abundant features as the base
+to confirm that the results are robust to the choice.
+}
+
+\section{Differences from the original DivNet}{
+
+\itemize{
+\item Only DivNet's diagonal network is implemented, which uses only the
+diagonal of the estimated covariance matrix in the Monte Carlo
+iterations. This corresponds to \code{network = "diagonal"} in the original
+DivNet, whose default is instead a generalized inverse of the full
+covariance matrix.
+\item Variances come only from the parametric bootstrap. The original DivNet
+also offers a nonparametric bootstrap.
+\item \code{covariates} and \code{base_feature_index} must be given. The original DivNet
+defaults to treating each sample as its own group and to picking the base
+feature as described above.
+}
+}
+
 \section{Validation}{
 
 DivNet's diversity estimates and their bootstrap variances are described
 and evaluated in Willis and Martin (2022). The model fit and parametric
 bootstrap behind this function are tested against the original DivNet
-implementation on a reference dataset.
+implementation, with \code{network = "diagonal"} and the "fast" preset, on a
+reference dataset.
 }
 
 \references{
