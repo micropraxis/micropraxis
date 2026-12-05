@@ -16,61 +16,334 @@ knitr::opts_chunk$set(
 
 ```{r setup}
 library(micropraxis)
-library(tibble)
-library(dplyr)
 library(ggplot2)
 ```
 
-CLR can use different logarithm bases. Many differential-abundance
-workflows use log2; natural logs (base e, written `exp(1)` in R) are also
-common. This example uses natural-log CLR, so ordination coordinates are in
-natural-log units.
+## Distances between samples
 
-The CLR transform is undefined for zeros, so replace them with a constant
-first.
+### Calculating Aitchison distances
+
+Let's start by creating a new micropraxis dataset using the included Moving Pictures data. (This is a small subset of the real Moving Pictures dataset: the one that is created int he QIIME tutorial.)
 
 ```{r}
-x <- micropraxis(
-  counts = micropraxis::moving_pictures$counts,
-  sample_data = micropraxis::moving_pictures$sample_data
-) |>
+dataset <- micropraxis(
+  counts = moving_pictures$counts,
+  sample_data = moving_pictures$sample_data
+)
+```
+
+Next, we will calculate the Aitchison distance between all pairs of samples.  We first need to replace zeros, CLR transform the data, and then we can calculate the distances.
+
+```{r}
+sample_distances <- dataset |>
+  replace_zeros_constant(zero_replacement_value = 0.5) |>
+  clr(log_base = exp(1)) |>
+  aitchison_distance()
+
+sample_distances
+```
+
+Let's check out the distances between the first five samples:
+
+```{r}
+sample_distances$values[1:5, 1:5]
+```
+
+### Heatmap
+
+We can get a rough idea of what's going on with a heatmap. Since our matrix already represents a distance, we can tell `heatmap` to pass it straight through by using `distfun = as.dist`, and also not scaling the colors. Finally, we will show the body site and subject as color strips on th dendrogram, to check for any patterns.
+
+```{r}
+body_site_colors <- c(
+  # Purple
+  "Gut" = "#875692",
+  # Orange
+  "Tongue" = "#F38400",
+  # Light Blue
+  "LeftPalm" = "#A1CAF1",
+  # Red
+  "RightPalm" = "#BE0032"
+)
+
+subject_colors <- c(
+  # Dark Blue
+  "A" = "#004488",
+  # Yellow
+  "B" = "#DDAA33"
+)
+
+heatmap(
+  x = sample_distances$values,
+  symm = TRUE,
+  col = hcl.colors(
+    n = 100,
+    palette = "YlGnBu",
+    # Small distances are more yellow, large distances are more blue
+    rev = TRUE
+  ),
+  # Don't scale the color palette
+  scale = "none",
+  distfun = as.dist,
+  RowSideColors = body_site_colors[dataset$sample_data[
+    rownames(sample_distances$values),
+    "body_site"
+  ]],
+  ColSideColors = subject_colors[dataset$sample_data[
+    rownames(sample_distances$values),
+    "subject"
+  ]]
+)
+```
+
+### Within- vs. between-site distances
+
+Next, let's make those classic within- vs. between-group distance plots.
+
+```{r}
+sample_distance_pairs <- as.data.frame(sample_distances)
+
+sample_distance_pairs$body_site_1 <- dataset$sample_data[
+  sample_distance_pairs$sample_id_1,
+  "body_site"
+]
+sample_distance_pairs$body_site_2 <- dataset$sample_data[
+  sample_distance_pairs$sample_id_2,
+  "body_site"
+]
+
+sample_distance_pairs$within_between <- factor(
+  sample_distance_pairs$body_site_1 == sample_distance_pairs$body_site_2,
+  levels = c(TRUE, FALSE),
+  labels = c("Same Site", "Different Site")
+)
+
+sample_distance_pairs |>
+  ggplot(aes(x = within_between, y = value)) +
+  geom_boxplot() +
+  expand_limits(y = 0) +
+  labs(x = "Body Site", y = "Aitchison Distance")
+```
+
+### Distances by body site pair
+
+Now that we have some idea that samples from the same body site are a bit more similar on average than samples from different body sites, we could take a look at different pairs of body sites.
+
+```{r}
+sample_distance_pairs$body_site_pair <- paste(
+  pmin(sample_distance_pairs$body_site_1, sample_distance_pairs$body_site_2),
+  pmax(sample_distance_pairs$body_site_1, sample_distance_pairs$body_site_2),
+  sep = "-"
+)
+
+sample_distance_pairs |>
+  ggplot(aes(x = body_site_pair, y = value)) +
+  geom_boxplot() +
+  expand_limits(y = 0) +
+  facet_wrap(~within_between, scales = "free_x") +
+  labs(x = "Body Site Pair", y = "Aitchison Distance") +
+  guides(x = guide_axis(angle = 45))
+```
+
+### Distances over time
+
+Let's check out how we might look at a continuous variable. Let's see if there are any trends based on days since experiment start.
+
+```{r}
+sample_distance_pairs$days_since_experiment_start_1 <- dataset$sample_data[
+  sample_distance_pairs$sample_id_1,
+  "days_since_experiment_start"
+]
+sample_distance_pairs$days_since_experiment_start_2 <- dataset$sample_data[
+  sample_distance_pairs$sample_id_2,
+  "days_since_experiment_start"
+]
+
+sample_distance_pairs$days_apart <- abs(
+  sample_distance_pairs$days_since_experiment_start_1 -
+    sample_distance_pairs$days_since_experiment_start_2
+)
+
+sample_distance_pairs |>
+  ggplot(aes(x = days_apart, y = value)) +
+  geom_point() +
+  geom_boxplot(
+    aes(group = as.factor(days_apart)),
+    alpha = 0.5,
+    outliers = FALSE
+  ) +
+  geom_smooth(method = "lm") +
+  expand_limits(y = 0) +
+  labs(x = "Days Apart", y = "Aitchison Distance")
+```
+
+Not really.  Maybe we should at the same trends, but within each body site pairing?
+
+```{r}
+sample_distance_pairs |>
+  ggplot(aes(x = days_apart, y = value)) +
+  geom_point() +
+  geom_boxplot(
+    aes(group = as.factor(days_apart)),
+    alpha = 0.5,
+    outliers = FALSE
+  ) +
+  geom_smooth(method = "lm") +
+  expand_limits(y = 0) +
+  facet_wrap(~body_site_pair) +
+  labs(x = "Days Apart", y = "Aitchison Distance")
+```
+
+Again, not too strong in terms of the trends here.
+
+## Distances between underlying communities
+
+Generally, we care more about measuring diversity of the underlying communities rather than the samples themselves.  We can use DivNet to do this. 
+
+### Body site as a covariate
+
+This time, we will use DivNet to fit a model of the community given using body site as a covariate. Then, we calculate Aitchison distance between the fitted community, and get variance estimates from the bootstrap replicates of the DivNet procedure.
+
+Normally, you would want to use higher numbers for the iterations and bootstrap arguments, but we keep them low for the sake of the vignette.
+
+```{r}
+dataset <- micropraxis(
+  counts = moving_pictures$counts,
+  sample_data = moving_pictures$sample_data
+)
+
+community_distances <- dataset |>
+  divnet_community_estimates(
+    covariates = ~body_site,
+    base_feature_index = 1,
+    expectation_maximization_iterations = 4,
+    monte_carlo_iterations = 200,
+    step_size = 0.01,
+    zero_replacement_value = 0.5,
+    bootstrap_count = 3
+  ) |>
+  clr(log_base = exp(1)) |>
+  aitchison_distance()
+```
+
+Let's view the result. It takes a little more care in plotting, because DivNet gives the same estimates for samples that share the same levels in the categorical covariate.  (If we had a continuous variable, it would need slightly different handling.)
+
+```{r}
+community_distance_pairs <- as.data.frame(community_distances)
+
+community_distance_pairs$body_site_1 <- dataset$sample_data[
+  community_distance_pairs$sample_id_1,
+  "body_site"
+]
+community_distance_pairs$body_site_2 <- dataset$sample_data[
+  community_distance_pairs$sample_id_2,
+  "body_site"
+]
+
+community_distance_pairs$body_site_pair <- paste(
+  pmin(
+    community_distance_pairs$body_site_1,
+    community_distance_pairs$body_site_2
+  ),
+  pmax(
+    community_distance_pairs$body_site_1,
+    community_distance_pairs$body_site_2
+  ),
+  sep = "-"
+)
+
+community_distance_pairs$sample_id_1 <- NULL
+community_distance_pairs$sample_id_2 <- NULL
+
+community_distance_pairs <- unique(community_distance_pairs[
+  community_distance_pairs$body_site_1 != community_distance_pairs$body_site_2,
+  ,
+  drop = FALSE
+])
+
+community_distance_pairs |>
+  ggplot(aes(x = body_site_pair, y = value)) +
+  geom_point() +
+  geom_segment(aes(
+    y = value - 2 * sqrt(variance),
+    yend = value + 2 * sqrt(variance)
+  )) +
+  expand_limits(y = 0) +
+  labs(x = "Body Site Pair", y = "Aitchison Distance")
+```
+
+This time, we can see some differences. Palms are more similar to each other than to any other site, followed by palms with tongue, and finally the pairs that include gut samples.
+
+## Ordination
+
+Let's do something a bit different and plot an ordination of the sample data. 
+
+### Principal component analysis
+
+This time, after the CLR transform, we can use the `pca` function to run a principal component analysis.
+
+Just plotting plain points with no colors isn't too informative, so let's join in the sample data, similar to how we did in the other examples.
+
+```{r}
+dataset <- micropraxis(
+  counts = moving_pictures$counts,
+  sample_data = moving_pictures$sample_data
+)
+
+sample_pca <- dataset |>
   replace_zeros_constant(zero_replacement_value = 0.5) |>
   clr(log_base = exp(1)) |>
   pca()
-```
 
-Plot the data:
+sample_scores <- as.data.frame(sample_pca)
 
-```{r}
-ordination_plot_data <- x |>
-  # One row per sample with its PC scores
-  as.data.frame() |>
-  # Add in the sample data so we can use it to annotate the plot
-  left_join(
-    micropraxis::moving_pictures$sample_data |>
-      rownames_to_column("sample_id"),
-    by = "sample_id"
-  ) |>
-  # For nice data frame printing
-  as_tibble()
-```
+sample_scores$body_site <- dataset$sample_data[
+  sample_scores$sample_id,
+  "body_site"
+]
+sample_scores$days_since_experiment_start <- dataset$sample_data[
+  sample_scores$sample_id,
+  "days_since_experiment_start"
+]
 
-Plot the data and set the color to a couple potentially interesting sample data variables.
-
-```{r}
-plt <- function(the_color) {
-  ordination_plot_data |>
-    ggplot(aes(x = pc1, y = pc2, color = .data[[the_color]])) +
-    geom_point(alpha = 0.7) +
-    theme_classic()
-}
-
-for (color in c(
+sample_scores[c(
+  "sample_id",
+  "pc1",
+  "pc2",
   "body_site",
-  "subject"
-)) {
-  plt(color) |> print()
-}
-
-plt("days_since_experiment_start") + scale_color_viridis_b()
+  "days_since_experiment_start"
+)]
 ```
+
+### Plotting the first two components
+
+Now we're ready for the plot.  We can include the proportion of variance explained by the components as axis labels. Also, we will used a fixed coordinate system of ratio 1, so we can get a better sense of the scale.
+
+```{r}
+x_label <- sprintf(
+  "PC1 (%.1f%%)",
+  100 * sample_pca$proportion_explained[["pc1"]]
+)
+y_label <- sprintf(
+  "PC2 (%.1f%%)",
+  100 * sample_pca$proportion_explained[["pc2"]]
+)
+
+sample_scores |>
+  ggplot(aes(
+    x = pc1,
+    y = pc2,
+    shape = body_site,
+    color = days_since_experiment_start
+  )) +
+  geom_point(alpha = 0.7, size = 3) +
+  scale_color_viridis_c(end = 0.9) +
+  coord_fixed() +
+  labs(
+    x = x_label,
+    y = y_label,
+    shape = "Body Site",
+    color = "Day"
+  )
+```
+
+Here we can see that body sites tend to group with one another.
