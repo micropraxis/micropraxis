@@ -374,10 +374,21 @@ public:
     // const Eigen::MatrixXd result = X_c.data().colPivHouseholderQr().solve(
     //     centered_alr_data.data().transpose());
 
+    // Eigen 3.5 (RcppEigen >= 0.5.0) deprecates passing SVD options as a
+    // runtime argument in favor of a template parameter, which Eigen 3.4 does
+    // not have. Don't use EIGEN_VERSION_AT_LEAST here: Eigen 3.5 changed it to
+    // compare MAJOR.MINOR.PATCH instead of WORLD.MAJOR.MINOR.
+#if EIGEN_WORLD_VERSION > 3 || EIGEN_MAJOR_VERSION >= 5
+    const Eigen::MatrixXd result =
+        X_c.data()
+            .bdcSvd<Eigen::ComputeThinU | Eigen::ComputeThinV>()
+            .solve(centered_alr_data.data().transpose());
+#else
     const Eigen::MatrixXd result =
         X_c.data()
             .bdcSvd(Eigen::ComputeThinU | Eigen::ComputeThinV)
             .solve(centered_alr_data.data().transpose());
+#endif
 
     assert(result.rows() == X_c.variable_count());
     assert(result.cols() == centered_alr_data.transformed_taxa_count());
