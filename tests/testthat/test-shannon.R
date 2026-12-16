@@ -409,17 +409,6 @@ test_that("shannon fails if user has corrupted the community_estimates object", 
   expect_error(shannon(ce, log_base = 2), class = "micropraxis_argument_error")
 })
 
-describe("plotting", {
-  it("can be plotted", {
-    result <- make_ce() |> shannon(log_base = 2)
-
-    expect_no_error(plot(result))
-
-    plot_file <- file.path(test_path(), "Rplots.pdf")
-    file.remove(plot_file)
-  })
-})
-
 describe("errors from shannon()", {
   it("name shannon() as the call", {
     x <- micropraxis(counts = test_counts())

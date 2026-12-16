@@ -27,11 +27,10 @@ First, load the library and set the seed for the random number generator.
 
 ```{r setup}
 library(micropraxis)
+library(ggplot2)
 
 set.seed(7834659)
 ```
-
-
 
 Define a function to calculate elapsed time. DivNet is fairly slow, but the micropraxis implementation of it is much faster.
 
@@ -54,7 +53,7 @@ dataset <- micropraxis(
 
 ## DivNet Community Estimates
 
-Use the DivNet algorithm to generate community estimates.  This will give an estimate of the true community as well as replicates, which can be used in downstream functions to calculate variance in diversity measures.
+Use the DivNet algorithm to generate community estimates. This will give an estimate of the true community as well as replicates, which can be used in downstream functions to calculate variance in diversity measures.
 
 _Note: We can use the "careful" settings from the original DivNet R package since this implementation is much faster than the original._
 
@@ -81,12 +80,24 @@ Finally, calculate the Shannon index of the modeled community and use the replic
 
 ```{r calculate_shannon}
 shannon <- shannon(x = community_estimates, log_base = exp(1))
-plot(shannon)
 ```
 
-_Note: Depending on the plot dimensions and label sizes, not all x-axis labels may be displayed. This figure uses base R plotting functions, which automatically suppress overlapping axis labels to improve readability._
+To plot it, convert the result to a data frame. Each row is one sample, with its estimated Shannon index in `value` and the variance of that estimate in `variance`. Draw error bars two standard deviations (the square root of the variance) to either side of each estimate.
 
-See how a bunch of the samples now have the same estimate and error bars? That's because DivNet gives estimates for groups specified by the `covariates` argument.  In this case there are four unique sites, and so you see four estimates for diversity.
+```{r plot_shannon, fig.height = 4}
+as.data.frame(shannon) |>
+  ggplot(aes(x = sample_id, y = value)) +
+  geom_point() +
+  geom_segment(aes(
+    y = value - 2 * sqrt(variance),
+    yend = value + 2 * sqrt(variance)
+  )) +
+  expand_limits(y = 0) +
+  labs(x = "Sample", y = "Shannon Index") +
+  guides(x = guide_axis(angle = 90))
+```
+
+See how a bunch of the samples now have the same estimate and error bars? That's because DivNet gives estimates for groups specified by the `covariates` argument. In this case there are four unique sites, and so you see four estimates for diversity.
 
 A better visualization for this would show the estimated diversity for only those four sites.
 
@@ -94,14 +105,15 @@ A better visualization for this would show the estimated diversity for only thos
 
 For comparison, you can also calculate the Shannon index directly on the observed counts, without modeling the community first.
 
-```{r}
+```{r, fig.height = 4}
 shannon <- shannon(x = dataset, log_base = exp(1))
-plot(
-  shannon$values,
-  xlab = "Sample",
-  ylab = "Shannon Index",
-  pch = 20
-)
+
+as.data.frame(shannon) |>
+  ggplot(aes(x = sample_id, y = value)) +
+  geom_point() +
+  expand_limits(y = 0) +
+  labs(x = "Sample", y = "Shannon Index") +
+  guides(x = guide_axis(angle = 90))
 ```
 
 Couple things to notice:
