@@ -58,6 +58,9 @@ micropraxis, so please report it.
 \itemize{
 \item \code{micropraxis_warning} inherits from \code{warning} and \code{condition}.
 \item \code{micropraxis_message} inherits from \code{message} and \code{condition}.
+Messages shown when the package is attached also inherit from
+\code{packageStartupMessage}, between \code{micropraxis_message} and \code{message}, so
+\code{\link[=suppressPackageStartupMessages]{suppressPackageStartupMessages()}} silences them.
 }
 
 Conditions don't inherit from \code{micropraxis}, which is reserved for the

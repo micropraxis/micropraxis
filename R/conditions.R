@@ -44,6 +44,9 @@
 #' @section Warnings and messages:
 #' - `micropraxis_warning` inherits from `warning` and `condition`.
 #' - `micropraxis_message` inherits from `message` and `condition`.
+#'   Messages shown when the package is attached also inherit from
+#'   `packageStartupMessage`, between `micropraxis_message` and `message`, so
+#'   [suppressPackageStartupMessages()] silences them.
 #'
 #' Conditions don't inherit from `micropraxis`, which is reserved for the
 #' package's data and result objects (see [micropraxis_classes]). So
@@ -259,6 +262,20 @@ message_micropraxis <- function(message, context = NULL, call = NULL) {
     context = context,
     call = call
   ))
+}
+
+# For .onAttach(). The packageStartupMessage class is what
+# suppressPackageStartupMessages() muffles; base R's packageStartupMessage()
+# can't be used because it would drop the micropraxis_message class.
+startup_message_micropraxis <- function(message) {
+  condition <- new_micropraxis_message(message = message)
+  class(condition) <- c(
+    "micropraxis_message",
+    "packageStartupMessage",
+    "message",
+    "condition"
+  )
+  message(condition)
 }
 
 # Helpers --------------------------------------------------------------------

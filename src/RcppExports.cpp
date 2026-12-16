@@ -68,12 +68,23 @@ BEGIN_RCPP
     return rcpp_result_gen;
 END_RCPP
 }
+// glue_compiled_with_optimization
+bool glue_compiled_with_optimization();
+RcppExport SEXP _micropraxis_glue_compiled_with_optimization() {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::RNGScope rcpp_rngScope_gen;
+    rcpp_result_gen = Rcpp::wrap(glue_compiled_with_optimization());
+    return rcpp_result_gen;
+END_RCPP
+}
 
 static const R_CallMethodDef CallEntries[] = {
     {"_micropraxis_glue_estimate_phis", (DL_FUNC) &_micropraxis_glue_estimate_phis, 3},
     {"_micropraxis_glue_estimate_phis_no_replicates", (DL_FUNC) &_micropraxis_glue_estimate_phis_no_replicates, 3},
     {"_micropraxis_glue_fit_aitchison", (DL_FUNC) &_micropraxis_glue_fit_aitchison, 9},
     {"_micropraxis_glue_to_composition_matrix", (DL_FUNC) &_micropraxis_glue_to_composition_matrix, 2},
+    {"_micropraxis_glue_compiled_with_optimization", (DL_FUNC) &_micropraxis_glue_compiled_with_optimization, 0},
     {NULL, NULL, 0}
 };
 

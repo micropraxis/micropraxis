@@ -111,3 +111,16 @@ Eigen::MatrixXd glue_to_composition_matrix(const Eigen::MatrixXd &logratios,
       // reference
       micropraxis::data::AlrData(logratios), base_taxa);
 }
+
+// GCC and clang, the compilers R uses on every platform, define __OPTIMIZE__
+// at -O1 and above. Builds without it are much slower (Eigen relies on
+// inlining), and devtools::load_all() compiles at -O0 by default, so the R
+// side warns when this is false.
+// [[Rcpp::export]]
+bool glue_compiled_with_optimization() {
+#ifdef __OPTIMIZE__
+  return true;
+#else
+  return false;
+#endif
+}

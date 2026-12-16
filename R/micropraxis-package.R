@@ -27,3 +27,10 @@
 #' @import Rcpp
 ## usethis namespace: end
 NULL
+
+# Startup messages belong in .onAttach(), not .onLoad(), which runs whenever
+# the namespace is loaded, for example by another package importing
+# micropraxis (see "Good practice" in ?.onAttach).
+.onAttach <- function(libname, pkgname) {
+  check_compiler_optimization()
+}

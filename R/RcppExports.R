@@ -17,3 +17,7 @@ glue_to_composition_matrix <- function(logratios, base_taxa) {
     .Call(`_micropraxis_glue_to_composition_matrix`, logratios, base_taxa)
 }
 
+glue_compiled_with_optimization <- function() {
+    .Call(`_micropraxis_glue_compiled_with_optimization`)
+}
+
