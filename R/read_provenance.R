@@ -36,7 +36,7 @@
 #'   installed major version.
 #'
 #' @examples
-#' x <- micropraxis(counts = lee$counts) |>
+#' x <- micropraxis(counts = moving_pictures$counts) |>
 #'   select_features(keep = 1:5)
 #'
 #' read_provenance(x)

@@ -49,7 +49,7 @@ permitted in user-facing string literals when explicitly required, or in citatio
   exceptions: functions, arguments, fields, data frame columns, and generated
   labels such as matrix dimension names (`pc1`, not `PC1`).
   This covers names, not data values. Categorical values in the bundled
-  datasets (`moving_pictures`, `lee`) are PascalCase (`LeftPalm`), because R
+  datasets (`moving_pictures`) are PascalCase (`LeftPalm`), because R
   pastes a factor level onto its variable name to make model terms, and
   `body_siteLeftPalm` reads better than `body_siteleft_palm`. Do not change
   them to snake_case.

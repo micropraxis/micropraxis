@@ -32,8 +32,7 @@ as the columns of \code{counts}, with the feature IDs as row names, and columns
 Ranks the classifier left unassigned are \code{NA}, including ranks the source
 wrote as an empty prefix such as \code{g__}, and rank prefixes are removed from
 the names. The source taxonomy
-(Greengenes) calls the top rank kingdom; it is named \code{domain} here, as in
-\link{lee}.}
+(Greengenes) calls the top rank kingdom; it is named \code{domain} here.}
 
 }
 }
