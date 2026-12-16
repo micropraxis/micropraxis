@@ -237,7 +237,7 @@ judge it for themselves.
 4. Update the lifecycle label on the help page of any function whose status
    changed.
 5. Check that the minimum R version in `DESCRIPTION` matches the README.
-6. Run the full checks (the "Test everything" sequence in the README).
+6. Run the full checks (the "test everything" sequence in AGENTS.md, Preferred Commands).
 7. Set the version in `DESCRIPTION`.
 8. For a major release, add the new major to `provenance_readers` and run
    `just generate_provenance_fixture`, then rerun the tests (see AGENTS.md,

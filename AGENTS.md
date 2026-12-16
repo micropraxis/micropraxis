@@ -157,6 +157,10 @@ When considering a dependency, prefer an existing dependency if it already
 provides the required capability. Do not add a dependency merely to avoid a
 small amount of straightforward code.
 
+### Vendored code
+
+Last update of linda, winsorize, and other MicrobiomeStat functions was against commit 11fb6e01f271c11bd8f6f1a97ad5a13908ab19a0, which was from Jun 6, 2026.
+
 ## Testing
 
 Tests should primarily describe observable behavior and project requirements,
@@ -314,6 +318,14 @@ Use the project's existing tooling and documented workflows.
 - If a task requires a new workflow or command, prefer adding it to the project's
   standard tooling rather than relying on an undocumented local command.
 
+### Setup
+
+Run `just setup_dev` once after cloning. It enables the git hooks (`just setup_git_hooks` does only that) and generates `.clangd` for editor support and the C++ tests.
+
+### Citations
+
+Provenance cites the methods behind each step. `citations/` holds one BibTeX file per provenance step, named after the step (`citations/linda.bib` for the `linda` step), with one or more entries for the works that step cites. A step without a file prints no citations. After adding, removing, or editing a file, re-run `just generate_citations_data` to regenerate `R/sysdata.rda`.
+
 ### AI-Assistant-Specific Mechanics
 
 - If file editing tools are disabled or unavailable, provide the full code or
@@ -347,6 +359,23 @@ Use the project's existing tooling and documented workflows.
   rejects commits whose staged R files are not formatted with Air)
 - Lint: `just lint` or `just lint_file <file>`
 - Package check: `just check`
+
+Tests run in parallel (see `DESCRIPTION`). Set `TESTTHAT_CPUS` to control the number of processes, for example `TESTTHAT_CPUS=4 just test_O2_debug_native`. The justfile runs R with `--vanilla`, so `~/.Renviron` doesn't apply to `just` recipes.
+
+The C++ code is only fast when compiled with optimizations. devtools builds (`load_all()`, and so `just test_file` and `just lint`) compile at `-O0`, and micropraxis prints a startup message when attached to an unoptimized build. Use the `test_O2_*` recipes for full test runs. Do not add `-O` flags to `src/Makevars`: R CMD check reports them as non-portable.
+
+To test everything, for example before a release:
+
+```
+just document
+
+just test_O2_debug_native_clean_and_recompile
+
+just clean_test_cpp_builds
+just test_cpp
+
+just check
+```
 
 ### GitHub Actions
 

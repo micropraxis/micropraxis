@@ -38,37 +38,4 @@ Requires R >= 4.1 (released May 2021). This is for the pipe (`|>`) operator, and
 
 ## Development
 
-For code style, testing conventions, git hygiene, and other contribution rules, see [AGENTS.md](./AGENTS.md). For the reasoning behind past design decisions, see [ARCHITECTURE.md](./ARCHITECTURE.md). The rest of this section is setup and operational notes.
-
-### Formatting
-
-R code is formatted with [Air](https://posit-dev.github.io/air/). Run `just format` to format everything. Run `just setup_git_hooks` (or `just setup_dev`) once to enable a pre-commit hook that rejects commits whose staged R files are not formatted. Pull requests and pushes to `main` and `full-check` run the same check in CI.
-
-### Citations
-
-Provenance cites the methods behind each step. `citations/` holds one BibTeX file per provenance step, named after the step (`citations/linda.bib` for the `linda` step), with one or more entries for the works that step cites. A step without a file prints no citations. After adding, removing, or editing a file, re-run `just generate_citations_data` to regenerate `R/sysdata.rda`.
-
-### Vendored Code
-
-Last update of linda, winsorize, and other MicrobiomeStat functions was against commit 11fb6e01f271c11bd8f6f1a97ad5a13908ab19a0, which was from Jun 6, 2026.
-
-### Parallel Tests
-
-We have parallel tests enabled (see the DESCRIPTION file). If you want to control the number of CPUs, edit your `~/.Renviron` with something like `TESTTHAT_CPUS=4`.
-
-If you're using the justfile, then do `TESTTHAT_CPUS=4 just test_O2_debug_native`, etc.
-
-### Test Everything
-
-If you need to be extra thorough and want to test everything:
-
-```
-just document
-
-just test_O2_debug_native_clean_and_recompile
-
-just clean_test_cpp_builds
-just test_cpp
-
-just check
-```
+For contributor setup, commands, and rules, see [AGENTS.md](./AGENTS.md). For the reasoning behind past design decisions, see [ARCHITECTURE.md](./ARCHITECTURE.md).
