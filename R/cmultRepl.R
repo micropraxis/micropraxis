@@ -274,7 +274,7 @@ cmultRepl <- function(
   if (suppress.print == FALSE) {
     if ((adjust == TRUE) && (adjusted > 0)) {
       message_micropraxis(
-        paste("No. adjusted imputations: ", adjusted, "\n"),
+        paste("No. adjusted imputations: ", adjusted),
         call = call
       )
     }

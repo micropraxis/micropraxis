@@ -254,8 +254,7 @@ divnet_community_estimates.micropraxis_dataset <- function(
             "Bootstrap replicate ",
             bootstrap_index,
             " of ",
-            bootstrap_count,
-            "\n"
+            bootstrap_count
           ),
           call = user_call
         )

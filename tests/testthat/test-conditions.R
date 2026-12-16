@@ -42,10 +42,10 @@ describe("messages", {
       expect_null(w$context)
     })
 
-    test_that("new_micropraxis_message carries message field", {
+    test_that("new_micropraxis_message ends its message field with a newline", {
       w <- new_micropraxis_message("something looks off")
 
-      expect_identical(w$message, "something looks off")
+      expect_identical(w$message, "something looks off\n")
     })
   })
 })

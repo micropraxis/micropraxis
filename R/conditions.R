@@ -247,10 +247,13 @@ warn_micropraxis <- function(message, context = NULL, call = NULL) {
 
 # Message constructors -------------------------------------------------------
 
+# message() prints a condition object's text as is, without the newline it
+# appends to plain strings, so the newline is added here, matching the
+# conditionMessage() of base R's own message conditions.
 new_micropraxis_message <- function(message, context = NULL, call = NULL) {
   structure(
     class = c("micropraxis_message", "message", "condition"),
-    list(message = message, context = context, call = call)
+    list(message = paste0(message, "\n"), context = context, call = call)
   )
 }
 

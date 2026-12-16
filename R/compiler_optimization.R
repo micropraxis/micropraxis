@@ -12,7 +12,7 @@ check_compiler_optimization <- function() {
       "C++ code will run much more slowly than usual. This usually happens ",
       "when building with devtools (for example, `devtools::load_all()`), ",
       "which turns optimizations off by default. To turn them on, set the ",
-      "environment variable `PKG_BUILD_EXTRA_FLAGS=false` and recompile.\n"
+      "environment variable `PKG_BUILD_EXTRA_FLAGS=false` and recompile."
     ))
   }
 
