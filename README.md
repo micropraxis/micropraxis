@@ -56,4 +56,4 @@ Requires R >= 4.1 (released May 2021). This is for the pipe (`|>`) operator, and
 
 ## Development
 
-For contributor setup, commands, and rules, see [AGENTS.md](./AGENTS.md). For the reasoning behind past design decisions, see [ARCHITECTURE.md](./ARCHITECTURE.md).
+For contributor setup, commands, and rules, see [AGENTS.md](https://github.com/micropraxis/micropraxis/blob/main/AGENTS.md). For the reasoning behind past design decisions, see [ARCHITECTURE.md](https://github.com/micropraxis/micropraxis/blob/main/ARCHITECTURE.md).
