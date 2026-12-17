@@ -19,20 +19,11 @@ clean_dll:
 clean_test_cpp_builds:
     rm -rf tests/cpp/build-*
 
-# Compile the package with optimized native flags for testing.
-compile_O2_debug_native:
-    #!/usr/bin/env bash
-    set -euxo pipefail
-
-    Rscript --vanilla -e '
-    Sys.setenv(CXXFLAGS = "-O2 -g -march=native")
-    Sys.setenv(PKG_CXXFLAGS = "-O2 -g -march=native")
-    print(Sys.getenv("CXXFLAGS"))
-    pkgbuild::compile_dll(debug = FALSE)
-    '
-
-# Clean the DLL first, then compile it with optimized native flags.
-compile_O2_debug_native_and_clean: clean_dll
+# Compile the package with optimized native flags for testing. It always
+# cleans first: compile_dll() skips the build when the sources are unchanged,
+# and would otherwise keep an unoptimized library (or object files) left by
+# devtools::load_all(), which compiles at -O0.
+compile_O2_debug_native: clean_dll
     #!/usr/bin/env bash
     set -euxo pipefail
 
@@ -172,13 +163,7 @@ test_lldb:
     printf "Then use devtools::test() to run the tests."
     printf "\n\n"
 
-# Recompile optimized native code, document, then run R tests.
-test_O2_debug_native_clean_and_recompile: clean_dll compile_O2_debug_native document
-    #!/usr/bin/env -S Rscript --vanilla
-    testthat::set_max_fails(Inf)
-    devtools::test()
-
-# Compile optimized native code, document, then run R tests.
+# Recompile optimized native code from scratch, document, then run R tests.
 test_O2_debug_native: compile_O2_debug_native document
     #!/usr/bin/env -S Rscript --vanilla
     testthat::set_max_fails(Inf)

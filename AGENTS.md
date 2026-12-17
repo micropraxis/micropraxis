@@ -362,14 +362,14 @@ Provenance cites the methods behind each step. `citations/` holds one BibTeX fil
 
 Tests run in parallel (see `DESCRIPTION`). Set `TESTTHAT_CPUS` to control the number of processes, for example `TESTTHAT_CPUS=4 just test_O2_debug_native`. The justfile runs R with `--vanilla`, so `~/.Renviron` doesn't apply to `just` recipes.
 
-The C++ code is only fast when compiled with optimizations. devtools builds (`load_all()`, and so `just test_file` and `just lint`) compile at `-O0`, and micropraxis prints a startup message when attached to an unoptimized build. Use the `test_O2_*` recipes for full test runs. Do not add `-O` flags to `src/Makevars`: R CMD check reports them as non-portable.
+The C++ code is only fast when compiled with optimizations. devtools builds (`load_all()`, and so `just test_file` and `just lint`) compile at `-O0`, and micropraxis prints a startup message when attached to an unoptimized build. Use `just test_O2_debug_native` for full test runs; it always cleans and recompiles, so it never reuses an unoptimized build. Do not add `-O` flags to `src/Makevars`: R CMD check reports them as non-portable.
 
 To test everything, for example before a release:
 
 ```
 just document
 
-just test_O2_debug_native_clean_and_recompile
+just test_O2_debug_native
 
 just clean_test_cpp_builds
 just test_cpp
