@@ -133,7 +133,7 @@ community_estimates <- divnet_community_estimates(
 #> EM iteration 8 of 10
 #> EM iteration 9 of 10
 elapsed_time(ts)
-#> Elapsed: 6.86 seconds
+#> Elapsed: 5.71 seconds
 ```
 
 *Note: If you want to suppress those log messages, you can wrap the

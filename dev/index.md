@@ -30,7 +30,10 @@ only Rcpp, plus RcppEigen while it compiles.
 
 The documentation, including the function reference and articles that
 walk through each analysis step, is at
-<https://micropraxis.github.io/micropraxis/>.
+<https://micropraxis.github.io/micropraxis/> and covers the latest
+tagged release. Documentation for the development version on `main` is
+at <https://micropraxis.github.io/micropraxis/dev/>. (Until the first
+release is tagged, only the development documentation exists.)
 
 The articles are also available offline as vignettes, but they are not
 built by the install above. They use ggplot2 for their plots, so

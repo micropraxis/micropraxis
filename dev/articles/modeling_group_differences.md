@@ -158,7 +158,7 @@ ordination_data |>
 timer$start("PERMANOVA")
 z <- x |> permanova(grouping_variable = "body_site", permutation_count = 250)
 timer$stop()
-#> ELAPSED TIME 0.324 sec | PERMANOVA
+#> ELAPSED TIME 0.279 sec | PERMANOVA
 ```
 
 Like permdisp, we could view the F-values and the null distribution of
