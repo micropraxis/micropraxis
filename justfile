@@ -1,12 +1,9 @@
-# Run the R package check suite with local build flags.
+# Run the R package check suite.
 check:
     #!/usr/bin/env -S Rscript --vanilla
     # Disable the "checking for future file timestamps" check. Doesn't work on
     # my laptop.
     Sys.setenv('_R_CHECK_SYSTEM_CLOCK_' = 0)
-    Sys.setenv(CXXFLAGS = "-O2 -g -march=native")
-    Sys.setenv(PKG_CXXFLAGS = "-O2 -g -march=native")
-    print(Sys.getenv("CXXFLAGS"))
     options(pkgbuild.compile.flags = FALSE)
     devtools::check(cran = FALSE)
 
@@ -19,20 +16,14 @@ clean_dll:
 clean_test_cpp_builds:
     rm -rf tests/cpp/build-*
 
-# Compile the package with optimized native flags for testing. It always
-# cleans first: compile_dll() skips the build when the sources are unchanged,
-# and would otherwise keep an unoptimized library (or object files) left by
+# Uses R's default flags (-O2 -g), as users and CI build it. It always cleans
+# first: compile_dll() skips the build when the sources are unchanged, and
+# would otherwise keep an unoptimized library (or object files) left by
 # devtools::load_all(), which compiles at -O0.
-compile_O2_debug_native: clean_dll
-    #!/usr/bin/env bash
-    set -euxo pipefail
-
-    Rscript --vanilla -e '
-    Sys.setenv(CXXFLAGS = "-O2 -g -march=native")
-    Sys.setenv(PKG_CXXFLAGS = "-O2 -g -march=native")
-    print(Sys.getenv("CXXFLAGS"))
+# Compile the package from scratch with optimizations.
+compile: clean_dll
+    #!/usr/bin/env -S Rscript --vanilla
     pkgbuild::compile_dll(debug = FALSE)
-    '
 
 # Generate package documentation.
 document:
@@ -145,9 +136,12 @@ build_tests_cpp:
     cmake -B build-debug -DMICROPRAXIS_DEBUG=ON -DCMAKE_EXPORT_COMPILE_COMMANDS=ON
     cmake --build build-debug
 
-# Run the R test suite, documenting first. You should almost never run this command instead prefer one that ensures the C++ code is built with optimizations.
-test: document
+# compile must come before document, because document() calls load_all(),
+# which would build at -O0 if no library existed yet.
+# Recompile optimized native code from scratch, document, then run R tests.
+test: compile document
     #!/usr/bin/env -S Rscript --vanilla
+    testthat::set_max_fails(Inf)
     devtools::test()
 
 # Print lldb setup notes for debugging R test failures.
@@ -162,12 +156,6 @@ test_lldb:
     printf "Then use 'run' to actually start R.\n"
     printf "Then use devtools::test() to run the tests."
     printf "\n\n"
-
-# Recompile optimized native code from scratch, document, then run R tests.
-test_O2_debug_native: compile_O2_debug_native document
-    #!/usr/bin/env -S Rscript --vanilla
-    testthat::set_max_fails(Inf)
-    devtools::test()
 
 # Build the C++ test binary and run the CTest suite.
 test_cpp: build_tests_cpp

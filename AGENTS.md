@@ -348,9 +348,9 @@ Provenance cites the methods behind each step. `citations/` holds one BibTeX fil
 
 ### Preferred Commands
 
-- Test R: `just test_O2_debug_native` (_Avoid_ `just test`—lacks C++ optimizations)
+- Test R: `just test`
 - Test single R file: `just test_file <id>` (e.g., `just test_file clr`)
-  - If multiple R files need to be tested, prefer `just test_O2_debug_native`,
+  - If multiple R files need to be tested, prefer `just test`,
     as it will be faster and the output will be simpler.
 
 - Test C++: `just test_cpp`
@@ -360,16 +360,16 @@ Provenance cites the methods behind each step. `citations/` holds one BibTeX fil
 - Lint: `just lint` or `just lint_file <file>`
 - Package check: `just check`
 
-Tests run in parallel (see `DESCRIPTION`). Set `TESTTHAT_CPUS` to control the number of processes, for example `TESTTHAT_CPUS=4 just test_O2_debug_native`. The justfile runs R with `--vanilla`, so `~/.Renviron` doesn't apply to `just` recipes.
+Tests run in parallel (see `DESCRIPTION`). Set `TESTTHAT_CPUS` to control the number of processes, for example `TESTTHAT_CPUS=4 just test`. The justfile runs R with `--vanilla`, so `~/.Renviron` doesn't apply to `just` recipes.
 
-The C++ code is only fast when compiled with optimizations. devtools builds (`load_all()`, and so `just test_file` and `just lint`) compile at `-O0`, and micropraxis prints a startup message when attached to an unoptimized build. Use `just test_O2_debug_native` for full test runs; it always cleans and recompiles, so it never reuses an unoptimized build. Do not add `-O` flags to `src/Makevars`: R CMD check reports them as non-portable.
+The C++ code is only fast when compiled with optimizations. devtools builds (`load_all()`, and so `just test_file` and `just lint`) compile at `-O0`, and micropraxis prints a startup message when attached to an unoptimized build. `just test` builds with R's default `-O2`, as users and CI do; it always cleans and recompiles, so it never reuses an unoptimized build. Use it for full test runs. `just compile` does just the build, so a `load_all()` in your own R session afterwards won't recompile at `-O0`. Do not add `-O` flags to `src/Makevars`: R CMD check reports them as non-portable.
 
 To test everything, for example before a release:
 
 ```
 just document
 
-just test_O2_debug_native
+just test
 
 just clean_test_cpp_builds
 just test_cpp
