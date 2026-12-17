@@ -19,9 +19,6 @@ Two features are proportional when their abundances rise and fall together acros
 ```{r setup}
 library(micropraxis)
 library(ggplot2)
-library(tibble)
-library(tidyr)
-library(dplyr)
 
 set.seed(39847)
 ```
@@ -51,7 +48,7 @@ clr_data <- micropraxis(
 Taking the most abundant features is enough for this example, but in a real analysis, filtering should take into account sample size, feature prevalence, and total feature abundance. Abundance alone is not enough: a feature can be very abundant but present in only a few samples. That is too few observations to say anything about its proportionality to other features, since most of its values are the 0.5 that replaced its zeros.
 
 ```{r}
-tibble(
+data.frame(
   prevalence = colMeans(tiny_counts > 0),
   abundance = colSums(tiny_counts)
 ) |>
@@ -90,17 +87,19 @@ phi$false_discovery_rates |>
 
 A pair counts as a discovery at a cutoff when its $\phi_s$ is strictly less than the cutoff, so the discoveries at the chosen cutoff are the pairs with `phi$values < phi$cutoff`.
 
-Look at all the $\phi_s$ values, one point per pair, with the chosen cutoff as a dashed line:
+The `values` matrix lists each pair twice (A-B and B-A). For plotting, `as.data.frame()` gives one row per pair instead, with a `discovery` column marking the pairs below the chosen cutoff:
 
 ```{r}
-phi$values |>
-  as.data.frame() |>
-  rownames_to_column("feature_a") |>
-  pivot_longer(-feature_a, names_to = "feature_b", values_to = "phi_s") |>
-  # Each pair appears twice in the matrix (A-B and B-A), so keep one of them
-  filter(feature_a < feature_b) |>
-  unite(pair, feature_a, feature_b) |>
-  ggplot(aes(x = phi_s, y = reorder(pair, -phi_s))) +
+phi_pairs <- as.data.frame(phi)
+head(phi_pairs)
+```
+
+Look at all the $\phi_s$ values, one point per pair, with the chosen cutoff as a dashed line:
+
+```{r, fig.width = 6, fig.height = 4}
+phi_pairs |>
+  transform(pair = paste(feature_id_1, feature_id_2, sep = "_")) |>
+  ggplot(aes(x = value, y = reorder(pair, -value), color = discovery)) +
   geom_point(size = 1) +
   geom_vline(xintercept = phi$cutoff, linetype = "dashed") +
   scale_x_log10() +
@@ -118,7 +117,7 @@ We could make dendrograms too. The heatmap clusters features by how similar thei
 # Degenerate pairs have infinite phi_s, so base the fill value on the finite
 # ones
 fill_value <- max(phi$values[is.finite(phi$values)]) * 10
-max_proportional_phi <- max(phi$values[phi$values < phi$cutoff])
+max_proportional_phi <- max(phi_pairs$value[phi_pairs$discovery])
 
 phi_for_clustering <- phi$values
 phi_for_clustering[phi_for_clustering >= phi$cutoff] <- fill_value
@@ -165,21 +164,23 @@ cluster_membership <- cluster_membership[
 # Renumber the remaining clusters 1, 2, ... for the facet labels
 cluster_membership[] <- match(cluster_membership, unique(cluster_membership))
 
-clr_data$counts |>
-  as.data.frame() |>
-  rownames_to_column("sample") |>
-  pivot_longer(-sample, names_to = "feature", values_to = "clr") |>
-  inner_join(
-    tibble(
-      feature = names(cluster_membership),
-      cluster = as.factor(cluster_membership)
-    ),
-    by = "feature"
-  ) |>
-  left_join(
-    moving_pictures$sample_data |> rownames_to_column("sample"),
-    by = "sample"
-  ) |>
+# One row per sample and feature. as.vector() reads the matrix column by
+# column, so the samples repeat within each feature.
+clr_values <- clr_data$counts
+clr_long <- data.frame(
+  sample = rep(rownames(clr_values), times = ncol(clr_values)),
+  feature = rep(colnames(clr_values), each = nrow(clr_values)),
+  clr = as.vector(clr_values)
+)
+clr_long <- clr_long[
+  clr_long$feature %in% names(cluster_membership),
+  ,
+  drop = FALSE
+]
+clr_long$cluster <- factor(cluster_membership[clr_long$feature])
+clr_long$body_site <- clr_data$sample_data[clr_long$sample, "body_site"]
+
+clr_long |>
   ggplot(aes(x = sample, y = clr, group = feature, color = body_site)) +
   facet_wrap(~cluster) +
   geom_path() +

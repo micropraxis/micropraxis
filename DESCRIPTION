@@ -24,14 +24,10 @@ Imports:
     stats,
     utils
 Suggests:
-    dplyr,
-    ggforce,
     ggplot2,
     knitr,
     rmarkdown,
-    testthat (>= 3.0.0),
-    tibble,
-    tidyr
+    testthat (>= 3.0.0)
 LinkingTo:
     Rcpp,
     RcppEigen
