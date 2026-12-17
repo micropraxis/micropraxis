@@ -27,7 +27,7 @@ Besides R itself and the packages that ship with it, micropraxis needs only Rcpp
 
 ## Documentation
 
-The documentation, including the function reference and articles that walk through each analysis step, is at <https://micropraxis.github.io/micropraxis/>.
+The documentation, including the function reference and articles that walk through each analysis step, is at <https://micropraxis.github.io/micropraxis/> and covers the latest tagged release. Documentation for the development version on `main` is at <https://micropraxis.github.io/micropraxis/dev/>. (Until the first release is tagged, only the development documentation exists.)
 
 The articles are also available offline as vignettes, but they are not built by the install above. They use ggplot2 for their plots, so building them needs ggplot2, knitr, and rmarkdown, none of which micropraxis itself uses. `dependencies = TRUE` installs them, along with testthat for the package's tests. To build and browse them:
 
