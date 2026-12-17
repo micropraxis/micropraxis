@@ -35,7 +35,6 @@ pr <- function(df, msg = NULL, rows = 5, cols = 5, round_to = 2) {
 }
 ```
 
-
 Take a small sample of features, based on their size. They are already arranged by count:
 
 ```{r}
@@ -43,7 +42,7 @@ colSums(moving_pictures$counts) |> plot()
 ```
 
 So we can take the first N that we want.
- 
+
 ```{r}
 nfeatures <- 100
 tiny_counts <- moving_pictures$counts[, seq_len(nfeatures)]
@@ -60,7 +59,6 @@ x <- micropraxis(
 ```
 
 Filtering should take into account sample size, feature prevalence, and total feature abundance. Abundance alone is not enough: a feature can be very abundant but present in only a few samples. That is too few observations to say anything about its proportionality to other features, since most of its values are the 0.5 that replaced its zeros.
-
 
 ```{r}
 tibble(
@@ -125,7 +123,6 @@ hello$values |>
   xlab(expression(phi[s]))
 ```
 
-
 Let's make a little network of features that have phi_s values below the FDR cutoff.
 
 ```{r}
@@ -149,7 +146,7 @@ graph <- igraph::graph_from_data_frame(
 plot(graph, edge.width = igraph::E(graph)$Weight, vertex.label = NA)
 ```
 
-We could make dendrograms too.  It's a bit trickier because we would like to "zero out" any PhiS values that are above the FDR cutoff.  However, since it's acting like a distance, we need to put those values to Infinity.  But that will break all clustering algorithms.  We can get pretty much the same effect by setting any PhiS over the cutoff to some "big" number.  You can play with it, but generally anything from the max observed phi_s value and higher will give pretty much the same dendrograms.
+We could make dendrograms too. It's a bit trickier because we would like to "zero out" any PhiS values that are above the FDR cutoff. However, since it's acting like a distance, we need to put those values to Infinity. But that will break all clustering algorithms. We can get pretty much the same effect by setting any PhiS over the cutoff to some "big" number. You can play with it, but generally anything from the max observed phi_s value and higher will give pretty much the same dendrograms.
 
 ```{r}
 fill_value <- max(hello$values) * 10
@@ -164,56 +161,48 @@ phis_wide <- phis_long |>
   column_to_rownames("FeatureA") |>
   as.matrix()
 
-ComplexHeatmap::Heatmap(
-  phis_wide,
-  name = "PhiS",
-  row_labels = rep("", times = nrow(phis_wide)),
-  column_labels = rep("", times = ncol(phis_wide)),
-  col = circlize::colorRamp2(
-    breaks = c(0, max_good_phis, fill_value),
-    colors = c("#000000", "#DDDDDD", "#FFFFFF"),
-    space = "LAB"
-  ),
-  heatmap_legend_param = list(
-    at = c(0, max_good_phis / 2, max_good_phis),
-    labels = c(
-      "0",
-      format(max_good_phis / 2, digits = 2),
-      format(max_good_phis, digits = 2)
-    )
-  ),
-  clustering_method_rows = "ward.D2",
-  clustering_method_columns = "ward.D2"
+# Phi values below the cutoff run from black (0) to light grey (the largest
+# one), and the fill values above the cutoff are white.
+below_cutoff_colors <- colorRampPalette(
+  colors = c("#000000", "#DDDDDD"),
+  space = "Lab"
+)(99)
+heatmap_colors <- c(below_cutoff_colors, "#FFFFFF")
+
+heatmap(
+  x = phis_wide,
+  col = heatmap_colors,
+  breaks = c(seq(from = 0, to = max_good_phis, length.out = 100), fill_value),
+  # Don't scale the color palette
+  scale = "none",
+  hclustfun = \(d) hclust(d, method = "ward.D2"),
+  labRow = NA,
+  labCol = NA,
+  # No labels, so no room is needed for them
+  margins = c(1, 1)
 )
 
 # All pairs, but values above cutoff are "ignored"
 
 all_pairs <- hello$values
 all_pairs[all_pairs >= hello$cutoff] <- fill_value * 10
-ComplexHeatmap::Heatmap(
-  all_pairs,
-  name = "PhiS",
-  row_labels = rep("", times = nrow(all_pairs)),
-  column_labels = rep("", times = ncol(all_pairs)),
-  col = circlize::colorRamp2(
-    breaks = c(0, max_good_phis, fill_value * 10),
-    colors = c("#000000", "#DDDDDD", "#FFFFFF"),
-    space = "LAB"
+heatmap(
+  x = all_pairs,
+  col = heatmap_colors,
+  breaks = c(
+    seq(from = 0, to = max_good_phis, length.out = 100),
+    fill_value * 10
   ),
-  heatmap_legend_param = list(
-    at = c(0, max_good_phis / 2, max_good_phis),
-    labels = c(
-      "0",
-      format(max_good_phis / 2, digits = 2),
-      format(max_good_phis, digits = 2)
-    )
-  ),
-  clustering_method_rows = "complete",
-  clustering_method_columns = "complete"
+  scale = "none",
+  symm = TRUE,
+  hclustfun = \(d) hclust(d, method = "complete"),
+  labRow = NA,
+  labCol = NA,
+  margins = c(1, 1)
 )
 ```
 
-Another fun thing to do is to plot the CLR values of some of the features across the samples.  Rather than let every feature sit in the same panel, we can group them by our cluster membership as defined by the connected components of the graph.  We could do something similar with cuts from the dendrogram too.
+Another fun thing to do is to plot the CLR values of some of the features across the samples. Rather than let every feature sit in the same panel, we can group them by our cluster membership as defined by the connected components of the graph. We could do something similar with cuts from the dendrogram too.
 
 ```{r}
 keep_these_features <- c(phis_long$FeatureA, phis_long$FeatureB) |> unique()
