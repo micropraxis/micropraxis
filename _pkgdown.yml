@@ -1,0 +1,82 @@
+url: https://micropraxis.github.io/micropraxis/
+
+template:
+  bootstrap: 5
+
+reference:
+  - title: Datasets
+    desc: Create a dataset, look inside it, and subset it.
+    contents:
+      - micropraxis
+      - feature_count
+      - feature_ids
+      - sample_count
+      - sample_ids
+      - select_features
+      - select_samples
+      - filter_features
+      - filter_samples
+      - group_features_by_taxonomy
+      - print.micropraxis
+
+  - title: Zero replacement and transformation
+    contents:
+      - starts_with("replace_zeros_")
+      - clr
+      - winsorize
+
+  - title: Community estimates
+    desc: Estimate each sample's composition for diversity with uncertainty.
+    contents:
+      - divnet_community_estimates
+
+  - title: Alpha diversity
+    contents:
+      - shannon
+
+  - title: Beta diversity
+    contents:
+      - aitchison_distance
+      - pca
+      - permanova
+      - permdisp
+
+  - title: Differential abundance
+    contents:
+      - linda
+
+  - title: Proportionality
+    contents:
+      - symmetric_phi
+
+  - title: Results as data frames
+    desc: Flatten results into data frames for plotting and joining.
+    contents:
+      - starts_with("as.data.frame")
+
+  - title: Provenance
+    contents:
+      - provenance
+      - read_provenance
+
+  - title: Data
+    contents:
+      - moving_pictures
+
+  - title: Classes and conditions
+    contents:
+      - micropraxis_classes
+      - micropraxis_conditions
+
+articles:
+  - title: Articles
+    navbar: ~
+    contents:
+      - package_overview
+      - alpha_diversity
+      - beta_diversity
+      - modeling_group_differences
+      - differential_abundance
+      - proportionality
+      - provenance
+      - reproducibility_versioning

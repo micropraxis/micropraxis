@@ -20,6 +20,7 @@
 ^CITATION\.cff$
 ^citations$
 ^data-raw$
+^docs$
 ^justfile$
 ^LICENSE\.md$
 ^src/core/CMakeLists\.txt$
