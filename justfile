@@ -30,7 +30,8 @@ document:
     #!/usr/bin/env -S Rscript --vanilla
     devtools::document()
 
-# Build the pkgdown site into docs/ (ignored by git; CI deploys the site).
+# Build the pkgdown site into docs/, or docs/dev/ for a development version
+# (ignored by git; CI deploys the site).
 build_site:
     #!/usr/bin/env -S Rscript --vanilla
     pkgdown::build_site(preview = FALSE)

@@ -3,6 +3,9 @@ url: https://micropraxis.github.io/micropraxis/
 template:
   bootstrap: 5
 
+development:
+  mode: auto
+
 reference:
   - title: Datasets
     desc: Create a dataset, look inside it, and subset it.
