@@ -2,7 +2,7 @@
 title: "Provenance"
 output: rmarkdown::html_vignette
 vignette: >
-  %\VignetteIndexEntry{provenance}
+  %\VignetteIndexEntry{Provenance}
   %\VignetteEngine{knitr::rmarkdown}
   %\VignetteEncoding{UTF-8}
 ---
