@@ -14,6 +14,8 @@ knitr::opts_chunk$set(
 )
 ```
 
+Two features are proportional when their abundances rise and fall together across samples. This vignette measures proportionality with symmetric phi ($\phi_s$), uses a permutation-based false discovery rate (FDR) to choose a cutoff, and then looks at the proportional pairs as a heatmap and as clusters of features.
+
 ```{r setup}
 library(micropraxis)
 library(ggplot2)
@@ -22,18 +24,9 @@ library(tidyr)
 library(dplyr)
 
 set.seed(39847)
-
-pr <- function(df, msg = NULL, rows = 5, cols = 5, round_to = 2) {
-  if (!is.null(msg)) {
-    cat(msg, "\n", sep = "")
-  }
-  show_rows <- min(nrow(df), rows)
-  show_cols <- min(ncol(df), cols)
-
-  df[seq_len(show_rows), seq_len(show_cols)] |> round(round_to) |> print()
-  cat("\n")
-}
 ```
+
+## Picking features
 
 Take a small sample of features, based on their size. They are already arranged by count:
 
@@ -44,13 +37,10 @@ colSums(moving_pictures$counts) |> plot()
 So we can take the first N that we want.
 
 ```{r}
-nfeatures <- 100
-tiny_counts <- moving_pictures$counts[, seq_len(nfeatures)]
+feature_count <- 100
+tiny_counts <- moving_pictures$counts[, seq_len(feature_count), drop = FALSE]
 
-PERMUTATION_COUNT <- 250
-TARGET_FDR_RATE <- 0.05
-
-x <- micropraxis(
+clr_data <- micropraxis(
   counts = tiny_counts,
   sample_data = moving_pictures$sample_data
 ) |>
@@ -58,64 +48,61 @@ x <- micropraxis(
   clr(log_base = exp(1))
 ```
 
-Filtering should take into account sample size, feature prevalence, and total feature abundance. Abundance alone is not enough: a feature can be very abundant but present in only a few samples. That is too few observations to say anything about its proportionality to other features, since most of its values are the 0.5 that replaced its zeros.
+Taking the most abundant features is enough for this example, but in a real analysis, filtering should take into account sample size, feature prevalence, and total feature abundance. Abundance alone is not enough: a feature can be very abundant but present in only a few samples. That is too few observations to say anything about its proportionality to other features, since most of its values are the 0.5 that replaced its zeros.
 
 ```{r}
 tibble(
-  prevalence = (tiny_counts |> apply(1, \(x) x > 0) |> rowSums()) /
-    nrow(tiny_counts),
-  abundance = tiny_counts |> colSums()
+  prevalence = colMeans(tiny_counts > 0),
+  abundance = colSums(tiny_counts)
 ) |>
   ggplot(aes(x = abundance, y = prevalence)) +
   geom_point() +
   scale_x_log10() +
-  geom_smooth(method = "lm") +
+  geom_smooth(method = "lm", formula = y ~ x) +
   xlab("Feature Abundance") +
   ylab("Feature Prevalence")
 ```
 
+## Computing phi_s
+
 Takes a few seconds with the top 100 features.
 
 ```{r}
-cutoffs <- seq(from = 0.01, to = 1, by = 0.01)
-
-hello <- x |>
+phi <- clr_data |>
   symmetric_phi(
-    cutoffs = cutoffs,
-    permutation_count = PERMUTATION_COUNT,
-    target_false_discovery_rate = TARGET_FDR_RATE
+    cutoffs = seq(from = 0.01, to = 1, by = 0.01),
+    permutation_count = 250,
+    target_false_discovery_rate = 0.05
   )
 
-hello$values |> pr()
-hello$false_discovery_rates |> head()
-hello$cutoff
+phi$values[1:5, 1:5] |> round(digits = 2)
+phi$false_discovery_rates |> head()
+phi$cutoff
 ```
 
 ```{r}
-hello$false_discovery_rates |>
+phi$false_discovery_rates |>
   ggplot(aes(x = cutoff, y = false_discovery_rate)) +
   geom_path() +
   xlab(expression(phi[s])) +
   ylab("False Discovery Rate")
 ```
 
-A pair counts as a discovery at a cutoff when its $\phi_s$ is strictly less
-than the cutoff, so the discoveries at the chosen cutoff are the pairs with
-`phi_s < hello$cutoff`.
+A pair counts as a discovery at a cutoff when its $\phi_s$ is strictly less than the cutoff, so the discoveries at the chosen cutoff are the pairs with `phi$values < phi$cutoff`.
 
-Look at all the phi values:
+Look at all the $\phi_s$ values, one point per pair, with the chosen cutoff as a dashed line:
 
 ```{r}
-hello$values |>
+phi$values |>
   as.data.frame() |>
-  rownames_to_column("FeatureA") |>
-  pivot_longer(-FeatureA, names_to = "FeatureB", values_to = "phi_s") |>
-  filter(FeatureA < FeatureB) |>
-  mutate(BelowCutoff = phi_s < hello$cutoff) |>
-  unite(Pair, FeatureA, FeatureB) |>
-  ggplot(aes(x = phi_s, y = reorder(Pair, -phi_s))) +
+  rownames_to_column("feature_a") |>
+  pivot_longer(-feature_a, names_to = "feature_b", values_to = "phi_s") |>
+  # Each pair appears twice in the matrix (A-B and B-A), so keep one of them
+  filter(feature_a < feature_b) |>
+  unite(pair, feature_a, feature_b) |>
+  ggplot(aes(x = phi_s, y = reorder(pair, -phi_s))) +
   geom_point(size = 1) +
-  geom_vline(xintercept = hello$cutoff, linetype = "dashed") +
+  geom_vline(xintercept = phi$cutoff, linetype = "dashed") +
   scale_x_log10() +
   theme_classic() +
   theme(axis.text.y = element_blank(), axis.ticks.y = element_blank()) +
@@ -123,43 +110,18 @@ hello$values |>
   xlab(expression(phi[s]))
 ```
 
-Let's make a little network of features that have phi_s values below the FDR cutoff.
+## A clustered heatmap
+
+We could make dendrograms too. The heatmap clusters features by how similar their rows of $\phi_s$ values are, so features that are proportional to the same other features end up together. We would like to "zero out" any $\phi_s$ values that are above the FDR cutoff, so that every pair that isn't a discovery looks the same rather than adding noise. The natural choice would be Infinity, since larger $\phi_s$ means less proportional, but that will break all clustering algorithms. We can get pretty much the same effect by setting any $\phi_s$ over the cutoff to some "big" number. You can play with it, but generally anything from the max observed $\phi_s$ value and higher will give pretty much the same dendrograms.
 
 ```{r}
-library(igraph)
+# Degenerate pairs have infinite phi_s, so base the fill value on the finite
+# ones
+fill_value <- max(phi$values[is.finite(phi$values)]) * 10
+max_proportional_phi <- max(phi$values[phi$values < phi$cutoff])
 
-phis_long <- hello$values |>
-  as.data.frame() |>
-  rownames_to_column("FeatureA") |>
-  pivot_longer(-FeatureA, names_to = "FeatureB", values_to = "PhiS") |>
-  filter(PhiS < hello$cutoff) |>
-  # Only keep one of the pairs (A-B only not B-A, not A-A, not B-B)
-  filter(FeatureA < FeatureB) |>
-  mutate(Weight = 1 / PhiS)
-phis_long
-
-graph <- igraph::graph_from_data_frame(
-  phis_long |> select(-PhiS),
-  directed = FALSE
-)
-
-plot(graph, edge.width = igraph::E(graph)$Weight, vertex.label = NA)
-```
-
-We could make dendrograms too. It's a bit trickier because we would like to "zero out" any PhiS values that are above the FDR cutoff. However, since it's acting like a distance, we need to put those values to Infinity. But that will break all clustering algorithms. We can get pretty much the same effect by setting any PhiS over the cutoff to some "big" number. You can play with it, but generally anything from the max observed phi_s value and higher will give pretty much the same dendrograms.
-
-```{r}
-fill_value <- max(hello$values) * 10
-max_good_phis <- max(phis_long$PhiS)
-phis_wide <- phis_long |>
-  select(-Weight) |>
-  pivot_wider(
-    values_from = PhiS,
-    names_from = FeatureB,
-    values_fill = fill_value
-  ) |>
-  column_to_rownames("FeatureA") |>
-  as.matrix()
+phi_for_clustering <- phi$values
+phi_for_clustering[phi_for_clustering >= phi$cutoff] <- fill_value
 
 # Phi values below the cutoff run from black (0) to light grey (the largest
 # one), and the fill values above the cutoff are white.
@@ -167,66 +129,61 @@ below_cutoff_colors <- colorRampPalette(
   colors = c("#000000", "#DDDDDD"),
   space = "Lab"
 )(99)
-heatmap_colors <- c(below_cutoff_colors, "#FFFFFF")
 
 heatmap(
-  x = phis_wide,
-  col = heatmap_colors,
-  breaks = c(seq(from = 0, to = max_good_phis, length.out = 100), fill_value),
-  # Don't scale the color palette
-  scale = "none",
-  hclustfun = \(d) hclust(d, method = "ward.D2"),
-  labRow = NA,
-  labCol = NA,
-  # No labels, so no room is needed for them
-  margins = c(1, 1)
-)
-
-# All pairs, but values above cutoff are "ignored"
-
-all_pairs <- hello$values
-all_pairs[all_pairs >= hello$cutoff] <- fill_value * 10
-heatmap(
-  x = all_pairs,
-  col = heatmap_colors,
+  x = phi_for_clustering,
+  col = c(below_cutoff_colors, "#FFFFFF"),
   breaks = c(
-    seq(from = 0, to = max_good_phis, length.out = 100),
-    fill_value * 10
+    seq(from = 0, to = max_proportional_phi, length.out = 100),
+    fill_value
   ),
+  # Don't scale the color palette
   scale = "none",
   symm = TRUE,
   hclustfun = \(d) hclust(d, method = "complete"),
   labRow = NA,
   labCol = NA,
+  # No labels, so no room is needed for them
   margins = c(1, 1)
 )
 ```
 
-Another fun thing to do is to plot the CLR values of some of the features across the samples. Rather than let every feature sit in the same panel, we can group them by our cluster membership as defined by the connected components of the graph. We could do something similar with cuts from the dendrogram too.
+## Plotting features by cluster
 
-```{r}
-keep_these_features <- c(phis_long$FeatureA, phis_long$FeatureB) |> unique()
-length(keep_these_features)
+Another fun thing to do is to plot the CLR values of the proportional features across the samples. Rather than let every feature sit in the same panel, we can group them into clusters: two features are in the same cluster when a chain of proportional pairs links them, even if they are not proportional to each other directly. These are the connected components of the network whose edges are the proportional pairs, and you can find them without a network package. Single-linkage clustering joins two groups at the smallest $\phi_s$ between them, so cutting its dendrogram at the FDR cutoff gives exactly these clusters. Features with no proportional partner end up alone in their own cluster, so we drop those.
 
-connected_components <- igraph::components(graph)
+```{r, fig.width = 7, fig.height = 4}
+# Single linkage needs finite distances, and phi_for_clustering already has
+# every pair at or above the cutoff (including infinite ones) set to the fill
+# value, which leaves the clusters unchanged
+single_linkage <- hclust(as.dist(phi_for_clustering), method = "single")
+cluster_membership <- cutree(single_linkage, h = phi$cutoff)
+cluster_sizes <- table(cluster_membership)
+cluster_membership <- cluster_membership[
+  cluster_membership %in% names(cluster_sizes)[cluster_sizes > 1]
+]
+# Renumber the remaining clusters 1, 2, ... for the facet labels
+cluster_membership[] <- match(cluster_membership, unique(cluster_membership))
 
-# Make sure all the features we want are here
-stopifnot(all(names(connected_components$membership) %in% keep_these_features))
-
-
-x$counts |>
+clr_data$counts |>
   as.data.frame() |>
-  rownames_to_column("Sample") |>
-  as_tibble() |>
-  pivot_longer(-Sample, names_to = "Feature", values_to = "CLR") |>
-  filter(Feature %in% keep_these_features) |>
-  left_join(tibble(
-    Feature = names(connected_components$membership),
-    Cluster = as.factor(connected_components$membership)
-  )) |>
-  left_join(moving_pictures$sample_data |> rownames_to_column("Sample")) |>
-  ggplot(aes(x = Sample, y = CLR, group = Feature, color = body_site)) +
-  facet_wrap(~Cluster) +
+  rownames_to_column("sample") |>
+  pivot_longer(-sample, names_to = "feature", values_to = "clr") |>
+  inner_join(
+    tibble(
+      feature = names(cluster_membership),
+      cluster = as.factor(cluster_membership)
+    ),
+    by = "feature"
+  ) |>
+  left_join(
+    moving_pictures$sample_data |> rownames_to_column("sample"),
+    by = "sample"
+  ) |>
+  ggplot(aes(x = sample, y = clr, group = feature, color = body_site)) +
+  facet_wrap(~cluster) +
   geom_path() +
+  xlab("Sample") +
+  ylab("CLR") +
   theme(axis.text.x = element_text(angle = 90, hjust = 1, size = 6))
 ```

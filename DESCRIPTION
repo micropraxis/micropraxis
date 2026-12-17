@@ -27,7 +27,6 @@ Suggests:
     dplyr,
     ggforce,
     ggplot2,
-    igraph,
     knitr,
     rmarkdown,
     testthat (>= 3.0.0),
