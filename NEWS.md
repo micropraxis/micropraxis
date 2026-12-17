@@ -1,3 +1,3 @@
-# micropraxis (development version)
+# micropraxis 1.0.0
 
 - Initial release
