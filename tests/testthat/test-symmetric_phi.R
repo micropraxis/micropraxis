@@ -547,3 +547,65 @@ describe("agreement with propr", {
     expect_equal(object = result$values, expected = expected)
   })
 })
+
+describe("as.data.frame for proportionality", {
+  make_proportionality <- function(cutoff) {
+    new_proportionality(
+      values = matrix(
+        c(0, 0.1, 0.5, 0.1, 0, Inf, 0.5, Inf, 0),
+        nrow = 3,
+        dimnames = list(
+          c("asv_1", "asv_2", "asv_3"),
+          c("asv_1", "asv_2", "asv_3")
+        )
+      ),
+      false_discovery_rates = data.frame(
+        cutoff = c(0.2, 0.6),
+        false_discovery_rate = c(0.01, 0.2)
+      ),
+      cutoff = cutoff,
+      provenance = new_provenance()
+    )
+  }
+
+  it("has one row per pair of distinct features, each pair once", {
+    expect_identical(
+      object = as.data.frame(make_proportionality(cutoff = 0.2)),
+      expected = data.frame(
+        feature_id_1 = c("asv_1", "asv_1", "asv_2"),
+        feature_id_2 = c("asv_2", "asv_3", "asv_3"),
+        method = c("symmetric_phi", "symmetric_phi", "symmetric_phi"),
+        value = c(0.1, 0.5, Inf),
+        discovery = c(TRUE, FALSE, FALSE)
+      )
+    )
+  })
+
+  # symmetric_phi() counts a pair as a discovery only when its value is
+  # strictly below the cutoff.
+  it("does not count a pair whose value equals the cutoff as a discovery", {
+    expect_identical(
+      object = as.data.frame(make_proportionality(cutoff = 0.5))$discovery,
+      expected = c(TRUE, FALSE, FALSE)
+    )
+  })
+
+  it("marks discovery as NA for every pair when the cutoff is NA", {
+    expect_identical(
+      object = as.data.frame(make_proportionality(cutoff = NA_real_))$discovery,
+      expected = c(NA, NA, NA)
+    )
+  })
+
+  it("uses the given row names", {
+    expect_identical(
+      object = rownames(
+        as.data.frame(
+          make_proportionality(cutoff = 0.2),
+          row.names = c("a", "b", "c")
+        )
+      ),
+      expected = c("a", "b", "c")
+    )
+  })
+})

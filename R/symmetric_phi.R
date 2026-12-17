@@ -202,6 +202,64 @@ new_proportionality <- function(
   )
 }
 
+#' Convert proportionality to a data frame
+#'
+#' Flattens the `values` matrix of a proportionality object into one row per
+#' pair of features, ready for plotting (e.g., with ggplot2). Each unordered
+#' pair appears once, and a feature is never paired with itself. Use the
+#' `values` field of `x` for the full matrix (e.g., for a heatmap).
+#'
+#' To annotate the plot, for example with taxonomy, join the data frame to the
+#' feature annotations twice, once by `feature_id_1` and once by
+#' `feature_id_2`.
+#'
+#' @param x A `micropraxis_proportionality` object, as returned by
+#'   [symmetric_phi()].
+#'
+#' @param row.names Provide row names for the output data frame.
+#'
+#' @param ... Any additional arguments to this function are ignored.
+#'
+#' @return A data frame with these columns:
+#'   \describe{
+#'     \item{`feature_id_1`, `feature_id_2`}{The feature IDs of the pair.
+#'       `feature_id_1` comes before `feature_id_2` in the feature order of
+#'       `x`, and rows are ordered by `feature_id_1`, then by `feature_id_2`.}
+#'     \item{`method`}{The name of the proportionality measure, such as
+#'       `"symmetric_phi"`.}
+#'     \item{`value`}{The proportionality of the two features. Degenerate
+#'       pairs are `Inf`, as in the `values` field of `x`.}
+#'     \item{`discovery`}{`TRUE` when `value` is strictly less than the
+#'       `cutoff` field of `x`, so the pair counts as a discovery, and `FALSE`
+#'       otherwise. It is `NA` for every pair when `cutoff` is `NA`.}
+#'   }
+#'
+#' @export
+as.data.frame.micropraxis_proportionality <- function(
+  x,
+  row.names = NULL,
+  ...
+) {
+  check_object_version(x, call = sys.call(-1L))
+  # The lower triangle in column-major order lists each pair once, ordered by
+  # the column (first feature), then the row (second feature).
+  pairs <- lower.tri(x$values)
+  feature_ids <- rownames(x$values)
+  values <- x$values[pairs]
+  result <- data.frame(
+    feature_id_1 = feature_ids[col(x$values)[pairs]],
+    feature_id_2 = feature_ids[row(x$values)[pairs]],
+    method = x$method,
+    value = values,
+    # Strictly less than, matching how symmetric_phi() counts discoveries.
+    # An NA cutoff makes every comparison NA.
+    discovery = values < x$cutoff
+  )
+  rownames(result) <- row.names
+
+  result
+}
+
 # Called at the end of proportionality-producing functions (e.g. symmetric_phi)
 # to verify the package produced a well-formed object. Throws internal_error on
 # failure.
