@@ -1,0 +1,16 @@
+pandoc: 3.8.3
+pkgdown: 2.2.1
+pkgdown_sha: ~
+articles:
+  alpha_diversity: alpha_diversity.html
+  beta_diversity: beta_diversity.html
+  differential_abundance: differential_abundance.html
+  modeling_group_differences: modeling_group_differences.html
+  package_overview: package_overview.html
+  proportionality: proportionality.html
+  provenance: provenance.html
+  reproducibility_versioning: reproducibility_versioning.html
+last_built: 2026-12-17T21:47Z
+urls:
+  reference: https://micropraxis.github.io/micropraxis/reference
+  article: https://micropraxis.github.io/micropraxis/articles
