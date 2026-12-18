@@ -214,3 +214,35 @@ scikit_bio_oracle_dataset <- function() {
   micropraxis(counts = counts, sample_data = sample_data) |>
     clr(log_base = exp(1))
 }
+
+# A small count table for the descriptive statistics tables
+# (sample_statistics(), feature_statistics(), group_statistics(),
+# group_overview()), small enough to check every value by hand.
+#
+#         f1  f2  f3  f4   reads  features
+#   s1     5   0   1   0       6         2
+#   s2     0   2   0   0       2         1
+#   s3     1   0   0   0       1         1
+#   s4     0   0   4   1       5         2
+#
+# With the default groups, group "a" (s2, s4) observes f2, f3, and f4, and
+# group "z" (s1, s3) observes f1 and f3.
+statistics_test_dataset <- function(groups = c("z", "a", "z", "a")) {
+  counts <- matrix(
+    # fmt: skip
+    c(
+      5, 0, 1, 0,
+      0, 2, 0, 0,
+      1, 0, 0, 0,
+      0, 0, 4, 1
+    ),
+    nrow = 4,
+    byrow = TRUE,
+    dimnames = list(c("s1", "s2", "s3", "s4"), c("f1", "f2", "f3", "f4"))
+  )
+
+  micropraxis(
+    counts = counts,
+    sample_data = data.frame(group = groups, row.names = rownames(counts))
+  )
+}

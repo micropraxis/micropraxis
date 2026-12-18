@@ -22,6 +22,12 @@ reference:
       - group_features_by_taxonomy
       - print.micropraxis
 
+  - title: Descriptive statistics
+    desc: Describe the reads, features, and sparsity of a dataset.
+    contents:
+      - sample_statistics
+      - feature_statistics
+
   - title: Zero replacement and transformation
     contents:
       - starts_with("replace_zeros_")
