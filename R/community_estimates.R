@@ -183,4 +183,5 @@ validate_community_estimates <- function(x, call) {
 audit_community_estimates <- function(x) {
   audit_object_version(x)
   check_community_estimates_fields(x, stop_fn = stop_internal)
+  invisible(x)
 }

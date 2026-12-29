@@ -126,11 +126,13 @@ validate_quantified_alpha <- function(x) {
 audit_alpha <- function(x) {
   audit_object_version(x)
   check_alpha_fields(x, stop_fn = stop_internal)
+  invisible(x)
 }
 
 audit_quantified_alpha <- function(x) {
   audit_object_version(x)
   check_quantified_alpha_fields(x, stop_fn = stop_internal)
+  invisible(x)
 }
 
 #' Convert alpha diversity to a data frame

@@ -125,6 +125,7 @@ validate_state <- function(x) {
 audit_state <- function(x) {
   audit_object_version(x)
   check_state_fields(x, stop_fn = stop_internal)
+  invisible(x)
 }
 
 

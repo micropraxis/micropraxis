@@ -167,11 +167,13 @@ validate_quantified_dissimilarity <- function(x) {
 audit_dissimilarity <- function(x) {
   audit_object_version(x)
   check_dissimilarity_fields(x, stop_fn = stop_internal)
+  invisible(x)
 }
 
 audit_quantified_dissimilarity <- function(x) {
   audit_object_version(x)
   check_quantified_dissimilarity_fields(x, stop_fn = stop_internal)
+  invisible(x)
 }
 
 #' Convert dissimilarity to a data frame

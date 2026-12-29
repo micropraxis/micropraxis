@@ -61,6 +61,7 @@ check_pca_fields <- function(x, stop_fn) {
 audit_pca <- function(x) {
   audit_object_version(x)
   check_pca_fields(x, stop_fn = stop_internal)
+  invisible(x)
 }
 
 #' Convert a PCA result to a data frame
