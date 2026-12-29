@@ -137,3 +137,95 @@ describe("print.micropraxis()", {
     expect_error(print(x), class = "micropraxis_version_error")
   })
 })
+
+# Exported functions return their result visibly, so that a bare call at the
+# console prints it. Each one ends by running an audit, which returns
+# invisibly, so the result must be returned explicitly after it. One function
+# of each kind is checked.
+describe("objects returned by exported functions", {
+  x <- do.call(micropraxis, moving_pictures)
+  clr_x <- x |>
+    replace_zeros_constant(zero_replacement_value = 0.5) |>
+    clr(log_base = 2)
+
+  it("are visible from the constructor", {
+    expect_visible(call = do.call(micropraxis, moving_pictures))
+  })
+
+  it("are visible from a filter", {
+    expect_visible(
+      call = filter_features(x, where = colSums(x$counts) > 100)
+    )
+  })
+
+  it("are visible from a selection", {
+    expect_visible(call = select_samples(x, keep = sample_ids(x)[1:10]))
+  })
+
+  it("are visible from zero replacement", {
+    expect_visible(
+      call = replace_zeros_constant(x, zero_replacement_value = 0.5)
+    )
+  })
+
+  it("are visible from a transformation", {
+    expect_visible(
+      call = x |>
+        replace_zeros_constant(zero_replacement_value = 0.5) |>
+        clr(log_base = 2)
+    )
+  })
+
+  it("are visible from grouping features by taxonomy", {
+    expect_visible(call = group_features_by_taxonomy(x, level = "genus"))
+  })
+
+  it("are visible from alpha diversity", {
+    expect_visible(call = shannon(x, log_base = 2))
+  })
+
+  it("are visible from alpha diversity of community estimates", {
+    estimates <- micropraxis(
+      counts = test_counts(),
+      sample_data = test_sample_data()
+    ) |>
+      test_divnet_community_estimates(~group)
+
+    expect_visible(call = shannon(estimates, log_base = 2))
+  })
+
+  it("are visible from a dissimilarity", {
+    expect_visible(call = aitchison_distance(clr_x))
+  })
+
+  it("are visible from an ordination", {
+    expect_visible(call = pca(clr_x))
+  })
+
+  it("are visible from a test of group differences", {
+    expect_visible(
+      call = permanova(
+        clr_x,
+        grouping_variable = "body_site",
+        permutation_count = 9
+      )
+    )
+  })
+
+  it("are visible from a test of group dispersions", {
+    expect_visible(
+      call = permdisp(
+        clr_x,
+        grouping_variable = "body_site",
+        permutation_count = 9,
+        ordination_maximum_dimensions = 2
+      )
+    )
+  })
+
+  it("are visible from a report", {
+    filtered <- filter_features(x, where = colSums(x$counts) > 100)
+
+    expect_visible(call = compare_datasets(x, filtered, group_by = "body_site"))
+  })
+})

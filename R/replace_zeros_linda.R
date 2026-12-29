@@ -74,6 +74,8 @@ replace_zeros_linda.micropraxis_dataset <- function(x) {
   attr(x, "micropraxis_state") <- state
 
   audit_dataset(x)
+
+  x
 }
 
 do_replace_zeros_linda <- function(sample_by_feature_counts) {

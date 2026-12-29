@@ -64,12 +64,15 @@ select_samples.micropraxis_dataset <- function(
     call = user_call
   )
 
-  x |>
+  selected <- x |>
     do_filter_samples(where, drop_empty_features, call = user_call) |>
     add_step(
       step = "select_samples",
       arguments = list(keep = keep, drop_empty_features = drop_empty_features),
       call = match.call()
-    ) |>
-    audit_dataset()
+    )
+
+  audit_dataset(selected)
+
+  selected
 }

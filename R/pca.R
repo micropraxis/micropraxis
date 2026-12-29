@@ -182,13 +182,16 @@ assert_variance_present <- function(proportion_explained, call) {
 # `call` is the user's call to the pca() method, recorded in provenance.
 # match.call() here would record this helper's call instead.
 assemble_pca <- function(x, main_pc_scores, proportion_explained, call) {
-  new_pca(
+  pca_result <- new_pca(
     sample_scores = main_pc_scores,
     proportion_explained = proportion_explained,
     provenance = provenance(x) |>
       append_step(step = "pca", arguments = list(), call = call)
-  ) |>
-    audit_pca()
+  )
+
+  audit_pca(pca_result)
+
+  pca_result
 }
 
 

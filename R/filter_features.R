@@ -56,14 +56,17 @@ filter_features.micropraxis_dataset <- function(
 
   where_expression <- substitute(where)
 
-  x |>
+  filtered <- x |>
     do_filter_features(where, drop_empty_samples, call = user_call) |>
     add_step(
       step = "filter_features",
       arguments = list(where = where, drop_empty_samples = drop_empty_samples),
       call = match.call()
-    ) |>
-    audit_dataset()
+    )
+
+  audit_dataset(filtered)
+
+  filtered
 }
 
 # Core feature-filtering machinery, shared by filter_features() and

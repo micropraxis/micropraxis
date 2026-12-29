@@ -150,6 +150,8 @@ winsorize.micropraxis_dataset <- function(x, outlier_proportion) {
   )
 
   audit_dataset(x)
+
+  x
 }
 
 # A feature that is nonzero in fewer than about outlier_proportion of samples

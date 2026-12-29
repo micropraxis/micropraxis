@@ -512,7 +512,7 @@ linda.micropraxis_dataset <- function(
   colnames(Y) <- samp.name
   rownames(Z) <- samp.name
 
-  new_linda(
+  linda_result <- new_linda(
     compositional_bias = bias,
     compositional_bias_estimator = bias_estimator,
     differential_abundance = output,
@@ -526,8 +526,11 @@ linda.micropraxis_dataset <- function(
         ),
         call = match.call()
       )
-  ) |>
-    audit_linda()
+  )
+
+  audit_linda(linda_result)
+
+  linda_result
 }
 
 #' Convert a linda object to a data frame

@@ -134,12 +134,15 @@ assemble_shannon <- function(x, log_base, main_shannon_values, call) {
       call = call
     )
 
-  new_alpha(
+  alpha <- new_alpha(
     values = main_shannon_values,
     method = "shannon",
     provenance = provenance
-  ) |>
-    audit_alpha()
+  )
+
+  audit_alpha(alpha)
+
+  alpha
 }
 
 assemble_quantified_shannon <- function(
@@ -165,13 +168,16 @@ assemble_quantified_shannon <- function(
       call = call
     )
 
-  new_quantified_alpha(
+  quantified_alpha <- new_quantified_alpha(
     values = main_shannon_values,
     variances = variances,
     method = "shannon",
     provenance = provenance
-  ) |>
-    audit_quantified_alpha()
+  )
+
+  audit_quantified_alpha(quantified_alpha)
+
+  quantified_alpha
 }
 
 do_shannon <- function(sample_x_feature_data, log_base) {

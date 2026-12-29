@@ -143,7 +143,9 @@ group_features_by_taxonomy.micropraxis_dataset <- function(x, level) {
   state$features_grouped_by_taxonomy_level <- level
   attr(new_x, "micropraxis_state") <- state
 
-  new_x |> audit_dataset()
+  audit_dataset(new_x)
+
+  new_x
 }
 
 

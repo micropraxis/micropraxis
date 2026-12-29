@@ -144,7 +144,7 @@ taxonomy_grouping_summary.micropraxis_dataset <- function(
     groups <- sample_groups(x$sample_data, group_by, call = user_call)
   }
 
-  new_taxonomy_grouping_summary(
+  grouping_summary <- new_taxonomy_grouping_summary(
     level = level,
     overall = summarize_taxonomy_grouping(x$counts, group_ids, unassigned),
     groups = if (is.null(groups)) {
@@ -157,8 +157,11 @@ taxonomy_grouping_summary.micropraxis_dataset <- function(
         groups
       )
     }
-  ) |>
-    audit_taxonomy_grouping_summary()
+  )
+
+  audit_taxonomy_grouping_summary(grouping_summary)
+
+  grouping_summary
 }
 
 # `group_ids` gives each feature's group (see taxonomy_group_ids()), and

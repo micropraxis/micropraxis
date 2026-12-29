@@ -73,4 +73,6 @@ replace_zeros_constant.micropraxis_dataset <- function(
   attr(x, "micropraxis_state") <- state
 
   audit_dataset(x)
+
+  x
 }

@@ -57,7 +57,7 @@ filter_samples.micropraxis_dataset <- function(
 
   where_expression <- substitute(where)
 
-  x |>
+  filtered <- x |>
     do_filter_samples(where, drop_empty_features, call = user_call) |>
     add_step(
       step = "filter_samples",
@@ -66,8 +66,11 @@ filter_samples.micropraxis_dataset <- function(
         drop_empty_features = drop_empty_features
       ),
       call = match.call()
-    ) |>
-    audit_dataset()
+    )
+
+  audit_dataset(filtered)
+
+  filtered
 }
 
 # Core sample-filtering machinery, shared by filter_samples() and

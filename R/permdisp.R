@@ -241,7 +241,7 @@ permdisp.micropraxis_dataset <- function(
 
   p_value <- do_p_value(f_value, f_null)
 
-  new_permdisp(
+  permdisp_result <- new_permdisp(
     sample_scores = points |> `colnames<-`(dimension_names),
     centroids = centroids |> `colnames<-`(dimension_names),
     group_distances = group_distances_table,
@@ -258,8 +258,11 @@ permdisp.micropraxis_dataset <- function(
         ),
         call = match.call()
       )
-  ) |>
-    audit_permdisp()
+  )
+
+  audit_permdisp(permdisp_result)
+
+  permdisp_result
 }
 
 # `call` is the user's call to permdisp(), which the conditions name.

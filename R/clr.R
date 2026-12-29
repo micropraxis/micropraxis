@@ -74,6 +74,8 @@ clr.micropraxis_dataset <- function(x, log_base) {
   )
 
   audit_dataset(x)
+
+  x
 }
 
 #' @rdname clr
@@ -108,6 +110,8 @@ clr.micropraxis_community_estimates <- function(x, log_base) {
   )
 
   audit_community_estimates(x)
+
+  x
 }
 
 do_clr <- function(counts, log_base) {

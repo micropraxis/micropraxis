@@ -165,7 +165,7 @@ symmetric_phi.micropraxis_dataset <- function(
     cutoff = main_result$cutoff
   )
 
-  new_proportionality(
+  proportionality <- new_proportionality(
     values = result$values,
     false_discovery_rates = result$false_discovery_rates,
     cutoff = result$cutoff,
@@ -180,8 +180,11 @@ symmetric_phi.micropraxis_dataset <- function(
         ),
         call = match.call()
       )
-  ) |>
-    audit_proportionality()
+  )
+
+  audit_proportionality(proportionality)
+
+  proportionality
 }
 
 new_proportionality <- function(

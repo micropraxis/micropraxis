@@ -78,6 +78,8 @@ replace_zeros_bayesian_multiplicative.micropraxis_dataset <- function(x) {
   attr(x, "micropraxis_state") <- state
 
   audit_dataset(x)
+
+  x
 }
 
 # The leave-one-out estimate of `t` for a sample sums each feature over the

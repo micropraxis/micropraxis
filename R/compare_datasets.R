@@ -173,8 +173,11 @@ compare_datasets.micropraxis_dataset <- function(
     assert_same_groups(before, after, group_by, call = user_call)
   }
 
-  do_compare_counts(before$counts, after$counts, groups) |>
-    audit_dataset_comparison()
+  comparison <- do_compare_counts(before$counts, after$counts, groups)
+
+  audit_dataset_comparison(comparison)
+
+  comparison
 }
 
 # Used instead of assert_data_type() so the error can say why only counts are

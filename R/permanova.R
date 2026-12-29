@@ -160,7 +160,7 @@ permanova.micropraxis_dataset <- function(
     }
   )
 
-  new_permanova(
+  permanova_result <- new_permanova(
     f_value = the_permanova$f_value,
     f_value_null_distribution = f_null,
     p_value = do_p_value(the_permanova$f_value, f_null),
@@ -173,8 +173,11 @@ permanova.micropraxis_dataset <- function(
         ),
         call = match.call()
       )
-  ) |>
-    audit_permanova()
+  )
+
+  audit_permanova(permanova_result)
+
+  permanova_result
 }
 
 
