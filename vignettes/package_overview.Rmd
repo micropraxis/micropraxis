@@ -33,11 +33,69 @@ invalid_alpha_object <- micropraxis:::new_alpha(
 invalid_alpha_object
 ```
 
-However, that `alpha` object breaks all of the package's invariants.  To illustrate this, we can use another internal function `validate_alpha`, which checks a bunch of internal invariants that this class should uphold.
-
+However, that `alpha` object breaks all of the package's invariants. To illustrate this, we can use another internal function `validate_alpha`, which checks a bunch of internal invariants that this class should uphold.
 
 ```r
 invalid_alpha_object |> micropraxis:::validate_alpha()
 ```
 
 While we only show this one example, you should consider it a general rule: don't use non-public functions or methods!
+
+## How to read the statistics tables
+
+`sample_statistics()`, `feature_statistics()`, `group_overview()`, and `group_statistics()` describe the counts of a dataset as it is when you call them. They return ordinary data frames. When each row stands for one sample, feature, or group, its ID or label is the row name rather than a column, as elsewhere in base R.
+
+This toy dataset has three samples in two cohorts. As in every dataset, each sample and feature has at least one non-zero count.
+
+```{r}
+toy_counts <- matrix(
+  c(
+    5, 1, 3, 1, 0,
+    2, 0, 0, 0, 1,
+    7, 0, 4, 0, 0
+  ),
+  nrow = 3,
+  byrow = TRUE,
+  dimnames = list(
+    c("s1", "s2", "s3"),
+    c("f1", "f2", "f3", "f4", "f5")
+  )
+)
+toy_data <- micropraxis(
+  counts = toy_counts,
+  sample_data = data.frame(
+    cohort = c("A", "A", "B"),
+    row.names = rownames(toy_counts)
+  )
+)
+```
+
+`sample_statistics()` and `feature_statistics()` have one row per sample and per feature. `sparsity` is the fraction of zero counts, measured against the dataset as it is now: filtering or grouping features changes the denominator of a sample's sparsity, and filtering samples changes the denominator of a feature's sparsity.
+
+```{r}
+sample_statistics(toy_data)
+feature_statistics(toy_data)
+```
+
+`group_overview()` has one row per group: its size, its total reads, and how many features it observes. These are the group sizes that reporting guidelines often ask for.
+
+```{r}
+group_overview(toy_data, group_by = "cohort")
+```
+
+`absence` is the fraction of features that are zero in every sample of the group. It tends to shrink as a group gets larger, since each added sample can observe more features, so take care when comparing it across groups of very different sizes. Cohort B has a single sample, so its absence is the same as that sample's sparsity.
+
+`group_statistics()` describes the distribution of the per-sample metrics within each group, one row per group and metric. `observed_sparsity` measures each sample against only the features its group observes, leaving out the features counted in `absence`. With one sample, cohort B has a standard deviation of `NA`.
+
+```{r}
+group_statistics(toy_data, group_by = "cohort")
+```
+
+Samples with `NA` in the grouping column are not dropped: the functions stop with an error, so every sample is accounted for. You should remove them first with `filter_samples()`, which has the added benefit of also recording their removal in the provenance.
+
+To join a table with other data, or to plot it, it often helps to move the row names into a column:
+
+```{r}
+samples <- sample_statistics(toy_data)
+data.frame(sample_id = rownames(samples), samples, row.names = NULL)
+```
