@@ -61,6 +61,14 @@ Until 1.0.0, entries on the same topic are merged into one that states the final
   - `all_zeroish()` treats `FALSE`/`"0"` as zero (via `as.numeric()` + `all.equal()` tolerance), treats `NA` as non-zero (a margin with an `NA` isn't asserted empty), and rejects factors (`as.numeric()` gives the level code, so `factor("0")` must not count as zero).
   - Only counts are checked; proportions and CLR data need more thought.
 
+### 2026-10-02
+
+- Exported functions are named by the first rule that fits: the field's canonical method name, a verb phrase for an action on an object, a noun phrase for a returned report or measurement, or a noun for an accessor (rule: AGENTS.md, Function names).
+  - This wrote down the pattern the names already followed. R has no namespaces, so consistent names keep the growing export list predictable and discoverable by tab completion.
+  - One exported function per method, not one function with a `method` argument. A dispatcher's signature is the union of every method's arguments, and its docs must say which apply to which method. Separate functions each validate their own arguments and required data state, are each one unit to test, and are named directly in provenance.
+  - Rejected: one dispatcher per family (`alpha(method = )`), for the reasons above; separate dispatchers for subfamilies (`alpha()` and `phylogenetic_alpha()`), since users would have to remember which family a method belongs to; and a uniform verb prefix (`calculate_shannon()`, `run_pca()`), since the field's names are shorter and already familiar.
+  - Thin wrappers over several methods may be added when there is a concrete need, but never in place of the per-method functions.
+
 ### 2026-11-15
 
 - `micropraxis()` gained `drop_empty_samples` and `drop_empty_features` (both default `FALSE`), so count tables with all-zero margins can be constructed at all.

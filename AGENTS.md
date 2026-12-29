@@ -91,6 +91,23 @@ permitted in user-facing string literals when explicitly required, or in citatio
 - Do not leave placeholders, stubs, or knowingly incomplete implementations in
   generated code.
 
+### Function names
+
+Name each exported function by the first rule that fits:
+
+1. **Canonical method name.** If the field already has a name for the method, use it: `shannon()`, `pca()`, `permanova()`, `linda()`, `clr()`, `winsorize()`, `aitchison_distance()`.
+2. **Verb phrase.** A function that transforms an object, or acts on it in some other way, and has no canonical name is named for the action: `filter_features()`, `select_samples()`, `replace_zeros_constant()`, `group_features_by_taxonomy()`, `read_provenance()`.
+3. **Noun phrase.** A function that returns a report or measurement with no canonical name is named for what it returns: `sample_statistics()`, `group_overview()`, `dataset_comparison()`, `taxonomy_grouping_summary()`.
+4. **Accessor.** An accessor is a noun naming what it returns: `sample_count()`, `feature_ids()`, `provenance()`.
+
+The constructor is named after the package: `micropraxis()`.
+
+Verb phrases take plural objects (`filter_features`, `replace_zeros_*`), and compound modifiers are singular (`sample_count`, `feature_statistics`).
+
+Give each method its own exported function (`replace_zeros_constant()`, `replace_zeros_linda()`) rather than one function with a `method` argument.
+
+Vendored code keeps its upstream names; exported wrappers around it follow these rules.
+
 ### S3 Classes
 
 All package classes are prefixed with `micropraxis_`, and every data and
