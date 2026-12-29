@@ -4,10 +4,10 @@
 # See statistics_test_dataset() for the toy table. With the default groups,
 # group "a" is s2 and s4, and group "z" is s1 and s3.
 
-describe("compare_datasets", {
+describe("dataset_comparison", {
   describe("result structure", {
     x <- statistics_test_dataset()
-    result <- compare_datasets(x, x, group_by = "group")
+    result <- dataset_comparison(x, x, group_by = "group")
 
     it("is a micropraxis_dataset_comparison with the documented fields", {
       expect_identical(
@@ -37,7 +37,7 @@ describe("compare_datasets", {
     # Keeping f1 and f3 leaves s2 empty, so it is dropped too.
     x <- statistics_test_dataset()
     filtered <- filter_features(x, where = c(TRUE, FALSE, TRUE, FALSE))
-    result <- compare_datasets(x, filtered, group_by = "group")
+    result <- dataset_comparison(x, filtered, group_by = "group")
 
     it("reports the overall counts before and after", {
       expect_identical(
@@ -86,7 +86,7 @@ describe("compare_datasets", {
     # which only s1 had in that group.
     x <- statistics_test_dataset()
     filtered <- select_samples(x, keep = c("s2", "s3", "s4"))
-    result <- compare_datasets(x, filtered, group_by = "group")
+    result <- dataset_comparison(x, filtered, group_by = "group")
 
     it("counts features still in the dataset but no longer in the group", {
       expect_identical(
@@ -119,7 +119,7 @@ describe("compare_datasets", {
     # Keeping s1 and s3 empties group "a" and leaves f2 and f4 empty.
     x <- statistics_test_dataset()
     filtered <- select_samples(x, keep = c("s1", "s3"))
-    result <- compare_datasets(x, filtered, group_by = "group")
+    result <- dataset_comparison(x, filtered, group_by = "group")
 
     it("still reports the group, with no samples after", {
       expect_identical(
@@ -146,7 +146,7 @@ describe("compare_datasets", {
     filtered <- x |>
       select_samples(keep = c("s2", "s3", "s4")) |>
       select_features(keep = c("f1", "f3", "f4"))
-    result <- compare_datasets(x, filtered, group_by = "group")
+    result <- dataset_comparison(x, filtered, group_by = "group")
 
     it("reports the cumulative change", {
       expect_identical(
@@ -167,7 +167,7 @@ describe("compare_datasets", {
 
   describe("when a dataset is compared with itself", {
     x <- statistics_test_dataset()
-    result <- compare_datasets(x, x, group_by = "group")
+    result <- dataset_comparison(x, x, group_by = "group")
 
     it("reports no change", {
       expect_identical(
@@ -192,12 +192,12 @@ describe("compare_datasets", {
   describe("without group_by", {
     x <- statistics_test_dataset()
     filtered <- filter_features(x, where = c(TRUE, FALSE, TRUE, FALSE))
-    result <- compare_datasets(x, filtered)
+    result <- dataset_comparison(x, filtered)
 
     it("reports the overall change and the removed IDs", {
       expect_identical(
         object = result$overall,
-        expected = compare_datasets(x, filtered, group_by = "group")$overall
+        expected = dataset_comparison(x, filtered, group_by = "group")$overall
       )
       expect_identical(object = result$removed_sample_ids, expected = "s2")
       expect_identical(
@@ -215,7 +215,7 @@ describe("compare_datasets", {
       bare_filtered <- select_samples(bare, keep = c("s1", "s4"))
 
       expect_identical(
-        object = compare_datasets(bare, bare_filtered)$removed_sample_ids,
+        object = dataset_comparison(bare, bare_filtered)$removed_sample_ids,
         expected = c("s2", "s3")
       )
     })
@@ -231,7 +231,7 @@ describe("compare_datasets", {
       )
 
       expect_error(
-        object = compare_datasets(x, unrelated, group_by = "group"),
+        object = dataset_comparison(x, unrelated, group_by = "group"),
         regexp = "not a subset.*samples that `before` doesn't: sample_1",
         class = "micropraxis_argument_error"
       )
@@ -241,7 +241,7 @@ describe("compare_datasets", {
       filtered <- select_samples(x, keep = c("s1", "s2", "s4"))
 
       expect_error(
-        object = compare_datasets(filtered, x, group_by = "group"),
+        object = dataset_comparison(filtered, x, group_by = "group"),
         regexp = "swap",
         class = "micropraxis_argument_error"
       )
@@ -259,7 +259,7 @@ describe("compare_datasets", {
       grouped <- group_features_by_taxonomy(with_taxonomy, level = "phylum")
 
       expect_error(
-        object = compare_datasets(with_taxonomy, grouped, group_by = "group"),
+        object = dataset_comparison(with_taxonomy, grouped, group_by = "group"),
         regexp = "group_features_by_taxonomy",
         class = "micropraxis_argument_error"
       )
@@ -269,7 +269,7 @@ describe("compare_datasets", {
       replaced <- replace_zeros_constant(x, zero_replacement_value = 0.5)
 
       expect_error(
-        object = compare_datasets(x, replaced, group_by = "group"),
+        object = dataset_comparison(x, replaced, group_by = "group"),
         regexp = "counts of `after` differ",
         class = "micropraxis_argument_error"
       )
@@ -281,7 +281,7 @@ describe("compare_datasets", {
         clr(log_base = 2)
 
       expect_error(
-        object = compare_datasets(x, transformed, group_by = "group"),
+        object = dataset_comparison(x, transformed, group_by = "group"),
         regexp = "`after` does not hold counts.*before their values",
         class = "micropraxis_state_error"
       )
@@ -291,7 +291,7 @@ describe("compare_datasets", {
       with_missing <- statistics_test_dataset(groups = c("z", NA, "z", "a"))
 
       expect_error(
-        object = compare_datasets(
+        object = dataset_comparison(
           with_missing,
           with_missing,
           group_by = "group"
@@ -306,7 +306,7 @@ describe("compare_datasets", {
       regrouped$sample_data$group[[1]] <- "a"
 
       expect_error(
-        object = compare_datasets(x, regrouped, group_by = "group"),
+        object = dataset_comparison(x, regrouped, group_by = "group"),
         regexp = "'group' of `after` differs",
         class = "micropraxis_argument_error"
       )
@@ -314,7 +314,7 @@ describe("compare_datasets", {
 
     it("rejects an after that is not a dataset", {
       expect_error(
-        object = compare_datasets(x, x$counts, group_by = "group"),
+        object = dataset_comparison(x, x$counts, group_by = "group"),
         regexp = "`after` must be a micropraxis dataset",
         class = "micropraxis_argument_error"
       )
@@ -322,7 +322,7 @@ describe("compare_datasets", {
 
     it("rejects a before that is not a dataset", {
       expect_error(
-        object = compare_datasets(x$counts, x, group_by = "group"),
+        object = dataset_comparison(x$counts, x, group_by = "group"),
         class = "micropraxis_dispatch_error"
       )
     })
@@ -331,7 +331,7 @@ describe("compare_datasets", {
   describe("as.data.frame", {
     x <- statistics_test_dataset()
     filtered <- filter_features(x, where = c(TRUE, FALSE, TRUE, FALSE))
-    result <- as.data.frame(compare_datasets(x, filtered, group_by = "group"))
+    result <- as.data.frame(dataset_comparison(x, filtered, group_by = "group"))
 
     it("puts the group labels in a column before the group table's columns", {
       expect_identical(
@@ -357,7 +357,7 @@ describe("compare_datasets", {
     })
 
     it("has the same columns and no rows without group_by", {
-      ungrouped <- as.data.frame(compare_datasets(x, filtered))
+      ungrouped <- as.data.frame(dataset_comparison(x, filtered))
 
       expect_identical(object = ungrouped, expected = result[0, , drop = FALSE])
     })
@@ -368,14 +368,18 @@ describe("compare_datasets", {
       x <- statistics_test_dataset()
       filtered <- filter_features(x, where = c(TRUE, FALSE, TRUE, FALSE))
 
-      expect_snapshot(print(compare_datasets(x, filtered, group_by = "group")))
+      expect_snapshot(print(dataset_comparison(
+        x,
+        filtered,
+        group_by = "group"
+      )))
     })
 
     it("summarizes only the overall change without group_by", {
       x <- statistics_test_dataset()
       filtered <- filter_features(x, where = c(TRUE, FALSE, TRUE, FALSE))
 
-      expect_snapshot(print(compare_datasets(x, filtered)))
+      expect_snapshot(print(dataset_comparison(x, filtered)))
     })
   })
 })

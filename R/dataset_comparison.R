@@ -22,7 +22,7 @@ new_dataset_comparison <- function(
   )
 }
 
-# Called at the end of compare_datasets() to verify the package produced a
+# Called at the end of dataset_comparison() to verify the package produced a
 # well-formed object. Throws internal_error on failure.
 audit_dataset_comparison <- function(x) {
   audit_object_version(x)
@@ -115,7 +115,7 @@ audit_dataset_comparison <- function(x) {
 #' prevalence <- colMeans(raw$counts > 0)
 #' filtered <- filter_features(raw, where = prevalence >= 0.1)
 #'
-#' comparison <- compare_datasets(raw, filtered, group_by = "body_site")
+#' comparison <- dataset_comparison(raw, filtered, group_by = "body_site")
 #' comparison
 #'
 #' # Features present in fewer than 10% of samples were removed, reducing the
@@ -128,25 +128,25 @@ audit_dataset_comparison <- function(x) {
 #'
 #' @export
 #'
-compare_datasets <- function(before, after, group_by = NULL) {
-  UseMethod("compare_datasets")
+dataset_comparison <- function(before, after, group_by = NULL) {
+  UseMethod("dataset_comparison")
 }
 
-#' @rdname compare_datasets
+#' @rdname dataset_comparison
 #' @export
 #'
-compare_datasets.default <- function(before, after, group_by = NULL) {
+dataset_comparison.default <- function(before, after, group_by = NULL) {
   stop_dispatch(
-    generic = "compare_datasets",
+    generic = "dataset_comparison",
     actual_class = class(before),
     call = sys.call(-1L)
   )
 }
 
-#' @rdname compare_datasets
+#' @rdname dataset_comparison
 #' @export
 #'
-compare_datasets.micropraxis_dataset <- function(
+dataset_comparison.micropraxis_dataset <- function(
   before,
   after,
   group_by = NULL
@@ -481,7 +481,7 @@ format_change <- function(before, after) {
 #' labels into a column, for joining and plotting.
 #'
 #' @param x A `micropraxis_dataset_comparison` object, as returned by
-#'   [compare_datasets()].
+#'   [dataset_comparison()].
 #'
 #' @param row.names Provide row names for the output data frame.
 #'

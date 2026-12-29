@@ -58,7 +58,7 @@ estimates from any method. Test for it to accept all of them.
    \code{micropraxis_permdisp} \tab \code{\link[=permdisp]{permdisp()}} \tab \code{c("micropraxis_permdisp", "micropraxis")} \cr
    \code{micropraxis_linda} \tab \code{\link[=linda]{linda()}} \tab \code{c("micropraxis_linda", "micropraxis")} \cr
    \code{micropraxis_proportionality} \tab \code{\link[=symmetric_phi]{symmetric_phi()}} \tab \code{c("micropraxis_proportionality", "micropraxis")} \cr
-   \code{micropraxis_dataset_comparison} \tab \code{\link[=compare_datasets]{compare_datasets()}} \tab \code{c("micropraxis_dataset_comparison", "micropraxis")} \cr
+   \code{micropraxis_dataset_comparison} \tab \code{\link[=dataset_comparison]{dataset_comparison()}} \tab \code{c("micropraxis_dataset_comparison", "micropraxis")} \cr
    \code{micropraxis_taxonomy_grouping_summary} \tab \code{\link[=taxonomy_grouping_summary]{taxonomy_grouping_summary()}} \tab \code{c("micropraxis_taxonomy_grouping_summary", "micropraxis")} \cr
 }
 

@@ -226,6 +226,8 @@ describe("objects returned by exported functions", {
   it("are visible from a report", {
     filtered <- filter_features(x, where = colSums(x$counts) > 100)
 
-    expect_visible(call = compare_datasets(x, filtered, group_by = "body_site"))
+    expect_visible(
+      call = dataset_comparison(x, filtered, group_by = "body_site")
+    )
   })
 })

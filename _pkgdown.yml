@@ -29,7 +29,7 @@ reference:
       - feature_statistics
       - group_overview
       - group_statistics
-      - compare_datasets
+      - dataset_comparison
       - taxonomy_grouping_summary
 
   - title: Zero replacement and transformation

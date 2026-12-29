@@ -41,7 +41,7 @@ audit_taxonomy_grouping_summary <- function(x) {
 #' counts them.
 #'
 #' The level, and the method, are recorded in the provenance of the grouped
-#' dataset. Like [compare_datasets()], the summary itself has no provenance.
+#' dataset. Like [dataset_comparison()], the summary itself has no provenance.
 #'
 #' @param x A dataset of counts with a taxonomy, whose features have not been
 #'   grouped yet.
@@ -87,7 +87,7 @@ audit_taxonomy_grouping_summary <- function(x) {
 #'       }}
 #'   }
 #'
-#' @seealso [compare_datasets()] for reporting filtering steps.
+#' @seealso [dataset_comparison()] for reporting filtering steps.
 #'
 #' @examples
 #' x <- do.call(micropraxis, moving_pictures)

@@ -43,7 +43,7 @@
 #' | `micropraxis_permdisp` | [permdisp()] | `c("micropraxis_permdisp", "micropraxis")` |
 #' | `micropraxis_linda` | [linda()] | `c("micropraxis_linda", "micropraxis")` |
 #' | `micropraxis_proportionality` | [symmetric_phi()] | `c("micropraxis_proportionality", "micropraxis")` |
-#' | `micropraxis_dataset_comparison` | [compare_datasets()] | `c("micropraxis_dataset_comparison", "micropraxis")` |
+#' | `micropraxis_dataset_comparison` | [dataset_comparison()] | `c("micropraxis_dataset_comparison", "micropraxis")` |
 #' | `micropraxis_taxonomy_grouping_summary` | [taxonomy_grouping_summary()] | `c("micropraxis_taxonomy_grouping_summary", "micropraxis")` |
 #'
 #' A quantified result also inherits from its unquantified class, and adds

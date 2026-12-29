@@ -82,7 +82,7 @@ different features after grouping, and \code{unassigned_feature_count_after}
 counts them.
 
 The level, and the method, are recorded in the provenance of the grouped
-dataset. Like \code{\link[=compare_datasets]{compare_datasets()}}, the summary itself has no provenance.
+dataset. Like \code{\link[=dataset_comparison]{dataset_comparison()}}, the summary itself has no provenance.
 }
 \examples{
 x <- do.call(micropraxis, moving_pictures)
@@ -99,5 +99,5 @@ grouped <- group_features_by_taxonomy(x, level = "genus")
 
 }
 \seealso{
-\code{\link[=compare_datasets]{compare_datasets()}} for reporting filtering steps.
+\code{\link[=dataset_comparison]{dataset_comparison()}} for reporting filtering steps.
 }
