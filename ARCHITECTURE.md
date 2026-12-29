@@ -140,3 +140,7 @@ Decisions made while preparing the exported surface for 1.0.0. Each was revised 
   - The rows of `sample_data` are the samples, which always exist, so a table with no variables still describes them accurately. Every consumer either subsets its rows or looks up a named column, and both work on a zero-column table without a special case. A taxonomy with no ranks would hold nothing usable, so its absence is real and code branches on it.
   - `NULL` sample data would need `is.null()` guards wherever rows are subset, and would give a silently wrong result in `divnet_community_estimates()`: `model.matrix(~ 1, NULL)` has no rows, where a zero-column data frame gives one intercept row per sample. It would also give "no sample data" two representations, since users can already pass a zero-column data frame.
   - Replaced: the default was a single `sample_id` column duplicating the row names, required by a check that `sample_data` have at least one column. Nothing else relied on the column, and since a user-supplied table never had it, no code could. The check was dropped: a table with no variables is unusual but well-defined.
+
+### 2026-12-29
+
+- `compare_datasets()` accepts only counts: samples and features are always removed while the data are counts, so a count dataset to compare always exists; its report and its lineage check (through the data) mean nothing once values change; and a comparison that accepted transformed data would be silent about the transformation anyway.

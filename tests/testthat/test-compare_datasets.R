@@ -282,6 +282,7 @@ describe("compare_datasets", {
 
       expect_error(
         object = compare_datasets(x, transformed, group_by = "group"),
+        regexp = "`after` does not hold counts.*before their values",
         class = "micropraxis_state_error"
       )
     })

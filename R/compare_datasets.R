@@ -158,8 +158,8 @@ compare_datasets.micropraxis_dataset <- function(
 
   validate_dataset(before, call = user_call)
   validate_dataset(after, call = user_call)
-  assert_data_type(before, allowed = "counts", call = user_call)
-  assert_data_type(after, allowed = "counts", call = user_call)
+  assert_counts_for_comparison(before, argument = "before", call = user_call)
+  assert_counts_for_comparison(after, argument = "after", call = user_call)
 
   groups <- NULL
   if (!is.null(group_by)) {
@@ -174,6 +174,30 @@ compare_datasets.micropraxis_dataset <- function(
 
   do_compare_counts(before$counts, after$counts, groups) |>
     audit_dataset_comparison()
+}
+
+# Used instead of assert_data_type() so the error can say why only counts are
+# compared, without naming the functions that change values, which may change.
+assert_counts_for_comparison <- function(x, argument, call) {
+  current <- data_type(x)
+
+  if (!identical(current, "counts")) {
+    stop_state(
+      message = paste0(
+        "cannot compare: `",
+        argument,
+        "` does not hold counts. The comparison is computed from counts, ",
+        "and samples and features are removed while the data are still ",
+        "counts, so compare the datasets from before their values were ",
+        "transformed."
+      ),
+      current = current,
+      expected = "counts",
+      call = call
+    )
+  }
+
+  invisible(x)
 }
 
 # Checks that `after` is `before` with samples or features removed and nothing
