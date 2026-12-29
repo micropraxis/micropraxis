@@ -44,6 +44,7 @@
 #' | `micropraxis_linda` | [linda()] | `c("micropraxis_linda", "micropraxis")` |
 #' | `micropraxis_proportionality` | [symmetric_phi()] | `c("micropraxis_proportionality", "micropraxis")` |
 #' | `micropraxis_dataset_comparison` | [compare_datasets()] | `c("micropraxis_dataset_comparison", "micropraxis")` |
+#' | `micropraxis_taxonomy_grouping_summary` | [taxonomy_grouping_summary()] | `c("micropraxis_taxonomy_grouping_summary", "micropraxis")` |
 #'
 #' A quantified result also inherits from its unquantified class, and adds
 #' variance estimates. Code written for `micropraxis_alpha` therefore accepts
@@ -54,7 +55,7 @@
 #'
 #' | Class | Created by | Class vector |
 #' |---|---|---|
-#' | `micropraxis_provenance` | [provenance()] extracts it from any object above except a dataset comparison, which is a report rather than an analysis step | `c("micropraxis_provenance", "micropraxis")` |
+#' | `micropraxis_provenance` | [provenance()] extracts it from any object above except a dataset comparison or a taxonomy grouping summary, which are reports rather than analysis steps | `c("micropraxis_provenance", "micropraxis")` |
 #'
 #' @section Internal objects:
 #' A dataset keeps its analysis state in an internal object of class
@@ -80,6 +81,7 @@
 #' @aliases micropraxis_linda
 #' @aliases micropraxis_proportionality
 #' @aliases micropraxis_dataset_comparison
+#' @aliases micropraxis_taxonomy_grouping_summary
 #' @aliases micropraxis_provenance
 #' @keywords classes
 NULL

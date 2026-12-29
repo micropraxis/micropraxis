@@ -15,6 +15,7 @@
 \alias{micropraxis_linda}
 \alias{micropraxis_proportionality}
 \alias{micropraxis_dataset_comparison}
+\alias{micropraxis_taxonomy_grouping_summary}
 \alias{micropraxis_provenance}
 \title{Classes of micropraxis objects}
 \description{
@@ -58,6 +59,7 @@ estimates from any method. Test for it to accept all of them.
    \code{micropraxis_linda} \tab \code{\link[=linda]{linda()}} \tab \code{c("micropraxis_linda", "micropraxis")} \cr
    \code{micropraxis_proportionality} \tab \code{\link[=symmetric_phi]{symmetric_phi()}} \tab \code{c("micropraxis_proportionality", "micropraxis")} \cr
    \code{micropraxis_dataset_comparison} \tab \code{\link[=compare_datasets]{compare_datasets()}} \tab \code{c("micropraxis_dataset_comparison", "micropraxis")} \cr
+   \code{micropraxis_taxonomy_grouping_summary} \tab \code{\link[=taxonomy_grouping_summary]{taxonomy_grouping_summary()}} \tab \code{c("micropraxis_taxonomy_grouping_summary", "micropraxis")} \cr
 }
 
 
@@ -70,7 +72,7 @@ the quantified class first.
 \section{Supporting objects}{
 \tabular{lll}{
    Class \tab Created by \tab Class vector \cr
-   \code{micropraxis_provenance} \tab \code{\link[=provenance]{provenance()}} extracts it from any object above except a dataset comparison, which is a report rather than an analysis step \tab \code{c("micropraxis_provenance", "micropraxis")} \cr
+   \code{micropraxis_provenance} \tab \code{\link[=provenance]{provenance()}} extracts it from any object above except a dataset comparison or a taxonomy grouping summary, which are reports rather than analysis steps \tab \code{c("micropraxis_provenance", "micropraxis")} \cr
 }
 }
 

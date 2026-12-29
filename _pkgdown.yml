@@ -30,6 +30,7 @@ reference:
       - group_overview
       - group_statistics
       - compare_datasets
+      - taxonomy_grouping_summary
 
   - title: Zero replacement and transformation
     contents:

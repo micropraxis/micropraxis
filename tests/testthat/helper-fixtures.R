@@ -246,3 +246,29 @@ statistics_test_dataset <- function(groups = c("z", "a", "z", "a")) {
     sample_data = data.frame(group = groups, row.names = rownames(counts))
   )
 }
+
+# The toy table of statistics_test_dataset() with a taxonomy. Group "a" is s2
+# and s4, and group "z" is s1 and s3.
+#
+#        domain    phylum     genus           reads  path at genus
+#   f1   Bacteria  Bacillota  Lactobacillus       6  Bacteria;Bacillota;Lactobacillus
+#   f2   Bacteria  Bacillota  NA                  2  Bacteria;Bacillota;NA
+#   f3   Bacteria  NA         NA                  5  Bacteria;NA;NA
+#   f4   Bacteria  Bacillota  NA                  1  Bacteria;Bacillota;NA
+#
+# At genus, f2, f3, and f4 are unassigned (8 of 14 reads), and grouping gives
+# three features, two of them unassigned.
+taxonomy_test_dataset <- function() {
+  x <- statistics_test_dataset()
+
+  micropraxis(
+    counts = x$counts,
+    sample_data = x$sample_data,
+    taxonomy = data.frame(
+      domain = rep("Bacteria", 4),
+      phylum = c("Bacillota", "Bacillota", NA, "Bacillota"),
+      genus = c("Lactobacillus", NA, NA, NA),
+      row.names = colnames(x$counts)
+    )
+  )
+}

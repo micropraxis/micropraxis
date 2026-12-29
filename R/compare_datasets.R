@@ -48,8 +48,9 @@ audit_dataset_comparison <- function(x) {
 #' and its counts must equal those of `before` for the samples and features it
 #' keeps. (This is checked for you.) Datasets whose features were grouped with
 #' [group_features_by_taxonomy()], or whose counts were changed, for example by
-#' zero replacement, can't be compared this way. A dataset compared with itself
-#' reports no change.
+#' zero replacement, can't be compared this way. To report on a grouping, use
+#' [taxonomy_grouping_summary()]. A dataset compared with itself reports no
+#' change.
 #'
 #' With `group_by`, the change is also reported within each group of samples.
 #' Groups always come from `before`. A group whose samples were all removed
@@ -228,7 +229,8 @@ assert_subset_of <- function(before, after, call) {
         paste0(
           "the features of `after` were grouped with ",
           "group_features_by_taxonomy(), which changes the feature IDs, so ",
-          "`after` is not a subset of `before`"
+          "`after` is not a subset of `before`. To report on the grouping, ",
+          "use taxonomy_grouping_summary() on the dataset before grouping."
         ),
         call = call
       )

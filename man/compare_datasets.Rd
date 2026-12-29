@@ -76,8 +76,9 @@ the provenance: \code{after} must hold no sample or feature that \code{before} d
 and its counts must equal those of \code{before} for the samples and features it
 keeps. (This is checked for you.) Datasets whose features were grouped with
 \code{\link[=group_features_by_taxonomy]{group_features_by_taxonomy()}}, or whose counts were changed, for example by
-zero replacement, can't be compared this way. A dataset compared with itself
-reports no change.
+zero replacement, can't be compared this way. To report on a grouping, use
+\code{\link[=taxonomy_grouping_summary]{taxonomy_grouping_summary()}}. A dataset compared with itself reports no
+change.
 
 With \code{group_by}, the change is also reported within each group of samples.
 Groups always come from \code{before}. A group whose samples were all removed
