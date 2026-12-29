@@ -27,6 +27,8 @@ reference:
     contents:
       - sample_statistics
       - feature_statistics
+      - group_overview
+      - group_statistics
 
   - title: Zero replacement and transformation
     contents:

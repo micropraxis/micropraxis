@@ -225,6 +225,87 @@ assert_grouping_variable <- function(sample_data, grouping_variable, call) {
   invisible(grouping_variable)
 }
 
+
+# Validates the `group_by` argument of the descriptive statistics functions and
+# returns a factor with one entry per sample, whose levels are the groups in
+# the order they are reported: factor level order for a factor column, with
+# unused levels dropped, otherwise the sorted distinct values.
+#
+# NA values are rejected rather than dropped (as permanova() does), so that
+# every sample is accounted for in a report. Removing them with
+# filter_samples() puts the removal in provenance.
+#
+# Values are sorted with the radix method, which ignores the locale, so the
+# group order doesn't depend on the machine.
+sample_groups <- function(sample_data, group_by, call) {
+  if (!is.character(group_by) || length(group_by) != 1 || is.na(group_by)) {
+    stop_argument(
+      "`group_by` must be a single sample data column name",
+      call = call
+    )
+  }
+
+  if (group_by %not_in% colnames(sample_data)) {
+    stop_argument(
+      paste0("`group_by` is not a column of the sample data: ", group_by),
+      call = call
+    )
+  }
+
+  values <- sample_data[[group_by]]
+
+  if (!is.atomic(values)) {
+    stop_argument(
+      paste0(
+        "the `group_by` column must be an atomic vector or a factor: ",
+        group_by
+      ),
+      call = call
+    )
+  }
+
+  missing_count <- sum(is.na(values))
+  if (missing_count > 0) {
+    stop_argument(
+      paste0(
+        "the `group_by` column '",
+        group_by,
+        "' is NA for ",
+        missing_count,
+        if (missing_count == 1) " sample" else " samples",
+        ". Remove ",
+        if (missing_count == 1) "it" else "them",
+        " first with filter_samples(), so the removal is recorded in ",
+        "provenance."
+      ),
+      call = call
+    )
+  }
+
+  labels <- as.character(values)
+  if (is.factor(values)) {
+    group_order <- levels(values)[levels(values) %in% labels]
+  } else {
+    # Groups are sorted with the radix method so their order doesn't depend on
+    # the locale.
+    group_order <- unique(as.character(sort(unique(values), method = "radix")))
+  }
+
+  factor(labels, levels = group_order)
+}
+
+
+# Splits the rows of a sample-by-feature count matrix by `groups`, a factor
+# with one entry per row. Returns a list of count matrices named and ordered
+# by the levels of `groups`. A level with no samples gives a matrix with no
+# rows, so callers can report groups that a filter emptied.
+split_counts_by_group <- function(counts, groups) {
+  lapply(
+    split(seq_len(nrow(counts)), groups),
+    function(rows) counts[rows, , drop = FALSE]
+  )
+}
+
 #' Check if values in the vector are all zero-ish
 #'
 #' By zero-ish, I mean anything that can be converted to zero with `as.numeric`,
