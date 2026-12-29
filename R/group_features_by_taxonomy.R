@@ -61,86 +61,7 @@ group_features_by_taxonomy.micropraxis_dataset <- function(x, level) {
     call = user_call
   )
 
-  taxonomy_level_names <- colnames(x$taxonomy)
-
-  # Checked as a whole before the lookup: a vector would fail inside `if` with
-  # a base R error, and a number would only be reported as a missing level.
-  if (!is.character(level) || length(level) != 1 || is.na(level)) {
-    stop_argument(
-      "`level` must be a single taxonomy level name",
-      call = user_call
-    )
-  }
-
-  if (level %not_in% taxonomy_level_names) {
-    stop_argument(
-      "`level` must be present in the taxonomy",
-      call = user_call
-    )
-  }
-
-  # NOTE: we're pretty much trusting that the user has provided a sensible
-  # taxonomy.
-
-  column_index <- which(level == taxonomy_level_names)
-  if (column_index < 1) {
-    stop_internal("column_index should be >= 1", call = user_call)
-  }
-  keep_these_columns <- seq_len(column_index)
-
-  # This will be features X 1:column_index taxonomy cols
-  reduced_taxonomy <- x$taxonomy[, keep_these_columns, drop = FALSE]
-
-  # NA is pasted into the feature IDs as "NA", so it would merge with the text
-  # "NA". The constructor turns "NA" into NA by default, so this only happens if
-  # the user took "NA" out of unassigned_taxonomy_labels.
-  if (anyNA(reduced_taxonomy) && any(reduced_taxonomy == "NA", na.rm = TRUE)) {
-    stop_argument(
-      paste0(
-        "taxonomy up to level \"",
-        level,
-        "\" contains both NA and the text \"NA\", which would be merged; ",
-        "recreate the dataset with \"NA\" in unassigned_taxonomy_labels, ",
-        "or rename the \"NA\" entries"
-      ),
-      call = user_call
-    )
-  }
-
-  # The separator is fixed so that feature IDs do not depend on the data. A name
-  # containing it would make IDs ambiguous ("a;" + "b" and "a" + ";b" both give
-  # "a;;b"), merging different paths, so such names are rejected instead.
-  separator <- ";"
-  names_with_separator <- unique(
-    reduced_taxonomy[grepl(separator, reduced_taxonomy, fixed = TRUE)]
-  )
-  if (length(names_with_separator) > 0) {
-    shown <- 3
-    stop_argument(
-      paste0(
-        "taxonomy names up to level \"",
-        level,
-        "\" must not contain \";\", which separates levels in the grouped ",
-        "feature IDs; found ",
-        paste0(
-          "\"",
-          utils::head(names_with_separator, shown),
-          "\"",
-          collapse = ", "
-        ),
-        if (length(names_with_separator) > shown) {
-          paste0(", and ", length(names_with_separator) - shown, " more")
-        },
-        ". This often means a full taxonomy string was not split into one ",
-        "column per level"
-      ),
-      call = user_call
-    )
-  }
-
-  feature_ranks <- reduced_taxonomy |>
-    # for each row, "paste" those taxonomy columns to get a non-bubble rank
-    apply(1, paste0, collapse = separator)
+  feature_ranks <- taxonomy_group_ids(x$taxonomy, level, call = user_call)
 
   unique_ranks <- feature_ranks |> unique()
 
@@ -203,9 +124,9 @@ group_features_by_taxonomy.micropraxis_dataset <- function(x, level) {
   # Each group's taxonomy is its first feature's original row. Splitting the IDs
   # back apart instead would turn NA into the text "NA" and drop trailing empty
   # names.
-  new_taxonomy <- reduced_taxonomy[
+  new_taxonomy <- x$taxonomy[
     match(new_feature_ids, feature_ranks),
-    ,
+    seq_len(match(level, colnames(x$taxonomy))),
     drop = FALSE
   ]
   rownames(new_taxonomy) <- new_feature_ids
@@ -223,4 +144,96 @@ group_features_by_taxonomy.micropraxis_dataset <- function(x, level) {
   attr(new_x, "micropraxis_state") <- state
 
   new_x |> audit_dataset()
+}
+
+
+# Maps each feature to the ID of the group group_features_by_taxonomy() puts it
+# in at `level`: its taxonomy path down to `level`, joined with ";". Returns a
+# character vector named by feature ID.
+#
+# Kept separate from group_features_by_taxonomy() so that code reporting on a
+# grouping uses the same mapping and can never disagree with what grouping
+# does. It also checks `level` and the taxonomy, so every user of the mapping
+# rejects the same inputs, naming `call`.
+taxonomy_group_ids <- function(taxonomy, level, call) {
+  taxonomy_level_names <- colnames(taxonomy)
+
+  # Checked as a whole before the lookup: a vector would fail inside `if` with
+  # a base R error, and a number would only be reported as a missing level.
+  if (!is.character(level) || length(level) != 1 || is.na(level)) {
+    stop_argument(
+      "`level` must be a single taxonomy level name",
+      call = call
+    )
+  }
+
+  if (level %not_in% taxonomy_level_names) {
+    stop_argument(
+      "`level` must be present in the taxonomy",
+      call = call
+    )
+  }
+
+  # NOTE: we're pretty much trusting that the user has provided a sensible
+  # taxonomy.
+
+  column_index <- which(level == taxonomy_level_names)
+  if (column_index < 1) {
+    stop_internal("column_index should be >= 1", call = call)
+  }
+  keep_these_columns <- seq_len(column_index)
+
+  # This will be features X 1:column_index taxonomy cols
+  reduced_taxonomy <- taxonomy[, keep_these_columns, drop = FALSE]
+
+  # NA is pasted into the feature IDs as "NA", so it would merge with the text
+  # "NA". The constructor turns "NA" into NA by default, so this only happens if
+  # the user took "NA" out of unassigned_taxonomy_labels.
+  if (anyNA(reduced_taxonomy) && any(reduced_taxonomy == "NA", na.rm = TRUE)) {
+    stop_argument(
+      paste0(
+        "taxonomy up to level \"",
+        level,
+        "\" contains both NA and the text \"NA\", which would be merged; ",
+        "recreate the dataset with \"NA\" in unassigned_taxonomy_labels, ",
+        "or rename the \"NA\" entries"
+      ),
+      call = call
+    )
+  }
+
+  # The separator is fixed so that feature IDs do not depend on the data. A name
+  # containing it would make IDs ambiguous ("a;" + "b" and "a" + ";b" both give
+  # "a;;b"), merging different paths, so such names are rejected instead.
+  separator <- ";"
+  names_with_separator <- unique(
+    reduced_taxonomy[grepl(separator, reduced_taxonomy, fixed = TRUE)]
+  )
+  if (length(names_with_separator) > 0) {
+    shown <- 3
+    stop_argument(
+      paste0(
+        "taxonomy names up to level \"",
+        level,
+        "\" must not contain \";\", which separates levels in the grouped ",
+        "feature IDs; found ",
+        paste0(
+          "\"",
+          utils::head(names_with_separator, shown),
+          "\"",
+          collapse = ", "
+        ),
+        if (length(names_with_separator) > shown) {
+          paste0(", and ", length(names_with_separator) - shown, " more")
+        },
+        ". This often means a full taxonomy string was not split into one ",
+        "column per level"
+      ),
+      call = call
+    )
+  }
+
+  reduced_taxonomy |>
+    # for each row, "paste" those taxonomy columns to get a non-bubble rank
+    apply(1, paste0, collapse = separator)
 }
