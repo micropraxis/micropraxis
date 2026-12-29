@@ -51,6 +51,7 @@ audit_dataset_comparison <- function(x) {
 #' zero replacement, can't be compared this way. A dataset compared with itself
 #' reports no change.
 #'
+#' With `group_by`, the change is also reported within each group of samples.
 #' Groups always come from `before`. A group whose samples were all removed
 #' still appears, with no samples after.
 #'
@@ -65,11 +66,11 @@ audit_dataset_comparison <- function(x) {
 #'
 #' @param before A dataset of counts.
 #' @param after A dataset of counts that is a subset of `before`.
-#' @param group_by The name of a sample data column of `before`. Each distinct
-#'   value is a group. Groups are in factor level order for a factor, with
-#'   unused levels left out, and otherwise in sorted order. The column must not
-#'   contain `NA`, and must have the same values in `after` for the samples it
-#'   keeps.
+#' @param group_by `NULL`, the default, to compare only the datasets as a
+#'   whole, or the name of a sample data column of `before`. Each distinct value
+#'   is a group. Groups are in factor level order for a factor, with unused
+#'   levels left out, and otherwise in sorted order. The column must not contain
+#'   `NA`, and must have the same values in `after` for the samples it keeps.
 #'
 #' @return A `micropraxis_dataset_comparison` object (see
 #'   [micropraxis_classes]), a list with these fields:
@@ -77,8 +78,9 @@ audit_dataset_comparison <- function(x) {
 #'     \item{`overall`}{A data frame with one row and the columns
 #'       `sample_count_before`, `sample_count_after`, `feature_count_before`,
 #'       `feature_count_after`, `read_count_before`, and `read_count_after`.}
-#'     \item{`groups`}{A data frame with one row per group of `before`, with
-#'       the group labels as row names and these columns:
+#'     \item{`groups`}{`NULL` when `group_by` is `NULL`. Otherwise, a data
+#'       frame with one row per group of `before`, with the group labels as row
+#'       names and these columns:
 #'       \describe{
 #'         \item{`sample_count_before`, `sample_count_after`}{Number of samples
 #'           in the group.}
@@ -125,14 +127,14 @@ audit_dataset_comparison <- function(x) {
 #'
 #' @export
 #'
-compare_datasets <- function(before, after, group_by) {
+compare_datasets <- function(before, after, group_by = NULL) {
   UseMethod("compare_datasets")
 }
 
 #' @rdname compare_datasets
 #' @export
 #'
-compare_datasets.default <- function(before, after, group_by) {
+compare_datasets.default <- function(before, after, group_by = NULL) {
   stop_dispatch(
     generic = "compare_datasets",
     actual_class = class(before),
@@ -143,7 +145,11 @@ compare_datasets.default <- function(before, after, group_by) {
 #' @rdname compare_datasets
 #' @export
 #'
-compare_datasets.micropraxis_dataset <- function(before, after, group_by) {
+compare_datasets.micropraxis_dataset <- function(
+  before,
+  after,
+  group_by = NULL
+) {
   user_call <- sys.call(-1L)
 
   if (!inherits(after, "micropraxis_dataset")) {
@@ -155,11 +161,16 @@ compare_datasets.micropraxis_dataset <- function(before, after, group_by) {
   assert_data_type(before, allowed = "counts", call = user_call)
   assert_data_type(after, allowed = "counts", call = user_call)
 
-  groups <- sample_groups(before$sample_data, group_by, call = user_call)
-  names(groups) <- rownames(before$counts)
+  groups <- NULL
+  if (!is.null(group_by)) {
+    groups <- sample_groups(before$sample_data, group_by, call = user_call)
+    names(groups) <- rownames(before$counts)
+  }
 
   assert_subset_of(before, after, call = user_call)
-  assert_same_groups(before, after, group_by, call = user_call)
+  if (!is.null(group_by)) {
+    assert_same_groups(before, after, group_by, call = user_call)
+  }
 
   do_compare_counts(before$counts, after$counts, groups) |>
     audit_dataset_comparison()
@@ -286,9 +297,9 @@ assert_same_groups <- function(before, after, group_by, call) {
 # the reported quantities can't diverge between the two.
 #
 # `before_counts` and `after_counts` are sample-by-feature count matrices, with
-# `after_counts` a subset of `before_counts`. `groups` is a factor with one
-# entry per sample of `before_counts`, named by sample ID (see
-# sample_groups()).
+# `after_counts` a subset of `before_counts`. `groups` is `NULL` for no
+# grouping, or a factor with one entry per sample of `before_counts`, named by
+# sample ID (see sample_groups()).
 do_compare_counts <- function(before_counts, after_counts, groups) {
   removed_sample_ids <- setdiff(rownames(before_counts), rownames(after_counts))
   removed_feature_ids <- setdiff(
@@ -305,6 +316,28 @@ do_compare_counts <- function(before_counts, after_counts, groups) {
     read_count_after = sum(after_counts)
   )
 
+  groups_table <- if (is.null(groups)) {
+    NULL
+  } else {
+    compare_groups(before_counts, after_counts, removed_feature_ids, groups)
+  }
+
+  new_dataset_comparison(
+    overall = overall,
+    groups = groups_table,
+    removed_sample_ids = removed_sample_ids,
+    removed_feature_ids = removed_feature_ids
+  )
+}
+
+# Builds the `groups` table of a comparison. The arguments are as for
+# do_compare_counts(), with `groups` not NULL.
+compare_groups <- function(
+  before_counts,
+  after_counts,
+  removed_feature_ids,
+  groups
+) {
   # Subsetting keeps every level, so a group with no samples left in `after`
   # still gets a row.
   after_groups <- groups[rownames(after_counts)]
@@ -325,7 +358,7 @@ do_compare_counts <- function(before_counts, after_counts, groups) {
   lost_feature_counts <- overview_before$observed_feature_count -
     overview_after$observed_feature_count
 
-  groups_table <- data.frame(
+  data.frame(
     sample_count_before = overview_before$sample_count,
     sample_count_after = overview_after$sample_count,
     read_count_before = overview_before$read_count,
@@ -339,13 +372,6 @@ do_compare_counts <- function(before_counts, after_counts, groups) {
     lost_feature_fraction = lost_feature_counts /
       overview_before$observed_feature_count,
     row.names = levels(groups)
-  )
-
-  new_dataset_comparison(
-    overall = overall,
-    groups = groups_table,
-    removed_sample_ids = removed_sample_ids,
-    removed_feature_ids = removed_feature_ids
   )
 }
 
@@ -380,10 +406,14 @@ print.micropraxis_dataset_comparison <- function(x, ...) {
   cat(
     "A micropraxis dataset comparison:\n",
     paste0("  ", overall_labels, ": ", overall_changes, "\n"),
-    "\nBy group:\n",
     sep = ""
   )
 
+  if (is.null(x$groups)) {
+    return(invisible(x))
+  }
+
+  cat("\nBy group:\n")
   groups <- x$groups
   lost_feature_counts <- groups$removed_feature_count +
     groups$no_longer_observed_feature_count
@@ -429,7 +459,8 @@ format_change <- function(before, after) {
 #' @param ... Any additional arguments to this function are ignored.
 #'
 #' @return A data frame with one row per group: a `group` column with the
-#'   group label, followed by the columns of the `groups` field of `x`.
+#'   group label, followed by the columns of the `groups` field of `x`. When
+#'   `x` was made without `group_by`, it has the same columns and no rows.
 #'
 #' @export
 as.data.frame.micropraxis_dataset_comparison <- function(
@@ -438,6 +469,26 @@ as.data.frame.micropraxis_dataset_comparison <- function(
   ...
 ) {
   check_object_version(x, call = sys.call(-1L))
+
+  # Without grouping there are no per-group rows, but the columns are the same,
+  # so code that binds or filters the result needn't check which case it got.
+  if (is.null(x$groups)) {
+    result <- data.frame(
+      group = character(0),
+      sample_count_before = integer(0),
+      sample_count_after = integer(0),
+      read_count_before = numeric(0),
+      read_count_after = numeric(0),
+      observed_feature_count_before = integer(0),
+      observed_feature_count_after = integer(0),
+      removed_feature_count = integer(0),
+      no_longer_observed_feature_count = integer(0),
+      lost_feature_fraction = numeric(0)
+    )
+    rownames(result) <- row.names
+    return(result)
+  }
+
   result <- data.frame(
     group = rownames(x$groups),
     x$groups,

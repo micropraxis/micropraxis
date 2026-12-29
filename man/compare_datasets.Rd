@@ -6,22 +6,22 @@
 \alias{compare_datasets.micropraxis_dataset}
 \title{Compare a dataset with a subset of it}
 \usage{
-compare_datasets(before, after, group_by)
+compare_datasets(before, after, group_by = NULL)
 
-\method{compare_datasets}{default}(before, after, group_by)
+\method{compare_datasets}{default}(before, after, group_by = NULL)
 
-\method{compare_datasets}{micropraxis_dataset}(before, after, group_by)
+\method{compare_datasets}{micropraxis_dataset}(before, after, group_by = NULL)
 }
 \arguments{
 \item{before}{A dataset of counts.}
 
 \item{after}{A dataset of counts that is a subset of \code{before}.}
 
-\item{group_by}{The name of a sample data column of \code{before}. Each distinct
-value is a group. Groups are in factor level order for a factor, with
-unused levels left out, and otherwise in sorted order. The column must not
-contain \code{NA}, and must have the same values in \code{after} for the samples it
-keeps.}
+\item{group_by}{\code{NULL}, the default, to compare only the datasets as a
+whole, or the name of a sample data column of \code{before}. Each distinct value
+is a group. Groups are in factor level order for a factor, with unused
+levels left out, and otherwise in sorted order. The column must not contain
+\code{NA}, and must have the same values in \code{after} for the samples it keeps.}
 }
 \value{
 A \code{micropraxis_dataset_comparison} object (see
@@ -30,8 +30,9 @@ A \code{micropraxis_dataset_comparison} object (see
 \item{\code{overall}}{A data frame with one row and the columns
 \code{sample_count_before}, \code{sample_count_after}, \code{feature_count_before},
 \code{feature_count_after}, \code{read_count_before}, and \code{read_count_after}.}
-\item{\code{groups}}{A data frame with one row per group of \code{before}, with
-the group labels as row names and these columns:
+\item{\code{groups}}{\code{NULL} when \code{group_by} is \code{NULL}. Otherwise, a data
+frame with one row per group of \code{before}, with the group labels as row
+names and these columns:
 \describe{
 \item{\code{sample_count_before}, \code{sample_count_after}}{Number of samples
 in the group.}
@@ -78,6 +79,7 @@ keeps. (This is checked for you.) Datasets whose features were grouped with
 zero replacement, can't be compared this way. A dataset compared with itself
 reports no change.
 
+With \code{group_by}, the change is also reported within each group of samples.
 Groups always come from \code{before}. A group whose samples were all removed
 still appears, with no samples after.
 

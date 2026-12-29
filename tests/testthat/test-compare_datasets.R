@@ -189,6 +189,38 @@ describe("compare_datasets", {
     })
   })
 
+  describe("without group_by", {
+    x <- statistics_test_dataset()
+    filtered <- filter_features(x, where = c(TRUE, FALSE, TRUE, FALSE))
+    result <- compare_datasets(x, filtered)
+
+    it("reports the overall change and the removed IDs", {
+      expect_identical(
+        object = result$overall,
+        expected = compare_datasets(x, filtered, group_by = "group")$overall
+      )
+      expect_identical(object = result$removed_sample_ids, expected = "s2")
+      expect_identical(
+        object = result$removed_feature_ids,
+        expected = c("f2", "f4")
+      )
+    })
+
+    it("has no group table", {
+      expect_null(object = result$groups)
+    })
+
+    it("works on datasets without sample data", {
+      bare <- micropraxis(counts = x$counts)
+      bare_filtered <- select_samples(bare, keep = c("s1", "s4"))
+
+      expect_identical(
+        object = compare_datasets(bare, bare_filtered)$removed_sample_ids,
+        expected = c("s2", "s3")
+      )
+    })
+  })
+
   describe("validation", {
     x <- statistics_test_dataset()
 
@@ -322,6 +354,12 @@ describe("compare_datasets", {
     it("leaves the row names unset", {
       expect_identical(object = rownames(result), expected = c("1", "2"))
     })
+
+    it("has the same columns and no rows without group_by", {
+      ungrouped <- as.data.frame(compare_datasets(x, filtered))
+
+      expect_identical(object = ungrouped, expected = result[0, , drop = FALSE])
+    })
   })
 
   describe("print", {
@@ -330,6 +368,13 @@ describe("compare_datasets", {
       filtered <- filter_features(x, where = c(TRUE, FALSE, TRUE, FALSE))
 
       expect_snapshot(print(compare_datasets(x, filtered, group_by = "group")))
+    })
+
+    it("summarizes only the overall change without group_by", {
+      x <- statistics_test_dataset()
+      filtered <- filter_features(x, where = c(TRUE, FALSE, TRUE, FALSE))
+
+      expect_snapshot(print(compare_datasets(x, filtered)))
     })
   })
 })

@@ -13,3 +13,13 @@
       a 2 -> 1  7 -> 4 3 -> 1            2 (66.7%)    
       z 2 -> 2  7 -> 7 2 -> 2            0 ( 0.0%)    
 
+# compare_datasets / print / summarizes only the overall change without group_by
+
+    Code
+      print(compare_datasets(x, filtered))
+    Output
+      A micropraxis dataset comparison:
+         samples: 4 -> 3
+        features: 4 -> 2
+           reads: 14 -> 11
+

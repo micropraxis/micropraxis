@@ -16,7 +16,8 @@
 }
 \value{
 A data frame with one row per group: a \code{group} column with the
-group label, followed by the columns of the \code{groups} field of \code{x}.
+group label, followed by the columns of the \code{groups} field of \code{x}. When
+\code{x} was made without \code{group_by}, it has the same columns and no rows.
 }
 \description{
 Flattens the per-group table of a dataset comparison, moving the group
