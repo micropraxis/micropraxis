@@ -54,8 +54,6 @@ filter_features.micropraxis_dataset <- function(
   check_flag(drop_empty_samples, "drop_empty_samples", call = user_call)
   assert_data_type(x, allowed = "counts", call = user_call)
 
-  where_expression <- substitute(where)
-
   filtered <- x |>
     do_filter_features(where, drop_empty_samples, call = user_call) |>
     add_step(
