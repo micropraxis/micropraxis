@@ -25,6 +25,7 @@
     <li><a class="dropdown-item" href="articles/differential_abundance.html">Differential Abundance/Expression</a></li>
     <li><a class="dropdown-item" href="articles/proportionality.html">Proportionality</a></li>
     <li><a class="dropdown-item" href="articles/provenance.html">Provenance</a></li>
+    <li><a class="dropdown-item" href="articles/reporting.html">Reporting Data Processing</a></li>
     <li><a class="dropdown-item" href="articles/reproducibility_versioning.html">Reproducibility and Versioning</a></li>
   </ul></li>
 <li class="nav-item"><a class="nav-link" href="news/index.html">Changelog</a></li>
@@ -124,6 +125,15 @@
 </ul></li>
 </ul></div>
 <div class="section level3">
+<h3 id="id_2026-10-02">2026-10-02<a class="anchor" aria-label="anchor" href="#id_2026-10-02"></a></h3>
+<ul><li>Exported functions are named by the first rule that fits: the field’s canonical method name, a verb phrase for an action on an object, a noun phrase for a returned report or measurement, or a noun for an accessor (rule: AGENTS.md, Function names).
+<ul><li>This wrote down the pattern the names already followed. R has no namespaces, so consistent names keep the growing export list predictable and discoverable by tab completion.</li>
+<li>One exported function per method, not one function with a <code>method</code> argument. A dispatcher’s signature is the union of every method’s arguments, and its docs must say which apply to which method. Separate functions each validate their own arguments and required data state, are each one unit to test, and are named directly in provenance.</li>
+<li>Rejected: one dispatcher per family (<code>alpha(method = )</code>), for the reasons above; separate dispatchers for subfamilies (<code>alpha()</code> and <code>phylogenetic_alpha()</code>), since users would have to remember which family a method belongs to; and a uniform verb prefix (<code>calculate_shannon()</code>, <code>run_pca()</code>), since the field’s names are shorter and already familiar.</li>
+<li>Thin wrappers over several methods may be added when there is a concrete need, but never in place of the per-method functions.</li>
+</ul></li>
+</ul></div>
+<div class="section level3">
 <h3 id="id_2026-11-15">2026-11-15<a class="anchor" aria-label="anchor" href="#id_2026-11-15"></a></h3>
 <ul><li>
 <code><a href="reference/micropraxis.html">micropraxis()</a></code> gained <code>drop_empty_samples</code> and <code>drop_empty_features</code> (both default <code>FALSE</code>), so count tables with all-zero margins can be constructed at all.
@@ -220,6 +230,17 @@
 <li>
 <code>NULL</code> sample data would need <code><a href="https://rdrr.io/r/base/NULL.html" class="external-link">is.null()</a></code> guards wherever rows are subset, and would give a silently wrong result in <code><a href="reference/divnet_community_estimates.html">divnet_community_estimates()</a></code>: <code>model.matrix(~ 1, NULL)</code> has no rows, where a zero-column data frame gives one intercept row per sample. It would also give “no sample data” two representations, since users can already pass a zero-column data frame.</li>
 <li>Replaced: the default was a single <code>sample_id</code> column duplicating the row names, required by a check that <code>sample_data</code> have at least one column. Nothing else relied on the column, and since a user-supplied table never had it, no code could. The check was dropped: a table with no variables is unusual but well-defined.</li>
+</ul></li>
+</ul></div>
+<div class="section level3">
+<h3 id="id_2026-12-29">2026-12-29<a class="anchor" aria-label="anchor" href="#id_2026-12-29"></a></h3>
+<ul><li>Reporting is manual for now: users keep the datasets before and after each step and pass them to <code><a href="reference/dataset_comparison.html">dataset_comparison()</a></code> (filtering) or <code><a href="reference/taxonomy_grouping_summary.html">taxonomy_grouping_summary()</a></code> (taxonomy grouping). Automatic tracking is deferred until we learn which numbers people report.
+<ul><li>Tables are plain data frames keyed by row names; reports are result classes without provenance, so fields can be added as minor changes.</li>
+<li>
+<code>NA</code> in <code>group_by</code> is an error, so every sample is accounted for.</li>
+<li>
+<code><a href="reference/dataset_comparison.html">dataset_comparison()</a></code> accepts only counts and checks lineage through the data, not provenance.</li>
+<li>The taxonomy summary shares its feature-to-group mapping with <code><a href="reference/group_features_by_taxonomy.html">group_features_by_taxonomy()</a></code>, so the two can’t disagree.</li>
 </ul></li>
 </ul></div>
 </div>

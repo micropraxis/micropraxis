@@ -25,9 +25,28 @@ Create a dataset, look inside it, and subset it.
 - [`group_features_by_taxonomy()`](https://micropraxis.github.io/micropraxis/dev/reference/group_features_by_taxonomy.md)
   : Group features by taxonomy
 - [`print(`*`<micropraxis>`*`)`](https://micropraxis.github.io/micropraxis/dev/reference/print.md)
+  [`print(`*`<micropraxis_dataset_comparison>`*`)`](https://micropraxis.github.io/micropraxis/dev/reference/print.md)
   [`print(`*`<micropraxis_dataset>`*`)`](https://micropraxis.github.io/micropraxis/dev/reference/print.md)
   [`print(`*`<micropraxis_provenance>`*`)`](https://micropraxis.github.io/micropraxis/dev/reference/print.md)
+  [`print(`*`<micropraxis_taxonomy_grouping_summary>`*`)`](https://micropraxis.github.io/micropraxis/dev/reference/print.md)
   : Print micropraxis objects
+
+## Descriptive statistics
+
+Describe the reads, features, and sparsity of a dataset.
+
+- [`sample_statistics()`](https://micropraxis.github.io/micropraxis/dev/reference/sample_statistics.md)
+  : Describe the counts of each sample
+- [`feature_statistics()`](https://micropraxis.github.io/micropraxis/dev/reference/feature_statistics.md)
+  : Describe the counts of each feature
+- [`group_overview()`](https://micropraxis.github.io/micropraxis/dev/reference/group_overview.md)
+  : Describe the counts of each group of samples
+- [`group_statistics()`](https://micropraxis.github.io/micropraxis/dev/reference/group_statistics.md)
+  : Describe the per-sample metrics within each group of samples
+- [`dataset_comparison()`](https://micropraxis.github.io/micropraxis/dev/reference/dataset_comparison.md)
+  : Compare a dataset with a subset of it
+- [`taxonomy_grouping_summary()`](https://micropraxis.github.io/micropraxis/dev/reference/taxonomy_grouping_summary.md)
+  : Summarize what grouping features by taxonomy does
 
 ## Zero replacement and transformation
 
@@ -82,6 +101,8 @@ Flatten results into data frames for plotting and joining.
 - [`as.data.frame(`*`<micropraxis_alpha>`*`)`](https://micropraxis.github.io/micropraxis/dev/reference/as.data.frame.micropraxis_alpha.md)
   [`as.data.frame(`*`<micropraxis_quantified_alpha>`*`)`](https://micropraxis.github.io/micropraxis/dev/reference/as.data.frame.micropraxis_alpha.md)
   : Convert alpha diversity to a data frame
+- [`as.data.frame(`*`<micropraxis_dataset_comparison>`*`)`](https://micropraxis.github.io/micropraxis/dev/reference/as.data.frame.micropraxis_dataset_comparison.md)
+  : Convert a dataset comparison to a data frame
 - [`as.data.frame(`*`<micropraxis_dissimilarity>`*`)`](https://micropraxis.github.io/micropraxis/dev/reference/as.data.frame.micropraxis_dissimilarity.md)
   [`as.data.frame(`*`<micropraxis_quantified_dissimilarity>`*`)`](https://micropraxis.github.io/micropraxis/dev/reference/as.data.frame.micropraxis_dissimilarity.md)
   : Convert dissimilarity to a data frame
@@ -91,6 +112,8 @@ Flatten results into data frames for plotting and joining.
   : Convert a PCA result to a data frame
 - [`as.data.frame(`*`<micropraxis_proportionality>`*`)`](https://micropraxis.github.io/micropraxis/dev/reference/as.data.frame.micropraxis_proportionality.md)
   : Convert proportionality to a data frame
+- [`as.data.frame(`*`<micropraxis_taxonomy_grouping_summary>`*`)`](https://micropraxis.github.io/micropraxis/dev/reference/as.data.frame.micropraxis_taxonomy_grouping_summary.md)
+  : Convert a taxonomy grouping summary to a data frame
 
 ## Provenance
 
@@ -119,6 +142,8 @@ Flatten results into data frames for plotting and joining.
   [`micropraxis_permdisp`](https://micropraxis.github.io/micropraxis/dev/reference/micropraxis_classes.md)
   [`micropraxis_linda`](https://micropraxis.github.io/micropraxis/dev/reference/micropraxis_classes.md)
   [`micropraxis_proportionality`](https://micropraxis.github.io/micropraxis/dev/reference/micropraxis_classes.md)
+  [`micropraxis_dataset_comparison`](https://micropraxis.github.io/micropraxis/dev/reference/micropraxis_classes.md)
+  [`micropraxis_taxonomy_grouping_summary`](https://micropraxis.github.io/micropraxis/dev/reference/micropraxis_classes.md)
   [`micropraxis_provenance`](https://micropraxis.github.io/micropraxis/dev/reference/micropraxis_classes.md)
   : Classes of micropraxis objects
 - [`micropraxis_conditions`](https://micropraxis.github.io/micropraxis/dev/reference/micropraxis_conditions.md)

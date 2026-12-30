@@ -25,6 +25,7 @@
     <li><a class="dropdown-item" href="articles/differential_abundance.html">Differential Abundance/Expression</a></li>
     <li><a class="dropdown-item" href="articles/proportionality.html">Proportionality</a></li>
     <li><a class="dropdown-item" href="articles/provenance.html">Provenance</a></li>
+    <li><a class="dropdown-item" href="articles/reporting.html">Reporting Data Processing</a></li>
     <li><a class="dropdown-item" href="articles/reproducibility_versioning.html">Reproducibility and Versioning</a></li>
   </ul></li>
 <li class="nav-item"><a class="nav-link" href="news/index.html">Changelog</a></li>
@@ -75,6 +76,22 @@
 <li>Inline rationale rather than appending it to the response. If an implementation requires documenting an assumption, invariant, edge case, or non-obvious testing rationale, put the comment adjacent to the relevant code or test.</li>
 <li>Do not leave placeholders, stubs, or knowingly incomplete implementations in generated code.</li>
 </ul><div class="section level3">
+<h3 id="function-names">Function names<a class="anchor" aria-label="anchor" href="#function-names"></a></h3>
+<p>Name each exported function by the first rule that fits:</p>
+<ol style="list-style-type: decimal"><li>
+<strong>Canonical method name.</strong> If the field already has a name for the method, use it: <code><a href="reference/shannon.html">shannon()</a></code>, <code><a href="reference/pca.html">pca()</a></code>, <code><a href="reference/permanova.html">permanova()</a></code>, <code><a href="reference/linda.html">linda()</a></code>, <code><a href="reference/clr.html">clr()</a></code>, <code><a href="reference/winsorize.html">winsorize()</a></code>, <code><a href="reference/aitchison_distance.html">aitchison_distance()</a></code>.</li>
+<li>
+<strong>Verb phrase.</strong> A function that transforms an object, or acts on it in some other way, and has no canonical name is named for the action: <code><a href="reference/filter_features.html">filter_features()</a></code>, <code><a href="reference/select_samples.html">select_samples()</a></code>, <code><a href="reference/replace_zeros_constant.html">replace_zeros_constant()</a></code>, <code><a href="reference/group_features_by_taxonomy.html">group_features_by_taxonomy()</a></code>, <code><a href="reference/read_provenance.html">read_provenance()</a></code>.</li>
+<li>
+<strong>Noun phrase.</strong> A function that returns a report or measurement with no canonical name is named for what it returns: <code><a href="reference/sample_statistics.html">sample_statistics()</a></code>, <code><a href="reference/group_overview.html">group_overview()</a></code>, <code><a href="reference/dataset_comparison.html">dataset_comparison()</a></code>, <code><a href="reference/taxonomy_grouping_summary.html">taxonomy_grouping_summary()</a></code>.</li>
+<li>
+<strong>Accessor.</strong> An accessor is a noun naming what it returns: <code><a href="reference/sample_count.html">sample_count()</a></code>, <code><a href="reference/feature_ids.html">feature_ids()</a></code>, <code><a href="reference/provenance.html">provenance()</a></code>.</li>
+</ol><p>The constructor is named after the package: <code><a href="reference/micropraxis.html">micropraxis()</a></code>.</p>
+<p>Verb phrases take plural objects (<code>filter_features</code>, <code>replace_zeros_*</code>), and compound modifiers are singular (<code>sample_count</code>, <code>feature_statistics</code>).</p>
+<p>Give each method its own exported function (<code><a href="reference/replace_zeros_constant.html">replace_zeros_constant()</a></code>, <code><a href="reference/replace_zeros_linda.html">replace_zeros_linda()</a></code>) rather than one function with a <code>method</code> argument.</p>
+<p>Vendored code keeps its upstream names; exported wrappers around it follow these rules.</p>
+</div>
+<div class="section level3">
 <h3 id="s3-classes">S3 Classes<a class="anchor" aria-label="anchor" href="#s3-classes"></a></h3>
 <p>All package classes are prefixed with <code>micropraxis_</code>, and every data and result class vector ends with the root class <code>micropraxis</code> (the least specific label). This gives:</p>
 <ul><li>

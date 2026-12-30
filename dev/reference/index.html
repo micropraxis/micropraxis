@@ -25,6 +25,7 @@
     <li><a class="dropdown-item" href="../articles/differential_abundance.html">Differential Abundance/Expression</a></li>
     <li><a class="dropdown-item" href="../articles/proportionality.html">Proportionality</a></li>
     <li><a class="dropdown-item" href="../articles/provenance.html">Provenance</a></li>
+    <li><a class="dropdown-item" href="../articles/reporting.html">Reporting Data Processing</a></li>
     <li><a class="dropdown-item" href="../articles/reproducibility_versioning.html">Reproducibility and Versioning</a></li>
   </ul></li>
 <li class="nav-item"><a class="nav-link" href="../news/index.html">Changelog</a></li>
@@ -124,10 +125,61 @@
 
         <dt>
 
-          <code><a href="print.html">print(<i>&lt;micropraxis&gt;</i>)</a></code> <code><a href="print.html">print(<i>&lt;micropraxis_dataset&gt;</i>)</a></code> <code><a href="print.html">print(<i>&lt;micropraxis_provenance&gt;</i>)</a></code>
+          <code><a href="print.html">print(<i>&lt;micropraxis&gt;</i>)</a></code> <code><a href="print.html">print(<i>&lt;micropraxis_dataset_comparison&gt;</i>)</a></code> <code><a href="print.html">print(<i>&lt;micropraxis_dataset&gt;</i>)</a></code> <code><a href="print.html">print(<i>&lt;micropraxis_provenance&gt;</i>)</a></code> <code><a href="print.html">print(<i>&lt;micropraxis_taxonomy_grouping_summary&gt;</i>)</a></code>
 
         </dt>
         <dd>Print micropraxis objects</dd>
+      </dl></div><div class="section level2">
+      <h2 id="descriptive-statistics">Descriptive statistics<a class="anchor" aria-label="anchor" href="#descriptive-statistics"></a></h2>
+
+      <div class="section-desc"><p>Describe the reads, features, and sparsity of a dataset.</p></div>
+
+      <dl></dl></div><div class="section level2">
+
+
+
+
+      <dl><dt>
+
+          <code><a href="sample_statistics.html">sample_statistics()</a></code>
+
+        </dt>
+        <dd>Describe the counts of each sample</dd>
+
+        <dt>
+
+          <code><a href="feature_statistics.html">feature_statistics()</a></code>
+
+        </dt>
+        <dd>Describe the counts of each feature</dd>
+
+        <dt>
+
+          <code><a href="group_overview.html">group_overview()</a></code>
+
+        </dt>
+        <dd>Describe the counts of each group of samples</dd>
+
+        <dt>
+
+          <code><a href="group_statistics.html">group_statistics()</a></code>
+
+        </dt>
+        <dd>Describe the per-sample metrics within each group of samples</dd>
+
+        <dt>
+
+          <code><a href="dataset_comparison.html">dataset_comparison()</a></code>
+
+        </dt>
+        <dd>Compare a dataset with a subset of it</dd>
+
+        <dt>
+
+          <code><a href="taxonomy_grouping_summary.html">taxonomy_grouping_summary()</a></code>
+
+        </dt>
+        <dd>Summarize what grouping features by taxonomy does</dd>
       </dl></div><div class="section level2">
       <h2 id="zero-replacement-and-transformation">Zero replacement and transformation<a class="anchor" aria-label="anchor" href="#zero-replacement-and-transformation"></a></h2>
 
@@ -292,6 +344,13 @@
 
         <dt>
 
+          <code><a href="as.data.frame.micropraxis_dataset_comparison.html">as.data.frame(<i>&lt;micropraxis_dataset_comparison&gt;</i>)</a></code>
+
+        </dt>
+        <dd>Convert a dataset comparison to a data frame</dd>
+
+        <dt>
+
           <code><a href="as.data.frame.micropraxis_dissimilarity.html">as.data.frame(<i>&lt;micropraxis_dissimilarity&gt;</i>)</a></code> <code><a href="as.data.frame.micropraxis_dissimilarity.html">as.data.frame(<i>&lt;micropraxis_quantified_dissimilarity&gt;</i>)</a></code>
 
         </dt>
@@ -317,6 +376,13 @@
 
         </dt>
         <dd>Convert proportionality to a data frame</dd>
+
+        <dt>
+
+          <code><a href="as.data.frame.micropraxis_taxonomy_grouping_summary.html">as.data.frame(<i>&lt;micropraxis_taxonomy_grouping_summary&gt;</i>)</a></code>
+
+        </dt>
+        <dd>Convert a taxonomy grouping summary to a data frame</dd>
       </dl></div><div class="section level2">
       <h2 id="provenance">Provenance<a class="anchor" aria-label="anchor" href="#provenance"></a></h2>
 
@@ -368,7 +434,7 @@
 
       <dl><dt>
 
-          <code><a href="micropraxis_classes.html">micropraxis_classes</a></code> <code><a href="micropraxis_classes.html">micropraxis_dataset</a></code> <code><a href="micropraxis_classes.html">micropraxis_community_estimates</a></code> <code><a href="micropraxis_classes.html">micropraxis_divnet_community_estimates</a></code> <code><a href="micropraxis_classes.html">micropraxis_alpha</a></code> <code><a href="micropraxis_classes.html">micropraxis_quantified_alpha</a></code> <code><a href="micropraxis_classes.html">micropraxis_dissimilarity</a></code> <code><a href="micropraxis_classes.html">micropraxis_quantified_dissimilarity</a></code> <code><a href="micropraxis_classes.html">micropraxis_pca</a></code> <code><a href="micropraxis_classes.html">micropraxis_permanova</a></code> <code><a href="micropraxis_classes.html">micropraxis_permdisp</a></code> <code><a href="micropraxis_classes.html">micropraxis_linda</a></code> <code><a href="micropraxis_classes.html">micropraxis_proportionality</a></code> <code><a href="micropraxis_classes.html">micropraxis_provenance</a></code>
+          <code><a href="micropraxis_classes.html">micropraxis_classes</a></code> <code><a href="micropraxis_classes.html">micropraxis_dataset</a></code> <code><a href="micropraxis_classes.html">micropraxis_community_estimates</a></code> <code><a href="micropraxis_classes.html">micropraxis_divnet_community_estimates</a></code> <code><a href="micropraxis_classes.html">micropraxis_alpha</a></code> <code><a href="micropraxis_classes.html">micropraxis_quantified_alpha</a></code> <code><a href="micropraxis_classes.html">micropraxis_dissimilarity</a></code> <code><a href="micropraxis_classes.html">micropraxis_quantified_dissimilarity</a></code> <code><a href="micropraxis_classes.html">micropraxis_pca</a></code> <code><a href="micropraxis_classes.html">micropraxis_permanova</a></code> <code><a href="micropraxis_classes.html">micropraxis_permdisp</a></code> <code><a href="micropraxis_classes.html">micropraxis_linda</a></code> <code><a href="micropraxis_classes.html">micropraxis_proportionality</a></code> <code><a href="micropraxis_classes.html">micropraxis_dataset_comparison</a></code> <code><a href="micropraxis_classes.html">micropraxis_taxonomy_grouping_summary</a></code> <code><a href="micropraxis_classes.html">micropraxis_provenance</a></code>
 
         </dt>
         <dd>Classes of micropraxis objects</dd>

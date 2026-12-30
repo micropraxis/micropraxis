@@ -39,6 +39,8 @@ estimates from any method. Test for it to accept all of them.
 | `micropraxis_permdisp` | [`permdisp()`](https://micropraxis.github.io/micropraxis/dev/reference/permdisp.md) | `c("micropraxis_permdisp", "micropraxis")` |
 | `micropraxis_linda` | [`linda()`](https://micropraxis.github.io/micropraxis/dev/reference/linda.md) | `c("micropraxis_linda", "micropraxis")` |
 | `micropraxis_proportionality` | [`symmetric_phi()`](https://micropraxis.github.io/micropraxis/dev/reference/symmetric_phi.md) | `c("micropraxis_proportionality", "micropraxis")` |
+| `micropraxis_dataset_comparison` | [`dataset_comparison()`](https://micropraxis.github.io/micropraxis/dev/reference/dataset_comparison.md) | `c("micropraxis_dataset_comparison", "micropraxis")` |
+| `micropraxis_taxonomy_grouping_summary` | [`taxonomy_grouping_summary()`](https://micropraxis.github.io/micropraxis/dev/reference/taxonomy_grouping_summary.md) | `c("micropraxis_taxonomy_grouping_summary", "micropraxis")` |
 
 A quantified result also inherits from its unquantified class, and adds
 variance estimates. Code written for `micropraxis_alpha` therefore
@@ -50,7 +52,7 @@ them, test for the quantified class first.
 |  |  |  |
 |----|----|----|
 | Class | Created by | Class vector |
-| `micropraxis_provenance` | [`provenance()`](https://micropraxis.github.io/micropraxis/dev/reference/provenance.md) extracts it from any object above | `c("micropraxis_provenance", "micropraxis")` |
+| `micropraxis_provenance` | [`provenance()`](https://micropraxis.github.io/micropraxis/dev/reference/provenance.md) extracts it from any object above except a dataset comparison or a taxonomy grouping summary, which are reports rather than analysis steps | `c("micropraxis_provenance", "micropraxis")` |
 
 ## Internal objects
 

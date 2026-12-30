@@ -168,6 +168,30 @@ fine; git history has the original wording.
     level code, so `factor("0")` must not count as zero).
   - Only counts are checked; proportions and CLR data need more thought.
 
+### 2026-10-02
+
+- Exported functions are named by the first rule that fits: the field’s
+  canonical method name, a verb phrase for an action on an object, a
+  noun phrase for a returned report or measurement, or a noun for an
+  accessor (rule: AGENTS.md, Function names).
+  - This wrote down the pattern the names already followed. R has no
+    namespaces, so consistent names keep the growing export list
+    predictable and discoverable by tab completion.
+  - One exported function per method, not one function with a `method`
+    argument. A dispatcher’s signature is the union of every method’s
+    arguments, and its docs must say which apply to which method.
+    Separate functions each validate their own arguments and required
+    data state, are each one unit to test, and are named directly in
+    provenance.
+  - Rejected: one dispatcher per family (`alpha(method = )`), for the
+    reasons above; separate dispatchers for subfamilies (`alpha()` and
+    `phylogenetic_alpha()`), since users would have to remember which
+    family a method belongs to; and a uniform verb prefix
+    (`calculate_shannon()`, `run_pca()`), since the field’s names are
+    shorter and already familiar.
+  - Thin wrappers over several methods may be added when there is a
+    concrete need, but never in place of the per-method functions.
+
 ### 2026-11-15
 
 - [`micropraxis()`](https://micropraxis.github.io/micropraxis/dev/reference/micropraxis.md)
@@ -504,3 +528,22 @@ ended up.
     one column. Nothing else relied on the column, and since a
     user-supplied table never had it, no code could. The check was
     dropped: a table with no variables is unusual but well-defined.
+
+### 2026-12-29
+
+- Reporting is manual for now: users keep the datasets before and after
+  each step and pass them to
+  [`dataset_comparison()`](https://micropraxis.github.io/micropraxis/dev/reference/dataset_comparison.md)
+  (filtering) or
+  [`taxonomy_grouping_summary()`](https://micropraxis.github.io/micropraxis/dev/reference/taxonomy_grouping_summary.md)
+  (taxonomy grouping). Automatic tracking is deferred until we learn
+  which numbers people report.
+  - Tables are plain data frames keyed by row names; reports are result
+    classes without provenance, so fields can be added as minor changes.
+  - `NA` in `group_by` is an error, so every sample is accounted for.
+  - [`dataset_comparison()`](https://micropraxis.github.io/micropraxis/dev/reference/dataset_comparison.md)
+    accepts only counts and checks lineage through the data, not
+    provenance.
+  - The taxonomy summary shares its feature-to-group mapping with
+    [`group_features_by_taxonomy()`](https://micropraxis.github.io/micropraxis/dev/reference/group_features_by_taxonomy.md),
+    so the two can’t disagree.

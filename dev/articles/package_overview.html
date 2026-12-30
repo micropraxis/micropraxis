@@ -40,6 +40,7 @@
     <li><a class="dropdown-item" href="../articles/differential_abundance.html">Differential Abundance/Expression</a></li>
     <li><a class="dropdown-item" href="../articles/proportionality.html">Proportionality</a></li>
     <li><a class="dropdown-item" href="../articles/provenance.html">Provenance</a></li>
+    <li><a class="dropdown-item" href="../articles/reporting.html">Reporting Data Processing</a></li>
     <li><a class="dropdown-item" href="../articles/reproducibility_versioning.html">Reproducibility and Versioning</a></li>
   </ul>
 </li>
@@ -99,7 +100,112 @@ that this class should uphold.</p>
 <p>While we only show this one example, you should consider it a general
 rule: don’t use non-public functions or methods!</p>
 </div>
-  </main>
+<div class="section level2">
+<h2 id="how-to-read-the-statistics-tables">How to read the statistics tables<a class="anchor" aria-label="anchor" href="#how-to-read-the-statistics-tables"></a>
+</h2>
+<p><code><a href="../reference/sample_statistics.html">sample_statistics()</a></code>, <code><a href="../reference/feature_statistics.html">feature_statistics()</a></code>,
+<code><a href="../reference/group_overview.html">group_overview()</a></code>, and <code><a href="../reference/group_statistics.html">group_statistics()</a></code>
+describe the counts of a dataset as it is when you call them. They
+return ordinary data frames. When each row stands for one sample,
+feature, or group, its ID or label is the row name rather than a column,
+as elsewhere in base R.</p>
+<p>This toy dataset has three samples in two cohorts. As in every
+dataset, each sample and feature has at least one non-zero count.</p>
+<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">toy_counts</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/matrix.html" class="external-link">matrix</a></span><span class="op">(</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span>
+<span>    <span class="fl">5</span>, <span class="fl">1</span>, <span class="fl">3</span>, <span class="fl">1</span>, <span class="fl">0</span>,</span>
+<span>    <span class="fl">2</span>, <span class="fl">0</span>, <span class="fl">0</span>, <span class="fl">0</span>, <span class="fl">1</span>,</span>
+<span>    <span class="fl">7</span>, <span class="fl">0</span>, <span class="fl">4</span>, <span class="fl">0</span>, <span class="fl">0</span></span>
+<span>  <span class="op">)</span>,</span>
+<span>  nrow <span class="op">=</span> <span class="fl">3</span>,</span>
+<span>  byrow <span class="op">=</span> <span class="cn">TRUE</span>,</span>
+<span>  dimnames <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span></span>
+<span>    <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"s1"</span>, <span class="st">"s2"</span>, <span class="st">"s3"</span><span class="op">)</span>,</span>
+<span>    <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"f1"</span>, <span class="st">"f2"</span>, <span class="st">"f3"</span>, <span class="st">"f4"</span>, <span class="st">"f5"</span><span class="op">)</span></span>
+<span>  <span class="op">)</span></span>
+<span><span class="op">)</span></span>
+<span><span class="va">toy_data</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/micropraxis.html">micropraxis</a></span><span class="op">(</span></span>
+<span>  counts <span class="op">=</span> <span class="va">toy_counts</span>,</span>
+<span>  sample_data <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span>
+<span>    cohort <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"A"</span>, <span class="st">"A"</span>, <span class="st">"B"</span><span class="op">)</span>,</span>
+<span>    row.names <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/colnames.html" class="external-link">rownames</a></span><span class="op">(</span><span class="va">toy_counts</span><span class="op">)</span></span>
+<span>  <span class="op">)</span></span>
+<span><span class="op">)</span></span></code></pre></div>
+<p><code><a href="../reference/sample_statistics.html">sample_statistics()</a></code> and
+<code><a href="../reference/feature_statistics.html">feature_statistics()</a></code> have one row per sample and per
+feature. <code>sparsity</code> is the fraction of zero counts, measured
+against the dataset as it is now: filtering or grouping features changes
+the denominator of a sample’s sparsity, and filtering samples changes
+the denominator of a feature’s sparsity.</p>
+<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/sample_statistics.html">sample_statistics</a></span><span class="op">(</span><span class="va">toy_data</span><span class="op">)</span></span>
+<span><span class="co">#&gt;    read_count feature_count sparsity</span></span>
+<span><span class="co">#&gt; s1         10             4      0.2</span></span>
+<span><span class="co">#&gt; s2          3             2      0.6</span></span>
+<span><span class="co">#&gt; s3         11             2      0.6</span></span>
+<span><span class="fu"><a href="../reference/feature_statistics.html">feature_statistics</a></span><span class="op">(</span><span class="va">toy_data</span><span class="op">)</span></span>
+<span><span class="co">#&gt;    read_count sample_count  sparsity</span></span>
+<span><span class="co">#&gt; f1         14            3 0.0000000</span></span>
+<span><span class="co">#&gt; f2          1            1 0.6666667</span></span>
+<span><span class="co">#&gt; f3          7            2 0.3333333</span></span>
+<span><span class="co">#&gt; f4          1            1 0.6666667</span></span>
+<span><span class="co">#&gt; f5          1            1 0.6666667</span></span></code></pre></div>
+<p><code><a href="../reference/group_overview.html">group_overview()</a></code> has one row per group: its size, its
+total reads, and how many features it observes. These are the group
+sizes that reporting guidelines often ask for.</p>
+<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/group_overview.html">group_overview</a></span><span class="op">(</span><span class="va">toy_data</span>, group_by <span class="op">=</span> <span class="st">"cohort"</span><span class="op">)</span></span>
+<span><span class="co">#&gt;   sample_count read_count observed_feature_count absent_feature_count absence</span></span>
+<span><span class="co">#&gt; A            2         13                      5                    0     0.0</span></span>
+<span><span class="co">#&gt; B            1         11                      2                    3     0.6</span></span></code></pre></div>
+<p><code>absence</code> is the fraction of features that are zero in
+every sample of the group. It tends to shrink as a group gets larger,
+since each added sample can observe more features, so take care when
+comparing it across groups of very different sizes. Cohort B has a
+single sample, so its absence is the same as that sample’s sparsity.</p>
+<p><code><a href="../reference/group_statistics.html">group_statistics()</a></code> describes the distribution of the
+per-sample metrics within each group, one row per group and metric.
+<code>observed_sparsity</code> measures each sample against only the
+features its group observes, leaving out the features counted in
+<code>absence</code>. With one sample, cohort B has a standard deviation
+of <code>NA</code>.</p>
+<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/group_statistics.html">group_statistics</a></span><span class="op">(</span><span class="va">toy_data</span>, group_by <span class="op">=</span> <span class="st">"cohort"</span><span class="op">)</span></span>
+<span><span class="co">#&gt;   group            metric minimum first_quartile median mean third_quartile</span></span>
+<span><span class="co">#&gt; 1     A        read_count     3.0           4.75    6.5  6.5           8.25</span></span>
+<span><span class="co">#&gt; 2     A     feature_count     2.0           2.50    3.0  3.0           3.50</span></span>
+<span><span class="co">#&gt; 3     A          sparsity     0.2           0.30    0.4  0.4           0.50</span></span>
+<span><span class="co">#&gt; 4     A observed_sparsity     0.2           0.30    0.4  0.4           0.50</span></span>
+<span><span class="co">#&gt; 5     B        read_count    11.0          11.00   11.0 11.0          11.00</span></span>
+<span><span class="co">#&gt; 6     B     feature_count     2.0           2.00    2.0  2.0           2.00</span></span>
+<span><span class="co">#&gt; 7     B          sparsity     0.6           0.60    0.6  0.6           0.60</span></span>
+<span><span class="co">#&gt; 8     B observed_sparsity     0.0           0.00    0.0  0.0           0.00</span></span>
+<span><span class="co">#&gt;   maximum standard_deviation</span></span>
+<span><span class="co">#&gt; 1    10.0          4.9497475</span></span>
+<span><span class="co">#&gt; 2     4.0          1.4142136</span></span>
+<span><span class="co">#&gt; 3     0.6          0.2828427</span></span>
+<span><span class="co">#&gt; 4     0.6          0.2828427</span></span>
+<span><span class="co">#&gt; 5    11.0                 NA</span></span>
+<span><span class="co">#&gt; 6     2.0                 NA</span></span>
+<span><span class="co">#&gt; 7     0.6                 NA</span></span>
+<span><span class="co">#&gt; 8     0.0                 NA</span></span></code></pre></div>
+<p>Samples with <code>NA</code> in the grouping column are not dropped:
+the functions stop with an error, so every sample is accounted for. You
+should remove them first with <code><a href="../reference/filter_samples.html">filter_samples()</a></code>, which has
+the added benefit of also recording their removal in the provenance.</p>
+<p>To join a table with other data, or to plot it, it often helps to
+move the row names into a column:</p>
+<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">samples</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/sample_statistics.html">sample_statistics</a></span><span class="op">(</span><span class="va">toy_data</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>sample_id <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/colnames.html" class="external-link">rownames</a></span><span class="op">(</span><span class="va">samples</span><span class="op">)</span>, <span class="va">samples</span>, row.names <span class="op">=</span> <span class="cn">NULL</span><span class="op">)</span></span>
+<span><span class="co">#&gt;   sample_id read_count feature_count sparsity</span></span>
+<span><span class="co">#&gt; 1        s1         10             4      0.2</span></span>
+<span><span class="co">#&gt; 2        s2          3             2      0.6</span></span>
+<span><span class="co">#&gt; 3        s3         11             2      0.6</span></span></code></pre></div>
+</div>
+  </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
+    </nav></aside>
 </div>
 
 

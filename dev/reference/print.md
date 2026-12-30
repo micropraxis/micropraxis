@@ -15,6 +15,9 @@ Use `str(unclass(x))` to see the complete underlying list.
 # S3 method for class 'micropraxis'
 print(x, ...)
 
+# S3 method for class 'micropraxis_dataset_comparison'
+print(x, ...)
+
 # S3 method for class 'micropraxis_dataset'
 print(x, ...)
 
@@ -25,6 +28,9 @@ print(
   layout = c("pipeline", "steps"),
   argument_style = c("call", "compact", "full")
 )
+
+# S3 method for class 'micropraxis_taxonomy_grouping_summary'
+print(x, ...)
 ```
 
 ## Arguments

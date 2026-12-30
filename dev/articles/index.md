@@ -14,5 +14,7 @@
   Abundance/Expression](https://micropraxis.github.io/micropraxis/dev/articles/differential_abundance.md):
 - [Proportionality](https://micropraxis.github.io/micropraxis/dev/articles/proportionality.md):
 - [Provenance](https://micropraxis.github.io/micropraxis/dev/articles/provenance.md):
+- [Reporting Data
+  Processing](https://micropraxis.github.io/micropraxis/dev/articles/reporting.md):
 - [Reproducibility and
   Versioning](https://micropraxis.github.io/micropraxis/dev/articles/reproducibility_versioning.md):

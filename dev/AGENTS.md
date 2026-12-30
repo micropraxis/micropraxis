@@ -107,6 +107,53 @@ required, or in citations/references in function docs.
 - Do not leave placeholders, stubs, or knowingly incomplete
   implementations in generated code.
 
+### Function names
+
+Name each exported function by the first rule that fits:
+
+1.  **Canonical method name.** If the field already has a name for the
+    method, use it:
+    [`shannon()`](https://micropraxis.github.io/micropraxis/dev/reference/shannon.md),
+    [`pca()`](https://micropraxis.github.io/micropraxis/dev/reference/pca.md),
+    [`permanova()`](https://micropraxis.github.io/micropraxis/dev/reference/permanova.md),
+    [`linda()`](https://micropraxis.github.io/micropraxis/dev/reference/linda.md),
+    [`clr()`](https://micropraxis.github.io/micropraxis/dev/reference/clr.md),
+    [`winsorize()`](https://micropraxis.github.io/micropraxis/dev/reference/winsorize.md),
+    [`aitchison_distance()`](https://micropraxis.github.io/micropraxis/dev/reference/aitchison_distance.md).
+2.  **Verb phrase.** A function that transforms an object, or acts on it
+    in some other way, and has no canonical name is named for the
+    action:
+    [`filter_features()`](https://micropraxis.github.io/micropraxis/dev/reference/filter_features.md),
+    [`select_samples()`](https://micropraxis.github.io/micropraxis/dev/reference/select_samples.md),
+    [`replace_zeros_constant()`](https://micropraxis.github.io/micropraxis/dev/reference/replace_zeros_constant.md),
+    [`group_features_by_taxonomy()`](https://micropraxis.github.io/micropraxis/dev/reference/group_features_by_taxonomy.md),
+    [`read_provenance()`](https://micropraxis.github.io/micropraxis/dev/reference/read_provenance.md).
+3.  **Noun phrase.** A function that returns a report or measurement
+    with no canonical name is named for what it returns:
+    [`sample_statistics()`](https://micropraxis.github.io/micropraxis/dev/reference/sample_statistics.md),
+    [`group_overview()`](https://micropraxis.github.io/micropraxis/dev/reference/group_overview.md),
+    [`dataset_comparison()`](https://micropraxis.github.io/micropraxis/dev/reference/dataset_comparison.md),
+    [`taxonomy_grouping_summary()`](https://micropraxis.github.io/micropraxis/dev/reference/taxonomy_grouping_summary.md).
+4.  **Accessor.** An accessor is a noun naming what it returns:
+    [`sample_count()`](https://micropraxis.github.io/micropraxis/dev/reference/sample_count.md),
+    [`feature_ids()`](https://micropraxis.github.io/micropraxis/dev/reference/feature_ids.md),
+    [`provenance()`](https://micropraxis.github.io/micropraxis/dev/reference/provenance.md).
+
+The constructor is named after the package:
+[`micropraxis()`](https://micropraxis.github.io/micropraxis/dev/reference/micropraxis.md).
+
+Verb phrases take plural objects (`filter_features`, `replace_zeros_*`),
+and compound modifiers are singular (`sample_count`,
+`feature_statistics`).
+
+Give each method its own exported function
+([`replace_zeros_constant()`](https://micropraxis.github.io/micropraxis/dev/reference/replace_zeros_constant.md),
+[`replace_zeros_linda()`](https://micropraxis.github.io/micropraxis/dev/reference/replace_zeros_linda.md))
+rather than one function with a `method` argument.
+
+Vendored code keeps its upstream names; exported wrappers around it
+follow these rules.
+
 ### S3 Classes
 
 All package classes are prefixed with `micropraxis_`, and every data and
