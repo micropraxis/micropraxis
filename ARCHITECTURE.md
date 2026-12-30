@@ -151,5 +151,8 @@ Decisions made while preparing the exported surface for 1.0.0. Each was revised 
 
 ### 2026-12-29
 
-- `dataset_comparison()` accepts only counts: samples and features are always removed while the data are counts, so a count dataset to compare always exists; its report and its lineage check (through the data) mean nothing once values change; and a comparison that accepted transformed data would be silent about the transformation anyway.
-- Filtering and taxonomy grouping get separate reports, `dataset_comparison()` and `taxonomy_grouping_summary()`, since most fields would apply to only one kind of step; both are named for the report they return, share `overall` and `groups` fields, and add `_before`/`_after` only to quantities the step changes.
+- Reporting is manual for now: users keep the datasets before and after each step and pass them to `dataset_comparison()` (filtering) or `taxonomy_grouping_summary()` (taxonomy grouping). Automatic tracking is deferred until we learn which numbers people report.
+  - Tables are plain data frames keyed by row names; reports are result classes without provenance, so fields can be added as minor changes.
+  - `NA` in `group_by` is an error, so every sample is accounted for.
+  - `dataset_comparison()` accepts only counts and checks lineage through the data, not provenance.
+  - The taxonomy summary shares its feature-to-group mapping with `group_features_by_taxonomy()`, so the two can't disagree.
